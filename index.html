@@ -470,7 +470,7 @@ input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):not([type="r
 
 </main>
  <section id="mozHelp" aria-labelledby="mozHelpTitle">
-  <div class="moz-help-hero"><div class="eyebrow">Estamos aqui para ajudar</div><h2 id="mozHelpTitle">Centro de Ajuda MOZ SALÕES</h2><p>Encontra orientações sobre contas, salões, serviços, marcações, notificações e utilização da aplicação. Também podes conversar com o nosso assistente virtual.</p></div>
+  <div class="moz-help-hero"><div class="eyebrow">Estamos aqui para ajudar</div><h2 id="mozHelpTitle">Centro de Ajuda MOZ SALÕES</h2><p>Selecciona uma das perguntas abaixo para veres a resposta completa. Não precisas de escrever.</p></div>
   <div class="moz-help-grid">
    <article class="moz-help-topic"><strong>👤 Conta e acesso</strong><p>Criar conta, entrar, recuperar o acesso e gerir o teu espaço profissional.</p></article>
    <article class="moz-help-topic"><strong>💇 Salões e serviços</strong><p>Registar um salão ou divulgar serviços como profissional independente.</p></article>
@@ -486,7 +486,7 @@ input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):not([type="r
     <div class="moz-agent-suggestions" aria-label="Salões e profissionais"><strong class="moz-help-category">💇 Salões e profissionais</strong><button type="button" data-moz-help="salon">Registar um salão</button><button type="button" data-moz-help="provider">Registar serviços como profissional independente</button><button type="button" data-moz-help="manage">Gerir perfil, serviços e preços</button><button type="button" data-moz-help="share">Partilhar o meu salão</button></div>
     <div class="moz-agent-suggestions" aria-label="Clientes e marcações"><strong class="moz-help-category">📅 Clientes e marcações</strong><button type="button" data-moz-help="search">Encontrar salão ou serviço</button><button type="button" data-moz-help="compare">Comparar preços</button><button type="button" data-moz-help="booking">Marcar atendimento</button></div>
     <div class="moz-agent-suggestions" aria-label="Aplicação e segurança"><strong class="moz-help-category">📱 Aplicação, notificações e segurança</strong><button type="button" data-moz-help="notifications">Activar notificações</button><button type="button" data-moz-help="install">Instalar a aplicação</button><button type="button" data-moz-help="security">Segurança e privacidade</button><button type="button" data-moz-help="payments">Pagamentos e preços</button><button type="button" data-moz-help="troubleshoot">Resolver problemas técnicos</button></div>
-   <div class="moz-agent-tools"><small id="mozAgentSessionStatus">Conversa privada neste separador</small><button type="button" id="mozAgentClear">Limpar conversa</button></div>
+   <div class="moz-agent-tools"><small id="mozAgentSessionStatus">Escolhe uma pergunta para ver a resposta.</small><button type="button" id="mozAgentClear" hidden>Limpar pergunta</button></div>
     <p class="moz-agent-prompt">Escolhe uma pergunta acima para veres a explicação completa. Podes seleccionar outro assunto sempre que precisares.</p>
   </div><p class="muted" style="margin:10px 2px">O assistente fornece orientações automáticas com base nas funcionalidades documentadas. Não consulta dados privados nem executa alterações na tua conta.</p>
  </section>
@@ -1895,10 +1895,10 @@ $('ownerGrowthNativeShare').addEventListener('click',async()=>{
 <script>
 (function(){
 const box=document.getElementById("mozAgentMessages"),clear=document.getElementById("mozAgentClear"),status=document.getElementById("mozAgentSessionStatus"),launcher=document.getElementById("mozHelpLauncher");if(!box)return;
-const store="moz-saloes-help-session-v3";let history=[];try{history=JSON.parse(sessionStorage.getItem(store)||"[]");if(!Array.isArray(history))history=[];}catch{}
+const store="moz-saloes-help-session-v4";let history=[];try{history=JSON.parse(sessionStorage.getItem(store)||"[]");if(!Array.isArray(history))history=[];}catch{}
 const save=()=>{try{sessionStorage.setItem(store,JSON.stringify(history.slice(-60)));}catch{}};
 function add(t,k,keep=true){const e=document.createElement("div");e.className="moz-agent-message "+k;e.textContent=t;box.appendChild(e);box.scrollTop=box.scrollHeight;if(keep){history.push({text:t,kind:k});save();}}
-if(history.length){box.innerHTML="";history.forEach(m=>add(m.text,m.kind,false));}if(status)status.textContent="Ajuda automática • escolhe um assunto";
+box.innerHTML="";if(status)status.textContent="Escolhe uma pergunta para ver a resposta.";if(clear)clear.hidden=true;
 const A={
 account:"CRIAR CONTA\n1. Abre https://moz-saloes.github.io/MOZ-SALOES/.\n2. Toca em «Entrar / Criar conta» e escolhe «Criar conta».\n3. Preenche nome, email e palavra-passe.\n4. Envia o formulário e, se solicitado, confirma o email através da ligação recebida.\n5. Volta ao site e entra com o mesmo email e palavra-passe.\nPodes pesquisar salões sem conta. Para publicar um salão ou serviço, depois de entrares completa o respectivo formulário. Nunca partilhes a palavra-passe ou códigos.",
 login:"ENTRAR NA CONTA\n1. Toca em «Entrar / Criar conta».\n2. Selecciona «Entrar na minha conta».\n3. Introduz o email e a palavra-passe do registo.\n4. Toca em «Entrar» e aguarda o painel.\nSe falhar, confirma o email, maiúsculas e espaços. Se esqueceste a palavra-passe, escolhe «Esqueci-me da palavra-passe».",
@@ -1917,9 +1917,9 @@ payments:"PAGAMENTOS E PREÇOS\nActualmente, o MOZ SALÕES está preparado para 
 troubleshoot:"RESOLVER PROBLEMAS TÉCNICOS\n1. Confirma a Internet e o endereço oficial https://moz-saloes.github.io/MOZ-SALOES/.\n2. Actualiza a página.\n3. Fecha completamente a aplicação/navegador e volta a abrir.\n4. Se continuar a mostrar conteúdo antigo, limpa a cache ou abre numa janela privada.\n5. Actualiza o navegador.\n6. Se persistir, anota a mensagem de erro e o passo em que acontece para reportar ao suporte.\nNunca envies palavras-passe, códigos ou dados bancários."
 };
 const labels={account:"Criar conta passo a passo",login:"Entrar na minha conta",recovery:"Recuperar conta e palavra-passe",salon:"Registar um salão",provider:"Registar serviços como profissional independente",manage:"Gerir perfil, serviços e preços",share:"Partilhar o meu salão",search:"Encontrar salão ou serviço",compare:"Comparar preços",booking:"Marcar atendimento",notifications:"Activar notificações",install:"Instalar a aplicação",security:"Segurança e privacidade",payments:"Pagamentos e preços",troubleshoot:"Resolver problemas técnicos"};
-document.querySelectorAll("[data-moz-help]").forEach(b=>b.addEventListener("click",()=>{const k=b.dataset.mozHelp;if(!A[k])return;add(labels[k],"user");add(A[k],"bot");document.querySelectorAll("[data-moz-help]").forEach(x=>x.setAttribute("aria-pressed",String(x===b)));}));
-if(clear)clear.addEventListener("click",()=>{history=[];save();box.innerHTML="";add("Olá! 👋 Sou o assistente MOZ SALÕES. Escolhe uma pergunta por assunto para veres a explicação passo a passo.","bot");if(status)status.textContent="Ajuda automática • escolhe um assunto";});
-if(launcher)launcher.addEventListener("click",()=>{const h=document.getElementById("mozHelp");if(h)h.scrollIntoView({behavior:"auto",block:"start"});});
+document.querySelectorAll("[data-moz-help]").forEach(b=>b.addEventListener("click",()=>{const k=b.dataset.mozHelp;if(!A[k])return;box.innerHTML="";history=[];add(labels[k],"user");add(A[k],"bot");document.querySelectorAll("[data-moz-help]").forEach(x=>x.setAttribute("aria-pressed",String(x===b)));if(clear){clear.hidden=false;clear.textContent="Limpar pergunta";}if(status)status.textContent="Resposta apresentada • escolhe «Limpar pergunta» para fechar.";save();box.scrollTop=0;}));
+if(clear)clear.addEventListener("click",()=>{history=[];save();box.innerHTML="";document.querySelectorAll("[data-moz-help]").forEach(x=>x.setAttribute("aria-pressed","false"));clear.hidden=true;if(status)status.textContent="Escolhe outra pergunta para ver a resposta.";});
+if(launcher)launcher.addEventListener("click",()=>{const h=document.getElementById("mozHelp");if(h)h.scrollIntoView({behavior:"smooth",block:"start"});const first=document.querySelector("#mozHelp [data-moz-help]");if(first)setTimeout(()=>first.focus({preventScroll:true}),250);});
 })();
 </script>
 
