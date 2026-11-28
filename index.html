@@ -1421,7 +1421,24 @@ async function refreshAppointmentFeed(){
  catch(error){const notice=$('ownerAppointmentNotice');notice.textContent='Sem ligação neste momento. Os pedidos continuam guardados; vamos tentar actualizar quando a Internet voltar.';notice.hidden=false;}
  finally{appointmentPollBusy=false;}
 }
-window.addEventListener('online',()=>{if(ownerSession?.user){refreshAppointmentFeed();loadUserNotifications(ownerSession.user.id);}});
+window.addEventListener('online',()=>{
+ if(ownerSession?.user){refreshAppointmentFeed();loadUserNotifications(ownerSession.user.id);}
+ if(window.mozAdminReady&&adminNotificationUserId){
+  const state=$('adminNotificationState');
+  if(state)state.textContent='Ligação restabelecida. A actualizar os avisos administrativos.';
+  loadAdminNotifications(adminNotificationUserId);
+ }
+});
+window.addEventListener('offline',()=>{
+ if(ownerSession?.user){
+  const state=$('ownerNotificationState');
+  if(state)state.textContent='Sem ligação. As mensagens serão sincronizadas quando a ligação voltar.';
+ }
+ if(window.mozAdminReady){
+  const state=$('adminNotificationState');
+  if(state)state.textContent='Sem ligação à Internet. Os avisos serão sincronizados quando a ligação voltar.';
+ }
+});
 document.addEventListener('visibilitychange',()=>{if(!document.hidden){if(ownerSession?.user){refreshOwnerLiveData();refreshAppointmentFeed();loadUserNotifications(ownerSession.user.id);}else if(!directoryLoaded)init();}});
 async function loadAppointments(userId,salonIds){
  const ownerBox=$('ownerAppointments'),customerBox=$('customerAppointments');
