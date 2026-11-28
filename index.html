@@ -1314,15 +1314,9 @@ function startAdminNotificationSync(userId){
  stopAdminNotificationSync();adminNotificationUserId=userId;syncExistingPushSubscription(userId,'adminNotificationState');loadAdminNotifications(userId);
  adminNotificationChannel=supabaseClient.channel('moz-saloes-admin-notifications-'+userId)
   .on('postgres_changes',{event:'*',schema:'public',table:'admin_notifications',filter:'recipient_id=eq.'+userId},payload=>{
-   if(payload.eventType==='INSERT'&&payload.new?.recipient_id===userId)showAdminSystemNotification(payload.new);
    loadAdminNotifications(userId);
   }).subscribe(status=>{if(status==='CHANNEL_ERROR'||status==='TIMED_OUT')console.warn('Notificações administrativas em tempo real indisponíveis; a actualização automática continuará activa.');});
  adminNotificationPollTimer=setInterval(()=>loadAdminNotifications(userId),45000);
-}
-function showAdminSystemNotification(n){
- if(!n||!('Notification' in window)||Notification.permission!=='granted'||!document.hidden)return;
- if(!('serviceWorker' in navigator))return;
- navigator.serviceWorker.ready.then(reg=>reg.showNotification(n.title||'MOZ SALÕES — Administração',{body:n.message||'Existe um novo aviso administrativo.',icon:'./favicon.svg',badge:'./favicon.svg',tag:'moz-saloes-message-'+n.id,data:{url:'./#silda-acesso'}})).catch(()=>{});
 }
 function refreshAdminNotificationPermissionState(){
  const button=$('adminEnableNotifications'),state=$('adminNotificationState');if(!button||!state)return;
@@ -1389,12 +1383,6 @@ function syncExistingPushSubscription(userId,stateId){
  if(!userId||!window.MOZ_PUSH_VAPID_PUBLIC_KEY||!('Notification'in window)||Notification.permission!=='granted')return;
  registerCurrentPushSubscription(userId,false,stateId).catch(error=>console.warn('Não foi possível sincronizar notificações push:',error));
 }
-function showUserSystemNotification(n){
- if(!n||!('Notification' in window)||Notification.permission!=='granted'||!document.hidden)return;
- const options={body:n.message||'Tens uma nova notificação no MOZ SALÕES.',icon:'./favicon.svg',badge:'./favicon.svg',tag:'moz-saloes-message-'+n.id,data:{url:'./#owner'}};
- if('serviceWorker' in navigator){navigator.serviceWorker.ready.then(reg=>reg.showNotification(n.title||'MOZ SALÕES',options)).catch(()=>{});}
- else{try{new Notification(n.title||'MOZ SALÕES',options);}catch{}}
-}
 function stopUserNotificationSync(){
  if(userNotificationPollTimer){clearInterval(userNotificationPollTimer);userNotificationPollTimer=null;}
  if(userNotificationChannel){supabaseClient.removeChannel(userNotificationChannel);userNotificationChannel=null;}
@@ -1408,7 +1396,7 @@ function startUserNotificationSync(userId){
  loadUserNotifications(userId);
  userNotificationChannel=supabaseClient.channel('moz-saloes-user-notifications-'+userId)
   .on('postgres_changes',{event:'*',schema:'public',table:'user_notifications',filter:'recipient_id=eq.'+userId},payload=>{
-   if(payload.eventType==='INSERT'&&payload.new?.recipient_id===userId){showUserSystemNotification(payload.new);refreshAppointmentFeed();}
+   if(payload.eventType==='INSERT'&&payload.new?.recipient_id===userId){refreshAppointmentFeed();}
    loadUserNotifications(userId);
   }).subscribe(status=>{if(status==='CHANNEL_ERROR'||status==='TIMED_OUT')console.warn('Notificações em tempo real indisponíveis; a actualização automática continuará activa.');});
  userNotificationPollTimer=setInterval(()=>loadUserNotifications(userId),45000);
@@ -1426,12 +1414,6 @@ $('ownerMarkAllNotificationsRead').addEventListener('click',async()=>{
  if(error){ownerMessage('Não foi possível actualizar as notificações: '+error.message,'error');button.disabled=false;return;}
  await loadUserNotifications(userId);
 });
-async function notifyOwnerAboutPendingAppointments(count){
- if(!count||!('Notification' in window)||Notification.permission!=='granted')return;
- const title='Novos pedidos de marcação';
- const options={body:'Tens novos pedidos de atendimento. Abre o MOZ SALÕES para responder.',icon:'./favicon.svg',badge:'./favicon.svg',tag:'moz-saloes-pending-appointments',renotify:true,data:{url:'./#owner'}};
- try{if('serviceWorker' in navigator){const registration=await navigator.serviceWorker.ready;if(registration&&registration.showNotification){await registration.showNotification(title,options);return;}}new Notification(title,options);}catch(error){console.warn('Não foi possível apresentar a notificação do sistema:',error);}
-}
 async function refreshAppointmentFeed(){
  if(!ownerSession?.user||!appointmentPollUserId||ownerSession.user.id!==appointmentPollUserId||appointmentPollBusy||!navigator.onLine)return;
  appointmentPollBusy=true;
@@ -1456,7 +1438,6 @@ async function loadAppointments(userId,salonIds){
  appointmentKnownPendingIds=new Set(pending.map(a=>a.id));appointmentHasLoaded=true;
  const notice=$('ownerAppointmentNotice');notice.hidden=false;notice.className='appointment-notice'+(pending.length?'':' empty');
  notice.textContent=pending.length?'Tens '+pending.length+' pedido(s) de marcação pendente(s). '+(firstSnapshot?'Consulta os detalhes e aceita ou recusa cada pedido.':fresh.length?'Chegou um novo pedido de marcação. Consulta os detalhes abaixo.':'Os pedidos continuam à tua espera.'):'Não tens pedidos de marcação pendentes neste momento. O MOZ SALÕES verifica novas marcações automaticamente enquanto esta página estiver aberta.';
- if(!firstSnapshot&&fresh.length&&document.hidden)notifyOwnerAboutPendingAppointments(fresh.length);
  const salonName=id=>state.salons.find(x=>x.id===id)?.name||'Salão';
  const serviceName=id=>state.services.find(x=>x.id===id)?.name||'Serviço';
  ownerBox.innerHTML=(own.data||[]).length?own.data.map(a=>'<div class="owner-row"><div><strong>'+safe(salonName(a.salon_id))+' · '+safe(serviceName(a.service_id))+'</strong><div class="owner-muted">'+safe(a.appointment_date)+' às '+safe(String(a.appointment_time).slice(0,5))+' · '+safe(a.customer_phone)+'</div><div class="owner-muted">'+safe(a.customer_note||'')+'</div></div><div><strong>'+safe(appointmentStatusLabel(a.status))+'</strong>'+(a.status==='pending'?'<div class="owner-actions"><button class="btn" data-appointment-action="accepted" data-appointment-id="'+safe(a.id)+'">Aceitar</button><button class="btn" style="background:#64748b" data-appointment-action="rejected" data-appointment-id="'+safe(a.id)+'">Recusar</button></div>':'')+'</div></div>').join(''):'<span class="owner-muted">Ainda não recebeste pedidos de marcação.</span>';
