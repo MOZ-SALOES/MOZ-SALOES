@@ -2,6 +2,8 @@
 
 Directório digital de salões de beleza em Moçambique. A interface pública permite pesquisar salões por nome, serviço, província e categoria, consultar preços e contactar os estabelecimentos.
 
+> **Ambiente desta branch:** `security-notifications-hardening` usa exclusivamente o Supabase STAGING (`ouiipczgpyhmabbzrxhp`) para desenvolvimento e testes. A branch `main` e o site público continuam ligados à produção. Não fazer merge nem publicação antes dos testes completos e da revisão da configuração de produção.
+
 ## Projecto Supabase de produção
 
 - Project ref: `wxwbxvvjsgmsrukdfmzq`
