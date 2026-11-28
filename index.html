@@ -2014,16 +2014,27 @@ $('ownerGrowthNativeShare').addEventListener('click',async()=>{
    group.hidden=visible===0;
   });
  });
- document.addEventListener("click",function(event){
-  const target=event.target;
-  if(!(target instanceof Element))return;
-  const launch=target.closest("#mozHelpLauncher");
-  if(launch){event.preventDefault();if(help)help.scrollIntoView({behavior:"smooth",block:"start"});return;}
-  const btn=target.closest("#mozHelp [data-moz-help]");
-  if(btn){event.preventDefault();render(btn.dataset.mozHelp,btn);return;}
-  const reset=target.closest("#mozAgentClear");
-  if(reset){event.preventDefault();resetAnswer();return;}
- },true);
+ // Cada controlo recebe apenas o seu próprio evento e executa uma única função.
+ const launcher=document.getElementById("mozHelpLauncher");
+ if(launcher)launcher.addEventListener("click",function(event){
+  event.preventDefault();
+  if(help)help.scrollIntoView({behavior:"smooth",block:"start"});
+ });
+
+ // Cada pergunta tem um listener próprio e apresenta apenas a sua resposta.
+ document.querySelectorAll("#mozHelp [data-moz-help]").forEach(function(button){
+  const key=button.dataset.mozHelp;
+  button.addEventListener("click",function(event){
+   event.preventDefault();
+   render(key,button);
+  });
+ });
+
+ // O botão limpar só limpa a resposta e repõe o estado inicial.
+ if(clear)clear.addEventListener("click",function(event){
+  event.preventDefault();
+  resetAnswer();
+ });
 })();
 </script>
 
