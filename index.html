@@ -1894,75 +1894,32 @@ $('ownerGrowthNativeShare').addEventListener('click',async()=>{
 <button type="button" id="mozHelpLauncher" aria-label="Abrir ajuda MOZ SALÕES"><span aria-hidden="true">✦</span>Ajuda</button>
 <script>
 (function(){
- const form=document.getElementById("mozAgentForm"),input=document.getElementById("mozAgentInput"),messages=document.getElementById("mozAgentMessages"),launcher=document.getElementById("mozHelpLauncher"),clearBtn=document.getElementById("mozAgentClear"),sessionStatus=document.getElementById("mozAgentSessionStatus");
- if(!form||!input||!messages)return;
- // Cada separador recebe o seu próprio histórico; visitantes diferentes nunca partilham mensagens.
- const storageKey="moz-saloes-help-session-v2";
- let history=[];
- try{history=JSON.parse(sessionStorage.getItem(storageKey)||"[]");if(!Array.isArray(history))history=[];}catch{history=[];}
- const save=()=>{try{sessionStorage.setItem(storageKey,JSON.stringify(history.slice(-40)));}catch{}};
- function add(text,kind,store=true){
-  const el=document.createElement("div");el.className="moz-agent-message "+kind;el.textContent=text;messages.appendChild(el);messages.scrollTop=messages.scrollHeight;
-  if(store){history.push({text,kind});save();}
-  return el;
- }
- // Repor apenas a conversa deste separador, sem acesso a dados de outros utilizadores.
- if(history.length){messages.innerHTML="";history.forEach(m=>add(m.text,m.kind,false));}
- if(sessionStatus)sessionStatus.textContent="Conversa isolada neste separador • "+(history.length?"histórico recuperado":"nova conversa");
- const answers=[
-  {re:/regist|criar.*sal[aã]o|publicar.*sal[aã]o|divulgar.*sal[aã]o/,a:"Para divulgar o teu espaço, toca em «Registar serviços» ou «Divulgar o meu trabalho». Cria a tua conta, escolhe o tipo de registo e preenche nome, localização, contactos, descrição e serviços. O perfil pode precisar de aprovação antes de aparecer publicamente. Podes começar aqui: «Registar serviços» no menu superior."},
-  {re:/profissional independente|domic[ií]lio|tranc|manicure|pedicure/,a:"Se trabalhas por conta própria, escolhe «Registar serviços» e a opção de profissional independente. Indica se atendes no teu local, ao domicílio ou das duas formas; acrescenta as zonas onde trabalhas, serviços, preços e contactos. Mantém esses dados actualizados para os clientes saberem onde te encontrar."},
-  {re:/recuper|esquec[ií]|perdi.*(conta|senha|palavra)|forgot.*password/,a:"Para recuperar a conta: 1) abre «Entrar / Criar conta»; 2) escolhe entrar, não criar conta; 3) escreve o email associado; 4) toca em «Esqueci-me da palavra-passe»; 5) verifica a caixa de entrada e o Spam; 6) abre o link recebido e define uma nova palavra-passe. Nunca partilhes o link nem a palavra-passe."},
-  {re:/criar conta|inscre|regist.{0,12}conta|nova conta|sign.?up|create.*account/,a:"Para criar conta: 1) toca em «Entrar / Criar conta»; 2) escolhe «Criar conta»; 3) preenche nome, email e palavra-passe; 4) confirma o email, se solicitado; 5) volta ao site e entra. Para publicar um salão ou serviço, ainda precisas de completar o respectivo formulário. Explorar salões não exige conta."},
-  {re:/entrar|login|iniciar sess[aã]o|sign.?in|log.?in/,a:"Para entrar: abre «Entrar / Criar conta», selecciona «Entrar na minha conta», introduz o email e a palavra-passe usados no registo e toca em «Entrar». Se não conseguires, confirma a escrita e usa «Esqueci-me da palavra-passe». Não cries uma segunda conta antes de tentares recuperar a primeira."},
-  {re:/marca[cç][aã]o|agendamento|reserv|atendimento|pedido/,a:"Como cliente: 1) abre o perfil do salão; 2) consulta os serviços e preços; 3) toca em «Marcar atendimento»; 4) preenche os dados solicitados e envia o pedido. Aguarda a resposta do proprietário: o pedido só fica confirmado depois de ser aceite. Se não receberes resposta, contacta o salão pelos dados publicados."},
-  {re:/notifica|aviso|alerta/,a:"No painel do proprietário abre o Centro de avisos e activa as notificações. Quando o navegador ou telemóvel pedir autorização, permite. Se já recusaste, abre as definições do navegador/dispositivo e permite notificações para o MOZ SALÕES. Os avisos dentro do painel podem ser consultados quando abres o site; notificações push quando a aplicação está fechada dependem de suporte adicional e não devem ser presumidas."},
-  {re:/partilh|link.*sal[aã]o|url.*sal[aã]o/,a:"No painel do proprietário, abre «Partilhar o meu salão», escolhe o perfil publicado e usa «Copiar link» ou «Partilhar link». Esse endereço leva directamente ao perfil público do teu salão, não apenas à página inicial. Também podes preparar uma mensagem de divulgação para WhatsApp."},
-  {re:/editar|alterar|actualiz|atualiz|pre[cç]o|servi[cç]os/,a:"Entra na tua conta e abre o painel do proprietário. Selecciona o perfil que pretendes gerir, altera os dados ou os serviços e guarda. Confirma depois o perfil público para verificar se a informação ficou correcta. Cada perfil permite publicar até cinco serviços no catálogo actual."},
-  {re:/gr[aá]tis|pagamento|pagar|mensalidade|subscri[cç]/,a:"O MOZ SALÕES está actualmente preparado para permitir registos sem bloqueio por pagamento de mensalidade. Os preços dos serviços são definidos pelos profissionais. Não pagues a terceiros que afirmem representar a plataforma sem uma comunicação oficial."},
-  {re:/instal|aplica[cç][aã]o|app|play.?store|ecr[aã].?inicial/,a:"O MOZ SALÕES funciona como aplicação web instalável (PWA). No Android, abre o site no navegador e escolhe «Instalar app» ou «Adicionar ao ecrã inicial», quando disponível. No iPhone, usa Partilhar e depois «Adicionar ao ecrã principal». Não é necessário procurar uma aplicação na Play Store para usar esta versão."},
-  {re:/offline|sem internet|liga[cç][aã]o|rede/,a:"Sem Internet, a aplicação pode abrir partes que já ficaram guardadas no dispositivo. Pesquisar dados actualizados, entrar na conta, enviar marcações e sincronizar alterações exigem ligação. Quando a rede regressar, volta a abrir ou actualizar a página."},
-  {re:/pesquis|encontr|localiza[cç][aã]o|prov[ií]ncia|bairro|perto|perto de mim/,a:"Para encontrar um serviço, abre «Explorar salões», pesquisa pelo nome ou serviço e aplica os filtros de província, distrito, categoria ou modalidade disponíveis. Abre o perfil para confirmar localização, preço, contactos e se o atendimento é no salão ou ao domicílio."},
-  {re:/compar|pre[cç]os|mais barato|barato/,a:"Na lista de salões, usa «Comparar» nos perfis que te interessam (até três). Depois abre «Comparar» para veres lado a lado serviços, preços e localização. Compara apenas os dados publicados e confirma com o salão a disponibilidade e o preço final antes de marcar."},
-  {re:/foto|imagem|fotografia/,a:"O proprietário pode adicionar fotografias através das opções de gestão do perfil. Usa imagens próprias, nítidas e actuais, que representem realmente o espaço ou os trabalhos. Evita publicar fotografias de clientes sem autorização."},
-  {re:/problema|erro|bug|não abre|nao abre|falha|bloque|carreg/,a:"Vamos tentar resolver: 1) confirma a ligação à Internet; 2) actualiza a página; 3) fecha e volta a abrir o navegador ou a app; 4) confirma se estás a usar o endereço oficial moz-saloes.github.io/MOZ-SALOES/; 5) se persistir, descreve o ecrã, a mensagem de erro e o que estavas a tentar fazer. Não envies palavras-passe, códigos nem dados bancários."},
-  {re:/admin|administrador|aprova[cç][aã]o|validar/,a:"Alguns registos podem precisar de validação administrativa antes de ficarem públicos. A aprovação é feita pela administração; o assistente não consegue aprovar perfis nem consultar o estado privado de uma candidatura. Nunca partilhes palavras-passe ou códigos."},
-  {re:/mais clientes|atrair clientes|divulga[cç][aã]o|marketing|propriet[aá]rio|dono do sal[aã]o/,a:"Para aumentar a visibilidade: completa todos os dados do perfil, indica localização exacta, publica preços claros, adiciona boas fotografias, mantém os serviços actualizados e partilha o link individual do salão em grupos e redes sociais. Responde rapidamente aos pedidos de marcação e pede avaliações honestas aos clientes depois do atendimento."}
- ];
- const fallback="Ainda não tenho uma resposta confirmada para essa questão. Posso ajudar com contas, recuperação de acesso, registo, serviços, pesquisa de salões, comparação de preços, marcações, notificações, partilha de perfis e problemas técnicos. Explica o que estás a tentar fazer e em que passo encontraste dificuldade. Não consigo consultar contas privadas nem executar alterações por ti.";
- function reply(q){
-  const normalized=q.toLocaleLowerCase("pt");
-  const item=answers.find(x=>x.re.test(normalized));
-  const answer=item?item.a:fallback;
-  const en=document.documentElement.lang==="en";
-  if(en){
-   const englishFallback="I don't have a verified answer for that yet. I can help with accounts, recovery, listings, services, salon search, price comparison, appointments, notifications, profile sharing and technical issues. Tell me what you are trying to do and where you got stuck. I cannot access private accounts or make changes for you.";
-   add(en&&!item?englishFallback:answer,"bot");
-  }else add(answer,"bot");
- }
- function ask(value){
-  const q=String(value||"").trim();if(!q)return;
-  add(q,"user");
-  const typing=document.createElement("div");typing.className="moz-agent-typing";typing.textContent=document.documentElement.lang==="en"?"Assistant is preparing an answer…":"O assistente está a preparar uma resposta…";messages.appendChild(typing);messages.scrollTop=messages.scrollHeight;
-  window.setTimeout(()=>{typing.remove();reply(q);},180);
- }
- form.addEventListener("submit",function(e){e.preventDefault();ask(input.value);input.value="";input.focus();});
- document.querySelectorAll("[data-moz-help]").forEach(b=>b.addEventListener("click",()=>ask(b.dataset.mozHelp)));
- if(clearBtn)clearBtn.addEventListener("click",()=>{history=[];save();messages.innerHTML="";add("Olá! 👋 Sou o assistente MOZ SALÕES. Como posso ajudar?","bot");if(sessionStatus)sessionStatus.textContent="Conversa limpa • sessão isolada neste separador";input.focus();});
- if(launcher)launcher.addEventListener("click",()=>{
-  const help=document.getElementById("mozHelp");
-  if(help)help.scrollIntoView({behavior:"auto",block:"start"});
-  // Focar imediatamente dentro do gesto do utilizador para permitir
-  // a abertura do teclado virtual em Android e iOS.
-  try{input.focus({preventScroll:true});}catch{input.focus();}
- });
- input.addEventListener("pointerdown",()=>{
-  if(document.activeElement!==input){try{input.focus({preventScroll:true});}catch{input.focus();}}
- });
- input.addEventListener("click",()=>{
-  if(document.activeElement!==input)input.focus();
- });
-
+const box=document.getElementById("mozAgentMessages"),clear=document.getElementById("mozAgentClear"),status=document.getElementById("mozAgentSessionStatus"),launcher=document.getElementById("mozHelpLauncher");if(!box)return;
+const store="moz-saloes-help-session-v3";let history=[];try{history=JSON.parse(sessionStorage.getItem(store)||"[]");if(!Array.isArray(history))history=[];}catch{}
+const save=()=>{try{sessionStorage.setItem(store,JSON.stringify(history.slice(-60)));}catch{}};
+function add(t,k,keep=true){const e=document.createElement("div");e.className="moz-agent-message "+k;e.textContent=t;box.appendChild(e);box.scrollTop=box.scrollHeight;if(keep){history.push({text:t,kind:k});save();}}
+if(history.length){box.innerHTML="";history.forEach(m=>add(m.text,m.kind,false));}if(status)status.textContent="Ajuda automática • escolhe um assunto";
+const A={
+account:"CRIAR CONTA\n1. Abre https://moz-saloes.github.io/MOZ-SALOES/.\n2. Toca em «Entrar / Criar conta» e escolhe «Criar conta».\n3. Preenche nome, email e palavra-passe.\n4. Envia o formulário e, se solicitado, confirma o email através da ligação recebida.\n5. Volta ao site e entra com o mesmo email e palavra-passe.\nPodes pesquisar salões sem conta. Para publicar um salão ou serviço, depois de entrares completa o respectivo formulário. Nunca partilhes a palavra-passe ou códigos.",
+login:"ENTRAR NA CONTA\n1. Toca em «Entrar / Criar conta».\n2. Selecciona «Entrar na minha conta».\n3. Introduz o email e a palavra-passe do registo.\n4. Toca em «Entrar» e aguarda o painel.\nSe falhar, confirma o email, maiúsculas e espaços. Se esqueceste a palavra-passe, escolhe «Esqueci-me da palavra-passe».",
+recovery:"RECUPERAR CONTA E PALAVRA-PASSE\n1. Abre «Entrar / Criar conta» e escolhe «Entrar».\n2. Toca em «Esqueci-me da palavra-passe».\n3. Introduz o email associado.\n4. Verifica a caixa de entrada e Spam.\n5. Abre a mensagem oficial e segue a ligação.\n6. Cria uma palavra-passe nova e forte e volta ao site para entrar.\nSe a mensagem não chegar, confirma o email e tenta novamente. Nunca partilhes a ligação ou códigos.",
+salon:"REGISTAR UM SALÃO\n1. Cria uma conta ou entra.\n2. Escolhe «Registar serviços» e o registo de salão/estabelecimento.\n3. Preenche nome e telefone/WhatsApp.\n4. Indica província, distrito/município, cidade, bairro e morada/referência.\n5. Acrescenta serviços e preços.\n6. Escreve descrição e adiciona fotografia real, respeitando formatos e limites indicados.\n7. Revê e envia. Acompanha o estado no painel e aguarda eventual aprovação.\nUsa dados verdadeiros e contactos activos.",
+provider:"PROFISSIONAL INDEPENDENTE\n1. Cria uma conta ou entra.\n2. Toca em «Registar serviços» e escolhe «Profissional independente», se disponível.\n3. Indica nome profissional, telefone/WhatsApp e localização.\n4. Escolhe se atendes no teu local, ao domicílio ou das duas formas.\n5. Se te deslocas, indica bairros/zonas abrangidos.\n6. Adiciona serviços (tranças, manicure, pedicure, maquilhagem, lavagem, etc.) e preços.\n7. Acrescenta descrição e fotografias próprias, se quiseres.\n8. Revê, envia e acompanha o estado no painel.",
+manage:"GERIR PERFIL, SERVIÇOS E PREÇOS\n1. Entra na conta usada no registo.\n2. Abre o painel do proprietário e selecciona o teu perfil.\n3. Abre a área de edição/gestão.\n4. Actualiza contactos, localização, descrição, fotografias, serviços ou preços.\n5. Guarda e confirma a alteração.\n6. Abre o perfil público para verificar os dados.\nCada conta gere apenas os seus próprios perfis. Se não encontrares o perfil, confirma o email usado para entrar.",
+share:"PARTILHAR O TEU SALÃO\n1. Entra na conta de proprietário e abre o painel.\n2. Procura «Partilhar o meu salão» ou a área de divulgação.\n3. Selecciona o perfil e usa «Copiar link» ou «Partilhar link».\n4. Envia o endereço por WhatsApp, Facebook ou outras redes.\n5. Testa o link noutro navegador para confirmar que o perfil público abre.\nPartilha o link individual do perfil.",
+search:"ENCONTRAR SALÃO OU SERVIÇO\n1. Abre «Explorar salões».\n2. Pesquisa pelo nome, serviço ou palavra relacionada.\n3. Usa os filtros disponíveis: província, distrito/município, bairro, categoria ou modalidade.\n4. Abre os resultados e confirma serviços, preços, fotografias, localização e contactos.\n5. Contacta o profissional para confirmar disponibilidade, preço e endereço.\nPodes pesquisar sem conta.",
+compare:"COMPARAR PREÇOS\n1. Pesquisa o serviço pretendido.\n2. Abre perfis que oferecem esse serviço.\n3. Usa «Comparar» nos perfis que queres analisar, quando disponível.\n4. Abre a comparação e observa os dados lado a lado.\n5. Compara preços, localização e detalhes.\n6. Confirma com o profissional se o preço continua válido. Compara serviços equivalentes.",
+booking:"MARCAR ATENDIMENTO\n1. Pesquisa e abre o perfil do salão/profissional.\n2. Consulta os serviços e escolhe o pretendido.\n3. Toca em «Marcar atendimento».\n4. Preenche serviço, data, hora e contacto, conforme solicitado.\n5. Envia o pedido e aguarda a resposta do proprietário.\n6. A marcação só fica confirmada depois de ser aceite.\n7. Se for recusada ou não houver resposta, contacta o salão.\nConfirma data, hora e telefone. Enviar o pedido não significa confirmação.",
+notifications:"ACTIVAR NOTIFICAÇÕES\n1. Entra na conta e abre o painel.\n2. Procura o Centro de avisos/notificações.\n3. Quando o navegador/telemóvel pedir autorização, escolhe «Permitir».\n4. Se bloqueaste, abre as definições do navegador/dispositivo, procura as permissões do MOZ SALÕES e activa notificações, se disponível.\n5. Mantém a aplicação actualizada e a Internet activa.\nAvisos no painel e notificações push são diferentes. Push com a aplicação fechada depende da configuração técnica e do suporte do dispositivo; permitir notificações não garante, por si só, a entrega.",
+install:"INSTALAR A APLICAÇÃO\nANDROID: abre o site oficial no Chrome; abre o menu; escolhe «Instalar aplicação» ou «Adicionar ao ecrã inicial»; confirma.\nIPHONE: abre o site no Safari; toca em «Partilhar»; escolhe «Adicionar ao ecrã principal»; confirma.\nOs menus variam conforme o navegador/sistema. A aplicação precisa de Internet para iniciar sessão, consultar dados actuais e enviar marcações.",
+security:"SEGURANÇA E PRIVACIDADE\n• Usa palavra-passe forte e exclusiva.\n• Nunca partilhes palavra-passe, códigos ou ligações de recuperação.\n• Termina a sessão em dispositivos partilhados.\n• Mantém email e contacto actualizados.\n• Clientes, proprietários e administração devem usar as suas próprias contas.\n• Cada proprietário gere apenas os seus perfis e pedidos.\n• Confirma o endereço oficial: https://moz-saloes.github.io/MOZ-SALOES/.\nO assistente não pede palavras-passe nem consulta dados privados.",
+payments:"PAGAMENTOS E PREÇOS\nActualmente, o MOZ SALÕES está preparado para permitir registos sem bloqueio por mensalidade. Os preços dos serviços são definidos pelos próprios salões e profissionais.\nAntes de marcar, confirma o preço e eventuais custos adicionais com o profissional. Não envies dinheiro para contas pessoais de terceiros que afirmem representar a plataforma.",
+troubleshoot:"RESOLVER PROBLEMAS TÉCNICOS\n1. Confirma a Internet e o endereço oficial https://moz-saloes.github.io/MOZ-SALOES/.\n2. Actualiza a página.\n3. Fecha completamente a aplicação/navegador e volta a abrir.\n4. Se continuar a mostrar conteúdo antigo, limpa a cache ou abre numa janela privada.\n5. Actualiza o navegador.\n6. Se persistir, anota a mensagem de erro e o passo em que acontece para reportar ao suporte.\nNunca envies palavras-passe, códigos ou dados bancários."
+};
+const labels={account:"Criar conta passo a passo",login:"Entrar na minha conta",recovery:"Recuperar conta e palavra-passe",salon:"Registar um salão",provider:"Registar serviços como profissional independente",manage:"Gerir perfil, serviços e preços",share:"Partilhar o meu salão",search:"Encontrar salão ou serviço",compare:"Comparar preços",booking:"Marcar atendimento",notifications:"Activar notificações",install:"Instalar a aplicação",security:"Segurança e privacidade",payments:"Pagamentos e preços",troubleshoot:"Resolver problemas técnicos"};
+document.querySelectorAll("[data-moz-help]").forEach(b=>b.addEventListener("click",()=>{const k=b.dataset.mozHelp;if(!A[k])return;add(labels[k],"user");add(A[k],"bot");document.querySelectorAll("[data-moz-help]").forEach(x=>x.setAttribute("aria-pressed",String(x===b)));}));
+if(clear)clear.addEventListener("click",()=>{history=[];save();box.innerHTML="";add("Olá! 👋 Sou o assistente MOZ SALÕES. Escolhe uma pergunta por assunto para veres a explicação passo a passo.","bot");if(status)status.textContent="Ajuda automática • escolhe um assunto";});
+if(launcher)launcher.addEventListener("click",()=>{const h=document.getElementById("mozHelp");if(h)h.scrollIntoView({behavior:"auto",block:"start"});});
 })();
 </script>
 
