@@ -1,0 +1,12 @@
+{
+  "name": "moz-saloes-quality-checks",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Testes automatizados de interface do MOZ SALÕES",
+  "scripts": {
+    "test:e2e": "playwright test"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.56.1"
+  }
+}
