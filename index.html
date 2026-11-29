@@ -1710,7 +1710,124 @@ function printOwnerSalonFlyer(){
  const rows=services.length?services.map(x=>'<li><span>'+safe(x.name)+'</span><strong>'+(x.price_mzn!==null&&Number.isFinite(Number(x.price_mzn))?Number(x.price_mzn).toLocaleString('pt-MZ')+' MT':'Sob consulta')+'</strong></li>').join(''):'<li>Contacta-nos para conhecer os serviços.</li>';
  const phone=normalizeMozPhone(salon.whatsapp)||normalizeMozPhone(salon.phone),photo=salonPhoto(salon);
  const w=window.open('','_blank');if(!w){$('ownerGrowthStatus').textContent='Permite janelas de pop-up para criar o cartaz.';return;}
- const html='<!doctype html><html lang="pt"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>'+safe(salon.name)+' — MOZ SALÕES</title><style>*{box-sizing:border-box}body{margin:0;padding:28px;background:#edf3fb;font-family:Arial,sans-serif;color:#17233b}.poster{max-width:760px;margin:auto;background:#fff;border:8px solid #102b63;border-radius:24px;overflow:hidden;box-shadow:0 12px 35px #102b6320}.top{padding:34px;background:linear-gradient(125deg,#102b63,#1761b1);color:#fff}.brand{font-weight:900;letter-spacing:2px;font-size:15px;color:#bcdcff}.top h1{font-size:38px;margin:18px 0 8px}.top p{font-size:17px;line-height:1.5;color:#e1efff}.hero-photo{display:block;width:100%;max-height:300px;object-fit:cover;border-radius:15px;margin-top:20px}.body{padding:28px 34px}.place{font-size:17px;color:#24558e;font-weight:bold}.body h2{color:#102b63;margin:24px 0 10px}.services{list-style:none;padding:0;margin:0}.services li{display:flex;justify-content:space-between;gap:16px;padding:12px 0;border-bottom:1px solid #e2e8f0}.contact{margin-top:24px;padding:18px;border-radius:14px;background:#edf5ff;line-height:1.7}.url{overflow-wrap:anywhere;font-weight:bold;color:#145ca8}.foot{padding:18px 34px;background:#f5f8fc;color:#64748b;font-size:13px}@media print{body{padding:0;background:#fff}.poster{border-radius:0;box-shadow:none;max-width:none;min-height:96vh}button{display:none}}</style></head><body><article class="poster"><header class="top"><div class="brand">MOZ SALÕES 🇲🇿</div><h1>'+safe(salon.name)+'</h1><p>'+safe(salon.description||'Descobre os nossos serviços de beleza e marca o teu atendimento.')+'</p><img class="hero-photo" src="'+safe(photo.src)+'" alt="Fotografia de '+safe(salon.name)+'"></header><main class="body"><div class="place">📍 '+safe(place||'Moçambique')+'</div><h2>Serviços e preços</h2><ul class="services">'+rows+'</ul><div class="contact"><strong>Encontra-nos no MOZ SALÕES</strong><br>'+ (phone?'WhatsApp / Telefone: +'+phone+'<br>':'') +'<span class="url">'+safe(item.url)+'</span><br>Abre o link para consultar o perfil e pedir atendimento.</div></main><footer class="foot">MOZ SALÕES — Directório digital de salões e profissionais de beleza de Moçambique.</footer></article><script>window.addEventListener("load",()=>setTimeout(()=>window.print(),300));<\/script></body></html>';
+ const html='<!doctype html><html lang="pt"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>'+safe(salon.name)+' — MOZ SALÕES</title><style>*{box-sizing:border-box}body{margin:0;padding:28px;background:#edf3fb;font-family:Arial,sans-serif;color:#17233b}.poster{max-width:760px;margin:auto;background:#fff;border:8px solid #102b63;border-radius:24px;overflow:hidden;box-shadow:0 12px 35px #102b6320}.top{padding:34px;background:linear-gradient(125deg,#102b63,#1761b1);color:#fff}.brand{font-weight:900;letter-spacing:2px;font-size:15px;color:#bcdcff}.top h1{font-size:38px;margin:18px 0 8px}.top p{font-size:17px;line-height:1.5;color:#e1efff}.hero-photo{display:block;width:100%;max-height:300px;object-fit:cover;border-radius:15px;margin-top:20px}.body{padding:28px 34px}.place{font-size:17px;color:#24558e;font-weight:bold}.body h2{color:#102b63;margin:24px 0 10px}.services{list-style:none;padding:0;margin:0}.services li{display:flex;justify-content:space-between;gap:16px;padding:12px 0;border-bottom:1px solid #e2e8f0}.contact{margin-top:24px;padding:18px;border-radius:14px;background:#edf5ff;line-height:1.7}.url{overflow-wrap:anywhere;font-weight:bold;color:#145ca8}.foot{padding:18px 34px;background:#f5f8fc;color:#64748b;font-size:13px}@media print{body{padding:0;background:#fff}.poster{border-radius:0;box-shadow:none;max-width:none;min-height:96vh}button{display:none}}
+/* Refinamento visual profissional — camada exclusivamente visual */
+:root{
+ --moz-navy:#102b63;--moz-blue:#1761b1;--moz-ink:#17243a;--moz-muted:#64748b;
+ --moz-line:#e3e9f2;--moz-surface:#fff;--moz-page:#f6f8fc;
+ --moz-shadow:0 10px 30px rgba(16,43,99,.07);--moz-radius:16px;
+ scroll-behavior:smooth;
+}
+body{background:var(--moz-page);color:var(--moz-ink);-webkit-font-smoothing:antialiased}
+header{background:#fff;color:var(--moz-ink);border-bottom:1px solid var(--moz-line);padding-top:14px;padding-bottom:14px}
+.brand{font-size:1.18rem;letter-spacing:.025em;color:var(--moz-navy)}
+.brand span{color:var(--moz-blue)}
+.tag{color:#718096;opacity:1;font-size:.78rem}
+header a{color:#33445f;border:1px solid transparent;border-radius:9px;padding:9px 11px;font-weight:650;transition:background .18s,border-color .18s,color .18s}
+header a:hover{background:#f1f5fb;border-color:#e3e9f2}
+header a.publish-salon-link{background:var(--moz-blue);color:#fff;border-color:var(--moz-blue);box-shadow:none}
+header a.publish-salon-link:hover{background:#104b8c;color:#fff}
+main{max-width:1180px;margin:28px auto 0}
+.hero{position:relative;overflow:hidden;background:linear-gradient(115deg,#0c2452 0%,#123a78 62%,#18549a 100%);border:1px solid #173d78;border-radius:20px;padding:clamp(28px,5vw,58px);box-shadow:0 16px 38px rgba(16,43,99,.12)}
+.hero:after{content:"";position:absolute;width:360px;height:360px;right:-130px;top:-210px;border:1px solid #ffffff18;border-radius:50%;box-shadow:0 0 0 38px #ffffff08,0 0 0 78px #ffffff05;pointer-events:none}
+.eyebrow{font-size:.68rem;letter-spacing:.16em;color:#c4ddff}
+h1{font-size:clamp(2.1rem,5vw,3.35rem);letter-spacing:-.035em;line-height:1.08;font-weight:780}
+.hero p{font-size:1rem;line-height:1.75;color:#e0ebfa}
+.hero-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:24px}
+.hero-actions a{display:inline-flex;align-items:center;justify-content:center;gap:9px;min-height:44px;padding:11px 16px;border-radius:10px;text-decoration:none;font-size:.9rem;font-weight:750;transition:transform .18s,background .18s}
+.hero-actions a:hover{transform:translateY(-1px)}
+.hero-actions .hero-primary{background:#fff;color:#12376d;border:1px solid #fff}
+.hero-actions .hero-secondary{background:#ffffff12;color:#fff;border:1px solid #ffffff60}
+.journey-guide{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin:20px 0 34px}
+.journey-card{background:#fff;border:1px solid var(--moz-line);border-radius:var(--moz-radius);padding:21px 22px;box-shadow:0 4px 16px rgba(16,43,99,.035);transition:border-color .2s,transform .2s,box-shadow .2s}
+.journey-card:hover{border-color:#c5d7ee;transform:translateY(-2px);box-shadow:var(--moz-shadow)}
+.journey-card h2{font-size:1.05rem;color:var(--moz-navy);letter-spacing:-.01em;margin:0 0 8px}
+.journey-card p{font-size:.9rem;line-height:1.65;color:var(--moz-muted);margin:0 0 14px}
+.journey-card a{color:var(--moz-blue);font-size:.88rem;font-weight:750;text-decoration:none}
+.journey-card a:hover{text-decoration:underline}
+.featured-categories{margin:34px 0}
+.featured-categories h2,.smart-match h2,.price-compare h2{color:var(--moz-navy);letter-spacing:-.025em}
+.featured-categories>p,.price-compare-heading p{color:var(--moz-muted);line-height:1.65}
+.featured-category{border:1px solid var(--moz-line)!important;border-radius:14px!important;background:#fff!important;box-shadow:0 3px 12px rgba(16,43,99,.035);transition:transform .18s,border-color .18s,box-shadow .18s!important}
+.featured-category:hover,.featured-category:focus-visible{transform:translateY(-2px);border-color:#b9cfea!important;box-shadow:var(--moz-shadow)!important}
+.featured-category .category-icon{border-radius:12px}
+.smart-match,.price-compare{background:#fff;border:1px solid var(--moz-line);border-radius:18px;padding:clamp(20px,3vw,30px);margin:28px 0;box-shadow:0 5px 20px rgba(16,43,99,.035)}
+.smart-match-kicker{font-size:.67rem;letter-spacing:.13em;font-weight:800;color:#4776ae}
+.smart-match h2,.price-compare h2{font-size:clamp(1.35rem,3vw,1.8rem);line-height:1.2;margin:8px 0}
+.smart-match-copy p,.price-compare-heading p{max-width:760px;color:var(--moz-muted);line-height:1.7}
+.smart-match-form{gap:12px}
+.smart-match-form label,.catalog-tools label{color:#3c4d67;font-size:.84rem;font-weight:700}
+input,select,textarea{accent-color:var(--moz-blue)}
+.filters input,.filters select,.catalog-tools input,.catalog-tools select,.smart-match-form input,.smart-match-form select,.owner-form input,.owner-form select,.admin-form input,.owner-settings-section textarea{
+ border:1px solid #dce4ef;border-radius:10px;background:#fff;min-height:44px;color:#26364f;transition:border-color .18s,box-shadow .18s
+}
+.filters input:focus,.filters select:focus,.catalog-tools input:focus,.catalog-tools select:focus,.smart-match-form input:focus,.smart-match-form select:focus,.owner-form input:focus,.owner-form select:focus,.admin-form input:focus,.owner-settings-section textarea:focus{
+ outline:none;border-color:#6d9bd0;box-shadow:0 0 0 3px rgba(23,97,177,.11)
+}
+.search{border:1px solid var(--moz-line);border-radius:16px;padding:18px;background:#fff;box-shadow:var(--moz-shadow);margin-top:-16px}
+.quick-searches{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:14px}
+.quick-searches>span{font-size:.78rem;color:#718096;font-weight:650}
+.quick-searches button{border:1px solid #e1e8f1;background:#f8fafd;color:#40536e;border-radius:999px;padding:7px 11px;font-size:.78rem;font-weight:650;cursor:pointer;transition:background .18s,border-color .18s,color .18s}
+.quick-searches button:hover,.quick-searches button[aria-pressed=true]{background:#edf4ff;border-color:#c7d9f0;color:#164d8d}
+.btn{background:var(--moz-blue);border-radius:10px;padding:11px 16px;font-size:.88rem;font-weight:750;box-shadow:none;transition:background .18s,transform .18s,box-shadow .18s}
+.btn:hover{background:#104b8c;transform:translateY(-1px);box-shadow:0 5px 13px rgba(16,43,99,.13)}
+.btn:active{transform:translateY(0)}
+.section-head{margin:34px 0 16px;align-items:center}
+.section-head h2{font-size:1.35rem;letter-spacing:-.02em}
+.muted{color:#758399;font-size:.82rem}
+.grid{gap:16px}
+.card{border:1px solid var(--moz-line);border-radius:15px;padding:16px;box-shadow:0 4px 15px rgba(16,43,99,.035);transition:transform .2s,border-color .2s,box-shadow .2s}
+.card:hover{transform:translateY(-2px);border-color:#cbd9e9;box-shadow:var(--moz-shadow)}
+.card h3{font-size:1.04rem;letter-spacing:-.01em}
+.card p{color:#68778d;line-height:1.6}
+.pill{background:#f0f5fb;color:#3d5c82;border:1px solid #e3ebf5;font-weight:650}
+.card .price,.service-line strong{color:#173d70}
+.salon-visual{border-radius:11px 11px 0 0;background:#eef2f7}
+.salon-card-actions a,.salon-card-actions button{border-radius:9px;transition:background .18s,border-color .18s,transform .18s}
+.salon-card-actions a:hover,.salon-card-actions button:hover{transform:translateY(-1px);border-color:#b7cbe4}
+.salon-card-actions .primary{background:var(--moz-blue);border-color:var(--moz-blue)}
+.salon-card-actions .whatsapp{background:#eff8f2;color:#24613f;border-color:#d6eadc}
+.service-list{background:#f8fafd;border-color:#e7edf5;border-radius:11px}
+.empty{border:1px dashed #cbd6e4;border-radius:14px;background:#fff;color:#738198}
+.admin-wrap,.owner-wrap{border:1px solid var(--moz-line);border-radius:17px;box-shadow:var(--moz-shadow);padding:clamp(18px,3vw,26px)}
+.owner-card{border-color:var(--moz-line);border-radius:13px;background:#fff}
+.owner-stat{border-color:#e4eaf2;background:#f8fafd;border-radius:11px}
+.owner-stat strong{font-size:1.3rem}
+.owner-row{background:#f8fafd;border:1px solid #edf1f6}
+.owner-settings-link{background:#f9fbfd;border-color:#e3eaf3;border-radius:11px}
+.owner-settings-link:hover{background:#f0f6fd;border-color:#c8d9ed}
+.admin-message,.owner-message{border-radius:10px}
+footer{border-top:1px solid var(--moz-line);margin-top:42px;padding-top:22px}
+.skip-link:focus{z-index:100002}
+:where(button,a,select,input,textarea,summary):focus-visible{outline:3px solid rgba(23,97,177,.35);outline-offset:2px}
+@media(max-width:760px){
+ main{margin-top:18px}
+ .journey-guide{gap:11px}
+ .journey-card{padding:17px}
+ .search{margin-top:-10px}
+ .hero{border-radius:16px}
+}
+@media(max-width:560px){
+ header{gap:9px;padding-left:14px;padding-right:14px}
+ .brand{font-size:1.05rem}
+ .tag{font-size:.7rem}
+ .main-nav{gap:5px!important}
+ header a{font-size:.74rem;padding:7px 8px}
+ .hero{padding:26px 20px}
+ .hero-actions{display:grid;grid-template-columns:1fr}
+ .journey-guide{grid-template-columns:1fr}
+ .smart-match,.price-compare{padding:18px;margin:22px 0;border-radius:14px}
+ .section-head{margin-top:28px}
+ .quick-searches{gap:6px}
+ .quick-searches button{padding:7px 9px}
+}
+@media(prefers-reduced-motion:reduce){
+ :root{scroll-behavior:auto}
+ .card,.journey-card,.featured-category,.btn,.hero-actions a{transition:none!important}
+ .card:hover,.journey-card:hover,.featured-category:hover,.btn:hover,.hero-actions a:hover{transform:none}
+}
+
+</style></head><body><article class="poster"><header class="top"><div class="brand">MOZ SALÕES 🇲🇿</div><h1>'+safe(salon.name)+'</h1><p>'+safe(salon.description||'Descobre os nossos serviços de beleza e marca o teu atendimento.')+'</p><img class="hero-photo" src="'+safe(photo.src)+'" alt="Fotografia de '+safe(salon.name)+'"></header><main class="body"><div class="place">📍 '+safe(place||'Moçambique')+'</div><h2>Serviços e preços</h2><ul class="services">'+rows+'</ul><div class="contact"><strong>Encontra-nos no MOZ SALÕES</strong><br>'+ (phone?'WhatsApp / Telefone: +'+phone+'<br>':'') +'<span class="url">'+safe(item.url)+'</span><br>Abre o link para consultar o perfil e pedir atendimento.</div></main><footer class="foot">MOZ SALÕES — Directório digital de salões e profissionais de beleza de Moçambique.</footer></article><script>window.addEventListener("load",()=>setTimeout(()=>window.print(),300));<\/script></body></html>';
  w.document.open();w.document.write(html);w.document.close();$('ownerGrowthStatus').textContent='Cartaz preparado. Na janela de impressão escolhe «Guardar como PDF» ou imprime em papel.';
 }
 $('ownerGrowthPrintFlyer').addEventListener('click',printOwnerSalonFlyer);
