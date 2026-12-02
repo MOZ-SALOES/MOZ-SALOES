@@ -532,6 +532,27 @@ input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):not([type="r
   </div><p class="muted" style="margin:10px 2px">O assistente fornece orientações automáticas com base nas funcionalidades documentadas. Não consulta dados privados nem executa alterações na tua conta.</p>
  </section>
 <footer><span class="mjo-signature" aria-label="MJO"><span class="mjo-blue">M</span><span class="mjo-black">J</span><span class="mjo-blue">O</span></span><span class="footer-credit"><span class="footer-brand" aria-label="MOZ SALÕES"><span class="brand-black">M</span><span class="brand-blue">O</span><span class="brand-black">Z</span><span> </span><span class="brand-blue">S</span><span class="brand-black">A</span><span class="brand-blue">L</span><span class="brand-black">Õ</span><span class="brand-blue">E</span><span class="brand-black">S</span></span><span class="footer-tagline">· Descobre beleza com confiança.</span><span class="footer-contact"><span>Contacte-nos</span><a href="mailto:mozdigitalmarket@gmail.com">mozdigitalmarket@gmail.com</a></span></span></footer>
+<dialog class="salon-report-dialog" id="salonReportDialog" aria-labelledby="salonReportTitle">
+ <form id="salonReportForm">
+  <h2 id="salonReportTitle">Denunciar perfil</h2>
+  <p class="muted">A denúncia é privada e será analisada pela administração. Não será publicada no perfil.</p>
+  <label for="salonReportReason">Motivo da denúncia</label>
+  <select id="salonReportReason" required>
+   <option value="">Escolher motivo</option>
+   <option value="Informação falsa ou enganosa">Informação falsa ou enganosa</option>
+   <option value="Perfil duplicado ou representação indevida">Perfil duplicado ou representação indevida</option>
+   <option value="Contacto ou localização incorrectos">Contacto ou localização incorrectos</option>
+   <option value="Comportamento abusivo ou fraude">Comportamento abusivo ou fraude</option>
+   <option value="Fotografias ou conteúdo inadequado">Fotografias ou conteúdo inadequado</option>
+   <option value="Outro problema">Outro problema</option>
+  </select>
+  <label for="salonReportDetails">Detalhes (opcional)</label>
+  <textarea id="salonReportDetails" rows="4" maxlength="2000" placeholder="Explica brevemente o que deve ser verificado."></textarea>
+  <p id="salonReportMessage" class="muted" role="status" aria-live="polite"></p>
+  <div class="owner-actions"><button class="btn" type="submit" id="salonReportSubmit">Enviar denúncia</button><button class="btn" type="button" id="salonReportCancel" style="background:#64748b">Cancelar</button></div>
+ </form>
+</dialog>
+<p id="salonReportStatus" class="muted" role="status" aria-live="polite"></p>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" onerror="this.onerror=null;this.src='https://unpkg.com/@supabase/supabase-js@2'"></script>
 <script>
 if(!window.supabase?.createClient){
@@ -1931,27 +1952,7 @@ $('ownerGrowthNativeShare').addEventListener('click',async()=>{
 })();
 </script>
 <script src="./admin.js"></script>
-<dialog class="salon-report-dialog" id="salonReportDialog" aria-labelledby="salonReportTitle">
- <form id="salonReportForm">
-  <h2 id="salonReportTitle">Denunciar perfil</h2>
-  <p class="muted">A denúncia é privada e será analisada pela administração. Não será publicada no perfil.</p>
-  <label for="salonReportReason">Motivo da denúncia</label>
-  <select id="salonReportReason" required>
-   <option value="">Escolher motivo</option>
-   <option value="Informação falsa ou enganosa">Informação falsa ou enganosa</option>
-   <option value="Perfil duplicado ou representação indevida">Perfil duplicado ou representação indevida</option>
-   <option value="Contacto ou localização incorrectos">Contacto ou localização incorrectos</option>
-   <option value="Comportamento abusivo ou fraude">Comportamento abusivo ou fraude</option>
-   <option value="Fotografias ou conteúdo inadequado">Fotografias ou conteúdo inadequado</option>
-   <option value="Outro problema">Outro problema</option>
-  </select>
-  <label for="salonReportDetails">Detalhes (opcional)</label>
-  <textarea id="salonReportDetails" rows="4" maxlength="2000" placeholder="Explica brevemente o que deve ser verificado."></textarea>
-  <p id="salonReportMessage" class="muted" role="status" aria-live="polite"></p>
-  <div class="owner-actions"><button class="btn" type="submit" id="salonReportSubmit">Enviar denúncia</button><button class="btn" type="button" id="salonReportCancel" style="background:#64748b">Cancelar</button></div>
- </form>
-</dialog>
-<p id="salonReportStatus" class="muted" role="status" aria-live="polite"></p>
+
 <div class="salon-image-viewer" id="salonImageViewer" role="dialog" aria-modal="true" aria-label="Fotografia ampliada">
  <button type="button" id="closeSalonImage" aria-label="Fechar fotografia">×</button>
  <img id="salonImageViewerPhoto" alt="">
