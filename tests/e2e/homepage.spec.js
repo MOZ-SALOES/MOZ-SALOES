@@ -20,3 +20,18 @@ test('help centre is present without submitting forms or changing data', async (
   await expect(page.locator('#mozHelp')).toBeAttached();
   await expect(page.locator('#mozHelpLauncher')).toBeAttached();
 });
+
+test('booking flow explains published price and pending confirmation', async ({ page }) => {
+  await page.goto('/');
+  await expect(page.locator('#bookingTransparency')).toBeAttached();
+  await expect(page.locator('#bookingTransparency')).toContainText('não cobra taxa pela marcação');
+  await expect(page.locator('#bookingTransparency')).toContainText('preço final');
+});
+
+test('partnership section uses formal commercial language', async ({ page }) => {
+  await page.goto('/');
+  const partnerships = page.locator('#mozPartners');
+  await expect(partnerships).toContainText('Patrocínio comercial');
+  await expect(partnerships).toContainText('Não são solicitados donativos');
+  await expect(partnerships).not.toContainText('Patrocinadores e apoiantes');
+});
