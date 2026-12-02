@@ -55,7 +55,7 @@ self.addEventListener('fetch',event=>{
 
  // Cache-first com actualização em segundo plano para recursos estáticos:
  // abre mais depressa em visitas repetidas e continua disponível offline.
- const isStaticAsset=/\\.(?:webmanifest|svg|png|jpe?g|webp|gif|css|js|woff2?|ttf|otf)$/i.test(url.pathname);
+ const isStaticAsset=/\.(?:webmanifest|svg|png|jpe?g|webp|gif|css|js|woff2?|ttf|otf)$/i.test(url.pathname);
  if(isStaticAsset){
   event.respondWith((async()=>{
    const cache=await caches.open(CACHE_NAME);
