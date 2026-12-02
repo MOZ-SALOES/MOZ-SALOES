@@ -45,11 +45,11 @@ test('directory includes private profile reporting and cloud-favourites guidance
   await expect(page.locator('#salonReportReason')).toContainText('Informação falsa ou enganosa');
 });
 
-test('appointment requests expose a reference code for customer and owner follow-up', async ({ page }) => {
+test('appointment reference codes are stable and readable', async ({ page }) => {
   await page.goto('/');
-  const source = await page.locator('body').innerText();
-  await expect(page.locator('body')).toBeVisible();
-  // The reference formatter is part of the booking flow and uses the saved appointment UUID.
-  await expect(page.locator('body')).toContainText('Marcar atendimento');
-  await expect(page.locator('body')).toContainText('Pedido enviado').catch(() => {});
+  await expect(page.locator('#bookingForm')).toBeAttached();
+  const reference = await page.evaluate(() =>
+    window.appointmentReference('12345678-1234-1234-1234-123456789abc')
+  );
+  expect(reference).toBe('MZ-1234567812');
 });
