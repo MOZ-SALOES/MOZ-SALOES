@@ -1512,16 +1512,21 @@ function setFavoriteSyncStatus(message){
 }
 async function syncFavoriteSalonIds(userId){
  if(!userId)return;
+ // Separar imediatamente os favoritos da conta dos favoritos anónimos/legados
+ // evita mostrar preferências de outra pessoa num dispositivo partilhado.
+ favoriteSalonIds=readFavoriteSalonIds(userId);updateFavoritesButton();render();
  setFavoriteSyncStatus('A sincronizar os teus favoritos com a conta…');
  try{
   const {data,error}=await supabaseClient.from('favorites').select('salon_id').eq('customer_id',userId);
   if(error)throw error;
   favoriteSalonIds=new Set((data||[]).map(row=>String(row.salon_id)));
-  saveFavoriteSalonIds(userId);updateFavoritesButton();render();
+  saveFavoriteSalonIds(userId);
+  try{localStorage.removeItem(FAVORITES_STORAGE_KEY);}catch(storageError){}
+  updateFavoritesButton();render();
   setFavoriteSyncStatus('Favoritos sincronizados com a tua conta. Estarão disponíveis quando entrares noutro dispositivo.');
  }catch(error){
   console.warn('Não foi possível sincronizar os favoritos:',error);
-  setFavoriteSyncStatus('Não foi possível sincronizar agora. Os favoritos continuam guardados neste dispositivo.');
+  setFavoriteSyncStatus('Não foi possível sincronizar agora. Os favoritos desta conta continuam guardados localmente.');
  }
 }
 function restoreAnonymousFavorites(){
