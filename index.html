@@ -262,6 +262,13 @@ input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):not([type="r
 .moz-compare-card a{display:inline-block;margin:7px 6px 0 0;color:#145ca8;font-weight:800;text-decoration:none;font-size:.84rem}
 @media(max-width:520px){#mozCompareTray{bottom:10px;align-items:flex-start}#mozCompareTray .btn{padding:9px 11px;font-size:.8rem;white-space:nowrap}#mozCompareDialog{padding:15px}}
 
+
+.moz-partners{margin:38px 0 24px;padding:clamp(18px,3vw,30px);border:1px solid #dce6f2;border-radius:22px;background:linear-gradient(145deg,#f7faff,#fff)}
+.moz-partners-hero{max-width:760px;margin-bottom:22px}.moz-partners-kicker{font-size:.72rem;font-weight:850;letter-spacing:.12em;color:#1761b1}.moz-partners-hero h2{font-size:clamp(1.55rem,3.5vw,2.35rem);line-height:1.12;color:#102b63;margin:10px 0}.moz-partners-hero p{color:#5f6f86;line-height:1.65;margin:0}
+.moz-partners-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}.moz-partner-card{background:#fff;border:1px solid #e2eaf4;border-radius:14px;padding:17px;min-width:0}.moz-partner-card>span{font-size:1.45rem}.moz-partner-card h3{font-size:1rem;color:#102b63;margin:9px 0 6px}.moz-partner-card p{font-size:.88rem;line-height:1.55;color:#63728a;margin:0}
+.moz-partners-principles{margin-top:16px;padding:19px;border-radius:14px;background:#edf4fc}.moz-partners-principles h3{color:#102b63;margin:0 0 9px}.moz-partners-principles ul{padding-left:20px;margin:0;color:#42546d;line-height:1.8;font-size:.9rem}.moz-partners-note{font-size:.82rem;line-height:1.55;color:#64748b;margin:14px 0}.moz-partners-cta{display:inline-flex;margin-top:4px;padding:11px 15px;border-radius:10px;background:#145ca8;color:#fff;text-decoration:none;font-weight:750;font-size:.88rem}
+@media(max-width:760px){.moz-partners-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:480px){.moz-partners-grid{grid-template-columns:1fr}}
+
 </style>
 <meta name="google-site-verification" content="jJiRy8TwcHnRaLS71cvnFGQlY7TaxPSs7dK4Y-Etd_E" />
 </head>
@@ -285,7 +292,7 @@ input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):not([type="r
 
 <header>
  <div><div class="brand">MOZ <span>SALÕES</span> 🇲🇿</div><div class="tag">Directório digital de salões de Moçambique</div></div>
- <nav class="main-nav" style="display:flex;gap:9px;align-items:center;flex-wrap:wrap"><details class="moz-language-settings"><summary id="mozSettingsSummary">⚙ Definições</summary><div class="moz-language-panel"><label for="mozLanguageSelect" id="mozLanguageLabel">Idioma / Language</label><select id="mozLanguageSelect"><option value="pt">Português</option><option value="en">English</option></select><small id="mozLanguageHint">A preferência fica guardada neste dispositivo.</small></div></details><button type="button" id="mozPwaInstall" class="pwa-install" hidden>＋ Instalar app</button><a href="#saloes">Explorar salões</a><a href="#mozHelp">Ajuda</a><a href="#owner" id="ownerNav">Entrar / Criar conta</a><a href="#owner" id="ownerAccountNav" hidden> A minha conta </a><a href="#owner" id="publishSalonNav" class="publish-salon-link">＋ Registar serviços</a></nav>
+ <nav class="main-nav" style="display:flex;gap:9px;align-items:center;flex-wrap:wrap"><details class="moz-language-settings"><summary id="mozSettingsSummary">⚙ Definições</summary><div class="moz-language-panel"><label for="mozLanguageSelect" id="mozLanguageLabel">Idioma / Language</label><select id="mozLanguageSelect"><option value="pt">Português</option><option value="en">English</option></select><small id="mozLanguageHint">A preferência fica guardada neste dispositivo.</small></div></details><button type="button" id="mozPwaInstall" class="pwa-install" hidden>＋ Instalar app</button><a href="#saloes">Explorar salões</a><a href="#mozHelp">Ajuda</a><a href="#mozPartners">Parcerias</a><a href="#owner" id="ownerNav">Entrar / Criar conta</a><a href="#owner" id="ownerAccountNav" hidden> A minha conta </a><a href="#owner" id="publishSalonNav" class="publish-salon-link">＋ Registar serviços</a></nav>
 </header>
 <div id="mozNetworkNotice" class="network-notice" role="status" aria-live="polite" hidden></div>
 <nav class="mobile-quick-nav" aria-label="Navegação rápida"><a href="#saloes"><span class="nav-icon" aria-hidden="true">⌕</span><span>Explorar</span></a><a href="#featuredCategoriesSection"><span class="nav-icon" aria-hidden="true">✂</span><span>Serviços</span></a><button type="button" id="mobileAccountNav"><span class="nav-icon" aria-hidden="true">♙</span><span>Minha conta</span></button><button type="button" class="nav-register" id="mobileRegisterNav"><span class="nav-icon" aria-hidden="true">＋</span><span>Divulgar</span></button></nav>
@@ -465,6 +472,35 @@ input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):not([type="r
    <div class="owner-card"><h3>As minhas marcações</h3><p class="owner-muted">Consulta os pedidos que enviaste aos salões.</p><div id="customerAppointments" class="owner-list">A carregar…</div></div>
    
    <div class="owner-actions"><button class="btn" id="ownerRefreshBtn" type="button">Actualizar dados</button><button class="btn" id="ownerBrowseSalonsBtn" type="button">Ver outros salões</button><button class="btn" id="ownerLogoutBtn" type="button" style="background:#64748b">Terminar sessão</button></div>
+  </div>
+ </section>
+
+
+ <section id="mozPartners" class="moz-partners" aria-labelledby="mozPartnersTitle">
+  <div class="moz-partners-hero">
+   <span class="moz-partners-kicker">MOZ SALÕES · CRESCIMENTO E COLABORAÇÃO</span>
+   <h2 id="mozPartnersTitle">Uma plataforma moçambicana aberta a boas parcerias.</h2>
+   <p>O MOZ SALÕES está a construir uma infraestrutura digital para aproximar clientes, salões e profissionais de beleza em Moçambique. Procuramos parceiros que queiram ajudar a ampliar o acesso, a tecnologia e as oportunidades do sector.</p>
+  </div>
+  <div class="moz-partners-grid">
+   <article class="moz-partner-card"><span aria-hidden="true">🤝</span><h3>Parceiros institucionais</h3><p>Colaboração com associações, instituições, empresas e organizações que apoiem a formalização, a capacitação e a digitalização dos profissionais.</p></article>
+   <article class="moz-partner-card"><span aria-hidden="true">💙</span><h3>Patrocinadores e apoiantes</h3><p>Apoio financeiro ou em serviços para conectividade, formação, divulgação, inclusão digital e expansão nacional.</p></article>
+   <article class="moz-partner-card"><span aria-hidden="true">🧑🏽‍💻</span><h3>Parceiros tecnológicos</h3><p>Contribuições em desenvolvimento, segurança, acessibilidade, alojamento, análise de dados e ferramentas digitais de baixo custo.</p></article>
+   <article class="moz-partner-card"><span aria-hidden="true">📈</span><h3>Investimento e crescimento</h3><p>Conversas sobre investimento, distribuição, integração comercial e modelos sustentáveis de crescimento, com informação clara e avaliação responsável.</p></article>
+   <article class="moz-partner-card"><span aria-hidden="true">🏢</span><h3>Publicidade responsável</h3><p>Espaços comerciais identificados como patrocinados, sem misturar publicidade com resultados orgânicos nem prejudicar a comparação de preços.</p></article>
+   <article class="moz-partner-card"><span aria-hidden="true">🔑</span><h3>Licenciamento ou aquisição</h3><p>O projecto está aberto a avaliar propostas sérias de licenciamento, cooperação estratégica ou aquisição, mediante análise e acordo formal.</p></article>
+  </div>
+  <div class="moz-partners-principles">
+   <h3>O que não queremos comprometer</h3>
+   <ul>
+    <li>Pesquisa e consulta do directório sem mensalidade obrigatória para clientes.</li>
+    <li>Preços e condições comerciais apresentados com transparência.</li>
+    <li>Publicidade identificada, sem vender posições orgânicas como se fossem recomendações neutras.</li>
+    <li>Privacidade, segurança das contas e separação dos dados de cada profissional.</li>
+    <li>Expansão gradual, com testes antes de activar novas integrações ou cobranças.</li>
+   </ul>
+   <p class="moz-partners-note">O MOZ SALÕES não publica números de utilizadores, receitas, parceiros ou resultados que ainda não tenham sido verificados. Propostas de colaboração serão avaliadas com base em objectivos, responsabilidades, custos e benefícios concretos.</p>
+   <a class="moz-partners-cta" href="#mozHelp">Consultar o Centro de Ajuda e conhecer a plataforma</a>
   </div>
  </section>
 
