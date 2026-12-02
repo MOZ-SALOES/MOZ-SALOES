@@ -82,7 +82,7 @@ h1{font-size:clamp(2rem,5vw,3.5rem);line-height:1.05;margin:12px 0;max-width:700
 @media(max-width:900px){.filters{grid-template-columns:repeat(3,minmax(0,1fr))}.filters input,.filters .btn{grid-column:1/-1}}@media(max-width:760px){.filters{grid-template-columns:1fr 1fr}.filters input,.filters .btn{grid-column:1/-1}.grid{grid-template-columns:1fr 1fr}}
 @media(max-width:480px){header{align-items:flex-start}header a{font-size:.78rem;padding:8px}.grid{grid-template-columns:1fr}.search{padding:13px}.section-head{align-items:start;flex-direction:column}}
 
-.owner-wrap{max-width:760px;margin:30px auto;background:#fff;border:1px solid #e1e7f0;border-radius:18px;padding:22px;box-shadow:0 12px 35px #102b6310}
+.booking-transparency{grid-column:1/-1;padding:14px 16px;border:1px solid #cbdcf1;border-radius:12px;background:#f3f8ff;color:#24466f;line-height:1.5}.booking-transparency strong{display:block;color:#102b63;margin-bottom:5px}.booking-transparency p{margin:5px 0;font-size:.88rem}.booking-transparency-summary{font-size:.88rem;color:#173d70;font-weight:700}.owner-wrap{max-width:760px;margin:30px auto;background:#fff;border:1px solid #e1e7f0;border-radius:18px;padding:22px;box-shadow:0 12px 35px #102b6310}
 .owner-wrap h2,.owner-wrap h3{color:#102b63;margin-top:0}.owner-wrap p{color:#64748b;line-height:1.5}
 .owner-form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.owner-auth-switch{display:flex;gap:10px;flex-wrap:wrap;margin:14px 0}.owner-auth-switch button[aria-pressed=true]{background:#102b63}
 .owner-form label{font-size:.88rem;font-weight:700;color:#34445f}.owner-form input,.owner-form select{display:block;width:100%;padding:12px;border:1px solid #d9e1ed;border-radius:10px;margin-top:6px;background:#fff}
@@ -360,6 +360,7 @@ input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):not([type="r
    <label>Data<input id="bookingDate" type="date" required></label><label>Hora<input id="bookingTime" type="time" required></label>
    <label class="wide">Telefone<input id="bookingPhone" type="tel" inputmode="tel" required placeholder="82xxxxxxx"></label>
    <label class="wide">Observação (opcional)<input id="bookingNote" maxlength="300" placeholder="Detalhe do atendimento"></label>
+   <div id="bookingTransparency" class="booking-transparency wide" aria-live="polite"><strong>Confirma as condições antes de marcar</strong><p>O MOZ SALÕES não cobra taxa pela marcação. Confirma directamente com o profissional o preço final e qualquer sinal ou custo adicional antes de combinar.</p><div id="bookingTransparencySummary" class="booking-transparency-summary">Escolhe um serviço, data e hora para rever os detalhes.</div></div>
    <div class="owner-actions wide"><button class="btn" id="bookingSubmit" type="submit">Enviar pedido de marcação</button><button class="btn" id="bookingCancel" type="button" style="background:#64748b">Cancelar</button></div>
   </form><div id="bookingMessage" class="owner-message" role="status" hidden></div>
  </section>
@@ -480,18 +481,18 @@ input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):not([type="r
   <div class="moz-partners-hero">
    <span class="moz-partners-kicker">MOZ SALÕES · CRESCIMENTO E COLABORAÇÃO</span>
    <h2 id="mozPartnersTitle">Uma plataforma moçambicana aberta a boas parcerias.</h2>
-   <p>O MOZ SALÕES está a construir uma infraestrutura digital para aproximar clientes, salões e profissionais de beleza em Moçambique. Procuramos parceiros que queiram ajudar a ampliar o acesso, a tecnologia e as oportunidades do sector.</p>
+   <p>O MOZ SALÕES é uma plataforma digital moçambicana para aproximar clientes, salões e profissionais de beleza. Esta área apresenta oportunidades formais de parceria comercial, patrocínio, integração tecnológica, investimento e licenciamento.</p>
   </div>
   <div class="moz-partners-grid">
-   <article class="moz-partner-card"><span aria-hidden="true">🤝</span><h3>Parceiros institucionais</h3><p>Colaboração com associações, instituições, empresas e organizações que apoiem a formalização, a capacitação e a digitalização dos profissionais.</p></article>
-   <article class="moz-partner-card"><span aria-hidden="true">💙</span><h3>Patrocinadores e apoiantes</h3><p>Apoio financeiro ou em serviços para conectividade, formação, divulgação, inclusão digital e expansão nacional.</p></article>
-   <article class="moz-partner-card"><span aria-hidden="true">🧑🏽‍💻</span><h3>Parceiros tecnológicos</h3><p>Contribuições em desenvolvimento, segurança, acessibilidade, alojamento, análise de dados e ferramentas digitais de baixo custo.</p></article>
-   <article class="moz-partner-card"><span aria-hidden="true">📈</span><h3>Investimento e crescimento</h3><p>Conversas sobre investimento, distribuição, integração comercial e modelos sustentáveis de crescimento, com informação clara e avaliação responsável.</p></article>
+   <article class="moz-partner-card"><span aria-hidden="true">🤝</span><h3>Parcerias institucionais</h3><p>Acordos com associações, instituições e empresas para executar programas de formalização, capacitação e digitalização do sector da beleza.</p></article>
+   <article class="moz-partner-card"><span aria-hidden="true">💼</span><h3>Patrocínio comercial</h3><p>Oportunidades de patrocínio de campanhas, conectividade, formação e iniciativas de expansão, com contrapartidas, orçamento e resultados definidos por contrato.</p></article>
+   <article class="moz-partner-card"><span aria-hidden="true">🧑🏽‍💻</span><h3>Parceiros tecnológicos</h3><p>Contratos de desenvolvimento, segurança, acessibilidade, alojamento, integração e manutenção tecnológica, com entregáveis e responsabilidades definidos.</p></article>
+   <article class="moz-partner-card"><span aria-hidden="true">📈</span><h3>Investimento e expansão</h3><p>Avaliação de propostas de investimento, distribuição e integração comercial com base no plano de negócio, na avaliação do projecto e em condições negociadas.</p></article>
    <article class="moz-partner-card"><span aria-hidden="true">🏢</span><h3>Publicidade responsável</h3><p>Espaços comerciais identificados como patrocinados, sem misturar publicidade com resultados orgânicos nem prejudicar a comparação de preços.</p></article>
    <article class="moz-partner-card"><span aria-hidden="true">🔑</span><h3>Licenciamento ou aquisição</h3><p>O projecto está aberto a avaliar propostas sérias de licenciamento, cooperação estratégica ou aquisição, mediante análise e acordo formal.</p></article>
   </div>
   <div class="moz-partners-principles">
-   <h3>O que não queremos comprometer</h3>
+   <h3>Princípios de operação e parceria</h3>
    <ul>
     <li>Pesquisa e consulta do directório sem mensalidade obrigatória para clientes.</li>
     <li>Preços e condições comerciais apresentados com transparência.</li>
@@ -499,7 +500,7 @@ input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):not([type="r
     <li>Privacidade, segurança das contas e separação dos dados de cada profissional.</li>
     <li>Expansão gradual, com testes antes de activar novas integrações ou cobranças.</li>
    </ul>
-   <p class="moz-partners-note">O MOZ SALÕES não publica números de utilizadores, receitas, parceiros ou resultados que ainda não tenham sido verificados. Propostas de colaboração serão avaliadas com base em objectivos, responsabilidades, custos e benefícios concretos.</p>
+   <p class="moz-partners-note">O MOZ SALÕES não publica números de utilizadores, receitas, parceiros ou resultados que ainda não tenham sido verificados. Todas as propostas são analisadas como relações comerciais: escopo, investimento, contrapartidas, responsabilidades, prazos e benefícios para ambas as partes. Não são solicitados donativos nem transferências informais.</p>
    <div class="moz-partners-contact" aria-label="Contactos e acesso à plataforma">
    <a class="moz-partners-cta" href="mailto:mozdigitalmarket@gmail.com?subject=Contacto%20sobre%20parcerias%20-%20MOZ%20SAL%C3%95ES">Contactar a equipa</a>
    <a class="moz-partners-cta" href="https://moz-saloes.github.io/MOZ-SALOES/" target="_blank" rel="noopener noreferrer">Visitar a plataforma MOZ SALÕES</a>
@@ -1243,6 +1244,17 @@ $('salonRegisterForm').addEventListener('submit',async event=>{
 $('ownerRefreshBtn').addEventListener('click',()=>loadOwnerDashboard(ownerSession));
 function bookingMessage(message,type='info'){const box=$('bookingMessage');box.textContent=message;box.className='owner-message'+(type==='error'?' error':type==='success'?' success':'');box.hidden=false;}
 function isValidBookingUuid(value){return /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(String(value||'').trim());}
+function updateBookingTransparency(){
+ const summary=$('bookingTransparencySummary');if(!summary)return;
+ const salon=state.salons.find(x=>x.id===bookingSalonId);
+ const service=state.services.find(x=>x.id===$('bookingService').value&&x.salon_id===bookingSalonId);
+ const price=service&&service.price_mzn!==null&&Number.isFinite(Number(service.price_mzn))?Number(service.price_mzn).toLocaleString('pt-MZ')+' MT':'Preço não publicado — confirma directamente com o profissional.';
+ const date=$('bookingDate').value||'Data por escolher',time=$('bookingTime').value||'Hora por escolher';
+ summary.textContent=(salon?salon.name+' · ':'')+(service?service.name+' · ':'Serviço por confirmar · ')+price+' · '+date+' às '+time+'. O pedido fica pendente até o profissional aceitar.';
+}
+$('bookingService').addEventListener('change',updateBookingTransparency);
+$('bookingDate').addEventListener('change',updateBookingTransparency);
+$('bookingTime').addEventListener('change',updateBookingTransparency);
 function showBookingForm(salonId){
  const safeSalonId=String(salonId||'').trim();
  const salon=state.salons.find(x=>x.id===safeSalonId);
@@ -1252,7 +1264,7 @@ function showBookingForm(salonId){
  const select=$('bookingService');select.innerHTML='<option value="">Escolher serviço (opcional)</option>';
  uniquePublishedServices(state.services.filter(x=>x.salon_id===salonId)).forEach(x=>{const o=document.createElement('option');o.value=x.id;o.textContent=x.name+(x.price_mzn!==null?' — '+Number(x.price_mzn).toLocaleString('pt-MZ')+' MT':'');select.appendChild(o);});
  const d=new Date();$('bookingDate').min=new Date(d.getTime()-d.getTimezoneOffset()*60000).toISOString().slice(0,10);
- $('bookingPhone').value=ownerSession?.user?.phone||'';$('bookingSection').hidden=false;$('bookingMessage').hidden=true;
+ $('bookingPhone').value=ownerSession?.user?.phone||'';updateBookingTransparency();$('bookingSection').hidden=false;$('bookingMessage').hidden=true;
  $('bookingSection').scrollIntoView({behavior:'smooth',block:'start'});
 }
 $('results').addEventListener('click',async event=>{
