@@ -44,3 +44,12 @@ test('directory includes private profile reporting and cloud-favourites guidance
   await expect(page.locator('#salonReportForm')).toBeAttached();
   await expect(page.locator('#salonReportReason')).toContainText('Informação falsa ou enganosa');
 });
+
+test('appointment reference codes are stable and readable', async ({ page }) => {
+  await page.goto('/');
+  await expect(page.locator('#bookingForm')).toBeAttached();
+  const reference = await page.evaluate(() =>
+    window.appointmentReference('12345678-1234-1234-1234-123456789abc')
+  );
+  expect(reference).toBe('MZ-1234567812');
+});
