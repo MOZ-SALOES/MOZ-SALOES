@@ -35,3 +35,12 @@ test('partnership section uses formal commercial language', async ({ page }) => 
   await expect(partnerships).toContainText('Não são solicitados donativos');
   await expect(partnerships).not.toContainText('Patrocinadores e apoiantes');
 });
+
+test('directory includes private profile reporting and cloud-favourites guidance', async ({ page }) => {
+  await page.goto('/');
+  await expect(page.locator('#favoritesSyncStatus')).toBeAttached();
+  await expect(page.locator('#favoritesSyncStatus')).toContainText('sincronizar');
+  await expect(page.locator('#salonReportDialog')).toBeAttached();
+  await expect(page.locator('#salonReportForm')).toBeAttached();
+  await expect(page.locator('#salonReportReason')).toContainText('Informação falsa ou enganosa');
+});
