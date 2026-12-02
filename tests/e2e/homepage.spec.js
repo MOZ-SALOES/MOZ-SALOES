@@ -53,3 +53,26 @@ test('appointment reference codes are stable and readable', async ({ page }) => 
   );
   expect(reference).toBe('MZ-1234567812');
 });
+
+test('installable PWA exposes its manifest and offline fallback', async ({ page }) => {
+  await page.goto('/');
+  const manifestLink = page.locator('link[rel="manifest"]');
+  await expect(manifestLink).toHaveAttribute('href', './manifest.webmanifest');
+  const manifestResponse = await page.request.get('/manifest.webmanifest');
+  expect(manifestResponse.ok()).toBeTruthy();
+  const manifest = await manifestResponse.json();
+  expect(manifest.name).toContain('MOZ SALÕES');
+  expect(manifest.display).toBe('standalone');
+  const offlineResponse = await page.request.get('/offline.html');
+  expect(offlineResponse.ok()).toBeTruthy();
+  await expect(page.locator('body')).toContainText('MOZ SALÕES');
+});
+
+test('service worker uses a versioned cache and does not cache cross-origin APIs', async ({ page }) => {
+  const response = await page.request.get('/sw.js');
+  expect(response.ok()).toBeTruthy();
+  const source = await response.text();
+  expect(source).toContain("const CACHE_NAME='moz-saloes-shell-v9'");
+  expect(source).toContain("if(url.origin!==self.location.origin)return");
+  expect(source).toContain("request.mode==='navigate'");
+});
