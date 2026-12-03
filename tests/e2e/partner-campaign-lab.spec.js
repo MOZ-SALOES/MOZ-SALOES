@@ -37,3 +37,14 @@ test('partner lab clearly discloses its demo-only limitations', async ({ page })
   await expect(page.locator('body')).toContainText('não estima alcance');
   await expect(page.locator('body')).toContainText('repositório público no GitHub');
 });
+
+test('partner campaign lab resets the preview and generated brief', async ({ page }) => {
+  await page.goto('/parcerias.html');
+  await page.locator('#company').fill('Empresa Temporária');
+  await page.locator('#headline').fill('Mensagem temporária');
+  await expect(page.locator('#previewCompany')).toHaveText('Empresa Temporária');
+  await page.locator('#resetBtn').click();
+  await expect(page.locator('#company')).toHaveValue('');
+  await expect(page.locator('#previewCompany')).toHaveText('Empresa / organização');
+  await expect(page.locator('#copyBtn')).toBeDisabled();
+});
