@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="pt-MZ">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#102b63">
+<meta name="description" content="Encontra salões e profissionais de beleza para tranças, unhas, penteados e barbearia em Moçambique. Pesquisa por zona, orçamento e atendimento ao domicílio.">
+<meta property="og:title" content="Preciso Agora — MOZ SALÕES">
+<meta property="og:description" content="Encontra profissionais de beleza para o serviço que precisas, na tua zona e dentro do teu orçamento.">
+<link rel="canonical" href="https://moz-saloes.github.io/MOZ-SALOES/agora.html">
+<title>Preciso Agora — MOZ SALÕES</title>
+<style>
+:root{font-family:Inter,system-ui,-apple-system,"Segoe UI",sans-serif;color:#17233b;background:#f4f7fb;font-synthesis:none}*{box-sizing:border-box}body{margin:0}a{color:#145ca8}header{background:#102b63;color:#fff;padding:16px max(18px,calc((100% - 980px)/2));display:flex;justify-content:space-between;align-items:center;gap:12px}header a{color:#fff;text-decoration:none;font-weight:800}.brand{letter-spacing:.04em}.brand span{color:#8fc5ff}main{max-width:980px;margin:28px auto;padding:0 18px}.hero{padding:clamp(24px,5vw,46px);border-radius:22px;background:linear-gradient(125deg,#102b63,#174b91);color:#fff}.eyebrow{text-transform:uppercase;letter-spacing:.13em;font-size:.72rem;font-weight:850;color:#b9d9ff}.hero h1{font-size:clamp(2rem,5vw,3.2rem);line-height:1.05;margin:12px 0;max-width:720px}.hero p{color:#e0edff;line-height:1.6;max-width:700px;margin:0}.panel{background:#fff;border:1px solid #e0e7f0;border-radius:17px;padding:clamp(17px,3vw,25px);margin-top:18px;box-shadow:0 12px 32px #102b630b}.panel h2{margin:0 0 7px;color:#102b63}.muted{color:#65748b;font-size:.9rem;line-height:1.55}.chips{display:flex;flex-wrap:wrap;gap:8px;margin:16px 0}.chips button{border:1px solid #d6e2f1;background:#f4f8fe;color:#174b80;border-radius:99px;padding:9px 13px;font-weight:750;cursor:pointer}.chips button[aria-pressed=true]{background:#145ca8;color:#fff;border-color:#145ca8}.form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px;margin-top:18px}.field{display:grid;gap:6px}.field.full{grid-column:1/-1}.field label{font-size:.84rem;font-weight:800;color:#34445f}.field input,.field select{width:100%;min-width:0;padding:12px;border:1px solid #d6dfeb;border-radius:10px;background:#fff;color:#17233b;font:inherit}.check{display:flex;align-items:center;gap:9px;padding:12px;border:1px solid #e0e7f0;border-radius:10px;color:#34445f;font-size:.88rem}.actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:17px}.btn{border:0;border-radius:10px;background:#145ca8;color:#fff;padding:13px 18px;font-weight:850;cursor:pointer;text-decoration:none;display:inline-flex;justify-content:center}.btn.secondary{background:#eef4fb;color:#174b80;border:1px solid #d5e1ef}.notice{margin-top:14px;padding:12px 14px;border:1px solid #d8e4f2;background:#f5f9ff;border-radius:11px;color:#536780;font-size:.83rem;line-height:1.5}.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:16px}.steps article{padding:15px;border:1px solid #e0e7f0;background:#fff;border-radius:13px}.steps strong{display:block;color:#102b63;margin-bottom:5px}.steps span{font-size:.83rem;color:#68778e;line-height:1.45}footer{max-width:980px;margin:25px auto;padding:0 18px 30px;color:#7a879a;font-size:.8rem}@media(max-width:620px){header{align-items:flex-start;flex-direction:column}.form,.steps{grid-template-columns:1fr}.field.full{grid-column:auto}.actions .btn{width:100%}}
+</style>
+</head>
+<body>
+<header><a class="brand" href="./index.html">MOZ <span>SALÕES</span></a><a href="./index.html#searchArea">← Voltar ao directório</a></header>
+<main>
+<section class="hero"><div class="eyebrow">MOZ SALÕES · Atendimento de última hora</div><h1>Precisas de tranças, unhas ou um penteado?</h1><p>Encontra profissionais publicados no MOZ SALÕES, filtra por zona, orçamento e tipo de atendimento e contacta directamente quem oferece o serviço.</p></section>
+<section class="panel" aria-labelledby="finderTitle">
+<h2 id="finderTitle">O que precisas agora?</h2>
+<p class="muted">Escolhe um serviço ou escreve o que procuras. Vamos abrir o directório com os teus filtros aplicados.</p>
+<div class="chips" aria-label="Serviços populares">
+<button type="button" data-service="Tranças" aria-pressed="false">Tranças</button>
+<button type="button" data-service="Manicure" aria-pressed="false">Manicure</button>
+<button type="button" data-service="Pedicure" aria-pressed="false">Pedicure</button>
+<button type="button" data-service="Penteado" aria-pressed="false">Penteados</button>
+<button type="button" data-service="Barbearia" aria-pressed="false">Barbearia</button>
+<button type="button" data-service="Maquilhagem" aria-pressed="false">Maquilhagem</button>
+</div>
+<form id="urgentFinder" class="form">
+<div class="field full"><label for="service">Serviço pretendido</label><input id="service" name="service" required maxlength="80" placeholder="Ex.: tranças, unhas de gel, corte…"></div>
+<div class="field"><label for="province">Província</label><select id="province"><option value="">Todas as províncias</option><option>Maputo Cidade</option><option>Maputo</option><option>Gaza</option><option>Inhambane</option><option>Sofala</option><option>Manica</option><option>Tete</option><option>Zambézia</option><option>Nampula</option><option>Niassa</option><option>Cabo Delgado</option></select></div>
+<div class="field"><label for="district">Distrito / bairro (opcional)</label><input id="district" maxlength="80" placeholder="Ex.: Matola, Zimpeto…"></div>
+<div class="field"><label for="budget">Orçamento máximo (MT)</label><input id="budget" type="number" min="0" step="10" inputmode="numeric" placeholder="Ex.: 500"></div>
+
+<label class="check field full"><input id="home" type="checkbox"> Quero atendimento ao domicílio</label>
+<div class="actions field full"><button class="btn" type="submit">Encontrar profissionais →</button><a class="btn secondary" href="./index.html#searchArea">Explorar todo o directório</a></div>
+</form>
+<div class="notice">Transparência: os filtros mostram perfis e preços publicados. A plataforma ainda não confirma disponibilidade em tempo real; contacta o profissional para confirmar horário, preço final e condições antes de te deslocares.</div>
+</section>
+<section class="panel"><h2>Como funciona</h2><div class="steps"><article><strong>1. Diz o que precisas</strong><span>Serviço, zona, orçamento e modalidade de atendimento.</span></article><article><strong>2. Compara opções</strong><span>Consulta profissionais, preços, fotografias e contactos disponíveis.</span></article><article><strong>3. Confirma directamente</strong><span>Combina horário e condições com o profissional antes da marcação.</span></article></div></section>
+</main>
+<footer>MOZ SALÕES · Directório digital de salões e profissionais de beleza de Moçambique.</footer>
+<script>
+(function(){
+ const form=document.getElementById('urgentFinder');
+ const service=document.getElementById('service');
+ document.querySelectorAll('[data-service]').forEach(button=>button.addEventListener('click',()=>{
+  service.value=button.dataset.service;
+  document.querySelectorAll('[data-service]').forEach(item=>item.setAttribute('aria-pressed',String(item===button)));
+  service.focus();
+ }));
+ form.addEventListener('submit',event=>{
+  event.preventDefault();
+  const value=service.value.trim();
+  if(!value){service.focus();return;}
+  const params=new URLSearchParams();
+  params.set('servico',value);
+  const province=document.getElementById('province').value;
+  const district=document.getElementById('district').value.trim();
+  const budget=document.getElementById('budget').value.trim();
+  if(province)params.set('provincia',province);
+  if(district)params.set('bairro',district);
+  if(budget!==''&&Number.isFinite(Number(budget))&&Number(budget)>=0)params.set('orcamento',budget);
+  if(document.getElementById('home').checked)params.set('modo','home');
+  window.location.href='./index.html?'+params.toString()+'#saloes';
+ });
+})();
+</script>
+</body>
+</html>
