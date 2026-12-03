@@ -17,7 +17,7 @@ test('professional card generates a local QR code and print action', async ({ pa
   await page.getByRole('button', { name: 'Criar cartão e QR' }).click();
   await expect(page.locator('#outBusiness')).toHaveText('Salão Teste');
   await expect(page.locator('#outServices')).toHaveText('Tranças e manicure');
-  await expect(page.locator('#qrCode canvas')).toBeVisible();
+  await expect(page.locator('#qrCode img')).toBeVisible();
   await expect(page.locator('#printCard')).toBeEnabled();
 });
 
