@@ -132,8 +132,13 @@ footer{max-width:1120px;margin:25px auto;padding:0 18px 35px;color:#77859a;font-
    $('formMessage').textContent='Resumo copiado.';
   }catch{$('formMessage').textContent='Não foi possível copiar automaticamente. Selecciona o texto do resumo.';}
  });
- $('resetBtn').addEventListener('click',()=>{
-  currentBrief='';$('briefOutput').textContent='O resumo da proposta será preparado aqui. Podes copiá-lo ou enviá-lo por email para discussão.';$('copyBtn').disabled=true;$('emailBtn').href='mailto:mozdigitalmarket@gmail.com?subject=Proposta%20de%20parceria%20-%20MOZ%20SAL%C3%95ES';$('formMessage').textContent='';render();
+ form.addEventListener('reset',()=>{
+  currentBrief='';
+  $('briefOutput').textContent='O resumo da proposta será preparado aqui. Podes copiá-lo ou enviá-lo por email para discussão.';
+  $('copyBtn').disabled=true;
+  $('emailBtn').href='mailto:mozdigitalmarket@gmail.com?subject=Proposta%20de%20parceria%20-%20MOZ%20SAL%C3%95ES';
+  $('formMessage').textContent='';
+  setTimeout(render,0);
  });
  render();
 })();
