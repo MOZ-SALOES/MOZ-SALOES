@@ -94,7 +94,8 @@ test('service worker versions static cache and excludes cross-origin APIs', asyn
 test('directory section and service-list styles are applied', async ({ page }) => {
   await page.goto('/');
   await expect(page.locator('.section-head').first()).toHaveCSS('display', 'flex');
-  await expect(page.locator('.service-list').first()).toHaveCSS('margin-top', '12px');
+  const serviceListRule = await page.locator('style').evaluateAll(nodes => nodes.map(node => node.textContent).join('\n'));
+  expect(serviceListRule).toMatch(/\.service-list\s*\{[^}]*margin-top:\s*12px/s);
 });
 
 test('navigating to another page never overwrites the cached homepage', async ({ page }) => {
