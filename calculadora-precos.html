@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="pt-MZ">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#102b63">
+<meta name="description" content="Calculadora gratuita de preços para salões e profissionais de beleza em Moçambique. Calcula custos, tempo, deslocação e margem de lucro.">
+<meta name="robots" content="index,follow">
+<link rel="canonical" href="https://moz-saloes.github.io/MOZ-SALOES/calculadora-precos.html">
+<link rel="icon" type="image/svg+xml" href="./favicon.svg">
+<title>Calculadora de Preços — MOZ SALÕES</title>
+<style>
+:root{font-family:Inter,system-ui,-apple-system,"Segoe UI",sans-serif;color:#17233b;background:#f4f7fb;font-synthesis:none}*{box-sizing:border-box}body{margin:0}header{background:#102b63;color:#fff;padding:16px max(18px,calc((100% - 1040px)/2));display:flex;justify-content:space-between;align-items:center;gap:12px}header a{color:#fff;text-decoration:none;font-weight:750}.brand{font-weight:900;letter-spacing:.04em}.brand span{color:#8fc5ff}main{max-width:1040px;margin:30px auto;padding:0 18px}.hero{background:linear-gradient(125deg,#102b63,#174b91);color:#fff;padding:clamp(24px,5vw,42px);border-radius:20px}.eyebrow{text-transform:uppercase;letter-spacing:.13em;font-size:.72rem;font-weight:800;color:#b9d9ff}h1{font-size:clamp(2rem,5vw,3rem);line-height:1.08;margin:10px 0}.hero p{max-width:700px;color:#dceaff;line-height:1.6;margin:0}.layout{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(270px,.7fr);gap:18px;margin-top:20px}.panel{background:#fff;border:1px solid #dfe7f1;border-radius:16px;padding:20px;box-shadow:0 10px 28px #102b630a}.panel h2{font-size:1.12rem;color:#102b63;margin:0 0 14px}.fields{display:grid;grid-template-columns:1fr 1fr;gap:13px}.field label{display:block;font-size:.83rem;font-weight:750;color:#34445f;margin-bottom:6px}.field input{width:100%;padding:12px;border:1px solid #d4deeb;border-radius:10px;font:inherit;color:#17233b;background:#fff}.field input:focus{outline:3px solid #c5ddfa;border-color:#1761b1}.hint{font-size:.75rem;color:#718096;margin-top:5px;line-height:1.4}.actions{display:flex;flex-wrap:wrap;gap:9px;margin-top:17px}.btn{border:0;border-radius:10px;padding:12px 16px;font:inherit;font-weight:800;cursor:pointer}.primary{background:#1761b1;color:#fff}.secondary{background:#edf4ff;color:#174b82;border:1px solid #d7e5f5}.results{position:sticky;top:14px;align-self:start}.result-main{background:#edf5ff;border:1px solid #c8dcf4;border-radius:13px;padding:16px}.result-main span{display:block;color:#536985;font-size:.8rem}.result-main strong{display:block;color:#102b63;font-size:clamp(1.8rem,4vw,2.4rem);margin:4px 0}.metrics{display:grid;gap:0;margin-top:12px}.metric{display:flex;justify-content:space-between;gap:10px;padding:11px 0;border-bottom:1px solid #e8edf4;font-size:.88rem}.metric strong{color:#173d70;text-align:right}.note{margin-top:14px;padding:12px;border-radius:10px;background:#fff8e8;color:#76551c;font-size:.78rem;line-height:1.5}.status{min-height:1.3em;color:#9c2525;font-size:.82rem;margin-top:10px}.footer-note{margin:20px 0;color:#69788e;font-size:.8rem;line-height:1.5}footer{max-width:1040px;margin:20px auto 36px;padding:0 18px;color:#7a879a;font-size:.8rem} @media(max-width:760px){.layout{grid-template-columns:1fr}.results{position:static}.fields{grid-template-columns:1fr 1fr}}@media(max-width:430px){.fields{grid-template-columns:1fr}.panel{padding:16px}}@media print{header,.hero,.fields,.actions,.footer-note,footer{display:none!important}body{background:#fff}.layout{display:block;margin:0}.panel{border:0;box-shadow:none}.results{position:static}.result-main{background:#fff;border:1px solid #aaa}}
+</style>
+</head>
+<body>
+<header><a class="brand" href="./index.html">MOZ <span>SALÕES</span></a><a href="./index.html">← Voltar ao directório</a></header>
+<main>
+<section class="hero"><div class="eyebrow">Ferramenta gratuita para profissionais</div><h1>Quanto devo cobrar pelo meu serviço?</h1><p>Calcula um preço de referência considerando materiais, tempo de trabalho, deslocação e margem. Uma ferramenta simples para ajudar a proteger o teu negócio e apresentar preços com mais confiança.</p></section>
+<div class="layout">
+<section class="panel" aria-labelledby="inputsTitle">
+<h2 id="inputsTitle">1. Introduz os teus custos</h2>
+<div class="fields">
+<div class="field"><label for="service">Nome do serviço</label><input id="service" maxlength="80" placeholder="Ex.: Tranças médias"></div>
+<div class="field"><label for="materials">Materiais e produtos (MT)</label><input id="materials" type="number" min="0" step="0.01" value="150"></div>
+<div class="field"><label for="hours">Tempo de trabalho (horas)</label><input id="hours" type="number" min="0" max="100" step="0.25" value="3"></div>
+<div class="field"><label for="hourly">Quanto queres ganhar por hora (MT)</label><input id="hourly" type="number" min="0" step="0.01" value="100"></div>
+<div class="field"><label for="transport">Transporte/deslocação (MT)</label><input id="transport" type="number" min="0" step="0.01" value="0"></div>
+<div class="field"><label for="other">Outros custos (MT)</label><input id="other" type="number" min="0" step="0.01" value="0"></div>
+<div class="field"><label for="margin">Margem adicional (%)</label><input id="margin" type="number" min="0" max="500" step="1" value="20"><div class="hint">Reserva para despesas gerais, crescimento e imprevistos.</div></div>
+<div class="field"><label for="rounding">Arredondar preço para</label><input id="rounding" type="number" min="1" max="1000" step="1" value="10"><div class="hint">Ex.: 10 MT arredonda para o próximo múltiplo de 10.</div></div>
+</div>
+<div class="actions"><button class="btn primary" id="calculate" type="button">Calcular preço</button><button class="btn secondary" id="print" type="button">Imprimir / Guardar PDF</button><button class="btn secondary" id="reset" type="button">Repor valores</button></div>
+<p class="status" id="status" role="status" aria-live="polite"></p>
+</section>
+<aside class="panel results" aria-labelledby="resultTitle">
+<h2 id="resultTitle">2. O teu preço de referência</h2>
+<div class="result-main"><span>Preço recomendado</span><strong id="price" aria-live="polite">— MT</strong><span id="serviceName">Preenche os custos para calcular.</span></div>
+<div class="metrics">
+<div class="metric"><span>Materiais e produtos</span><strong id="materialsOut">—</strong></div>
+<div class="metric"><span>Valor do teu tempo</span><strong id="labourOut">—</strong></div>
+<div class="metric"><span>Transporte e outros</span><strong id="extraOut">—</strong></div>
+<div class="metric"><span>Custo total estimado</span><strong id="costOut">—</strong></div>
+<div class="metric"><span>Margem adicional</span><strong id="marginOut">—</strong></div>
+<div class="metric"><span>Ganho estimado após custos</span><strong id="profitOut">—</strong></div>
+</div>
+<div class="note">Este valor é uma referência, não uma imposição. Compara com os preços da tua zona, considera a complexidade do trabalho e confirma se o cliente aceita o orçamento. Impostos, renda e taxas específicas devem ser adicionados quando aplicável.</div>
+</aside>
+</div>
+<p class="footer-note">A calculadora funciona directamente no teu dispositivo. Não exige conta, não envia os teus custos para o MOZ SALÕES e não guarda os valores depois de fechares a página.</p>
+</main>
+<footer>MOZ SALÕES — Ferramentas gratuitas para fortalecer os profissionais de beleza em Moçambique.</footer>
+<script>
+(()=>{'use strict';
+const ids=['materials','hours','hourly','transport','other','margin','rounding'];
+const el=id=>document.getElementById(id);
+const money=n=>new Intl.NumberFormat('pt-MZ',{maximumFractionDigits:2,minimumFractionDigits:2}).format(n)+' MT';
+function calculate(){
+ const values={};for(const id of ids){const input=el(id);const n=Number(input.value);if(input.value.trim()===''||!Number.isFinite(n)||n<0){el('status').textContent='Verifica os campos: introduz valores numéricos iguais ou superiores a zero.';input.focus();return false;}values[id]=n;}
+ if(values.hours<=0){el('status').textContent='O tempo de trabalho deve ser superior a zero.';el('hours').focus();return false;}
+ if(values.margin>500||values.rounding<1||values.rounding>1000){el('status').textContent='A margem deve estar entre 0 e 500% e o arredondamento entre 1 e 1000 MT.';return false;}
+ const labour=values.hours*values.hourly;
+ const extras=values.transport+values.other;
+ const cost=values.materials+labour+extras;
+ const margin=cost*(values.margin/100);
+ const raw=cost+margin;
+ const price=Math.ceil(raw/values.rounding)*values.rounding;
+ const profit=price-cost;
+ el('price').textContent=money(price);
+ el('serviceName').textContent=el('service').value.trim()||'Preço de referência para o teu serviço';
+ el('materialsOut').textContent=money(values.materials);
+ el('labourOut').textContent=money(labour);
+ el('extraOut').textContent=money(extras);
+ el('costOut').textContent=money(cost);
+ el('marginOut').textContent=money(margin);
+ el('profitOut').textContent=money(profit);
+ el('status').textContent='Cálculo actualizado. Ajusta os valores para comparar cenários.';
+ return true;
+}
+el('calculate').addEventListener('click',calculate);
+ids.concat(['service']).forEach(id=>el(id).addEventListener('input',()=>{if(el('status').textContent)calculate();}));
+el('print').addEventListener('click',()=>{if(calculate())window.print();});
+el('reset').addEventListener('click',()=>{el('service').value='';el('materials').value='150';el('hours').value='3';el('hourly').value='100';el('transport').value='0';el('other').value='0';el('margin').value='20';el('rounding').value='10';el('status').textContent='Valores repostos.';calculate();});
+calculate();
+})();
+</script>
+</body>
+</html>
