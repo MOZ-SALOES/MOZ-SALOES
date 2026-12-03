@@ -39,8 +39,8 @@ test('partnership section uses formal commercial language', async ({ page }) => 
 test('portfolio photo controls share one delegated click handler', async ({ page }) => {
   await page.goto('/');
   const source = (await page.locator('script').allTextContents()).join('\\n');
-  const matches = source.match(/\\$\\('ownerSettingsPhotoList'\\)\\.addEventListener\\('click'/g) || [];
-  expect(matches).toHaveLength(1);
+  const matches = source.split("$('ownerSettingsPhotoList').addEventListener('click'").length - 1;
+  expect(matches).toBe(1);
 });
 
 test('directory includes private profile reporting and cloud-favourites guidance', async ({ page }) => {
