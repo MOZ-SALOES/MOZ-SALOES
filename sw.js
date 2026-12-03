@@ -1,6 +1,6 @@
-const CACHE_NAME='moz-saloes-shell-v11';
+const CACHE_NAME='moz-saloes-shell-v12';
 const OFFLINE_URL='./offline.html';
-const CORE_FILES=['./','./index.html','./manifest.webmanifest','./favicon.svg','./criador-cartazes.html','./calculadora-precos.html','./ecossistema.html','./desenvolvedores.html',OFFLINE_URL];
+const CORE_FILES=['./','./index.html','./manifest.webmanifest','./favicon.svg','./criador-cartazes.html','./calculadora-precos.html','./ecossistema.html','./desenvolvedores.html','./agora.html','./parcerias.html',OFFLINE_URL];
 
 self.addEventListener('install',event=>{
  event.waitUntil(
@@ -39,7 +39,13 @@ self.addEventListener('fetch',event=>{
    fetch(request,{cache:'no-store'}).then(response=>{
     if(response.ok){
      const copy=response.clone();
-     caches.open(CACHE_NAME).then(cache=>cache.put('./index.html',copy));
+     const scopePath=new URL('./',self.registration.scope).pathname;
+     const isHome=url.pathname===scopePath||url.pathname===new URL('./index.html',self.registration.scope).pathname;
+     caches.open(CACHE_NAME).then(cache=>{
+      // Guarda cada página no seu próprio endereço; só a página inicial actualiza o fallback do directório.
+      if(!url.search)cache.put(request,copy.clone());
+      if(isHome)cache.put('./index.html',copy);
+     });
     }
     return response;
    }).catch(async()=>{
