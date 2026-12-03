@@ -50,3 +50,38 @@ test('public portfolio gallery is horizontally scrollable and keyboard accessibl
   await expect(page.locator('#salonImageViewer')).toHaveClass(/is-open/);
   await expect(page.locator('#salonImageViewerCaption')).toContainText('Trabalho de demonstração');
 });
+
+
+test('expanded portfolio viewer navigates photos and shows position', async ({ page }) => {
+  await page.goto('/');
+  await page.evaluate(() => {
+    const card = document.createElement('article');
+    card.className = 'card salon-card';
+    const cover = document.createElement('div');
+    cover.className = 'salon-visual';
+    const first = document.createElement('img');
+    first.alt = 'Capa do portefólio';
+    first.src = 'data:image/gif;base64,R0lGODlhAQABAAD/ACwAAAAAAQABAAACADs=';
+    cover.appendChild(first);
+    const gallery = document.createElement('div');
+    gallery.className = 'salon-card-gallery';
+    for (const label of ['Tranças longas', 'Unhas decoradas']) {
+      const image = document.createElement('img');
+      image.alt = label;
+      image.src = 'data:image/gif;base64,R0lGODlhAQABAAD/ACwAAAAAAQABAAACADs=';
+      gallery.appendChild(image);
+    }
+    card.append(cover, gallery);
+    document.body.appendChild(card);
+  });
+
+  await page.locator('.salon-card-gallery img').first().click();
+  await expect(page.locator('#salonImageViewer')).toHaveClass(/is-open/);
+  await expect(page.locator('#salonImageViewerCount')).toHaveText('2 de 3 fotografias');
+  await expect(page.locator('#salonImageViewerCaption')).toHaveText('Tranças longas');
+  await page.keyboard.press('ArrowRight');
+  await expect(page.locator('#salonImageViewerCount')).toHaveText('3 de 3 fotografias');
+  await expect(page.locator('#salonImageViewerCaption')).toHaveText('Unhas decoradas');
+  await page.keyboard.press('Escape');
+  await expect(page.locator('#salonImageViewer')).not.toHaveClass(/is-open/);
+});
