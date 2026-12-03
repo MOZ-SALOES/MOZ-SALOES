@@ -90,3 +90,37 @@ test('expanded portfolio viewer navigates photos and shows position', async ({ p
   await page.keyboard.press('Escape');
   await expect(page.locator('#salonImageViewer')).not.toHaveClass(/is-open/);
 });
+
+
+test('portfolio photographs preserve the full image without cropping', async ({ page }) => {
+  await page.goto('/');
+  const styles = await page.evaluate(() => {
+    const main = document.createElement('div');
+    main.className = 'salon-visual';
+    const mainImage = document.createElement('img');
+    main.appendChild(mainImage);
+
+    const gallery = document.createElement('div');
+    gallery.className = 'salon-card-gallery';
+    const galleryImage = document.createElement('img');
+    gallery.appendChild(galleryImage);
+
+    const preview = document.createElement('div');
+    preview.className = 'owner-portfolio-preview';
+    const previewImage = document.createElement('img');
+    preview.appendChild(previewImage);
+
+    document.body.append(main, gallery, preview);
+    const result = [
+      getComputedStyle(mainImage).objectFit,
+      getComputedStyle(galleryImage).objectFit,
+      getComputedStyle(previewImage).objectFit
+    ];
+    main.remove();
+    gallery.remove();
+    preview.remove();
+    return result;
+  });
+
+  expect(styles).toEqual(['contain', 'contain', 'contain']);
+});
