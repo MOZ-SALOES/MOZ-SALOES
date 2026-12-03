@@ -80,8 +80,37 @@ test('service worker versions static cache and excludes cross-origin APIs', asyn
   const response = await page.request.get('/sw.js');
   expect(response.ok()).toBeTruthy();
   const source = await response.text();
-  expect(source).toContain("const CACHE_NAME='moz-saloes-shell-v11'");
+  expect(source).toContain("const CACHE_NAME='moz-saloes-shell-v12'");
+  expect(source).toContain("'./agora.html','./parcerias.html'");
+  expect(source).toContain('cache.put(request,copy.clone())');
+  expect(source).toContain("if(isHome)cache.put('./index.html',copy)");
+  expect(source).not.toContain("cache=>cache.put('./index.html',copy)");
   expect(source).toContain('if(url.origin!==self.location.origin)return');
   expect(source).toContain("request.mode==='navigate'");
   expect(source).toContain('const isStaticAsset=');
+});
+
+
+test('directory section and service-list styles are applied', async ({ page }) => {
+  await page.goto('/');
+  await expect(page.locator('.section-head').first()).toHaveCSS('display', 'flex');
+  await expect(page.locator('.service-list').first()).toHaveCSS('margin-top', '12px');
+});
+
+test('navigating to another page never overwrites the cached homepage', async ({ page }) => {
+  await page.goto('/');
+  await page.evaluate(async () => {
+    await navigator.serviceWorker.register('/sw.js');
+    await navigator.serviceWorker.ready;
+    if (!navigator.serviceWorker.controller) {
+      await new Promise(resolve => navigator.serviceWorker.addEventListener('controllerchange', resolve, { once: true }));
+    }
+  });
+  await page.goto('/ecossistema.html');
+  const cachedHomepage = await page.evaluate(async () => {
+    const cache = await caches.open('moz-saloes-shell-v12');
+    const response = await cache.match('./index.html');
+    return response ? response.text() : '';
+  });
+  expect(cachedHomepage).toContain('id="q"');
 });
