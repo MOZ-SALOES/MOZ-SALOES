@@ -8,7 +8,7 @@ test('ecosystem hub presents distinct commercial and strategic collaboration pat
   await expect(page.locator('body')).toContainText('Desenvolvimento e integração');
   await expect(page.locator('body')).toContainText('Investimento, integração ou aquisição');
   await expect(page.locator('body')).toContainText('Não se vendem listas de clientes');
-  await expect(page.locator('a[href="./desenvolvedores.html"]')).toBeVisible();
+  await expect(page.getByRole('navigation', { name: 'Navegação principal' }).getByRole('link', { name: 'Desenvolvedores' })).toBeVisible();
   await expect(page.locator('a[href^="mailto:"]')).toHaveAttribute('href', /mozdigitalmarket@gmail.com/);
 });
 
@@ -17,7 +17,7 @@ test('developer portal accurately discloses current API limitations', async ({ p
   await expect(page).toHaveTitle(/Desenvolvedores e Integrações/i);
   await expect(page.locator('body')).toContainText('Não existe API pública geral');
   await expect(page.locator('body')).toContainText('não disponibiliza uma API pública de produção');
-  await expect(page.locator('body')).toContainText('Nunca expor chaves secretas');
+  await expect(page.locator('body')).toContainText('Não uses endpoints internos nem copies chaves do frontend');
   await expect(page.locator('a[href="https://github.com/MOZ-SALOES/MOZ-SALOES"]')).toBeVisible();
 });
 
