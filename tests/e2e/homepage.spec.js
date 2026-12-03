@@ -101,7 +101,6 @@ test('navigating to another page never overwrites the cached homepage', async ({
   await page.goto('/');
   await page.evaluate(async () => {
     await navigator.serviceWorker.register('/sw.js');
-    await navigator.serviceWorker.ready;
   });
   await page.reload();
   await page.waitForFunction(() => Boolean(navigator.serviceWorker.controller));
