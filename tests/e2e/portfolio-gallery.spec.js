@@ -32,4 +32,21 @@ test('public portfolio gallery is horizontally scrollable and keyboard accessibl
   expect(galleryStyle.overflowX).toBe('auto');
   expect(galleryStyle.snap).toContain('x');
   await expect(page.locator('#salonImageViewer')).toBeAttached();
+
+  const image = page.locator('body').evaluate(() => {
+    const gallery = document.createElement('div');
+    gallery.className = 'salon-card-gallery';
+    const photo = document.createElement('img');
+    photo.alt = 'Trabalho de demonstração';
+    photo.src = 'data:image/gif;base64,R0lGODlhAQABAAD/ACwAAAAAAQABAAACADs=';
+    gallery.appendChild(photo);
+    document.body.appendChild(gallery);
+    return true;
+  });
+  await image;
+  const photo = page.locator('.salon-card-gallery img').last();
+  await photo.focus();
+  await page.keyboard.press('Enter');
+  await expect(page.locator('#salonImageViewer')).toHaveClass(/is-open/);
+  await expect(page.locator('#salonImageViewerCaption')).toContainText('Trabalho de demonstração');
 });
