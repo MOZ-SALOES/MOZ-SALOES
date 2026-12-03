@@ -85,10 +85,10 @@ test('homepage keeps a bounded document and inline-script budget', async ({ page
   expect(response.ok()).toBeTruthy();
   const html = await response.text();
   const bytes = Buffer.byteLength(html, 'utf8');
-  const inlineScripts = [...html.matchAll(/<script\\b[^>]*>([\\s\\S]*?)<\\/script>/gi)]
+  const inlineScripts = [...html.matchAll(/<script\b[^>]*>([\s\S]*?)<\/script>/gi)]
     .map((match) => match[1])
     .filter((script) => script.trim());
-  const inlineJavaScriptBytes = Buffer.byteLength(inlineScripts.join('\\n'), 'utf8');
+  const inlineJavaScriptBytes = Buffer.byteLength(inlineScripts.join('\n'), 'utf8');
 
   // Guardrails for gradual modularisation; these are budgets, not performance claims.
   expect(bytes, 'homepage HTML exceeded 270 KiB').toBeLessThan(270 * 1024);
