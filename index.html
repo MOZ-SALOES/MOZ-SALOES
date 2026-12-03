@@ -2061,7 +2061,7 @@ $('ownerGrowthNativeShare').addEventListener('click',async()=>{
   if(image){photo.src=image.currentSrc||image.src;photo.alt=image.alt||'Fotografia do salão';caption.textContent=image.alt||'Fotografia do salão';viewer.classList.add('is-open');return;}
   if(event.target===viewer||event.target.closest('#closeSalonImage'))close();
  });
- document.addEventListener('keydown',function(event){if(event.key==='Escape')close();});
+ document.addEventListener('keydown',function(event){const image=event.target.closest?.('.salon-card-gallery img');if(image&&(event.key==='Enter'||event.key===' ')){event.preventDefault();photo.src=image.currentSrc||image.src;photo.alt=image.alt||'Fotografia do salão';caption.textContent=image.alt||'Fotografia do salão';viewer.classList.add('is-open');return;}if(event.key==='Escape')close();});
 })();
 </script>
 
