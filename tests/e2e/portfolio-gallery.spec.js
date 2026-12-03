@@ -55,6 +55,10 @@ test('public portfolio gallery is horizontally scrollable and keyboard accessibl
 
 test('expanded portfolio viewer navigates photos and shows position', async ({ page }) => {
   await page.goto('/');
+  // Keep the end-to-end interaction deterministic: the branded intro is tested elsewhere.
+  await page.evaluate(() => {
+    document.querySelectorAll('#mozCover, #mozIntro').forEach((overlay) => overlay.remove());
+  });
   await page.evaluate(() => {
     const card = document.createElement('article');
     card.className = 'card salon-card';
