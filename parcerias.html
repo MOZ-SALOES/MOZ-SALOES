@@ -115,7 +115,7 @@ footer{max-width:1120px;margin:25px auto;padding:0 18px 35px;color:#77859a;font-
  $('generateBtn').addEventListener('click',()=>{
   if(!form.reportValidity())return;
   const d=collect();
-  if(d.start&&d.end&&d.end<d.start){$('formMessage').textContent='Corrige as datas antes de gerar a proposta.';return;}
+  if(d.start&&d.end&&d.end<d.start){$('formMessage').textContent='A data de fim não pode ser anterior à data de início.';return;}
   currentBrief=makeBrief(d);
   $('briefOutput').textContent=currentBrief;
   $('copyBtn').disabled=false;
