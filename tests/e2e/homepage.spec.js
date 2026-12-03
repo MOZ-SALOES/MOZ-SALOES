@@ -95,7 +95,7 @@ test('directory section and service-list styles are applied', async ({ page }) =
   await page.goto('/');
   await expect(page.locator('.section-head').first()).toHaveCSS('display', 'flex');
   const serviceListRule = await page.locator('style').evaluateAll(nodes => nodes.map(node => node.textContent).join('\n'));
-  expect(serviceListRule).toMatch(/\\.service-list\\s*\\{[^}]*margin:\\s*12px\\s+0/s);
+  expect(serviceListRule).toContain('.service-list{margin:12px 0');
 });
 
 test('navigating to another page never overwrites the cached homepage', async ({ page }) => {
