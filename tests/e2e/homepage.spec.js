@@ -102,10 +102,9 @@ test('navigating to another page never overwrites the cached homepage', async ({
   await page.evaluate(async () => {
     await navigator.serviceWorker.register('/sw.js');
     await navigator.serviceWorker.ready;
-    if (!navigator.serviceWorker.controller) {
-      await new Promise(resolve => navigator.serviceWorker.addEventListener('controllerchange', resolve, { once: true }));
-    }
   });
+  await page.reload();
+  await page.waitForFunction(() => Boolean(navigator.serviceWorker.controller));
   await page.goto('/ecossistema.html');
   const cachedHomepage = await page.evaluate(async () => {
     const cache = await caches.open('moz-saloes-shell-v12');
