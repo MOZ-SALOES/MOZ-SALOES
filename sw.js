@@ -1,6 +1,6 @@
 const CACHE_NAME='moz-saloes-shell-v9';
 const OFFLINE_URL='./offline.html';
-const CORE_FILES=['./','./index.html','./manifest.webmanifest','./favicon.svg',OFFLINE_URL];
+const CORE_FILES=['./','./index.html','./manifest.webmanifest','./favicon.svg','./criador-cartazes.html',OFFLINE_URL];
 
 self.addEventListener('install',event=>{
  event.waitUntil(
