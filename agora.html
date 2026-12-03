@@ -64,7 +64,6 @@
   if(district)params.set('bairro',district);
   if(budget!==''&&Number.isFinite(Number(budget))&&Number(budget)>=0)params.set('orcamento',budget);
   if(document.getElementById('home').checked)params.set('modo','home');
-  params.set('quando',document.getElementById('timing').value);
   window.location.href='./index.html?'+params.toString()+'#saloes';
  });
 })();
