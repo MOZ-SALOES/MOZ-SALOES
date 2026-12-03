@@ -65,6 +65,14 @@ O email administrativo configurado em `admin_settings` é o endereço do proprie
 
 No momento da auditoria não existia ainda utilizador autenticado nem perfil administrativo para esse email. Isso é esperado antes do primeiro registo. O endereço final do site deve ser adicionado à lista de Redirect URLs do Supabase Auth antes de testar o link mágico em produção.
 
+## Ecossistema e colaboração
+
+- [Hub do Ecossistema MOZ SALÕES](./ecossistema.html): formatos de activação para marcas, programas de formação, tecnologia, integração, investimento e avaliação estratégica.
+- [Portal de desenvolvedores](./desenvolvedores.html): arquitectura de alto nível, oportunidades técnicas, regras de contribuição e estado real das APIs.
+- [Estratégia de ecossistema, parcerias e desenvolvimento](./docs/ecossistema-parcerias-desenvolvedores.md): princípios, entregáveis, indicadores, due diligence e sequência de implementação.
+
+A API pública, SDK e webhooks externos ainda não estão disponíveis. Não anunciar funcionalidades planeadas como serviços operacionais. As propostas comerciais devem definir escopo, entregáveis, responsabilidades, indicadores e condições; não se vendem dados pessoais nem posições orgânicas.
+
 ## Workflows GitHub Actions
 
 - `.github/workflows/repository-safety.yml`: verifica a referência do projecto e mantém ficheiros de recuperação fora das migrações executáveis.
