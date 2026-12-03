@@ -1018,20 +1018,33 @@ $('ownerPortfolioForm').addEventListener('submit',async e=>{
  finally{b.disabled=false;}
 });
 $('ownerSettingsPhotoList').addEventListener('click',async e=>{
- const cover=e.target.closest('[data-settings-photo-cover]');if(!cover||!ownerSession?.user)return;
- const id=$('ownerPortfolioSalon').value;
- try{
-  const {data:owned,error:ownedError}=await supabaseClient.from('salons').select('id').eq('id',id).eq('owner_id',ownerSession.user.id).maybeSingle();
-  if(ownedError)throw ownedError;if(!owned)throw new Error('Sem permissão para este perfil.');
-  const {data:images,error}=await supabaseClient.from('salon_images').select('id,sort_order').eq('salon_id',id).order('sort_order',{ascending:true});
-  if(error)throw error;const minimum=Math.min(...(images||[]).map(x=>Number(x.sort_order)||0));
-  const {data:updated,error:updateError}=await supabaseClient.from('salon_images').update({sort_order:minimum-1}).eq('id',cover.dataset.settingsPhotoCover).eq('salon_id',id).select('id').maybeSingle();
-  if(updateError)throw updateError;if(!updated)throw new Error('Não foi possível confirmar a alteração da capa.');
-  await loadOwnerSettingsPhotos(id);await init(true);ownerMessage('Fotografia de capa actualizada.','success');
- }catch(err){ownerMessage('Não foi possível definir a capa: '+err.message,'error');}
-});
-$('ownerSettingsPhotoList').addEventListener('click',async e=>{const b=e.target.closest('[data-settings-photo-delete]');if(!b||!ownerSession?.user)return;if(!confirm('Remover esta fotografia do portefólio?'))return;const id=$('ownerPortfolioSalon').value;try{const {data:owned,error:oe}=await supabaseClient.from('salons').select('id').eq('id',id).eq('owner_id',ownerSession.user.id).maybeSingle();if(oe)throw oe;if(!owned)throw new Error('Sem permissão para este perfil.');const {error}=await supabaseClient.from('salon_images').delete().eq('id',b.dataset.settingsPhotoDelete).eq('salon_id',id);if(error)throw error;await supabaseClient.storage.from('salon-images').remove([b.dataset.path]);await loadOwnerSettingsPhotos(id);await init(true);ownerMessage('Fotografia removida.','success');}catch(err){ownerMessage('Não foi possível remover: '+err.message,'error');}});
-const ownerWeekdays=['Domingo','Segunda-feira','Terça-feira','Quarta-feira','Quinta-feira','Sexta-feira','Sábado'];
+  const cover=e.target.closest('[data-settings-photo-cover]');
+  const remove=e.target.closest('[data-settings-photo-delete]');
+  if(!cover&&!remove)return;
+  if(!ownerSession?.user)return;
+  const id=$('ownerPortfolioSalon').value;
+  try{
+   const {data:owned,error:ownedError}=await supabaseClient.from('salons').select('id').eq('id',id).eq('owner_id',ownerSession.user.id).maybeSingle();
+   if(ownedError)throw ownedError;
+   if(!owned)throw new Error('Sem permissão para este perfil.');
+   if(cover){
+    const {data:images,error}=await supabaseClient.from('salon_images').select('id,sort_order').eq('salon_id',id).order('sort_order',{ascending:true});
+    if(error)throw error;
+    const minimum=Math.min(...(images||[]).map(x=>Number(x.sort_order)||0));
+    const {data:updated,error:updateError}=await supabaseClient.from('salon_images').update({sort_order:minimum-1}).eq('id',cover.dataset.settingsPhotoCover).eq('salon_id',id).select('id').maybeSingle();
+    if(updateError)throw updateError;
+    if(!updated)throw new Error('Não foi possível confirmar a alteração da capa.');
+    await loadOwnerSettingsPhotos(id);await init(true);ownerMessage('Fotografia de capa actualizada.','success');
+    return;
+   }
+   if(!confirm('Remover esta fotografia do portefólio?'))return;
+   const {error}=await supabaseClient.from('salon_images').delete().eq('id',remove.dataset.settingsPhotoDelete).eq('salon_id',id);
+   if(error)throw error;
+   await supabaseClient.storage.from('salon-images').remove([remove.dataset.path]);
+   await loadOwnerSettingsPhotos(id);await init(true);ownerMessage('Fotografia removida.','success');
+  }catch(err){ownerMessage('Não foi possível actualizar a fotografia: '+err.message,'error');}
+ });
+ const ownerWeekdays=['Domingo','Segunda-feira','Terça-feira','Quarta-feira','Quinta-feira','Sexta-feira','Sábado'];
 async function loadOwnerHours(id){const box=$('ownerHoursList');box.innerHTML='<span class="owner-muted">A carregar horários…</span>';const {data,error}=await supabaseClient.from('salon_hours').select('id,weekday,opens_at,closes_at,closed').eq('salon_id',id).order('weekday');if(error)throw error;box.innerHTML=(data||[]).map(h=>'<div class="owner-row"><div><strong>'+ownerWeekdays[h.weekday]+'</strong><div class="owner-muted">'+(h.closed?'Folga':String(h.opens_at).slice(0,5)+' — '+String(h.closes_at).slice(0,5))+'</div></div><button class="btn" type="button" data-hours-edit="'+h.weekday+'">Editar</button></div>').join('')||'<span class="owner-muted">Ainda não definiste horários.</span>';}
 $('ownerHoursList').addEventListener('click',async e=>{const b=e.target.closest('[data-hours-edit]');if(!b)return;$('ownerHoursWeekday').value=b.dataset.hoursEdit;const {data}=await supabaseClient.from('salon_hours').select('opens_at,closes_at,closed').eq('salon_id',$('ownerHoursSalon').value).eq('weekday',Number(b.dataset.hoursEdit)).maybeSingle();if(data){$('ownerHoursOpen').value=String(data.opens_at||'08:00').slice(0,5);$('ownerHoursClose').value=String(data.closes_at||'17:00').slice(0,5);$('ownerHoursClosed').checked=!!data.closed;}});
 $('ownerHoursForm').addEventListener('submit',async e=>{e.preventDefault();if(!ownerSession?.user)return;const id=$('ownerHoursSalon').value,weekday=Number($('ownerHoursWeekday').value),s=ownerProfilesCache.find(x=>x.id===id);if(!s||s.owner_id!==ownerSession.user.id){ownerMessage('Perfil não pertence à tua conta.','error');return;}const closed=$('ownerHoursClosed').checked,opens=$('ownerHoursOpen').value,closes=$('ownerHoursClose').value;if(!closed&&(!opens||!closes||opens>=closes)){ownerMessage('A hora de encerramento deve ser posterior à abertura.','error');return;}const b=$('ownerHoursSave');b.disabled=true;try{const {error}=await supabaseClient.from('salon_hours').upsert({salon_id:id,weekday,opens_at:closed?'00:00':opens,closes_at:closed?'00:00':closes,closed},{onConflict:'salon_id,weekday'});if(error)throw error;await loadOwnerHours(id);ownerMessage('Horário guardado.','success');}catch(err){ownerMessage('Não foi possível guardar o horário: '+err.message,'error');}finally{b.disabled=false;}});
