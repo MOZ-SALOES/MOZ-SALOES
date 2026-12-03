@@ -124,3 +124,23 @@ test('portfolio photographs preserve the full image without cropping', async ({ 
 
   expect(styles).toEqual(['contain', 'contain', 'contain']);
 });
+
+
+test('unavailable portfolio images show an accessible fallback instead of a broken image', async ({ page }) => {
+  await page.goto('/');
+  await page.evaluate(() => {
+    const gallery = document.createElement('div');
+    gallery.className = 'salon-card-gallery';
+    const image = document.createElement('img');
+    image.alt = 'Tranças de demonstração';
+    gallery.appendChild(image);
+    document.body.appendChild(gallery);
+    image.dispatchEvent(new Event('error'));
+  });
+
+  await expect(page.locator('.salon-card-gallery .salon-image-fallback'))
+    .toHaveAttribute('aria-label', 'Tranças de demonstração — indisponível');
+  await expect(page.locator('.salon-card-gallery .salon-image-fallback'))
+    .toContainText('Fotografia temporariamente indisponível');
+  await expect(page.locator('.salon-card-gallery img')).toHaveCount(0);
+});
