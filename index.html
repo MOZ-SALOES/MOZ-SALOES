@@ -1752,7 +1752,7 @@ async function initDirectory(){
   const quickBudget=quickParams.get('orcamento');
   if(quickTerm){$('q').value=quickTerm;$('sortPrice').value='price-asc';}
   if(provinces.includes(quickProvince))$('province').value=quickProvince;
-  if(districts.includes(quickDistrict))$('district').value=quickDistrict;
+  if(districts.includes(quickDistrict))$('district').value=quickDistrict;else if(quickDistrict&&quickTerm)$('q').value=quickTerm+' '+quickDistrict;
   if(['home','at_location'].includes(quickMode))$('serviceMode').value=quickMode;
   if(quickBudget!==null&&quickBudget!==''&&Number.isFinite(Number(quickBudget))&&Number(quickBudget)>=0){smartMaxPrice=Number(quickBudget);$('smartBudget').value=quickBudget;}
   clearTimeout(directoryRecoveryTimer);directoryRecoveryAttempts=0;directoryLoaded=true;
