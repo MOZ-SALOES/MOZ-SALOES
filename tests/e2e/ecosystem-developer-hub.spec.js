@@ -33,7 +33,7 @@ test('ecosystem pages are included in the PWA shell cache', async ({ page }) => 
   const response = await page.request.get('/sw.js');
   expect(response.ok()).toBeTruthy();
   const worker = await response.text();
-  expect(worker).toContain('moz-saloes-shell-v14');
+  expect(worker).toContain('moz-saloes-shell-v15');
   expect(worker).toContain('./ecossistema.html');
   expect(worker).toContain('./desenvolvedores.html');
   expect(worker).toContain('./oportunidades.html');
