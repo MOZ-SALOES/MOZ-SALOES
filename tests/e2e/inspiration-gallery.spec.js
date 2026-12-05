@@ -73,7 +73,7 @@ test('inspiration gallery is discoverable from navigation and cached offline', a
   await expect(page.locator('a[href="./inspiracoes.html"]')).toBeAttached();
   const response = await page.request.get('/sw.js');
   const worker = await response.text();
-  expect(worker).toContain('moz-saloes-shell-v25');
+  expect(worker).toContain('moz-saloes-shell-v26');
   expect(worker).toContain('./inspiracoes.html');
   const sitemap = await page.request.get('/sitemap.xml');
   expect(await sitemap.text()).toContain('/inspiracoes.html');

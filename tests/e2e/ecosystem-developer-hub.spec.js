@@ -39,7 +39,7 @@ test('ecosystem pages are included in the PWA shell cache', async ({ page }) => 
   const response = await page.request.get('/sw.js');
   expect(response.ok()).toBeTruthy();
   const worker = await response.text();
-  expect(worker).toContain('moz-saloes-shell-v25');
+  expect(worker).toContain('moz-saloes-shell-v26');
   expect(worker).toContain('./saloes-parceiros.html');
   expect(worker).toContain('./gestao-salao.html');
   expect(worker).toContain('./fidelizacao.html');
@@ -125,4 +125,33 @@ test('anchor salon programme links to working tools and discloses current limita
   await expect(page.locator('#progressText')).toContainText('1 de 5 módulos concluídos');
   await page.goto('/desenvolvedores.html#desafios-tecnicos');
   await expect(page.locator('#desafios-tecnicos')).toContainText('Indicadores e relatórios');
+});
+
+
+test('MOZ Parceiros hub explains collaboration paths and prepares an email without storing submissions', async ({ page }) => {
+  await page.goto('/moz-parceiros.html');
+  await expect(page).toHaveTitle(/MOZ PARCEIROS/i);
+  await expect(page.locator('h1')).toContainText('oportunidades para a beleza');
+  await expect(page.locator('#partnerProposalForm')).toBeVisible();
+  await expect(page.locator('#partnerOrg')).toHaveAttribute('required', '');
+  await expect(page.locator('#partnerEmail')).toHaveAttribute('type', 'email');
+  await expect(page.locator('#partnerConsent')).toHaveAttribute('required', '');
+  await expect(page.locator('body')).toContainText('Não envia nem guarda dados automaticamente');
+  await expect(page.locator('a[href="./academia.html"]')).toBeVisible();
+  await expect(page.locator('a[href="./gestao-salao.html"]')).toBeVisible();
+  const source = await page.locator('script').textContent();
+  expect(source).toContain('mailto:mozdigitalmarket@gmail.com');
+  expect(source).toContain('encodeURIComponent(body)');
+  expect(source).not.toContain('fetch(');
+});
+
+test('MOZ Parceiros is linked from the ecosystem and included in the offline shell and sitemap', async ({ page }) => {
+  await page.goto('/ecossistema.html');
+  await expect(page.locator('nav a[href="./moz-parceiros.html"]')).toBeVisible();
+  await expect(page.getByRole('link', { name: 'Conhecer o MOZ Parceiros' })).toBeVisible();
+  const worker = await (await page.request.get('/sw.js')).text();
+  expect(worker).toContain("moz-saloes-shell-v26");
+  expect(worker).toContain("'./moz-parceiros.html'");
+  const sitemap = await (await page.request.get('/sitemap.xml')).text();
+  expect(sitemap).toContain('/moz-parceiros.html');
 });
