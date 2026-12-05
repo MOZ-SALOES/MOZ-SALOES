@@ -273,6 +273,21 @@ input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):not([type="r
 .moz-partners-principles{margin-top:16px;padding:19px;border-radius:14px;background:#edf4fc}.moz-partners-principles h3{color:#102b63;margin:0 0 9px}.moz-partners-principles ul{padding-left:20px;margin:0;color:#42546d;line-height:1.8;font-size:.9rem}.moz-partners-note{font-size:.82rem;line-height:1.55;color:#64748b;margin:14px 0}.moz-partners-cta{display:inline-flex;margin-top:4px;padding:11px 15px;border-radius:10px;background:#145ca8;color:#fff;text-decoration:none;font-weight:750;font-size:.88rem}
 @media(max-width:760px){.moz-partners-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:480px){.moz-partners-grid{grid-template-columns:1fr}}
 
+
+.moz-compare-actions{display:flex;gap:7px}.moz-compare-actions button:last-child{background:#64748b}
+.moz-compare-table-wrap{width:100%;overflow-x:auto;border:1px solid #dbe4f0;border-radius:12px;background:#fff;overscroll-behavior-inline:contain}
+.moz-compare-table{width:100%;min-width:540px;border-collapse:collapse;text-align:left;font-size:.88rem}
+.moz-compare-table th,.moz-compare-table td{padding:12px;border-bottom:1px solid #e6ebf2;vertical-align:top}
+.moz-compare-table thead th{background:#f2f6fc;color:#183d6a;position:sticky;top:0}
+.moz-compare-table thead th small,.moz-compare-cell-note{display:block;margin-top:5px;color:#6b7890;font-size:.74rem;font-weight:500;line-height:1.4}
+.moz-compare-table tbody th{min-width:135px;color:#243b5a}
+.moz-compare-lowest{color:#087647;background:#eaf8f0;border-radius:6px;padding:3px 5px}
+.moz-compare-missing,.moz-compare-quote{color:#7b8798;font-size:.82rem}
+.moz-compare-disclaimer{padding:12px;border-radius:10px;background:#f3f7fc;color:#52647d;font-size:.82rem;line-height:1.5}
+.moz-compare-businesses{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px;margin-top:14px}
+.moz-compare-card{display:grid;align-content:start;gap:9px;padding:14px;border:1px solid #dbe4f0;border-radius:12px;background:#fff}
+.moz-compare-card h3,.moz-compare-card p{margin:0}.moz-compare-card a{color:#145ca8;font-weight:750}.moz-compare-card button{padding:9px;border:1px solid #dbe4f0;border-radius:9px;background:#f5f8fc;color:#17477d;cursor:pointer}
+@media(max-width:560px){.moz-compare-actions{width:100%}.moz-compare-actions button{flex:1}.moz-compare-table th,.moz-compare-table td{padding:9px}}
 </style>
 <meta name="google-site-verification" content="jJiRy8TwcHnRaLS71cvnFGQlY7TaxPSs7dK4Y-Etd_E" />
 </head>
@@ -781,72 +796,7 @@ input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):not([type="r
 <button type="button" id="mozHelpLauncher" aria-label="Abrir ajuda MOZ SALÕES"><span aria-hidden="true">✦</span>Ajuda</button>
 
 
-<script>
-/* Ferramenta gratuita: comparar até três salões antes de marcar. */
-(function(){
- const selected=new Set(),tray=document.createElement('div'),modal=document.createElement('div');
- tray.id='mozCompareTray';tray.hidden=true;tray.setAttribute('role','region');tray.setAttribute('aria-live','polite');
- tray.innerHTML='<div><strong id="mozCompareCount">0 de 3 salões seleccionados</strong><small>Compara serviços, preços e localização</small></div><div style="display:flex;gap:7px"><button type="button" class="btn" id="mozCompareOpen">Comparar</button><button type="button" class="btn" id="mozCompareClear" style="background:#64748b">Limpar</button></div>';
- modal.id='mozCompareModal';modal.innerHTML='<section id="mozCompareDialog" role="dialog" aria-modal="true" aria-labelledby="mozCompareTitle"><button type="button" class="compare-close" id="mozCompareClose">Fechar ✕</button><button type="button" class="btn" id="mozCompareShare" style="margin:0 8px 12px 0">Partilhar comparação</button><h2 id="mozCompareTitle">Comparar salões</h2><p class="muted">Compara a informação publicada pelos próprios profissionais. Confirma disponibilidade e preço final antes de marcar.</p><div id="mozCompareCards" class="moz-compare-grid"></div></section>';
- document.body.append(tray,modal);
- const byId=id=>document.getElementById(id);
- function update(){
-  const isEmpty=selected.size===0;
-  if(tray.hidden!==isEmpty)tray.hidden=isEmpty;
-  const countText=selected.size+' de 3 salões seleccionados';
-  const countNode=byId('mozCompareCount');
-  if(countNode&&countNode.textContent!==countText)countNode.textContent=countText;
-  document.querySelectorAll('[data-compare-salon]').forEach(button=>{
-   const active=selected.has(String(button.dataset.compareSalon));
-   const pressed=String(active);
-   const label=active?'✓ A comparar':'＋ Comparar';
-   if(button.getAttribute('aria-pressed')!==pressed)button.setAttribute('aria-pressed',pressed);
-   // O MutationObserver vigia a lista de resultados. Só alterar o texto quando
-   // necessário impede que a própria actualização volte a disparar o observador.
-   if(button.textContent!==label)button.textContent=label;
-  });
- }
- function esc(v){return String(v??'').replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));}
- function close(){modal.classList.remove('is-open');document.body.style.overflow='';}
- function open(){
-  const salons=[...selected].map(id=>state.salons.find(s=>String(s.id)===id)).filter(Boolean);
-  if(!salons.length)return;
-  byId('mozCompareCards').innerHTML=salons.map(s=>{
-   const services=state.services.filter(x=>x.salon_id===s.id),place=[s.neighborhood,s.city,s.district,s.province].filter(Boolean).join(', ')||'Localização não indicada';
-   const prices=services.map(x=>Number(x.price_mzn)).filter(Number.isFinite),min=prices.length?'A partir de '+Math.min(...prices).toLocaleString('pt-MZ')+' MT':'Preço sob consulta';
-   const mode=s.provider_type==='independent'?({at_location:'No próprio local',home:'Ao domicílio',both:'No local e ao domicílio'}[s.service_mode]||'Por marcação'):'Estabelecimento';
-   const rows=services.length?services.map(x=>'<div class="compare-service"><span>'+esc(x.name)+'</span><strong>'+(x.price_mzn!==null&&Number.isFinite(Number(x.price_mzn))?Number(x.price_mzn).toLocaleString('pt-MZ')+' MT':'Sob consulta')+'</strong></div>').join(''):'<p>Sem serviços publicados.</p>';
-   const phone=salonWhatsAppNumber(s),contact=phone?'<a href="https://wa.me/'+phone+'" target="_blank" rel="noopener noreferrer">WhatsApp</a>':'';
-   return '<article class="moz-compare-card"><h3>'+esc(s.name)+'</h3><p><strong>'+esc(min)+'</strong></p><p>📍 '+esc(place)+'</p><p>Atendimento: '+esc(mode)+'</p><div>'+rows+'</div><a href="'+esc(salonSeoPath(s))+'">Ver perfil</a>'+contact+'<button type="button" class="btn" data-book-salon="'+esc(s.id)+'" style="display:block;margin-top:10px">Marcar atendimento</button><button type="button" data-remove-compare="'+esc(s.id)+'" style="margin-top:8px;border:0;background:none;color:#64748b;cursor:pointer">Remover da comparação</button></article>';
-  }).join('');
-  modal.classList.add('is-open');document.body.style.overflow='hidden';
- }
- document.addEventListener('click',event=>{
-  const add=event.target.closest('[data-compare-salon]');
-  if(add){const id=String(add.dataset.compareSalon);if(selected.has(id))selected.delete(id);else if(selected.size>=3){alert('Podes comparar até 3 salões de cada vez. Remove um para escolher outro.');return;}else selected.add(id);update();return;}
-  const remove=event.target.closest('[data-remove-compare]');
-  if(remove){selected.delete(String(remove.dataset.removeCompare));update();if(selected.size)open();else close();return;}
-  if(event.target.closest('[data-book-salon]')&&modal.classList.contains('is-open'))close();
-  if(event.target.id==='mozCompareShare'){
-   const salons=[...selected].map(id=>state.salons.find(s=>String(s.id)===id)).filter(Boolean);
-   const lines=['Comparação MOZ SALÕES'];
-   salons.forEach(s=>{const services=state.services.filter(x=>x.salon_id===s.id);lines.push('',s.name,'Localização: '+[s.neighborhood,s.city,s.district,s.province].filter(Boolean).join(', '));services.forEach(x=>lines.push(x.name+': '+(x.price_mzn!==null&&Number.isFinite(Number(x.price_mzn))?Number(x.price_mzn).toLocaleString('pt-MZ')+' MT':'Sob consulta')));lines.push('Perfil: '+new URL(salonSeoPath(s),location.href).href);});
-   const payload={title:'Comparação MOZ SALÕES',text:lines.join('\n')};
-   if(navigator.share){navigator.share(payload).catch(error=>{if(error?.name!=='AbortError')alert('Não foi possível partilhar agora.');});}
-   else if(navigator.clipboard?.writeText){navigator.clipboard.writeText(payload.text).then(()=>alert('Comparação copiada. Já podes partilhar!')).catch(()=>alert('Não foi possível copiar a comparação.'));}
-   else{const area=document.createElement('textarea');area.value=payload.text;document.body.appendChild(area);area.select();document.execCommand('copy');area.remove();alert('Comparação copiada. Já podes partilhar!');}
-   return;
-  }
-  if(event.target.id==='mozCompareOpen')open();
-  if(event.target.id==='mozCompareClear'){selected.clear();update();close();}
-  if(event.target.id==='mozCompareClose'||event.target===modal)close();
- });
- document.addEventListener('keydown',event=>{if(event.key==='Escape')close();});
- const resultsRoot=document.getElementById('results');
- if(resultsRoot)new MutationObserver(update).observe(resultsRoot,{childList:true,subtree:true});
- update();
-})();
-</script>
+<script src="./comparador.js"></script>
 
 
 <script>
