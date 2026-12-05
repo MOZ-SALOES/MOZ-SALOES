@@ -1107,6 +1107,9 @@ function salonSeoPath(salon){
  const slug=String(salon?.name||'').replace(/\s+/g,' ').trim().normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-+|-+$/g,'').slice(0,70)||'salao';
  return 'saloes/'+slug+'-'+String(salon.id)+'/';
 }
+
+// API explícita para módulos externos; o estado interno permanece encapsulado neste bloco.
+window.mozCompareContext={getSalons:()=>state.salons,getServices:()=>state.services,uniquePublishedServices,salonWhatsAppNumber,salonSeoPath};
 const FAVORITES_STORAGE_KEY='moz-saloes-favorites-v1';
 const favoriteStorageKey=userId=>userId?FAVORITES_STORAGE_KEY+':'+String(userId):FAVORITES_STORAGE_KEY;
 function readFavoriteSalonIds(userId=null){
