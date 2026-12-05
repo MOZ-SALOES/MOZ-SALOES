@@ -1564,16 +1564,50 @@ function printOwnerSalonFlyer(){
 }
 $('ownerGrowthPrintFlyer').addEventListener('click',printOwnerSalonFlyer);
 $('ownerGrowthQr').addEventListener('click',()=>{const item=ownerShareUrl();if(!item){$('ownerGrowthStatus').textContent='Selecciona primeiro um salão publicado.';return;}window.location.href='./gerador-qr.html?url='+encodeURIComponent(item.url);});
+function updateOwnerProfileShowcase(item){
+ const root=$('ownerProfileShowcaseCard'),open=$('ownerProfilePreviewOpen');
+ if(!root||!open)return;
+ if(!item){
+  root.innerHTML='<div class="owner-profile-showcase-empty">Selecciona um salão publicado para ver a pré-visualização.</div>';
+  open.href='#';open.setAttribute('aria-disabled','true');return;
+ }
+ const salon=item.salon,photo=salonPhoto(salon),services=(state.services||[]).filter(x=>x.salon_id===salon.id).slice(0,4);
+ const place=[salon.neighborhood,salon.district,salon.province].filter(Boolean).join(', ');
+ const mode=salon.provider_type==='independent'?({at_location:'Atendimento no próprio local',home:'Atendimento ao domicílio',both:'No local e ao domicílio'}[salon.service_mode]||'Profissional independente'):'Salão de beleza';
+ const specialties=Array.isArray(salon.specialties)?salon.specialties.slice(0,4):[];
+ const priceText=service=>service.price_mzn!==null&&service.price_mzn!==undefined&&Number.isFinite(Number(service.price_mzn))?Number(service.price_mzn).toLocaleString('pt-MZ')+' MT':'Sob consulta';
+ root.innerHTML='<img class="owner-profile-showcase-photo" src="'+safe(photo.src)+'" alt="'+safe(photo.label||'Fotografia do perfil')+'" loading="lazy"><div class="owner-profile-showcase-copy"><div class="owner-profile-showcase-tags"><span>'+safe(mode)+'</span>'+(salon.experience_years!==null&&salon.experience_years!==undefined?'<span>'+safe(String(salon.experience_years))+' anos de experiência</span>':'')+'</div><h5>'+safe(salon.name)+'</h5><p class="owner-profile-showcase-meta">📍 '+safe(place||'Localização por completar')+'</p><p class="owner-profile-showcase-description">'+safe(salon.description||'Adiciona uma descrição para explicar aos clientes o que torna o teu espaço especial.')+'</p>'+(specialties.length?'<div class="owner-profile-showcase-tags">'+specialties.map(x=>'<span>'+safe(x)+'</span>').join('')+'</div>':'')+(services.length?'<div class="owner-profile-showcase-services"><strong>Serviços em destaque</strong><ul>'+services.map(x=>'<li>'+safe(x.name)+' — '+safe(priceText(x))+'</li>').join('')+'</ul></div>':'<p class="owner-profile-showcase-meta">Adiciona serviços e preços para facilitar a escolha dos clientes.</p>')+'</div>';
+ open.href=item.url;open.removeAttribute('aria-disabled');
+}
 function updateOwnerGrowthKit(){
  const item=ownerShareUrl(),link=$('ownerGrowthLink'),list=$('ownerGrowthChecklist');
- if(!item){link.textContent='Selecciona um salão publicado para preparar a divulgação.';list.innerHTML='<li>Publica o teu perfil para activar o kit de divulgação.</li>';$('ownerGrowthScore').textContent='0/5';$('ownerGrowthMeter').style.width='0%';return;}
+ if(!item){
+  link.textContent='Selecciona um salão publicado para preparar a divulgação.';
+  list.innerHTML='<li>Publica o teu perfil para activar o kit de divulgação.</li>';
+  $('ownerGrowthScore').textContent='0/8';$('ownerGrowthMeter').style.width='0%';
+  updateOwnerProfileShowcase(null);return;
+ }
  link.textContent=item.url;
- const salon=item.salon,services=ownerServiceCountsBySalon[salon.id]||0;
- const checks=[['Nome do perfil',!!String(salon.name||'').trim()],['Contacto telefónico',!!String(salon.phone||salon.whatsapp||'').trim()],['Localização completa',!!(salon.province&&salon.district&&salon.neighborhood)],['Descrição do negócio',!!String(salon.description||'').trim()],['Pelo menos um serviço publicado',services>0]];
+ const salon=item.salon,services=(state.services||[]).filter(x=>x.salon_id===salon.id);
+ const photos=(state.images||[]).filter(x=>x.salon_id===salon.id);
+ const hours=(state.hours||[]).filter(x=>x.salon_id===salon.id);
+ const checks=[
+  ['Nome público do salão',!!String(salon.name||'').trim()],
+  ['Descrição clara (40 ou mais caracteres)',String(salon.description||'').trim().length>=40],
+  ['Telefone ou WhatsApp de contacto',!!String(salon.phone||salon.whatsapp||'').trim()],
+  ['Província, distrito e bairro',!!(salon.province&&salon.district&&salon.neighborhood)],
+  ['Pelo menos 3 serviços publicados',services.length>=3],
+  ['Pelo menos 3 fotografias no perfil',photos.length>=3],
+  ['Especialidades ou experiência profissional',!!((salon.specialties||[]).length||salon.experience_years||salon.certificates)],
+  ['Horários de atendimento definidos',hours.length>=5]
+ ];
  const score=checks.filter(x=>x[1]).length;
- $('ownerGrowthScore').textContent=score+'/5';$('ownerGrowthMeter').style.width=(score/5*100)+'%';
- list.innerHTML=checks.map(([label,done])=>'<li class="'+(done?'done':'')+'">'+(done?'Concluído: ':'Falta: ')+safe(label)+'</li>').join('');
+ $('ownerGrowthScore').textContent=score+'/8';$('ownerGrowthMeter').style.width=(score/8*100)+'%';
+ list.innerHTML=checks.map(([label,done])=>'<li class="'+(done?'done':'')+'">'+(done?'✓ ':'○ ')+safe(label)+'</li>').join('');
+ updateOwnerProfileShowcase(item);
 }
+$('ownerProfilePreviewEdit').addEventListener('click',()=>{$('ownerProfileForm').scrollIntoView({behavior:'smooth',block:'start'});$('ownerProfileName').focus({preventScroll:true});});
+
 $('ownerShareSalon').addEventListener('change',updateOwnerGrowthKit);
 $('ownerGrowthWhatsapp').addEventListener('click',()=>{
  const item=ownerShareUrl();if(!item)return;
