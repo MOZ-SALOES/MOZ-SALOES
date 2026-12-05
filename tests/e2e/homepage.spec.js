@@ -255,3 +255,30 @@ test('floating help launcher opens the collapsed help drawer', async ({ page }) 
   await expect(page.locator('#mozHelpDrawer')).toHaveAttribute('open', '');
   await expect(page.locator('#mozHelpAgent')).toBeVisible();
 });
+
+test('MOZ Escolha guides discovery using real directory filters', async ({ page }) => {
+  await page.goto('/');
+  await expect(page.locator('#smartMatchForm')).toBeAttached();
+  await expect(page.locator('#smartService')).toBeAttached();
+  await expect(page.locator('#smartProvince')).toBeAttached();
+  await expect(page.locator('#smartDistrict')).toBeAttached();
+  await expect(page.locator('#smartMode')).toBeAttached();
+  await expect(page.locator('#smartBudget')).toBeAttached();
+  await expect(page.locator('#smartChoiceReset')).toBeAttached();
+  const response = await page.request.get('/app.js');
+  expect(response.ok()).toBeTruthy();
+  const source = await response.text();
+  expect(source).toContain('uniquePublishedServices(state.services)');
+  expect(source).toContain("$('serviceMode').value=$('smartMode').value");
+  expect(source).toContain("$('district').value=$('smartDistrict').value");
+  expect(source).toContain("x.price_mzn!==null");
+  await page.locator('#smartBudget').fill('500');
+  await page.locator('#smartMode').selectOption('home');
+  await page.locator('#smartMatchForm').evaluate(form => form.dispatchEvent(new Event('submit', { bubbles: true, cancelable: true })));
+  await expect(page.locator('#serviceMode')).toHaveValue('home');
+  await expect(page.locator('#sortPrice')).toHaveValue('price-asc');
+  await page.locator('#smartChoiceReset').click();
+  await expect(page.locator('#smartBudget')).toHaveValue('');
+  await expect(page.locator('#serviceMode')).toHaveValue('');
+  await expect(page.locator('#sortPrice')).toHaveValue('name');
+});
