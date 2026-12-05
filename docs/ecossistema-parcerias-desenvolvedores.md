@@ -1,7 +1,7 @@
 # MOZ SALÕES — Ecossistema, desenvolvimento e oportunidades estratégicas
 
 **Estado:** enquadramento de produto e colaboração; não constitui oferta financeira, contrato, promessa de alcance nem declaração de métricas.
-**Revisão:** 3 de Dezembro de 2026.
+**Revisão:** 5 de Dezembro de 2026.
 
 ## 1. Posicionamento
 
@@ -64,7 +64,20 @@ As oportunidades devem ser desenhadas como produtos com escopo definido, não co
 - Supressão de grupos pequenos e qualquer dimensão que permita identificar pessoas ou negócios individuais.
 - Não inferir procura, rendimento ou dimensão de mercado a partir de dados incompletos.
 
-## 4. Indicadores e prestação de contas
+## 4. Ferramentas funcionais já disponíveis para validação
+
+A página `gestao-salao.html` disponibiliza uma primeira caixa de ferramentas que pode ser experimentada sem conta e sem integração paga:
+
+- Simulador de capacidade diária e mensal com profissionais, duração média, pausas e ocupação prevista.
+- Lista local de equipa, com funções, adição, remoção e exportação CSV.
+- Planeador de reposição de consumíveis por stock, consumo médio, prazo de entrega e reserva.
+- Calculadora de ponto de equilíbrio com custos fixos, preço médio e custo variável.
+
+**Limitações assumidas:** os cálculos são estimativas; a lista de equipa permanece no navegador e não sincroniza entre dispositivos; não existem nesta versão contas de equipa, permissões por filial, integração com fornecedores, compras, facturação ou relatórios de vendas. Não introduzir dados sensíveis. A evolução destas capacidades deve ser feita por módulos, com testes de isolamento, consentimento e segurança antes de qualquer integração com dados reais.
+
+A área de desenvolvedores deve usar estas ferramentas como base de demonstração e propor melhorias concretas, em vez de tratar todos os módulos como ideias ainda inexistentes.
+
+## 5. Indicadores e prestação de contas
 
 Antes de qualquer piloto, seleccionar poucos indicadores directamente ligados ao objectivo:
 
@@ -164,3 +177,62 @@ Não partilhar credenciais, chaves, dados pessoais, dados de produção ou infor
 ## 9. Contacto
 
 Canal de contacto publicado no projecto: **mozdigitalmarket@gmail.com**. As propostas devem indicar organização, objectivo, público, território, prazo, recursos envolvidos e resultado esperado. O envio de uma proposta não cria obrigação de aceitação, reserva de espaço ou contrato.
+
+
+## 10. Programa de salões parceiros e desafios técnicos especializados
+
+O programa de salões parceiros é uma proposta de co-criação, não uma certificação, serviço empresarial já lançado ou contrato de piloto activo. Pretende envolver salões com equipas, várias especialidades ou múltiplas unidades na validação de requisitos.
+
+### Perfis prioritários
+
+- **Salão de unidade única com equipa:** catálogo, horários por profissional, pedidos e comunicação.
+
+- **Salão multi-serviço:** categorias, duração, recursos, preços por serviço e portefólio.
+
+- **Grupo multi-unidade:** marca central, páginas por filial, permissões por unidade, catálogo comum e diferenças locais, consolidação de indicadores.
+
+- **Barbearia ou estúdio especializado:** agenda rápida, profissionais, recorrência, serviços adicionais e gestão de capacidade.
+
+### Desafios para desenvolvedores
+
+1. Operações multi-filial e RBAC por organização/unidade.
+
+2. Agenda, capacidade, duração, conflitos e lista de espera.
+
+3. Fidelização e CRM com consentimento, minimização e opt-out.
+
+4. Catálogo e pedidos de orçamento para fornecedores.
+
+5. Indicadores de negócio e relatórios agregados com privacidade.
+
+6. Performance, acessibilidade, observabilidade e testes.
+
+### Critérios de aceitação
+
+Cada proposta deve indicar utilizador-alvo, problema, fluxo, modelo de dados, permissões, riscos, dependências, critérios de sucesso e plano de reversão. O trabalho inicia em branch e ambiente de teste, com dados sintéticos. Nenhum programador recebe credenciais de produção ou acesso a dados privados por participar numa proposta.
+
+### Modelo de participação
+
+O salão parceiro define um ponto focal, disponibiliza feedback e valida cenários com dados fictícios ou minimizados. O MOZ SALÕES define o âmbito, controla a arquitectura e decide a integração após revisão. Qualquer remuneração, prémio, patrocínio, acesso a dados ou exclusividade depende de acordo escrito separado.
+
+## 11. Ferramenta de fidelização de clientes
+
+A página `fidelizacao.html` permite ao salão:
+- definir nome do programa, número de visitas e recompensa;
+- criar cartões por código curto, sem exigir telefone ou e-mail;
+- registar visitas e marcar recompensas como utilizadas;
+- consultar totais de cartões, visitas e recompensas;
+- exportar a lista em CSV.
+
+**Limites assumidos:** os dados permanecem no navegador/dispositivo; não há sincronização entre profissionais ou filiais, autenticação de funcionários, prevenção de fraude, mensagens automáticas ou validação central da recompensa. O salão deve evitar dados pessoais e confirmar manualmente a entrega da recompensa. A evolução para CRM multiutilizador exige consentimento, controlo de acesso, auditoria, minimização e mecanismos de eliminação/exportação dos dados.
+
+## 12. Academia da Beleza
+
+A página `academia.html` apresenta cinco microformações introdutórias com conteúdos e perguntas de verificação:
+- atendimento e experiência do cliente;
+- higiene e organização do espaço;
+- consulta, consentimento e respeito;
+- fotografia e portefólio profissional;
+- organização e sustentabilidade do salão.
+
+O progresso pode ser guardado localmente, exportado em CSV e impresso. Não há certificação, avaliação acreditada, tutor, conta, sincronização ou validação de competências. Os conteúdos são gerais e devem ser revistos por profissionais qualificados antes de serem usados como material formal de formação. Esta área pode evoluir com escolas, formadores, marcas e distribuidores, sem anunciar parcerias antes de existirem acordos.

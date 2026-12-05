@@ -45,6 +45,6 @@ test('homepage links to the calculator and service worker pre-caches it', async 
   const response = await page.request.get('/sw.js');
   expect(response.ok()).toBeTruthy();
   const worker = await response.text();
-  expect(worker).toContain('moz-saloes-shell-v19');
+  expect(worker).toContain('moz-saloes-shell-v23');
   expect(worker).toContain('./calculadora-precos.html');
 });

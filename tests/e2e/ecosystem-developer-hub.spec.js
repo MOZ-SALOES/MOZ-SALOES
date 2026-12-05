@@ -8,8 +8,9 @@ test('ecosystem hub presents distinct commercial and strategic collaboration pat
   await expect(page.locator('body')).toContainText('Desenvolvimento e integração');
   await expect(page.locator('body')).toContainText('Investimento, integração ou aquisição');
   await expect(page.locator('body')).toContainText('Não se vendem listas de clientes');
+  await expect(page.locator('a[href="./saloes-parceiros.html"]')).toBeVisible();
   await expect(page.getByRole('navigation', { name: 'Navegação principal' }).getByRole('link', { name: 'Desenvolvedores' })).toBeVisible();
-  await expect(page.locator('a[href^="mailto:"]')).toHaveAttribute('href', /mozdigitalmarket@gmail.com/);
+  await expect(page.getByRole('link', { name: 'Iniciar conversa estratégica' })).toHaveAttribute('href', /mailto:mozdigitalmarket@gmail.com/);
 });
 
 test('developer portal accurately discloses current API limitations', async ({ page }) => {
@@ -19,6 +20,9 @@ test('developer portal accurately discloses current API limitations', async ({ p
   await expect(page.locator('body')).toContainText('não disponibiliza uma API pública de produção');
   await expect(page.locator('body')).toContainText('Não uses endpoints internos nem copies chaves do frontend');
   await expect(page.locator('a[href="https://github.com/MOZ-SALOES/MOZ-SALOES"]')).toBeVisible();
+  await expect(page.locator('#desafios-tecnicos')).toContainText('Operações de grandes salões');
+  await expect(page.locator('#desafios-tecnicos')).toContainText('Agenda e capacidade');
+  await expect(page.locator('a[href="./saloes-parceiros.html"]')).toBeVisible();
 });
 
 test('homepage exposes ecosystem and developer portals through the tools menu and journey guide', async ({ page }) => {
@@ -35,7 +39,12 @@ test('ecosystem pages are included in the PWA shell cache', async ({ page }) => 
   const response = await page.request.get('/sw.js');
   expect(response.ok()).toBeTruthy();
   const worker = await response.text();
-  expect(worker).toContain('moz-saloes-shell-v19');
+  expect(worker).toContain('moz-saloes-shell-v23');
+  expect(worker).toContain('./saloes-parceiros.html');
+  expect(worker).toContain('./gestao-salao.html');
+  expect(worker).toContain('./fidelizacao.html');
+  expect(worker).toContain('./academia.html');
+  expect(worker).toContain('./gestao-salao.html');
   expect(worker).toContain('./ecossistema.html');
   expect(worker).toContain('./desenvolvedores.html');
   expect(worker).toContain('./oportunidades.html');
@@ -74,4 +83,46 @@ test('homepage and ecosystem pages expose the sponsor and buyer portal through t
   await expect(page.locator('#mozPartners a[href="./oportunidades.html"]')).toBeVisible();
   await page.goto('/ecossistema.html');
   await expect(page.locator('nav a[href="./oportunidades.html"]')).toBeVisible();
+});
+
+
+test('anchor salon programme links to working tools and discloses current limitations', async ({ page }) => {
+  await page.goto('/saloes-parceiros.html');
+  await expect(page).toHaveTitle(/Programa de Salões Parceiros/i);
+  await expect(page.locator('h1')).toContainText('grandes salões');
+  await expect(page.locator('body')).toContainText('Gestão de equipa');
+  await expect(page.locator('body')).toContainText('Agenda e capacidade');
+  await expect(page.locator('body')).toContainText('Não é uma funcionalidade empresarial já lançada');
+  await expect(page.locator('a[href="./gestao-salao.html"]')).toBeVisible();
+  await expect(page.getByRole('link', { name: 'Manifestar interesse' })).toHaveAttribute('href', /mailto:mozdigitalmarket@gmail.com/);
+
+  await page.goto('/gestao-salao.html');
+  await expect(page).toHaveTitle(/Gestão prática do salão/i);
+  await expect(page.locator('#capacityResult')).toContainText('atendimentos/dia');
+  await expect(page.locator('#stockResult')).toContainText('unidades a repor');
+  await expect(page.locator('#breakEvenResult')).toContainText('serviços/mês');
+  await page.locator('#staffName').fill('Profissional de teste');
+  await page.locator('#addStaff').click();
+  await expect(page.locator('#teamList')).toContainText('Profissional de teste');
+  await page.locator('#exportTeam').click();
+
+  await page.goto('/desenvolvedores.html');
+  await expect(page.locator('body')).toContainText('Base funcional para experimentar');
+  await expect(page.locator('a[href="./gestao-salao.html"]')).toBeVisible();
+  await page.goto('/fidelizacao.html');
+  await expect(page).toHaveTitle(/Fidelização de clientes/i);
+  await page.locator('#customerCode').fill('CLIENTE-TESTE');
+  await page.locator('#addCustomer').click();
+  await expect(page.locator('#customerList')).toContainText('CLIENTE-TESTE');
+  await page.locator('.person button').filter({hasText:'Registar visita'}).click();
+  await expect(page.locator('.person')).toContainText('1 / 5 visitas');
+  await page.locator('#export').click();
+  await page.goto('/academia.html');
+  await expect(page).toHaveTitle(/Academia da Beleza/i);
+  await expect(page.locator('body')).toContainText('Higiene e organização do espaço');
+  await page.locator('article.card').filter({hasText:'Atendimento e experiência do cliente'}).locator('input[type=radio]').nth(1).check();
+  await page.locator('article.card').filter({hasText:'Atendimento e experiência do cliente'}).getByRole('button',{name:'Verificar resposta'}).click();
+  await expect(page.locator('#progressText')).toContainText('1 de 5 módulos concluídos');
+  await page.goto('/desenvolvedores.html#desafios-tecnicos');
+  await expect(page.locator('#desafios-tecnicos')).toContainText('Indicadores e relatórios');
 });

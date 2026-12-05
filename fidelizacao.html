@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="pt-MZ"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#102b63"><meta name="description" content="Cria um programa simples de fidelização para clientes do salão, com cartões de visitas, recompensas e exportação."><link rel="canonical" href="https://moz-saloes.github.io/MOZ-SALOES/fidelizacao.html"><title>Fidelização de clientes — MOZ SALÕES</title>
+<style>
+:root{font-family:Inter,system-ui,-apple-system,"Segoe UI",sans-serif;color:#17233b;background:#f4f7fb}*{box-sizing:border-box}body{margin:0}header{background:#102b63;color:#fff;padding:16px max(18px,calc((100% - 1050px)/2));display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}header a{color:#fff;text-decoration:none;font-weight:800}main{max-width:1050px;margin:28px auto;padding:0 18px}.hero{background:linear-gradient(125deg,#102b63,#174b91);color:white;border-radius:18px;padding:clamp(23px,5vw,40px)}.hero h1{font-size:clamp(2rem,5vw,2.8rem);margin:8px 0}.hero p{max-width:700px;line-height:1.6;color:#e1edff}.grid{display:grid;grid-template-columns: minmax(0,.85fr) minmax(0,1.15fr);gap:16px;margin-top:18px}.card{background:white;border:1px solid #dfe7f1;border-radius:15px;padding:19px;min-width:0}.card h2{font-size:1.2rem;color:#102b63;margin:0 0 8px}.muted{font-size:.82rem;color:#748198;line-height:1.5}.field{margin:12px 0}.field label{display:block;font-size:.78rem;font-weight:750;color:#52627a;margin-bottom:5px}.field input{width:100%;border:1px solid #d5dfeb;border-radius:9px;padding:11px;font:inherit}.btn{border:0;border-radius:9px;padding:10px 13px;background:#1761b1;color:#fff;font-weight:800;cursor:pointer}.btn.light{background:#eaf2fc;color:#174b82}.btn.danger{background:#fff0f0;color:#9d3030}.actions{display:flex;gap:8px;flex-wrap:wrap}.summary{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:14px 0}.metric{background:#edf5ff;border-radius:10px;padding:11px}.metric strong{display:block;font-size:1.35rem;color:#174b82}.metric small{color:#65758c}.customers{display:grid;gap:10px;margin-top:12px}.person{border:1px solid #e1e8f0;border-radius:12px;padding:13px}.person-top{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}.person strong{font-size:.95rem}.stamps{display:flex;gap:5px;flex-wrap:wrap;margin:12px 0}.stamp{width:27px;height:27px;border-radius:50%;border:1px solid #b9c8d9;display:grid;place-items:center;color:#8b9aab;font-size:.8rem}.stamp.filled{background:#d9edff;border-color:#72a9dc;color:#15538d}.tag{font-size:.72rem;color:#285a87;background:#edf5ff;border-radius:20px;padding:4px 8px}.notice{background:#fff8e8;border:1px solid #ecd49a;color:#76561e;border-radius:12px;padding:13px;margin-top:16px;font-size:.82rem;line-height:1.55}footer{max-width:1050px;margin:20px auto;padding:0 18px 30px;color:#7b8799;font-size:.8rem}@media(max-width:700px){.grid{grid-template-columns:1fr}.summary{grid-template-columns:1fr 1fr 1fr}header{flex-direction:column}}
+</style></head><body>
+<header><a href="./index.html">MOZ SALÕES 🇲🇿</a><a href="./gestao-salao.html">Ferramentas de gestão →</a></header>
+<main><section class="hero"><div class="tag">FERRAMENTA GRATUITA · VERSÃO LOCAL</div><h1>Faz os clientes quererem voltar.</h1><p>Cria um cartão de fidelização simples: define quantas visitas dão direito a uma recompensa, regista visitas por código de cliente e acompanha os cartões. Não precisas de uma aplicação paga nem de integração externa.</p></section>
+<div class="grid">
+<section class="card"><h2>Configurar o programa</h2><p class="muted">Define a regra de recompensa do teu salão. Podes alterá-la a qualquer momento.</p>
+<div class="field"><label for="programName">Nome do programa</label><input id="programName" maxlength="55" value="Cliente especial"></div>
+<div class="field"><label for="goal">Visitas necessárias para recompensa</label><input id="goal" type="number" min="2" max="30" value="5"></div>
+<div class="field"><label for="reward">Recompensa oferecida</label><input id="reward" maxlength="90" value="Desconto ou serviço especial"></div>
+<button class="btn" id="saveConfig" type="button">Guardar regras</button><p class="muted" id="configStatus" aria-live="polite">As regras ficam guardadas neste navegador.</p>
+<hr style="border:0;border-top:1px solid #e5ebf3;margin:18px 0">
+<h2>Adicionar cliente</h2><p class="muted">Usa um código curto ou nome fictício. Evita telefone, e-mail ou outros dados pessoais.</p>
+<div class="field"><label for="customerCode">Código do cliente</label><input id="customerCode" maxlength="32" placeholder="Ex.: CLIENTE-014"></div>
+<div class="actions"><button class="btn" id="addCustomer" type="button">Criar cartão</button><button class="btn light" id="export" type="button">Exportar CSV</button></div>
+</section>
+<section class="card"><h2 id="programHeading">Cliente especial</h2><p class="muted" id="ruleText">5 visitas dão direito a: Desconto ou serviço especial</p>
+<div class="summary"><div class="metric"><strong id="totalCustomers">0</strong><small>Cartões</small></div><div class="metric"><strong id="totalVisits">0</strong><small>Visitas registadas</small></div><div class="metric"><strong id="rewards">0</strong><small>Recompensas usadas</small></div></div>
+<div class="actions"><button class="btn light" id="clearAll" type="button">Limpar todos os cartões</button></div>
+<div id="customerList" class="customers" aria-live="polite"></div>
+</section></div>
+<div class="notice"><strong>Limites e privacidade:</strong> esta versão guarda os cartões apenas neste navegador e neste dispositivo. Não sincroniza com funcionários ou filiais, não verifica a identidade do cliente, não impede fraudes e não envia notificações. Exporta uma cópia CSV para arquivo. Não guardes dados pessoais ou sensíveis. A recompensa é gerida pelo salão; confirma manualmente a prestação ao cliente.</div>
+</main><footer>MOZ SALÕES · Fidelização local · <a href="./desenvolvedores.html#desafios-tecnicos">Desafios para programadores</a> · <a href="./oportunidades.html">Oportunidades de parceria</a></footer>
+<script>
+(()=>{'use strict';
+const $=id=>document.getElementById(id),KEY='moz-saloes-loyalty-v1';
+let memory={config:{name:'Cliente especial',goal:5,reward:'Desconto ou serviço especial'},customers:[]};
+function read(){try{const x=JSON.parse(localStorage.getItem(KEY)||'null');if(x&&Array.isArray(x.customers))memory=x}catch{}return memory}
+function write(){try{localStorage.setItem(KEY,JSON.stringify(memory));$('configStatus').textContent='Guardado neste navegador.';return true}catch{$('configStatus').textContent='Armazenamento indisponível. Os dados só ficam nesta sessão.';return false}}
+function safe(text){return String(text).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function render(){
+ const d=read(),cfg=d.config; $('programName').value=cfg.name;$('goal').value=cfg.goal;$('reward').value=cfg.reward;$('programHeading').textContent=cfg.name;$('ruleText').textContent=cfg.goal+' visitas dão direito a: '+cfg.reward;
+ $('totalCustomers').textContent=d.customers.length;$('totalVisits').textContent=d.customers.reduce((n,c)=>n+c.visits,0);$('rewards').textContent=d.customers.reduce((n,c)=>n+c.redeemed,0);
+ const root=$('customerList');root.replaceChildren();
+ if(!d.customers.length){const p=document.createElement('p');p.className='muted';p.textContent='Ainda não existem cartões. Cria o primeiro para começar.';root.append(p);return}
+ d.customers.forEach(c=>{
+ const item=document.createElement('article');item.className='person';
+ const top=document.createElement('div');top.className='person-top';const title=document.createElement('strong');title.textContent=c.code;const tag=document.createElement('span');tag.className='tag';tag.textContent=c.visits>=cfg.goal?'Recompensa disponível':c.visits+' / '+cfg.goal+' visitas';top.append(title,tag);
+ const stamps=document.createElement('div');stamps.className='stamps';for(let i=0;i<cfg.goal;i++){const s=document.createElement('span');s.className='stamp'+(i<c.visits?' filled':'');s.textContent=i<c.visits?'✓':String(i+1);stamps.append(s)}
+ const actions=document.createElement('div');actions.className='actions';
+ const add=document.createElement('button');add.className='btn';add.type='button';add.textContent='Registar visita';add.disabled=c.visits>=cfg.goal;add.addEventListener('click',()=>{c.visits++;write();render()});
+ const redeem=document.createElement('button');redeem.className='btn light';redeem.type='button';redeem.textContent='Marcar recompensa usada';redeem.disabled=c.visits<cfg.goal;redeem.addEventListener('click',()=>{if(c.visits>=cfg.goal){c.visits=0;c.redeemed++;write();render()}});
+ const remove=document.createElement('button');remove.className='btn danger';remove.type='button';remove.textContent='Apagar';remove.addEventListener('click',()=>{memory.customers=memory.customers.filter(x=>x.id!==c.id);write();render()});
+ actions.append(add,redeem,remove);item.append(top,stamps,actions);root.append(item);
+ });
+}
+$('saveConfig').addEventListener('click',()=>{const name=$('programName').value.trim(),goal=Number($('goal').value),reward=$('reward').value.trim();if(!name||!reward||!Number.isInteger(goal)||goal<2||goal>30){$('configStatus').textContent='Indica um nome, uma recompensa e entre 2 e 30 visitas.';return}memory.config={name,goal,reward};write();render()});
+$('addCustomer').addEventListener('click',()=>{const code=$('customerCode').value.trim();if(!code){$('customerCode').focus();return}if(memory.customers.some(c=>c.code.toLowerCase()===code.toLowerCase())){$('configStatus').textContent='Esse código já tem um cartão.';return}memory.customers.push({id:Date.now().toString(36)+Math.random().toString(36).slice(2,7),code,visits:0,redeemed:0});$('customerCode').value='';write();render()});
+$('customerCode').addEventListener('keydown',e=>{if(e.key==='Enter')$('addCustomer').click()});
+$('clearAll').addEventListener('click',()=>{if(!memory.customers.length)return;if(confirm('Apagar todos os cartões guardados neste dispositivo?')){memory.customers=[];write();render()}});
+$('export').addEventListener('click',()=>{const rows=[['Codigo','Visitas','Recompensas usadas'],...memory.customers.map(c=>[c.code,c.visits,c.redeemed])];const csv=rows.map(row=>row.map(v=>'"'+String(v).replace(/"/g,'""')+'"').join(';')).join('\r\n');const blob=new Blob(['\ufeff'+csv],{type:'text/csv;charset=utf-8'});const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='moz-saloes-fidelizacao.csv';a.click();URL.revokeObjectURL(url)});
+read();render();
+})();
+</script></body></html>
