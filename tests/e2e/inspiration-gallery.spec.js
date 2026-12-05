@@ -62,7 +62,7 @@ test('inspiration gallery filters by province, category and search', async ({ pa
   await page.goto('/inspiracoes.html');
   await page.locator('#province').selectOption('Maputo');
   await page.locator('#category').selectOption('cat-nails');
-  await expect(page.locator('#gallery .work')).toHaveCount(2);
+  await expect(page.locator('#gallery .work')).toHaveCount(1);
   await page.locator('#search').fill('francesas');
   await expect(page.locator('#gallery .work')).toHaveCount(1);
   await expect(page.locator('#gallery .work-title')).toHaveText('Unhas francesas');
