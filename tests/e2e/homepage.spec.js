@@ -119,6 +119,8 @@ test('navigating to another page never overwrites the cached homepage', async ({
 
 test('like-for-like salon comparison supports shareable comparison links', async ({ page }) => {
   await page.goto('/');
+  expect(await page.evaluate(() => typeof window.mozCompareContext?.getSalons)).toBe('function');
+  expect(await page.evaluate(() => typeof window.mozCompareContext?.getServices)).toBe('function');
   const response = await page.request.get('/comparador.js');
   expect(response.ok()).toBeTruthy();
   const source = await response.text();
@@ -165,4 +167,14 @@ test('booking from comparison delegates to the existing directory booking flow',
   await page.locator('#mozCompareCards [data-book-salon]').click();
   await expect.poll(() => page.evaluate(() => window.__comparisonBookingDelegated)).toBe(true);
   await expect(page.locator('#mozCompareModal')).not.toHaveClass(/is-open/);
+});
+
+
+test('offers radar normalizes local Mozambican WhatsApp numbers', async ({ page }) => {
+  const response = await page.request.get('/ofertas.html');
+  expect(response.ok()).toBeTruthy();
+  const source = await response.text();
+  expect(source).toContain('mozPhone(s.whatsapp)||mozPhone(s.phone)');
+  expect(source).toContain("if(digits.startsWith('258'))digits=digits.slice(3)");
+  expect(source).toContain("return /^2588[2-7]\\d{7}$/.test(digits)?digits:''");
 });
