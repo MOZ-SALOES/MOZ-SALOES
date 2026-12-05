@@ -60,12 +60,13 @@ test('inspiration gallery saves favourites locally and restores them after reloa
 
 test('saved inspirations can be shared as a public collection link', async ({ page }) => {
   await page.route('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2', route => route.fulfill({ contentType: 'application/javascript', body: mockSupabase }));
+  await page.addInitScript(() => { window.__sharedUrl = ''; Object.defineProperty(navigator, 'clipboard', { configurable: true, value: { writeText: async value => { window.__sharedUrl = value; }, readText: async () => window.__sharedUrl } }); });
   await page.goto('/inspiracoes.html');
   await page.locator('[data-save="photo-1"]').click();
   await page.locator('[data-save="photo-2"]').click();
   await page.locator('#shareSaved').click();
   await expect(page.locator('#status')).toContainText('Link da tua selecção copiado');
-  const sharedUrl = await page.evaluate(() => navigator.clipboard.readText());
+  const sharedUrl = await page.evaluate(() => window.__sharedUrl);
   expect(sharedUrl).toContain('seleccao=photo-1%2Cphoto-2');
   await page.goto(sharedUrl);
   await expect(page.locator('#gallery .work')).toHaveCount(2);
