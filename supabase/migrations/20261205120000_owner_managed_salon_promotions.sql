@@ -54,6 +54,7 @@ create policy promotions_owner_insert
   with check (
     owner_id = (select auth.uid())
     and funded_by = 'salon'
+    and redemption_count = 0
     and salon_id is not null
     and exists (
       select 1 from public.salons s
@@ -145,6 +146,13 @@ create policy promotion_events_owner_redemption_insert
   );
 
 -- A contagem de utilizações só pode ser alterada pela função controlada abaixo.
+revoke insert on public.promotions from authenticated;
+grant insert (
+  name, description, discount_type, discount_value, starts_at, ends_at,
+  active, funded_by, salon_id, owner_id, service_id, promo_text, promo_code,
+  terms, max_redemptions
+) on public.promotions to authenticated;
+
 revoke update on public.promotions from authenticated;
 grant update (
   name, description, discount_type, discount_value, starts_at, ends_at,
