@@ -58,6 +58,10 @@ test('portfolio photo controls share one delegated click handler', async ({ page
   const source = await response.text();
   const matches = source.split("$('ownerSettingsPhotoList').addEventListener('click'").length - 1;
   expect(matches).toBe(1);
+  expect(source).toContain('if(photos.length>8)');
+  expect(source).toContain('const prepared=await optimisePortfolioImage(file)');
+  expect(source).toContain('Não foi possível reverter todos os registos de fotografias');
+  expect(source).toContain('const prepared=await optimisePortfolioImage(photo)');
 });
 
 test('directory includes private profile reporting and cloud-favourites guidance', async ({ page }) => {
