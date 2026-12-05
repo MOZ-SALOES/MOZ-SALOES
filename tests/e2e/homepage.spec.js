@@ -222,3 +222,13 @@ test('help navigation opens the collapsed help and assistant panel', async ({ pa
   await expect(page.locator('#mozHelpDrawer')).toHaveAttribute('open', '');
   await expect(page.locator('#mozHelpAgent')).toBeVisible();
 });
+
+
+test('floating help launcher opens the collapsed help drawer', async ({ page }) => {
+  await page.goto('/');
+  await page.locator('#enterMozSite').click();
+  await expect(page.locator('#mozIntro')).toBeHidden();
+  await page.locator('#mozHelpLauncher').click();
+  await expect(page.locator('#mozHelpDrawer')).toHaveAttribute('open', '');
+  await expect(page.locator('#mozHelpAgent')).toBeVisible();
+});
