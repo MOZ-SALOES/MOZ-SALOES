@@ -23,6 +23,7 @@
 (function(){
 'use strict';
 const $=id=>document.getElementById(id),safe=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+if(!window.supabase){$('offers').innerHTML='<div class="empty">Sem ligação à biblioteca de dados. Liga-te à Internet para consultar as promoções; o directório principal continua disponível.</div>';$('count').textContent='Consulta offline indisponível';return;}
 const client=window.supabase.createClient('https://wxwbxvvjsgmsrukdfmzq.supabase.co','sb_publishable_W7Kyr0OpmOnGqApgnK8Oyg_uyT7RiXB');
 let offers=[],salons=[],services=[];
 function mozPhone(value){let digits=String(value||'').replace(/\D/g,'');if(digits.startsWith('258'))return digits;if(/^8[2-7]\d{7}$/.test(digits))return '258'+digits;return digits;}
