@@ -144,25 +144,40 @@ create policy promotion_events_owner_redemption_insert
     )
   );
 
-create or replace function public.register_promotion_redemption(p_promotion_id uuid)
+-- A contagem de utilizações só pode ser alterada pela função controlada abaixo.
+revoke update on public.promotions from authenticated;
+grant update (
+  name, description, discount_type, discount_value, starts_at, ends_at,
+  active, funded_by, salon_id, owner_id, service_id, promo_text, promo_code,
+  terms, max_redemptions, updated_at
+) on public.promotions to authenticated;
+
+create or replace function private.register_promotion_redemption(p_promotion_id uuid)
 returns integer
 language plpgsql
+security definer
 set search_path = ''
 as $function$
 declare
   v_count integer;
 begin
+  if (select auth.uid()) is null then
+    raise exception 'Authentication required';
+  end if;
+
   update public.promotions p
      set redemption_count = p.redemption_count + 1,
          updated_at = now()
    where p.id = p_promotion_id
      and p.owner_id = (select auth.uid())
      and p.active = true
+     and p.starts_at <= now()
+     and p.ends_at > now()
      and (p.max_redemptions is null or p.redemption_count < p.max_redemptions)
   returning p.redemption_count into v_count;
 
   if v_count is null then
-    raise exception 'Promotion not found, inactive, or redemption limit reached';
+    raise exception 'Promotion not found, inactive, outside its validity period, or redemption limit reached';
   end if;
 
   insert into public.promotion_events(promotion_id, event_type)
@@ -171,10 +186,18 @@ begin
   return v_count;
 end;
 $function$;
+revoke all on function private.register_promotion_redemption(uuid) from public;
+grant execute on function private.register_promotion_redemption(uuid) to authenticated;
 
+create or replace function public.register_promotion_redemption(p_promotion_id uuid)
+returns integer
+language sql
+set search_path = ''
+as $function$
+  select private.register_promotion_redemption(p_promotion_id);
+$function$;
 revoke all on function public.register_promotion_redemption(uuid) from public;
 grant execute on function public.register_promotion_redemption(uuid) to authenticated;
-
 
 comment on table public.promotion_events is
   'Interacções agregáveis das promoções; não contém identidade, telefone, IP ou dados pessoais do visitante.';
