@@ -32,3 +32,9 @@ test('QR generator and its open-source library are included in offline navigatio
   const sitemap = await page.request.get('/sitemap.xml');
   expect(await sitemap.text()).toContain('/gerador-qr.html');
 });
+
+test('QR generator can receive a salon profile link from the owner growth kit', async ({ page }) => {
+  await page.goto('/gerador-qr.html?url=' + encodeURIComponent('https://moz-saloes.github.io/MOZ-SALOES/salao/exemplo'));
+  await expect(page.locator('#content')).toHaveValue('https://moz-saloes.github.io/MOZ-SALOES/salao/exemplo');
+  await expect(page.locator('#preview img')).toBeVisible();
+});
