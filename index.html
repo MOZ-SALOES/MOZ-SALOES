@@ -142,6 +142,7 @@ h1{font-size:clamp(2rem,5vw,3.5rem);line-height:1.05;margin:12px 0;max-width:700
 .compare-row strong{color:#102b63}.compare-price{font-weight:900;color:#145ca8;white-space:nowrap}.compare-place{font-size:.82rem;color:#68778e;margin-top:3px}
 @media(max-width:560px){.catalog-tools{grid-template-columns:1fr}.compare-row{align-items:flex-start}}
 
+.owner-promo-manager{border:1px solid #b9d3f2;background:linear-gradient(135deg,#f4f8ff,#fff)}.owner-promo-manager h3{color:#102b63}.owner-form-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.owner-form-grid label{display:grid;gap:6px;min-width:0;font-size:.84rem;font-weight:750;color:#34445f}.owner-form-grid input,.owner-form-grid select{width:100%;min-width:0;padding:11px;border:1px solid #d9e1ed;border-radius:10px;background:#fff;color:#17233b}.owner-promo-list-heading{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:20px 0 10px}.owner-promo-list-heading h4{margin:0;color:#102b63}.owner-promo-item{padding:14px;margin:10px 0;border:1px solid #dce6f2;border-radius:13px;background:#fff}.owner-promo-top{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}.owner-promo-top h4{margin:7px 0 3px;color:#102b63}.owner-promo-code{font-size:.74rem;color:#315b89;background:#edf4ff;padding:6px 9px;border-radius:20px}.owner-promo-dates,.owner-promo-metrics{display:flex;gap:9px 15px;flex-wrap:wrap;margin:10px 0;color:#53677f;font-size:.78rem}.owner-promo-metrics{padding:10px;background:#f4f8fd;border-radius:9px}.owner-promo-actions{display:flex;gap:7px;flex-wrap:wrap}.owner-promo-actions button{border:1px solid #d4e0ee;background:#f7faff;color:#24517f;border-radius:8px;padding:8px 11px;font-size:.78rem;font-weight:800}.owner-promo-history{margin-top:9px;color:#52647c;font-size:.8rem}.owner-promo-history ul{margin:7px 0;padding-left:18px}.owner-promo-history li{margin:4px 0}@media(max-width:620px){.owner-form-grid{grid-template-columns:1fr}.owner-promo-top{flex-direction:column}.owner-promo-code{align-self:flex-start}}
 /* Painel profissional do proprietário */
 body.owner-workspace #ownerSection{max-width:980px}body.owner-workspace #ownerDashboard{gap:18px}
 body.owner-workspace #ownerDashboard>.owner-card:first-child{background:linear-gradient(125deg,#102b63,#1c5596);color:#fff;border:0;border-radius:20px;padding:22px;box-shadow:0 14px 34px #102b6330}
@@ -886,6 +887,8 @@ async function loadOwnerDashboardInternal(session){
   updateOwnerGrowthKit();
   const serviceSalon=$('ownerServiceSalon');serviceSalon.innerHTML='';
   ownerProfilesCache.forEach(s=>{const o=document.createElement('option');o.value=s.id;o.textContent=s.name;serviceSalon.appendChild(o);});
+  const promotionSalon=$('ownerPromotionSalon');promotionSalon.innerHTML='';ownerProfilesCache.forEach(s=>{const o=document.createElement('option');o.value=s.id;o.textContent=s.name;promotionSalon.appendChild(o);});
+  await refreshOwnerPromotionServices();
 
   updateOwnerServiceCapacity();
   // Carregamento secundário: uma falha numa secção não impede a entrada no painel.
@@ -901,6 +904,7 @@ async function loadOwnerDashboardInternal(session){
   }catch(err){sectionErrors.push('categorias: '+err.message);}
   try{await refreshOwnerServiceList();}catch(err){sectionErrors.push('serviços: '+err.message);}
   const salonIds=ownerProfilesCache.map(x=>x.id);
+  try{await loadOwnerPromotions(salonIds);}catch(err){console.warn('Promoções do proprietário indisponíveis:',err);}
   try{
    await loadAppointments(session.user.id,salonIds);
    startAppointmentPolling(session.user.id,salonIds);
@@ -1163,6 +1167,77 @@ $('ownerServiceList').addEventListener('click',async event=>{
   const {error}=await supabaseClient.from('services').delete().eq('id',remove.dataset.ownerServiceDelete).in('salon_id',ids);
   if(error)throw error;await refreshOwnerServiceList();ownerMessage('Serviço removido.','success');
  }catch(error){ownerMessage('Não foi possível actualizar o serviço: '+(error.message||'erro desconhecido'),'error');}
+});
+
+
+let ownerPromotionRows=[];
+function localDateTime(value){if(!value)return '';const d=new Date(value);if(Number.isNaN(d.getTime()))return '';const offset=d.getTimezoneOffset()*60000;return new Date(d.getTime()-offset).toISOString().slice(0,16);}
+function promotionDateLabel(value){return value?new Date(value).toLocaleString('pt-MZ',{dateStyle:'medium',timeStyle:'short'}):'—';}
+function promotionState(p){const now=Date.now(),start=new Date(p.starts_at).getTime(),end=new Date(p.ends_at).getTime();if(!p.active)return 'Pausada';if(now<start)return 'Agendada';if(now>=end)return 'Terminada';return 'Em curso';}
+async function refreshOwnerPromotionServices(){
+ const salonId=$('ownerPromotionSalon')?.value,select=$('ownerPromotionService');if(!select)return;
+ select.innerHTML='<option value="">Todos os serviços / oferta geral</option>';if(!salonId)return;
+ const {data,error}=await supabaseClient.from('services').select('id,name').eq('salon_id',salonId).eq('active',true).order('name');
+ if(error)throw error;(data||[]).forEach(x=>{const o=document.createElement('option');o.value=x.id;o.textContent=x.name;select.appendChild(o);});
+}
+async function loadOwnerPromotions(salonIds){
+ const root=$('ownerPromotionList');if(!root||!ownerSession?.user)return;
+ if(!salonIds?.length){ownerPromotionRows=[];root.textContent='Regista primeiro um salão ou perfil profissional.';return;}
+ const {data,error}=await supabaseClient.from('promotions').select('id,salon_id,service_id,owner_id,name,description,promo_text,promo_code,discount_type,discount_value,starts_at,ends_at,active,funded_by,terms,max_redemptions,redemption_count,created_at,updated_at').eq('owner_id',ownerSession.user.id).order('created_at',{ascending:false}).limit(50);
+ if(error){root.textContent='A gestão de promoções aguarda a activação técnica da nova funcionalidade. Os restantes recursos da tua conta continuam disponíveis.';$('ownerPromotionStatus').textContent='A tabela actual ainda não tem os campos de gestão por proprietário. A campanha só poderá ser publicada depois da migração de segurança.';return;}
+ ownerPromotionRows=data||[];
+ const ids=ownerPromotionRows.map(x=>x.id),metrics=new Map(),recent=new Map();
+ if(ids.length){
+  const events=await supabaseClient.from('promotion_events').select('promotion_id,event_type,created_at').in('promotion_id',ids).order('created_at',{ascending:false}).limit(1000);
+  if(!events.error)(events.data||[]).forEach(e=>{const m=metrics.get(e.promotion_id)||{view:0,interest:0,whatsapp:0,booking:0};m[e.event_type]=(m[e.event_type]||0)+1;metrics.set(e.promotion_id,m);if(!recent.has(e.promotion_id))recent.set(e.promotion_id,[]);if(recent.get(e.promotion_id).length<3)recent.get(e.promotion_id).push(e);});
+ }
+ $('ownerPromotionCount').textContent=ownerPromotionRows.length+' campanha(s)';
+ root.innerHTML=ownerPromotionRows.length?ownerPromotionRows.map(p=>{
+  const salon=ownerProfilesCache.find(x=>x.id===p.salon_id),m=metrics.get(p.id)||{view:0,interest:0,whatsapp:0,booking:0},status=promotionState(p);
+  const discount=p.discount_type==='percentage'?Number(p.discount_value)+'% de desconto':Number(p.discount_value).toLocaleString('pt-MZ')+' MT preço especial';
+  const events=(recent.get(p.id)||[]).map(e=>'<li>'+safe(({view:'Visualização',interest:'Interesse',whatsapp:'Abriu WhatsApp',booking:'Iniciou marcação'}[e.event_type]||e.event_type))+' · '+safe(promotionDateLabel(e.created_at))+'</li>').join('');
+  return '<article class="owner-promo-item"><div class="owner-promo-top"><div><span class="pill">'+safe(status)+'</span><h4>'+safe(p.name)+'</h4><p class="owner-muted">'+safe(salon?.name||'Perfil')+' · '+safe(discount)+'</p></div><span class="owner-promo-code">'+(p.promo_code?'Código '+safe(p.promo_code):'Oferta directa')+'</span></div><p>'+safe(p.promo_text||p.description||'')+'</p><div class="owner-promo-dates"><span>Início: '+safe(promotionDateLabel(p.starts_at))+'</span><span>Fim: '+safe(promotionDateLabel(p.ends_at))+'</span></div><div class="owner-promo-metrics"><span>👁 '+m.view+' visualizações</span><span>♡ '+m.interest+' interesses</span><span>↗ '+m.whatsapp+' WhatsApp</span><span>▣ '+m.booking+' marcações iniciadas</span></div><div class="owner-promo-actions"><button type="button" data-promo-edit="'+safe(p.id)+'">Editar</button><button type="button" data-promo-toggle="'+safe(p.id)+'" data-active="'+String(!p.active)+'">'+(p.active?'Pausar':'Activar')+'</button><button type="button" data-promo-delete="'+safe(p.id)+'">Apagar</button></div>'+(events?'<details class="owner-promo-history"><summary>Movimentações recentes</summary><ul>'+events+'</ul></details>':'<p class="owner-muted">Ainda sem interacções registadas.</p>')+'</article>';
+ }).join(''):'<div class="owner-muted">Ainda não criaste promoções. Publica a tua primeira campanha acima.</div>';
+}
+function resetOwnerPromotionForm(){
+ $('ownerPromotionForm').reset();$('ownerPromotionId').value='';$('ownerPromotionValue').value='0';$('ownerPromotionCancel').hidden=true;$('ownerPromotionSave').textContent='Publicar promoção';refreshOwnerPromotionServices().catch(()=>{});
+}
+$('ownerPromotionSalon').addEventListener('change',()=>refreshOwnerPromotionServices().catch(e=>$('ownerPromotionStatus').textContent='Não foi possível carregar os serviços: '+e.message));
+$('ownerPromotionCancel').addEventListener('click',resetOwnerPromotionForm);
+$('ownerPromotionForm').addEventListener('submit',async event=>{
+ event.preventDefault();if(!ownerSession?.user)return;
+ const id=$('ownerPromotionId').value,salonId=$('ownerPromotionSalon').value,salon=ownerProfilesCache.find(x=>x.id===salonId);
+ if(!salon||salon.owner_id!==ownerSession.user.id){$('ownerPromotionStatus').textContent='Escolhe um perfil que pertença à tua conta.';return;}
+ const start=new Date($('ownerPromotionStart').value),end=new Date($('ownerPromotionEnd').value),value=Number($('ownerPromotionValue').value),limit=$('ownerPromotionLimit').value.trim();
+ if(!Number.isFinite(start.getTime())||!Number.isFinite(end.getTime())||end<=start){$('ownerPromotionStatus').textContent='A data final deve ser posterior à data inicial.';return;}
+ if(!Number.isFinite(value)||value<0|| (limit&&(!Number.isInteger(Number(limit))||Number(limit)<1))){$('ownerPromotionStatus').textContent='Confirma o valor e o limite de utilizações.';return;}
+ const payload={salon_id:salonId,owner_id:ownerSession.user.id,service_id:$('ownerPromotionService').value||null,name:$('ownerPromotionName').value.trim(),description:$('ownerPromotionText').value.trim(),promo_text:$('ownerPromotionText').value.trim(),promo_code:$('ownerPromotionCode').value.trim().toUpperCase()||null,discount_type:$('ownerPromotionType').value,discount_value:value,starts_at:start.toISOString(),ends_at:end.toISOString(),active:true,funded_by:'salon',terms:$('ownerPromotionTerms').value.trim()||null,max_redemptions:limit?Number(limit):null};
+ const button=$('ownerPromotionSave');button.disabled=true;button.textContent=id?'A actualizar…':'A publicar…';
+ try{
+  let result;
+  if(id)result=await supabaseClient.from('promotions').update(payload).eq('id',id).eq('owner_id',ownerSession.user.id);
+  else result=await supabaseClient.from('promotions').insert(payload);
+  if(result.error)throw result.error;
+  $('ownerPromotionStatus').textContent='Promoção guardada. A visibilidade pública respeita o início, o fim e o estado do perfil.';
+  resetOwnerPromotionForm();await loadOwnerPromotions(ownerProfilesCache.map(x=>x.id));
+  ownerMessage(id?'Promoção actualizada.':'Promoção criada.','success');
+ }catch(error){$('ownerPromotionStatus').textContent='Não foi possível guardar a promoção: '+error.message;}
+ finally{button.disabled=false;button.textContent=id?'Actualizar promoção':'Publicar promoção';}
+});
+$('ownerPromotionList').addEventListener('click',async event=>{
+ const edit=event.target.closest('[data-promo-edit]'),toggle=event.target.closest('[data-promo-toggle]'),del=event.target.closest('[data-promo-delete]');
+ const id=edit?.dataset.promoEdit||toggle?.dataset.promoToggle||del?.dataset.promoDelete;if(!id||!ownerSession?.user)return;
+ const p=ownerPromotionRows.find(x=>x.id===id);if(!p)return;
+ try{
+  if(edit){
+   $('ownerPromotionId').value=p.id;$('ownerPromotionSalon').value=p.salon_id;await refreshOwnerPromotionServices();$('ownerPromotionService').value=p.service_id||'';
+   $('ownerPromotionName').value=p.name||'';$('ownerPromotionText').value=p.promo_text||p.description||'';$('ownerPromotionType').value=p.discount_type;$('ownerPromotionValue').value=p.discount_value;$('ownerPromotionCode').value=p.promo_code||'';$('ownerPromotionLimit').value=p.max_redemptions||'';$('ownerPromotionStart').value=localDateTime(p.starts_at);$('ownerPromotionEnd').value=localDateTime(p.ends_at);$('ownerPromotionTerms').value=p.terms||'';
+   $('ownerPromotionCancel').hidden=false;$('ownerPromotionSave').textContent='Actualizar promoção';$('ownerPromotionForm').scrollIntoView({behavior:'smooth',block:'center'});return;
+  }
+  if(del){if(!confirm('Apagar definitivamente esta promoção?'))return;const r=await supabaseClient.from('promotions').delete().eq('id',id).eq('owner_id',ownerSession.user.id);if(r.error)throw r.error;}
+  else{const r=await supabaseClient.from('promotions').update({active:toggle.dataset.active==='true'}).eq('id',id).eq('owner_id',ownerSession.user.id);if(r.error)throw r.error;}
+  await loadOwnerPromotions(ownerProfilesCache.map(x=>x.id));ownerMessage(del?'Promoção apagada.':'Estado da promoção actualizado.','success');
+ }catch(error){$('ownerPromotionStatus').textContent='Não foi possível actualizar a promoção: '+error.message;}
 });
 
 async function refreshOwnerLiveData(){
