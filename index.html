@@ -143,6 +143,7 @@ h1{font-size:clamp(2rem,5vw,3.5rem);line-height:1.05;margin:12px 0;max-width:700
 @media(max-width:560px){.catalog-tools{grid-template-columns:1fr}.compare-row{align-items:flex-start}}
 
 .owner-promo-manager{border:1px solid #b9d3f2;background:linear-gradient(135deg,#f4f8ff,#fff)}.owner-promo-manager h3{color:#102b63}.owner-form-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.owner-form-grid label{display:grid;gap:6px;min-width:0;font-size:.84rem;font-weight:750;color:#34445f}.owner-form-grid input,.owner-form-grid select{width:100%;min-width:0;padding:11px;border:1px solid #d9e1ed;border-radius:10px;background:#fff;color:#17233b}.owner-promo-list-heading{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:20px 0 10px}.owner-promo-list-heading h4{margin:0;color:#102b63}.owner-promo-item{padding:14px;margin:10px 0;border:1px solid #dce6f2;border-radius:13px;background:#fff}.owner-promo-top{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}.owner-promo-top h4{margin:7px 0 3px;color:#102b63}.owner-promo-code{font-size:.74rem;color:#315b89;background:#edf4ff;padding:6px 9px;border-radius:20px}.owner-promo-dates,.owner-promo-metrics{display:flex;gap:9px 15px;flex-wrap:wrap;margin:10px 0;color:#53677f;font-size:.78rem}.owner-promo-metrics{padding:10px;background:#f4f8fd;border-radius:9px}.owner-promo-actions{display:flex;gap:7px;flex-wrap:wrap}.owner-promo-actions button{border:1px solid #d4e0ee;background:#f7faff;color:#24517f;border-radius:8px;padding:8px 11px;font-size:.78rem;font-weight:800}.owner-promo-history{margin-top:9px;color:#52647c;font-size:.8rem}.owner-promo-history ul{margin:7px 0;padding-left:18px}.owner-promo-history li{margin:4px 0}@media(max-width:620px){.owner-form-grid{grid-template-columns:1fr}.owner-promo-top{flex-direction:column}.owner-promo-code{align-self:flex-start}}
+.public-promo{margin:13px 0;padding:14px;border:1px solid #efcf8d;border-radius:14px;background:linear-gradient(135deg,#fff9e9,#fff)}.public-promo-head{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;color:#87580e;font-size:.7rem}.public-promo h4{margin:8px 0 5px;color:#6f4610}.public-promo>p{margin:7px 0;color:#594b35;font-size:.84rem;line-height:1.5;white-space:pre-wrap}.public-promo-code{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin:9px 0;padding:8px 10px;border:1px dashed #d6ad56;border-radius:9px;color:#78520d;font-size:.8rem}.public-promo-code button{border:0;background:#fff0c9;color:#79520d;border-radius:7px;padding:6px 9px;font-weight:800}.public-promo-progress{margin:10px 0;color:#75511b;font-size:.72rem}.public-promo-progress>div{display:flex;justify-content:space-between;gap:8px;margin-bottom:6px}.public-promo-track{display:block;height:7px;border-radius:99px;background:#f1e3c2;overflow:hidden}.public-promo-track i{display:block;height:100%;background:#d59a27;border-radius:99px}.public-promo-progress small{display:block;margin-top:5px;color:#827354}.public-promo-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}.public-promo-actions a,.public-promo-actions button{display:inline-flex;align-items:center;justify-content:center;padding:8px 11px;border:1px solid #e2c47f;border-radius:9px;background:#fff;color:#74500f;text-decoration:none;font-size:.78rem;font-weight:850}.public-promo-actions button{background:#8a5b10;color:#fff;border-color:#8a5b10}
 /* Painel profissional do proprietário */
 body.owner-workspace #ownerSection{max-width:980px}body.owner-workspace #ownerDashboard{gap:18px}
 body.owner-workspace #ownerDashboard>.owner-card:first-child{background:linear-gradient(125deg,#102b63,#1c5596);color:#fff;border:0;border-radius:20px;padding:22px;box-shadow:0 14px 34px #102b6330}
@@ -1444,6 +1445,23 @@ function showBookingForm(salonId){
  $('bookingPhone').value=ownerSession?.user?.phone||'';updateBookingTransparency();$('bookingSection').hidden=false;$('bookingMessage').hidden=true;
  $('bookingSection').scrollIntoView({behavior:'smooth',block:'start'});
 }
+const PROMO_VIEW_KEY='moz-saloes-promo-views-v1';
+async function recordPromotionEvent(promotionId,eventType){
+ if(!promotionId)return;
+ try{const {error}=await supabaseClient.from('promotion_events').insert({promotion_id:promotionId,event_type:eventType});if(error)throw error;}catch(error){console.warn('Interacção promocional não registada:',error.message);}
+}
+function recordPromotionViews(){
+ let seen={};try{seen=JSON.parse(localStorage.getItem(PROMO_VIEW_KEY)||'{}')||{};}catch(error){}
+ const today=new Date().toISOString().slice(0,10);
+ state.promotions.forEach(p=>{if(seen[p.id]===today)return;seen[p.id]=today;recordPromotionEvent(p.id,'view');});
+ try{localStorage.setItem(PROMO_VIEW_KEY,JSON.stringify(seen));}catch(error){}
+}
+$('results').addEventListener('click',async event=>{
+ const copy=event.target.closest('[data-promo-copy]');
+ if(copy){const code=copy.dataset.code;try{if(navigator.clipboard?.writeText)await navigator.clipboard.writeText(code);else{const field=document.createElement('textarea');field.value=code;document.body.appendChild(field);field.select();document.execCommand('copy');field.remove();}copy.textContent='Copiado ✓';recordPromotionEvent(copy.dataset.promoCopy,'interest');}catch(error){copy.textContent='Código: '+code;}return;}
+ const wa=event.target.closest('[data-promotion-whatsapp]');if(wa)recordPromotionEvent(wa.dataset.promotionWhatsapp,'whatsapp');
+ const booking=event.target.closest('[data-promotion-booking]');if(booking)recordPromotionEvent(booking.dataset.promotionBooking,'booking');
+});
 $('results').addEventListener('click',async event=>{
  const b=event.target.closest('[data-book-salon]');if(!b)return;
  const selectedSalonId=String(b.getAttribute('data-book-salon')||'').trim();
