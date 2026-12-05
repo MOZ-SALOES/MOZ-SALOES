@@ -199,12 +199,12 @@ body.owner-workspace .owner-auth-switch{display:none!important}
 @media(prefers-reduced-motion:reduce){html:focus-within{scroll-behavior:auto}*,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
 
 /* Navegação compacta e ferramentas agrupadas em painéis recolhíveis */
-header{position:relative;z-index:1200}.moz-tools-menu{position:relative}
+header{position:relative;z-index:1200}.main-nav{display:flex;gap:9px;align-items:center;flex-wrap:wrap}.moz-tools-menu{position:relative}
 .moz-tools-menu>summary,.moz-language-settings>summary{list-style:none;display:inline-flex;align-items:center;gap:7px;min-height:40px;padding:9px 12px;border:1px solid #dce5f0;border-radius:10px;background:#fff;color:#24466f;font-size:.84rem;font-weight:800;cursor:pointer}
 .moz-tools-menu>summary::-webkit-details-marker,.moz-home-drawer>summary::-webkit-details-marker{display:none}
 .moz-tools-panel{position:absolute;top:calc(100% + 9px);right:0;z-index:1300;width:min(660px,calc(100vw - 28px));display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;padding:17px;background:#fff;border:1px solid #dce5f0;border-radius:16px;box-shadow:0 18px 48px #102b6328}
 .moz-tools-panel section{min-width:0;display:grid;align-content:start;gap:5px}.moz-tools-panel h3{margin:0 0 5px;color:#102b63;font-size:.83rem}
-.moz-tools-panel a{display:block;padding:8px 9px;border-radius:8px;color:#355574;text-decoration:none;font-size:.82rem;font-weight:700}.moz-tools-panel a:hover,.moz-tools-panel a:focus-visible{background:#edf4ff;color:#124f91}
+.moz-tools-panel a{display:block;padding:8px 9px;border:0;border-radius:8px;background:transparent;color:#355574;text-decoration:none;font-size:.82rem;font-weight:700}.moz-tools-panel a:hover,.moz-tools-panel a:focus-visible{background:#edf4ff;color:#124f91}
 .moz-home-drawer{margin:14px 0;border:1px solid #dce5f0;border-radius:15px;background:#fff;box-shadow:0 7px 22px #102b6308;overflow:visible}
 .moz-home-drawer>summary{list-style:none;display:flex;flex-direction:column;gap:4px;padding:15px 17px;cursor:pointer;color:#173d70;font-weight:850}
 .moz-home-drawer>summary::after{content:'＋';align-self:flex-end;margin-top:-27px;color:#1761b1;font-size:1.15rem}.moz-home-drawer[open]>summary::after{content:'−'}
