@@ -42,6 +42,7 @@ test('ecosystem pages are included in the PWA shell cache', async ({ page }) => 
   expect(worker).toContain('moz-saloes-shell-v21');
   expect(worker).toContain('./saloes-parceiros.html');
   expect(worker).toContain('./gestao-salao.html');
+  expect(worker).toContain('./gestao-salao.html');
   expect(worker).toContain('./ecossistema.html');
   expect(worker).toContain('./desenvolvedores.html');
   expect(worker).toContain('./oportunidades.html');
@@ -88,6 +89,14 @@ test('anchor salon programme describes multi-unit needs without claiming unavail
   await expect(page).toHaveTitle(/Programa de Salões Parceiros/i);
   await expect(page.locator('h1')).toContainText('grandes salões');
   await expect(page.locator('body')).toContainText('Gestão de equipa');
+  await page.goto('/gestao-salao.html');
+  await expect(page).toHaveTitle(/Gestão prática do salão/i);
+  await expect(page.locator('#capacityResult')).toContainText('atendimentos/dia');
+  await expect(page.locator('#stockResult')).toContainText('unidades a repor');
+  await expect(page.locator('#breakEvenResult')).toContainText('serviços/mês');
+  await page.locator('#staffName').fill('Profissional de teste');
+  await page.locator('#addStaff').click();
+  await expect(page.locator('#teamList')).toContainText('Profissional de teste');
   await page.goto('/gestao-salao.html');
   await expect(page).toHaveTitle(/Gestão prática do salão/i);
   await expect(page.locator('#capacityResult')).toContainText('atendimentos/dia');
