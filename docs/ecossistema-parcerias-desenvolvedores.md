@@ -1,7 +1,7 @@
 # MOZ SALÕES — Ecossistema, desenvolvimento e oportunidades estratégicas
 
 **Estado:** enquadramento de produto e colaboração; não constitui oferta financeira, contrato, promessa de alcance nem declaração de métricas.
-**Revisão:** 3 de Dezembro de 2026.
+**Revisão:** 5 de Dezembro de 2026.
 
 ## 1. Posicionamento
 
@@ -64,7 +64,20 @@ As oportunidades devem ser desenhadas como produtos com escopo definido, não co
 - Supressão de grupos pequenos e qualquer dimensão que permita identificar pessoas ou negócios individuais.
 - Não inferir procura, rendimento ou dimensão de mercado a partir de dados incompletos.
 
-## 4. Indicadores e prestação de contas
+## 4. Ferramentas funcionais já disponíveis para validação
+
+A página `gestao-salao.html` disponibiliza uma primeira caixa de ferramentas que pode ser experimentada sem conta e sem integração paga:
+
+- Simulador de capacidade diária e mensal com profissionais, duração média, pausas e ocupação prevista.
+- Lista local de equipa, com funções, adição, remoção e exportação CSV.
+- Planeador de reposição de consumíveis por stock, consumo médio, prazo de entrega e reserva.
+- Calculadora de ponto de equilíbrio com custos fixos, preço médio e custo variável.
+
+**Limitações assumidas:** os cálculos são estimativas; a lista de equipa permanece no navegador e não sincroniza entre dispositivos; não existem nesta versão contas de equipa, permissões por filial, integração com fornecedores, compras, facturação ou relatórios de vendas. Não introduzir dados sensíveis. A evolução destas capacidades deve ser feita por módulos, com testes de isolamento, consentimento e segurança antes de qualquer integração com dados reais.
+
+A área de desenvolvedores deve usar estas ferramentas como base de demonstração e propor melhorias concretas, em vez de tratar todos os módulos como ideias ainda inexistentes.
+
+## 5. Indicadores e prestação de contas
 
 Antes de qualquer piloto, seleccionar poucos indicadores directamente ligados ao objectivo:
 
