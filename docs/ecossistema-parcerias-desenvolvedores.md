@@ -178,21 +178,50 @@ Não partilhar credenciais, chaves, dados pessoais, dados de produção ou infor
 
 Canal de contacto publicado no projecto: **mozdigitalmarket@gmail.com**. As propostas devem indicar organização, objectivo, público, território, prazo, recursos envolvidos e resultado esperado. O envio de uma proposta não cria obrigação de aceitação, reserva de espaço ou contrato.
 
-\n## 10. Programa de salões parceiros e desafios técnicos especializados
-\nO programa de salões parceiros é uma proposta de co-criação, não uma certificação, serviço empresarial já lançado ou contrato de piloto activo. Pretende envolver salões com equipas, várias especialidades ou múltiplas unidades na validação de requisitos.
-\n### Perfis prioritários
-\n- **Salão de unidade única com equipa:** catálogo, horários por profissional, pedidos e comunicação.
-\n- **Salão multi-serviço:** categorias, duração, recursos, preços por serviço e portefólio.
-\n- **Grupo multi-unidade:** marca central, páginas por filial, permissões por unidade, catálogo comum e diferenças locais, consolidação de indicadores.
-\n- **Barbearia ou estúdio especializado:** agenda rápida, profissionais, recorrência, serviços adicionais e gestão de capacidade.
-\n### Desafios para desenvolvedores
-\n1. Operações multi-filial e RBAC por organização/unidade.
-\n2. Agenda, capacidade, duração, conflitos e lista de espera.
-\n3. Fidelização e CRM com consentimento, minimização e opt-out.
-\n4. Catálogo e pedidos de orçamento para fornecedores.
-\n5. Indicadores de negócio e relatórios agregados com privacidade.
-\n6. Performance, acessibilidade, observabilidade e testes.
-\n### Critérios de aceitação
-\nCada proposta deve indicar utilizador-alvo, problema, fluxo, modelo de dados, permissões, riscos, dependências, critérios de sucesso e plano de reversão. O trabalho inicia em branch e ambiente de teste, com dados sintéticos. Nenhum programador recebe credenciais de produção ou acesso a dados privados por participar numa proposta.
-\n### Modelo de participação
-\nO salão parceiro define um ponto focal, disponibiliza feedback e valida cenários com dados fictícios ou minimizados. O MOZ SALÕES define o âmbito, controla a arquitectura e decide a integração após revisão. Qualquer remuneração, prémio, patrocínio, acesso a dados ou exclusividade depende de acordo escrito separado.
+
+## 10. Programa de salões parceiros e desafios técnicos especializados
+
+O programa de salões parceiros é uma proposta de co-criação, não uma certificação, serviço empresarial já lançado ou contrato de piloto activo. Pretende envolver salões com equipas, várias especialidades ou múltiplas unidades na validação de requisitos.
+
+### Perfis prioritários
+
+- **Salão de unidade única com equipa:** catálogo, horários por profissional, pedidos e comunicação.
+
+- **Salão multi-serviço:** categorias, duração, recursos, preços por serviço e portefólio.
+
+- **Grupo multi-unidade:** marca central, páginas por filial, permissões por unidade, catálogo comum e diferenças locais, consolidação de indicadores.
+
+- **Barbearia ou estúdio especializado:** agenda rápida, profissionais, recorrência, serviços adicionais e gestão de capacidade.
+
+### Desafios para desenvolvedores
+
+1. Operações multi-filial e RBAC por organização/unidade.
+
+2. Agenda, capacidade, duração, conflitos e lista de espera.
+
+3. Fidelização e CRM com consentimento, minimização e opt-out.
+
+4. Catálogo e pedidos de orçamento para fornecedores.
+
+5. Indicadores de negócio e relatórios agregados com privacidade.
+
+6. Performance, acessibilidade, observabilidade e testes.
+
+### Critérios de aceitação
+
+Cada proposta deve indicar utilizador-alvo, problema, fluxo, modelo de dados, permissões, riscos, dependências, critérios de sucesso e plano de reversão. O trabalho inicia em branch e ambiente de teste, com dados sintéticos. Nenhum programador recebe credenciais de produção ou acesso a dados privados por participar numa proposta.
+
+### Modelo de participação
+
+O salão parceiro define um ponto focal, disponibiliza feedback e valida cenários com dados fictícios ou minimizados. O MOZ SALÕES define o âmbito, controla a arquitectura e decide a integração após revisão. Qualquer remuneração, prémio, patrocínio, acesso a dados ou exclusividade depende de acordo escrito separado.
+
+## 11. Ferramenta de fidelização de clientes
+
+A página `fidelizacao.html` permite ao salão:
+- definir nome do programa, número de visitas e recompensa;
+- criar cartões por código curto, sem exigir telefone ou e-mail;
+- registar visitas e marcar recompensas como utilizadas;
+- consultar totais de cartões, visitas e recompensas;
+- exportar a lista em CSV.
+
+**Limites assumidos:** os dados permanecem no navegador/dispositivo; não há sincronização entre profissionais ou filiais, autenticação de funcionários, prevenção de fraude, mensagens automáticas ou validação central da recompensa. O salão deve evitar dados pessoais e confirmar manualmente a entrega da recompensa. A evolução para CRM multiutilizador exige consentimento, controlo de acesso, auditoria, minimização e mecanismos de eliminação/exportação dos dados.
