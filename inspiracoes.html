@@ -122,10 +122,13 @@ async function shareSavedCollection(){
   for(const result of [salons,images,services,categories])if(result.error)throw result.error;
   state.salons=salons.data||[];state.images=images.data||[];state.services=services.data||[];state.categories=categories.data||[];
   state.saved=readSaved();
+  const shared=new URLSearchParams(location.search).get('seleccao');
+  if(shared)state.sharedIds=new Set(shared.split(',').filter(id=>/^[a-zA-Z0-9_-]{1,100}$/.test(id)).slice(0,30));
   const ids=new Set(state.salons.map(s=>s.id));state.images=state.images.filter(row=>ids.has(row.salon_id)&&row.image_path);
   populateFilters();
   const selectedSalon=new URLSearchParams(location.search).get('salao');
   if(selectedSalon){const salon=state.salons.find(item=>item.id===selectedSalon);if(salon)$('search').value=salon.name;}
+  if(state.sharedIds.size)$('status').textContent='Estás a ver uma selecção de inspirações partilhada. As fotografias continuam ligadas aos perfis públicos.';
   buildCards();
   $('status').textContent=state.images.length?'Explora, guarda e partilha. As tuas inspirações guardadas ficam neste dispositivo.':'A galeria está pronta; ainda não há fotografias públicas para mostrar.';
  }catch(error){
