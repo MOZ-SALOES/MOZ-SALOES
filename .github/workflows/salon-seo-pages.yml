@@ -4,8 +4,8 @@ on:
   push:
     branches: [main]
     paths:
-      - 'index.html'
-      - 'admin.js'
+      - '*.html'
+      - '*.js'
       - 'favicon.svg'
       - 'manifest.webmanifest'
       - 'sw.js'
@@ -47,11 +47,13 @@ jobs:
       - name: Generate one public page for each active salon
         run: node scripts/generate-salon-pages.mjs
 
-      - name: Prepare only public website files
+      - name: Prepare complete public website
         shell: bash
         run: |
           mkdir -p site
-          cp index.html admin.js favicon.svg manifest.webmanifest sw.js offline.html robots.txt sitemap.xml 404.html site/
+          # Public pages and browser assets only; keep source, tests and database files out.
+          cp ./*.html ./*.js ./*.svg ./*.webmanifest ./*.txt site/
+          cp sitemap.xml site/
           cp -R saloes site/saloes
           touch site/.nojekyll
 
