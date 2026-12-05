@@ -1212,7 +1212,7 @@ $('ownerPromotionForm').addEventListener('submit',async event=>{
  if(!salon||salon.owner_id!==ownerSession.user.id){$('ownerPromotionStatus').textContent='Escolhe um perfil que pertença à tua conta.';return;}
  const start=new Date($('ownerPromotionStart').value),end=new Date($('ownerPromotionEnd').value),value=Number($('ownerPromotionValue').value),limit=$('ownerPromotionLimit').value.trim();
  if(!Number.isFinite(start.getTime())||!Number.isFinite(end.getTime())||end<=start){$('ownerPromotionStatus').textContent='A data final deve ser posterior à data inicial.';return;}
- if(!Number.isFinite(value)||value<0|| (limit&&(!Number.isInteger(Number(limit))||Number(limit)<1))){$('ownerPromotionStatus').textContent='Confirma o valor e o limite de utilizações.';return;}
+ if(!Number.isFinite(value)||value<0||($('ownerPromotionType').value==='percentage'&&value>100)|| (limit&&(!Number.isInteger(Number(limit))||Number(limit)<1))){$('ownerPromotionStatus').textContent='Confirma o valor (percentagem até 100%) e o limite de utilizações.';return;}
  const payload={salon_id:salonId,owner_id:ownerSession.user.id,service_id:$('ownerPromotionService').value||null,name:$('ownerPromotionName').value.trim(),description:$('ownerPromotionText').value.trim(),promo_text:$('ownerPromotionText').value.trim(),promo_code:$('ownerPromotionCode').value.trim().toUpperCase()||null,discount_type:$('ownerPromotionType').value,discount_value:value,starts_at:start.toISOString(),ends_at:end.toISOString(),active:true,funded_by:'salon',terms:$('ownerPromotionTerms').value.trim()||null,max_redemptions:limit?Number(limit):null};
  const button=$('ownerPromotionSave');button.disabled=true;button.textContent=id?'A actualizar…':'A publicar…';
  try{
