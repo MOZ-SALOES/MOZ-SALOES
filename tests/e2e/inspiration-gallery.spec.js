@@ -57,6 +57,21 @@ test('inspiration gallery saves favourites locally and restores them after reloa
   await expect(page.locator('#gallery .work-title')).toHaveText('Tranças médias');
 });
 
+
+test('saved inspirations can be shared as a public collection link', async ({ page }) => {
+  await page.route('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2', route => route.fulfill({ contentType: 'application/javascript', body: mockSupabase }));
+  await page.goto('/inspiracoes.html');
+  await page.locator('[data-save="photo-1"]').click();
+  await page.locator('[data-save="photo-2"]').click();
+  await page.locator('#shareSaved').click();
+  await expect(page.locator('#status')).toContainText('Link da tua selecção copiado');
+  const sharedUrl = await page.evaluate(() => navigator.clipboard.readText());
+  expect(sharedUrl).toContain('seleccao=photo-1%2Cphoto-2');
+  await page.goto(sharedUrl);
+  await expect(page.locator('#gallery .work')).toHaveCount(2);
+  await expect(page.locator('#status')).toContainText('selecção de inspirações partilhada');
+});
+
 test('inspiration gallery filters by province, category and search', async ({ page }) => {
   await page.route('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2', route => route.fulfill({ contentType: 'application/javascript', body: mockSupabase }));
   await page.goto('/inspiracoes.html');
