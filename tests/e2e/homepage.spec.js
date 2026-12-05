@@ -182,6 +182,8 @@ test('offers radar normalizes local Mozambican WhatsApp numbers', async ({ page 
 
 test('homepage keeps secondary tools collapsed until requested', async ({ page }) => {
   await page.goto('/');
+  await page.locator('#enterMozSite').click();
+  await expect(page.locator('#mozIntro')).toBeHidden();
   await expect(page.locator('#mozToolsMenu')).not.toHaveAttribute('open', '');
   await expect(page.locator('#service-tools')).not.toHaveAttribute('open', '');
   await expect(page.locator('#mozJourneyDrawer')).not.toHaveAttribute('open', '');
@@ -204,6 +206,8 @@ test('homepage keeps secondary tools collapsed until requested', async ({ page }
 test('mobile services shortcut opens the grouped services panel', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto('/');
+  await page.locator('#enterMozSite').click();
+  await expect(page.locator('#mozIntro')).toBeHidden();
   await page.locator('.mobile-quick-nav a[href="#service-tools"]').click();
   await expect(page.locator('#service-tools')).toHaveAttribute('open', '');
   await expect(page.locator('#featuredCategoriesSection')).toBeVisible();
@@ -212,6 +216,8 @@ test('mobile services shortcut opens the grouped services panel', async ({ page 
 
 test('help navigation opens the collapsed help and assistant panel', async ({ page }) => {
   await page.goto('/');
+  await page.locator('#enterMozSite').click();
+  await expect(page.locator('#mozIntro')).toBeHidden();
   await page.locator('header .main-nav a[href="#mozHelp"]').click();
   await expect(page.locator('#mozHelpDrawer')).toHaveAttribute('open', '');
   await expect(page.locator('#mozHelpAgent')).toBeVisible();
