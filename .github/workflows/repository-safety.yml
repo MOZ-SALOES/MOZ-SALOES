@@ -41,11 +41,13 @@ jobs:
           test -s /tmp/moz-saloes-inline.js
           node --check /tmp/moz-saloes-inline.js
           node --check app.js
+          node --check comparador.js
 
       - name: Check PWA resources
         run: |
           node --check sw.js
           node --check admin.js
+          grep -F "'./comparador.js'" sw.js
           node -e "JSON.parse(require('fs').readFileSync('manifest.webmanifest','utf8'))"
           test -s offline.html
           grep -F "navigator.serviceWorker.register('./sw.js')" index.html
