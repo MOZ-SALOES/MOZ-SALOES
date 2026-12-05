@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="pt-MZ">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#102b63">
+<meta name="description" content="Planeia os teus cuidados de beleza, organiza serviços, acompanha o orçamento e guarda o teu plano mesmo sem Internet. Ferramenta gratuita do MOZ SALÕES.">
+<meta name="robots" content="index,follow">
+<link rel="canonical" href="https://moz-saloes.github.io/MOZ-SALOES/meu-plano.html">
+<link rel="icon" type="image/svg+xml" href="./favicon.svg">
+<link rel="manifest" href="./manifest.webmanifest">
+<title>Meu Plano de Beleza — MOZ SALÕES</title>
+<style>
+:root{font-family:Inter,system-ui,-apple-system,"Segoe UI",sans-serif;color:#17233b;background:#f4f7fb;font-synthesis:none}*{box-sizing:border-box}body{margin:0}button,input,textarea,select{font:inherit}header{background:#102b63;color:#fff;padding:15px max(18px,calc((100% - 1080px)/2));display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}header a{color:#fff;text-decoration:none;font-weight:800}.brand{letter-spacing:.04em}.brand span{color:#8fc5ff}.back{border:1px solid #ffffff70;border-radius:9px;padding:9px 12px;font-size:.85rem}main{max-width:1080px;margin:28px auto;padding:0 18px}.hero{padding:clamp(23px,4vw,40px);border-radius:20px;background:linear-gradient(125deg,#102b63,#1761b1);color:#fff}.kicker{text-transform:uppercase;letter-spacing:.13em;font-size:.72rem;font-weight:850;color:#b9d9ff}.hero h1{font-size:clamp(2rem,5vw,3rem);line-height:1.08;margin:10px 0}.hero p{max-width:700px;color:#e0edff;line-height:1.6;margin:0}.offline-note{display:flex;align-items:center;gap:9px;margin-top:17px;color:#e0edff;font-size:.82rem}.offline-dot{width:9px;height:9px;border-radius:50%;background:#83e0ad;box-shadow:0 0 0 4px #83e0ad24;flex:none}.layout{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(280px,.65fr);gap:18px;margin-top:18px;align-items:start}.panel{background:#fff;border:1px solid #dfe7f1;border-radius:16px;padding:19px;box-shadow:0 9px 26px #102b6309}.panel h2{font-size:1.1rem;color:#102b63;margin:0 0 14px}.field-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}.field label{display:block;font-size:.82rem;font-weight:750;color:#34445f;margin-bottom:6px}.field input,.field textarea{width:100%;padding:11px;border:1px solid #d4deeb;border-radius:10px;color:#17233b;background:#fff}.field textarea{resize:vertical;min-height:72px}.field input:focus,.field textarea:focus{outline:3px solid #c5ddfa;border-color:#1761b1}.templates{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0}.chip{border:1px solid #d4e1f1;background:#f2f7ff;color:#17477d;border-radius:99px;padding:8px 11px;font-size:.78rem;font-weight:750;cursor:pointer}.tasks{display:grid;gap:10px;margin-top:15px}.task{display:grid;grid-template-columns:auto minmax(0,1fr) 120px auto;gap:9px;align-items:center;padding:11px;border:1px solid #e3eaf3;border-radius:12px;background:#fbfcfe}.task input[type=checkbox]{width:18px;height:18px;accent-color:#1761b1}.task input[type=text],.task input[type=number]{min-width:0;width:100%;padding:9px;border:1px solid #d7e0ec;border-radius:8px;background:#fff}.task input[type=text]{font-weight:650}.task .remove{border:0;background:#fff0f0;color:#a02d2d;border-radius:8px;padding:8px 10px;cursor:pointer;font-weight:800}.task.done input[type=text]{text-decoration:line-through;color:#8793a5}.actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:15px}.btn{border:0;border-radius:10px;padding:11px 15px;background:#1761b1;color:#fff;font-weight:800;cursor:pointer}.btn:hover{background:#104b8c}.btn.secondary{background:#edf4ff;color:#17477d;border:1px solid #d4e1f1}.btn.danger{background:#fff0f0;color:#9d2929;border:1px solid #f2d0d0}.summary{position:sticky;top:14px}.budget-card{background:#edf5ff;border:1px solid #c8dcf4;border-radius:13px;padding:15px}.budget-card span{display:block;color:#536985;font-size:.78rem}.budget-card strong{display:block;color:#102b63;font-size:2rem;margin:4px 0}.meter{height:9px;background:#e8edf4;border-radius:99px;overflow:hidden;margin:12px 0}.meter span{display:block;height:100%;width:0;background:#1761b1;border-radius:99px;transition:width .2s}.stats{display:grid;gap:0;margin-top:12px}.stat{display:flex;justify-content:space-between;gap:10px;padding:11px 0;border-bottom:1px solid #e8edf4;font-size:.85rem}.stat strong{color:#173d70;text-align:right}.status{min-height:1.4em;margin:10px 0 0;color:#52647d;font-size:.82rem}.tip{margin-top:14px;padding:12px;border-radius:10px;background:#f5f8fc;color:#53647b;font-size:.78rem;line-height:1.5}.compare-link{display:inline-block;margin-top:13px;color:#145ca8;font-weight:800;font-size:.86rem;text-decoration:none}.compare-link:hover{text-decoration:underline}.privacy{margin:18px 0 0;color:#718096;font-size:.78rem;line-height:1.5}footer{max-width:1080px;margin:24px auto 38px;padding:0 18px;color:#7a879a;font-size:.8rem}@media(max-width:760px){.layout{grid-template-columns:1fr}.summary{position:static}.field-grid{grid-template-columns:1fr 1fr}}@media(max-width:480px){.field-grid{grid-template-columns:1fr}.panel{padding:15px}.task{grid-template-columns:auto minmax(0,1fr) 92px}.task .remove{grid-column:2/-1;justify-self:end;padding:5px 9px}.hero h1{font-size:2rem}}@media print{header,.hero,.editor,.actions,.compare-link,.privacy,footer{display:none!important}main{margin:0;padding:0}.layout{display:block}.summary{position:static}.panel{border:0;box-shadow:none}.task{break-inside:avoid}}
+</style>
+</head>
+<body>
+<header><a class="brand" href="./index.html">MOZ <span>SALÕES 🇲🇿</span></a><a class="back" href="./index.html">← Voltar ao directório</a></header>
+<main>
+<section class="hero"><div class="kicker">O teu espaço pessoal de beleza</div><h1>Organiza o teu próximo visual.</h1><p>Prepara-te para uma festa, casamento, viagem ou simplesmente para cuidar de ti. Junta serviços, define o teu orçamento e acompanha o que já está tratado — sem precisares de criar conta.</p><div class="offline-note"><span class="offline-dot"></span><span>Funciona sem Internet depois de aberto e guarda o teu plano neste dispositivo.</span></div></section>
+<div class="layout">
+<section class="panel editor">
+<h2>1. Dá um nome ao teu plano</h2>
+<div class="field-grid">
+<div class="field"><label for="planName">Nome do plano</label><input id="planName" maxlength="70" value="O meu próximo visual" placeholder="Ex.: Preparação para casamento"></div>
+<div class="field"><label for="planDate">Data pretendida (opcional)</label><input id="planDate" type="date"></div>
+<div class="field"><label for="planBudget">Orçamento máximo (MT)</label><input id="planBudget" type="number" min="0" max="100000000" step="10" inputmode="numeric" placeholder="Ex.: 3000"></div>
+<div class="field"><label for="planNotes">Notas pessoais (opcional)</label><textarea id="planNotes" maxlength="600" placeholder="Ideias, cores, referências ou detalhes que queiras lembrar."></textarea></div>
+</div>
+<h2 style="margin-top:22px">2. Começa com uma ideia</h2>
+<div class="templates" aria-label="Modelos de plano">
+<button class="chip" type="button" data-template="wedding">💍 Casamento / cerimónia</button>
+<button class="chip" type="button" data-template="party">🎉 Festa / ocasião especial</button>
+<button class="chip" type="button" data-template="routine">✨ Rotina de cuidados</button>
+</div>
+<h2 style="margin-top:20px">3. Os serviços que pretendes</h2>
+<div id="tasks" class="tasks" aria-live="polite"></div>
+<div class="actions"><button class="btn secondary" id="addTask" type="button">＋ Adicionar serviço</button></div>
+<p class="privacy">Os valores são estimativas introduzidas por ti. Consulta o MOZ SALÕES para comparar preços publicados e confirma sempre o preço final com o profissional.</p>
+</section>
+<aside class="panel summary">
+<h2>Resumo do teu plano</h2>
+<div class="budget-card"><span>Estimativa total</span><strong id="total">0 MT</strong><span id="budgetMessage">Define um orçamento para acompanhar os teus gastos.</span></div>
+<div class="meter" role="progressbar" aria-label="Progresso dos serviços concluídos" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="progress"><span id="progressFill"></span></div>
+<div class="stats">
+<div class="stat"><span>Serviços planeados</span><strong id="taskCount">0</strong></div>
+<div class="stat"><span>Concluídos</span><strong id="doneCount">0</strong></div>
+<div class="stat"><span>Por concluir</span><strong id="pendingCount">0</strong></div>
+<div class="stat"><span>Orçamento disponível</span><strong id="remaining">—</strong></div>
+</div>
+<a class="compare-link" href="./index.html#priceCompare">Comparar preços de salões →</a>
+<div class="tip">Dica: usa preços de referência do directório para preencher as estimativas. Se um profissional ainda não publicou o preço, deixa o valor por definir até confirmares directamente.</div>
+<div class="actions"><button class="btn" id="sharePlan" type="button">Partilhar plano</button><button class="btn secondary" id="printPlan" type="button">Imprimir / PDF</button><button class="btn secondary" id="exportPlan" type="button">Exportar cópia</button><button class="btn secondary" id="importPlan" type="button">Importar cópia</button><input id="importFile" type="file" accept="application/json,.json" hidden><button class="btn danger" id="clearPlan" type="button">Limpar plano</button></div>
+<p id="status" class="status" role="status" aria-live="polite">O teu plano é guardado automaticamente neste dispositivo.</p>
+</aside>
+</div>
+</main>
+<footer>MOZ SALÕES 🇲🇿 · Ferramenta gratuita e pessoal. Não envia o teu plano nem as tuas notas para os nossos servidores.</footer>
+<script>
+(()=>{'use strict';
+const KEY='moz-saloes-beauty-plan-v1';
+const $=id=>document.getElementById(id);
+const templates={
+ wedding:{name:'Preparação para casamento',tasks:[['Penteado / tranças',0],['Manicure',0],['Pedicure',0],['Maquilhagem',0],['Tratamento capilar',0]]},
+ party:{name:'Preparação para uma festa',tasks:[['Penteado',0],['Manicure',0],['Maquilhagem',0]]},
+ routine:{name:'A minha rotina de cuidados',tasks:[['Lavagem e tratamento capilar',0],['Manicure',0],['Pedicure',0]]}
+};
+let tasks=[],saveTimer=null;
+const money=value=>Number(value||0).toLocaleString('pt-MZ',{maximumFractionDigits:2})+' MT';
+const safeText=value=>String(value??'').slice(0,600);
+function setStatus(message){$('status').textContent=message;}
+function makeTask(name='',price='',done=false){
+ return {id:crypto.randomUUID?crypto.randomUUID():String(Date.now())+Math.random().toString(36).slice(2),name:safeText(name),price:price===''?'':String(price),done:Boolean(done)};
+}
+function validPrice(value){if(value==='')return true;const number=Number(value);return Number.isFinite(number)&&number>=0&&number<=100000000;}
+function render(){
+ const root=$('tasks');root.replaceChildren();
+ tasks.forEach(task=>{
+  const row=document.createElement('div');row.className='task'+(task.done?' done':'');row.dataset.taskId=task.id;
+  const check=document.createElement('input');check.type='checkbox';check.checked=task.done;check.setAttribute('aria-label','Marcar serviço como concluído');
+  check.addEventListener('change',()=>{task.done=check.checked;render();persist();});
+  const name=document.createElement('input');name.type='text';name.maxLength=100;name.value=task.name;name.placeholder='Nome do serviço';name.setAttribute('aria-label','Nome do serviço');
+  name.addEventListener('input',()=>{task.name=name.value;persist(false);});
+  name.addEventListener('change',()=>{task.name=name.value;persist();});
+  const price=document.createElement('input');price.type='number';price.min='0';price.max='100000000';price.step='10';price.inputMode='numeric';price.value=task.price;price.placeholder='Preço MT';price.setAttribute('aria-label','Preço estimado em meticais');
+  price.addEventListener('input',()=>{task.price=price.value;updateSummary();persist(false);});
+  price.addEventListener('change',()=>{if(!validPrice(price.value)){price.setCustomValidity('Introduz um valor válido.');price.reportValidity();return;}price.setCustomValidity('');task.price=price.value;updateSummary();persist();});
+  const remove=document.createElement('button');remove.type='button';remove.className='remove';remove.textContent='Remover';remove.setAttribute('aria-label','Remover '+(task.name||'serviço'));
+  remove.addEventListener('click',()=>{tasks=tasks.filter(item=>item.id!==task.id);render();persist();});
+  row.append(check,name,price,remove);root.append(row);
+ });
+ updateSummary();
+}
+function updateSummary(){
+ const count=tasks.length,done=tasks.filter(t=>t.done).length,total=tasks.reduce((sum,t)=>sum+(validPrice(t.price)&&t.price!==''?Number(t.price):0),0),budget=$('planBudget').value===''?null:Number($('planBudget').value),progress=count?Math.round(done/count*100):0;
+ $('total').textContent=money(total);$('taskCount').textContent=String(count);$('doneCount').textContent=String(done);$('pendingCount').textContent=String(count-done);
+ $('remaining').textContent=budget===null?'—':money(budget-total);$('budgetMessage').textContent=budget===null?'Define um orçamento para acompanhar os teus gastos.':total>budget?'O plano ultrapassa o teu orçamento.': 'Dentro do orçamento definido.';
+ $('budgetMessage').style.color=budget!==null&&total>budget?'#a02d2d':'';
+ $('progressFill').style.width=progress+'%';$('progress').setAttribute('aria-valuenow',String(progress));
+}
+function snapshot(){return {version:1,name:$('planName').value,date:$('planDate').value,budget:$('planBudget').value,notes:$('planNotes').value,tasks:tasks.map(t=>({name:t.name,price:t.price,done:t.done}))};}
+function persist(immediate=true){
+ clearTimeout(saveTimer);
+ const write=()=>{try{localStorage.setItem(KEY,JSON.stringify(snapshot()));setStatus('Guardado neste dispositivo.');}catch{setStatus('Não foi possível guardar. Verifica o espaço disponível no dispositivo.');}};
+ if(immediate)write();else saveTimer=setTimeout(write,250);
+}
+function load(data){
+ if(!data||data.version!==1||!Array.isArray(data.tasks)||data.tasks.length>100)throw new Error('O ficheiro não tem um plano MOZ SALÕES válido.');
+ $('planName').value=safeText(data.name||'O meu plano');$('planDate').value=/^\d{4}-\d{2}-\d{2}$/.test(data.date||'')?data.date:'';
+ $('planBudget').value=validPrice(String(data.budget??''))?String(data.budget??''):'';
+ $('planNotes').value=safeText(data.notes||'');
+ tasks=data.tasks.map(item=>makeTask(safeText(item.name||''),validPrice(String(item.price??''))?String(item.price??''):'',item.done)).filter(t=>t.name||t.price!=='');
+ render();persist();
+}
+function download(filename,content,type){const blob=new Blob([content],{type}),url=URL.createObjectURL(blob),link=document.createElement('a');link.href=url;link.download=filename;link.click();setTimeout(()=>URL.revokeObjectURL(url),1000);}
+function template(key){const item=templates[key];if(!item)return;$('planName').value=item.name;tasks=item.tasks.map(([name,price])=>makeTask(name,price));render();persist();setStatus('Modelo carregado. Personaliza os serviços e valores.');}
+$('addTask').addEventListener('click',()=>{tasks.push(makeTask());render();const last=$('tasks').lastElementChild?.querySelector('input[type=text]');last?.focus();persist();});
+document.querySelectorAll('[data-template]').forEach(button=>button.addEventListener('click',()=>template(button.dataset.template)));
+['planName','planDate','planBudget','planNotes'].forEach(id=>$(id).addEventListener('input',()=>{updateSummary();persist(false);}));
+['planName','planDate','planBudget','planNotes'].forEach(id=>$(id).addEventListener('change',()=>persist()));
+$('printPlan').addEventListener('click',()=>window.print());
+$('sharePlan').addEventListener('click',async()=>{
+ const data=snapshot(),text='MOZ SALÕES — '+data.name+'\n'+(data.date?'Data: '+data.date+'\n':'')+'Orçamento: '+(data.budget?money(data.budget):'não definido')+'\n\n'+data.tasks.map(t=>(t.done?'[x] ':'[ ] ')+t.name+' — '+(t.price?money(t.price):'por definir')).join('\n')+'\n\nEstimativa: '+money(tasks.reduce((sum,t)=>sum+(t.price?Number(t.price):0),0));
+ try{if(navigator.share)await navigator.share({title:'O meu plano de beleza',text});else if(navigator.clipboard?.writeText){await navigator.clipboard.writeText(text);setStatus('Resumo copiado. Já podes partilhá-lo.');}else download('meu-plano-moz-saloes.txt',text,'text/plain;charset=utf-8');}catch(error){if(error.name!=='AbortError')setStatus('Não foi possível partilhar neste momento.');}
+});
+$('exportPlan').addEventListener('click',()=>download('meu-plano-moz-saloes.json',JSON.stringify(snapshot(),null,2),'application/json'));
+$('importPlan').addEventListener('click',()=>$('importFile').click());
+$('importFile').addEventListener('change',async event=>{
+ const file=event.target.files?.[0];if(!file)return;
+ if(file.size>250000){setStatus('O ficheiro é demasiado grande.');event.target.value='';return;}
+ try{load(JSON.parse(await file.text()));setStatus('Plano importado e guardado neste dispositivo.');}catch(error){setStatus(error.message||'Não foi possível importar o ficheiro.');}
+ event.target.value='';
+});
+$('clearPlan').addEventListener('click',()=>{
+ if(!confirm('Queres apagar o plano guardado neste dispositivo? Esta acção não pode ser desfeita.'))return;
+ tasks=[];$('planName').value='O meu próximo visual';$('planDate').value='';$('planBudget').value='';$('planNotes').value='';
+ try{localStorage.removeItem(KEY);}catch{}render();setStatus('Plano limpo neste dispositivo.');
+});
+try{const saved=localStorage.getItem(KEY);if(saved)load(JSON.parse(saved));else{tasks=[makeTask('Penteado / tranças',''),makeTask('Manicure','')];render();} }catch{tasks=[];render();setStatus('Não foi possível ler o plano anterior. Podes começar um novo.');}
+if('serviceWorker' in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
+})();
+</script>
+</body>
+</html>
