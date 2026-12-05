@@ -142,3 +142,27 @@ test('comparison module is cached and price freshness is not overstated', async 
   const comparison = await page.request.get('/comparador.js');
   expect(await comparison.text()).toContain('data de confirmação de cada preço');
 });
+
+
+test('booking from comparison delegates to the existing directory booking flow', async ({ page }) => {
+  await page.goto('/');
+  await page.evaluate(() => {
+    const results = document.querySelector('#results');
+    const original = document.createElement('button');
+    original.type = 'button';
+    original.dataset.bookSalon = 'test-salon-id';
+    original.addEventListener('click', () => { window.__comparisonBookingDelegated = true; });
+    results.append(original);
+
+    const modal = document.querySelector('#mozCompareModal');
+    modal.classList.add('is-open');
+    const action = document.createElement('button');
+    action.type = 'button';
+    action.dataset.bookSalon = 'test-salon-id';
+    modal.querySelector('#mozCompareCards').append(action);
+  });
+
+  await page.locator('#mozCompareCards [data-book-salon]').click();
+  await expect.poll(() => page.evaluate(() => window.__comparisonBookingDelegated)).toBe(true);
+  await expect(page.locator('#mozCompareModal')).not.toHaveClass(/is-open/);
+});
