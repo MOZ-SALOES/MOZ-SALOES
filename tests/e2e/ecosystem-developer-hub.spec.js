@@ -75,3 +75,15 @@ test('homepage and ecosystem pages expose the sponsor and buyer portal through t
   await page.goto('/ecossistema.html');
   await expect(page.locator('nav a[href="./oportunidades.html"]')).toBeVisible();
 });
+
+\ntest('anchor salon programme describes multi-unit needs without claiming unavailable functionality', async ({ page }) => {
+  await page.goto('/saloes-parceiros.html');
+  await expect(page).toHaveTitle(/Programa de Salões Parceiros/i);
+  await expect(page.locator('h1')).toContainText('grandes salões');
+  await expect(page.locator('body')).toContainText('Gestão de equipa');
+  await expect(page.locator('body')).toContainText('Agenda e capacidade');
+  await expect(page.locator('body')).toContainText('não é uma funcionalidade empresarial já lançada');
+  await expect(page.locator('a[href^="mailto:"]')).toBeVisible();
+  await page.goto('/desenvolvedores.html#desafios-tecnicos');
+  await expect(page.locator('#desafios-tecnicos')).toContainText('Indicadores e relatórios');
+});
