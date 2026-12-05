@@ -18,7 +18,7 @@
 <div id="offers" class="grid"><div class="empty">A carregar as promoções disponíveis…</div></div>
 <div class="note">As ofertas são publicadas e geridas pelos respectivos salões. O MOZ SALÕES apresenta os prazos e as condições informadas, mas não recebe pagamentos nem garante a disponibilidade da oferta. As campanhas patrocinadas, quando existirem, serão sempre identificadas separadamente.</div>
 </main><footer>MOZ SALÕES 🇲🇿 · Directório gratuito de beleza em Moçambique</footer>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" onerror="this.onerror=null;this.src='https://unpkg.com/@supabase/supabase-js@2'"></script>
 <script>
 (function(){
 'use strict';
@@ -26,7 +26,7 @@ const $=id=>document.getElementById(id),safe=v=>String(v??'').replace(/[&<>"']/g
 const client=window.supabase.createClient('https://wxwbxvvjsgmsrukdfmzq.supabase.co','sb_publishable_W7Kyr0OpmOnGqApgnK8Oyg_uyT7RiXB');
 let offers=[],salons=[],services=[];
 function remaining(end){const ms=Math.max(0,new Date(end).getTime()-Date.now()),d=Math.floor(ms/86400000),h=Math.floor(ms%86400000/3600000),m=Math.floor(ms%3600000/60000);return d?d+' dia(s) e '+h+' h':h?h+' h e '+m+' min':m+' min';}
-function track(id,type){client.from('promotion_events').insert({promotion_id:id,event_type:type}).then(({error})=>{if(error)console.warn('Evento promocional:',error.message);});}
+function track(id,type){return client.from('promotion_events').insert({promotion_id:id,event_type:type}).then(({error})=>{if(error)console.warn('Evento promocional:',error.message);});}
 function render(){
  const term=$('q').value.trim().toLocaleLowerCase('pt'),province=$('province').value,sort=$('sort').value;
  const rows=offers.filter(p=>{const s=salons.find(x=>x.id===p.salon_id);const sv=services.filter(x=>x.salon_id===p.salon_id&&(!p.service_id||x.id===p.service_id));const txt=[p.name,p.promo_text,p.promo_code,s?.name,...sv.map(x=>x.name)].join(' ').toLocaleLowerCase('pt');return s&&s.status==='active'&&(!province||s.province===province)&&(!term||txt.includes(term));});
@@ -60,7 +60,7 @@ $('q').addEventListener('input',render);$('province').addEventListener('change',
 $('offers').addEventListener('click',async e=>{
  const copy=e.target.closest('[data-copy]');if(copy){try{await navigator.clipboard.writeText(copy.dataset.code);copy.textContent='Copiado ✓';track(copy.dataset.copy,'interest');}catch(err){copy.textContent=copy.dataset.code;}return;}
  const wa=e.target.closest('[data-wa]');if(wa)track(wa.dataset.wa,'whatsapp');
- const profile=e.target.closest('[data-profile]');if(profile)track(profile.dataset.profile,'booking');
+ const profile=e.target.closest('[data-profile]');if(profile){e.preventDefault();await track(profile.dataset.profile,'booking');location.href=profile.href;}
 });
 function updateClocks(){document.querySelectorAll('[data-time-left]').forEach(el=>el.textContent=remaining(el.dataset.timeLeft));document.querySelectorAll('[data-progress-start]').forEach(el=>{const a=new Date(el.dataset.progressStart).getTime(),b=new Date(el.dataset.progressEnd).getTime();el.style.width=Math.max(0,Math.min(100,(Date.now()-a)/Math.max(1,b-a)*100)).toFixed(1)+'%';});}
 load().then(()=>{updateClocks();setInterval(updateClocks,60000);});
