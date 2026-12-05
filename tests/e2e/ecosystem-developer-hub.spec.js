@@ -84,30 +84,29 @@ test('homepage and ecosystem pages expose the sponsor and buyer portal through t
 });
 
 
-test('anchor salon programme describes multi-unit needs without claiming unavailable functionality', async ({ page }) => {
+test('anchor salon programme links to working tools and discloses current limitations', async ({ page }) => {
   await page.goto('/saloes-parceiros.html');
   await expect(page).toHaveTitle(/Programa de Salões Parceiros/i);
   await expect(page.locator('h1')).toContainText('grandes salões');
   await expect(page.locator('body')).toContainText('Gestão de equipa');
-  await page.goto('/gestao-salao.html');
-  await expect(page).toHaveTitle(/Gestão prática do salão/i);
-  await expect(page.locator('#capacityResult')).toContainText('atendimentos/dia');
-  await expect(page.locator('#stockResult')).toContainText('unidades a repor');
-  await expect(page.locator('#breakEvenResult')).toContainText('serviços/mês');
-  await page.locator('#staffName').fill('Profissional de teste');
-  await page.locator('#addStaff').click();
-  await expect(page.locator('#teamList')).toContainText('Profissional de teste');
-  await page.goto('/gestao-salao.html');
-  await expect(page).toHaveTitle(/Gestão prática do salão/i);
-  await expect(page.locator('#capacityResult')).toContainText('atendimentos/dia');
-  await expect(page.locator('#stockResult')).toContainText('unidades a repor');
-  await expect(page.locator('#breakEvenResult')).toContainText('serviços/mês');
-  await page.locator('#staffName').fill('Profissional de teste');
-  await page.locator('#addStaff').click();
-  await expect(page.locator('#teamList')).toContainText('Profissional de teste');
   await expect(page.locator('body')).toContainText('Agenda e capacidade');
   await expect(page.locator('body')).toContainText('Não é uma funcionalidade empresarial já lançada');
+  await expect(page.locator('a[href="./gestao-salao.html"]')).toBeVisible();
   await expect(page.locator('a[href^="mailto:"]')).toBeVisible();
+
+  await page.goto('/gestao-salao.html');
+  await expect(page).toHaveTitle(/Gestão prática do salão/i);
+  await expect(page.locator('#capacityResult')).toContainText('atendimentos/dia');
+  await expect(page.locator('#stockResult')).toContainText('unidades a repor');
+  await expect(page.locator('#breakEvenResult')).toContainText('serviços/mês');
+  await page.locator('#staffName').fill('Profissional de teste');
+  await page.locator('#addStaff').click();
+  await expect(page.locator('#teamList')).toContainText('Profissional de teste');
+  await page.locator('#exportTeam').click();
+
+  await page.goto('/desenvolvedores.html');
+  await expect(page.locator('body')).toContainText('Base funcional para experimentar');
+  await expect(page.locator('a[href="./gestao-salao.html"]')).toBeVisible();
   await page.goto('/desenvolvedores.html#desafios-tecnicos');
   await expect(page.locator('#desafios-tecnicos')).toContainText('Indicadores e relatórios');
 });
