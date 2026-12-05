@@ -890,7 +890,7 @@ input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):not([type="r
  const launcher=document.getElementById("mozHelpLauncher");
  if(launcher)launcher.addEventListener("click",function(event){
   event.preventDefault();
-  if(help)help.scrollIntoView({behavior:"smooth",block:"start"});
+  if(help){for(let node=help;node&&node!==document.body;node=node.parentElement){if(node.tagName==="DETAILS")node.open=true;}requestAnimationFrame(()=>help.scrollIntoView({behavior:matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth",block:"start"}));}
  });
 
  // Cada pergunta tem um listener próprio e apresenta apenas a sua resposta.
