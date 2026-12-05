@@ -64,6 +64,7 @@
  let temporaryTeam=[];
  function readTeam(){try{const value=JSON.parse(localStorage.getItem(KEY)||'[]');return Array.isArray(value)?value:[]}catch{return temporaryTeam}}
  function saveTeam(items){temporaryTeam=items;try{localStorage.setItem(KEY,JSON.stringify(items));return true}catch{return false}}
+ function canUseStorage(){try{localStorage.getItem(KEY);return true}catch{return false}}
  function renderTeam(storageAvailable=true){
   const items=readTeam(), list=$('teamList');list.replaceChildren();
   if(!items.length){const p=document.createElement('p');p.className='muted';p.textContent='Ainda não adicionaste membros à lista.';list.append(p);}
@@ -73,7 +74,7 @@
  $('addStaff').addEventListener('click',()=>{const name=$('staffName').value.trim();if(!name){$('staffName').focus();return;}const items=readTeam();items.push({name,role:$('staffRole').value});const stored=saveTeam(items);$('staffName').value='';renderTeam(stored)});
  $('staffName').addEventListener('keydown',e=>{if(e.key==='Enter')$('addStaff').click()});
  $('exportTeam').addEventListener('click',()=>{const rows=[['Nome','Função'],...readTeam().map(p=>[p.name,p.role])];const csv=rows.map(row=>row.map(v=>'"'+String(v).replace(/"/g,'""')+'"').join(';')).join('\r\n');const blob=new Blob(['\ufeff'+csv],{type:'text/csv;charset=utf-8'});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download='equipa-moz-saloes.csv';a.click();URL.revokeObjectURL(url)});
- calculateCapacity();calculateStock();calculateBreakEven();renderTeam();
+ calculateCapacity();calculateStock();calculateBreakEven();renderTeam(canUseStorage());
 })();
 </script>
 </body></html>
