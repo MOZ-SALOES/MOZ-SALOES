@@ -21,11 +21,13 @@ test('developer portal accurately discloses current API limitations', async ({ p
   await expect(page.locator('a[href="https://github.com/MOZ-SALOES/MOZ-SALOES"]')).toBeVisible();
 });
 
-test('homepage links to ecosystem and developer portals', async ({ page }) => {
+test('homepage exposes ecosystem and developer portals through the tools menu and journey guide', async ({ page }) => {
   await page.goto('/');
-  await expect(page.locator('nav a[href="./ecossistema.html"]')).toBeVisible();
-  await expect(page.locator('a[href="./ecossistema.html"]', { hasText: 'Explorar o ecossistema e oportunidades' })).toBeVisible();
-  await expect(page.locator('a[href="./desenvolvedores.html"]')).toBeVisible();
+  await page.locator('#mozToolsMenu > summary').click();
+  await expect(page.locator('#mozToolsMenu a[href="./ecossistema.html"]')).toBeVisible();
+  await expect(page.locator('#mozToolsMenu a[href="./desenvolvedores.html"]')).toBeVisible();
+  await page.locator('#mozJourneyDrawer > summary').click();
+  await expect(page.locator('#mozJourneyDrawer a[href="./ecossistema.html"]', { hasText: 'Explorar o ecossistema e oportunidades' })).toBeVisible();
 });
 
 test('ecosystem pages are included in the PWA shell cache', async ({ page }) => {
@@ -59,9 +61,11 @@ test('sponsor and buyer opportunity portal presents concrete paths and a transpa
   expect(source).not.toContain('fetch(');
 });
 
-test('homepage and ecosystem pages expose the sponsor and buyer portal', async ({ page }) => {
+test('homepage and ecosystem pages expose the sponsor and buyer portal through their available navigation', async ({ page }) => {
   await page.goto('/');
-  await expect(page.locator('nav a[href="./oportunidades.html"]')).toBeVisible();
+  await page.locator('#mozToolsMenu > summary').click();
+  await expect(page.locator('#mozToolsMenu a[href="./oportunidades.html"]')).toBeVisible();
+  await page.locator('#mozPartnersDrawer > summary').click();
   await expect(page.locator('#mozPartners a[href="./oportunidades.html"]')).toBeVisible();
   await page.goto('/ecossistema.html');
   await expect(page.locator('nav a[href="./oportunidades.html"]')).toBeVisible();
