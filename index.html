@@ -376,7 +376,7 @@ input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):not([type="r
    <select id="district" aria-label="Filtrar por distrito"><option value="">Todos os distritos</option></select>
    <select id="category" aria-label="Filtrar por categoria"><option value="">Todas as categorias</option></select>
    <select id="serviceMode" aria-label="Filtrar por tipo de atendimento"><option value="">Qualquer atendimento</option><option value="at_location">No estabelecimento</option><option value="home">Ao domicílio</option></select>
-   <select id="sortPrice" aria-label="Ordenar resultados"><option value="name">Ordenar: nome</option><option value="price-asc">Menor preço primeiro</option><option value="price-desc">Maior preço primeiro</option></select>
+   <select id="sortPrice" aria-label="Ordenar resultados"><option value="name">Ordenar: nome</option><option value="price-asc">Menor preço primeiro</option><option value="price-desc">Maior preço primeiro</option><option value="distance" disabled>Mais próximos primeiro</option></select>
    <button class="btn" id="searchBtn" type="button">Pesquisar</button>
   </div>
   <div class="quick-searches" aria-label="Pesquisas populares">
@@ -387,6 +387,7 @@ input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):not([type="r
    <button type="button" data-quick-search="barbearia">✂️ Barbearia</button>
    <button type="button" data-quick-search="lavagem">🧴 Lavagem</button>
    <button type="button" id="showFavoritesBtn" aria-pressed="false">♡ Os meus favoritos</button><small id="favoritesSyncStatus" role="status" aria-live="polite">Os favoritos ficam guardados neste dispositivo. Entra na conta para os sincronizar.</small>
+   <button type="button" id="findNearbyBtn" aria-pressed="false">⌖ Perto de mim</button><small id="nearbyStatus" role="status" aria-live="polite">Usa a tua localização apenas se quiseres ordenar os salões por proximidade.</small>
    <button type="button" id="clearDirectoryFilters">Limpar filtros</button>
   </div>
   <div class="status" role="status" aria-label="Estado da ligação ao Supabase"><span class="dot" id="dot" title="A ligar ao Supabase" aria-label="A ligar ao Supabase"></span><strong id="status">A preparar ligação segura…</strong><span id="detail"></span><button class="btn" id="retryConnection" type="button" hidden style="padding:7px 10px;font-size:.78rem">Tentar novamente</button></div>
