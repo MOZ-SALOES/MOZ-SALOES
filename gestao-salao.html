@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="pt-MZ">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#102b63">
+<meta name="description" content="Ferramentas gratuitas para organizar a operação de um salão: capacidade de atendimento, equipa, stock e ponto de equilíbrio.">
+<meta name="robots" content="index,follow"><link rel="canonical" href="https://moz-saloes.github.io/MOZ-SALOES/gestao-salao.html">
+<title>Gestão prática do salão — MOZ SALÕES</title>
+<style>
+:root{font-family:Inter,system-ui,-apple-system,"Segoe UI",sans-serif;color:#17233b;background:#f4f7fb}*{box-sizing:border-box}body{margin:0}a{color:#1761b1}header{background:#102b63;color:#fff;padding:16px max(18px,calc((100% - 1100px)/2));display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}header a{color:#fff;text-decoration:none;font-weight:800}main{max-width:1100px;margin:28px auto;padding:0 18px}.hero{background:linear-gradient(125deg,#102b63,#174b91);color:#fff;border-radius:20px;padding:clamp(24px,5vw,42px)}.eyebrow{font-size:.72rem;letter-spacing:.14em;color:#b9d9ff;font-weight:850}.hero h1{font-size:clamp(2rem,5vw,3rem);line-height:1.05;margin:12px 0}.hero p{color:#e0edff;max-width:760px;line-height:1.6}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:15px;margin:20px 0}.card{background:#fff;border:1px solid #dfe7f1;border-radius:16px;padding:20px;min-width:0}.card h2{color:#102b63;margin:0 0 7px;font-size:1.25rem}.card>p{color:#68778c;font-size:.88rem;line-height:1.55}.fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px;margin:15px 0}.field label{display:block;font-size:.78rem;font-weight:750;color:#52627a;margin-bottom:5px}.field input,.field select{width:100%;min-width:0;border:1px solid #d5dfeb;border-radius:9px;padding:11px;background:#fff;color:#17233b}.result{background:#edf5ff;border:1px solid #d5e5f8;border-radius:12px;padding:13px;margin-top:12px;color:#173d70;line-height:1.55}.result strong{font-size:1.3rem;display:block}.btn{border:0;border-radius:9px;padding:10px 14px;background:#1761b1;color:#fff;font-weight:800;cursor:pointer}.btn.secondary{background:#eaf2fc;color:#174b82}.btn.danger{background:#fff0f0;color:#9e3030}.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}.muted{font-size:.78rem;color:#7b8799;line-height:1.5}.team-list{display:grid;gap:8px;margin-top:12px}.team-item{display:flex;justify-content:space-between;align-items:center;gap:8px;background:#f6f8fb;border:1px solid #e5ebf3;border-radius:10px;padding:10px}.team-item strong{display:block;font-size:.9rem}.team-item small{color:#758298}.notice{background:#fff8e8;border:1px solid #ecd49a;color:#76561e;border-radius:12px;padding:13px;font-size:.82rem;line-height:1.55;margin:18px 0}.sponsor-slot{border:1px dashed #a9bdd5;border-radius:14px;padding:17px;color:#61748c;text-align:center;background:#f9fbfe;margin:18px 0}.sponsor-slot strong{display:block;color:#234b7b;margin-bottom:4px}footer{max-width:1100px;margin:15px auto;padding:0 18px 35px;color:#7b8799;font-size:.8rem}@media(max-width:680px){.grid{grid-template-columns:1fr}.fields{grid-template-columns:1fr}header{flex-direction:column}}
+</style>
+</head>
+<body>
+<header><a href="./index.html">MOZ SALÕES 🇲🇿</a><a href="./desenvolvedores.html#desafios-tecnicos">Portal técnico e desafios de desenvolvimento →</a></header>
+<main>
+<section class="hero"><div class="eyebrow">FERRAMENTAS DE OPERAÇÃO · VERSÃO INICIAL</div><h1>Organiza melhor o teu salão.</h1><p>Quatro ferramentas práticas para estimar capacidade, manter uma lista simples da equipa, planear reposição de consumíveis e calcular o ponto de equilíbrio. Funcionam no próprio dispositivo, sem subscrição e sem depender de uma integração paga.</p></section>
+<div class="grid">
+<section class="card" aria-labelledby="capacityTitle"><h2 id="capacityTitle">1. Capacidade de atendimento</h2><p>Estima quantos atendimentos cabem num dia e num mês, considerando profissionais, duração e pausas.</p>
+<div class="fields">
+<div class="field"><label for="pros">Profissionais disponíveis</label><input id="pros" type="number" min="1" max="100" value="3"></div>
+<div class="field"><label for="hours">Horas abertas por dia</label><input id="hours" type="number" min="1" max="24" step=".5" value="9"></div>
+<div class="field"><label for="duration">Duração média (minutos)</label><input id="duration" type="number" min="5" max="600" value="60"></div>
+<div class="field"><label for="breaks">Pausa por profissional (min)</label><input id="breaks" type="number" min="0" max="720" value="60"></div>
+<div class="field"><label for="days">Dias de funcionamento/mês</label><input id="days" type="number" min="1" max="31" value="26"></div>
+<div class="field"><label for="occupancy">Ocupação prevista (%)</label><input id="occupancy" type="number" min="1" max="100" value="70"></div>
+</div><div class="result" id="capacityResult" aria-live="polite"></div></section>
+<section class="card" aria-labelledby="teamTitle"><h2 id="teamTitle">2. Lista local da equipa</h2><p>Regista nomes e funções para organizar uma escala simples. A lista fica guardada apenas neste navegador.</p>
+<div class="fields"><div class="field"><label for="staffName">Nome ou identificação</label><input id="staffName" maxlength="60" placeholder="Ex.: Ana"></div><div class="field"><label for="staffRole">Função</label><select id="staffRole"><option>Profissional</option><option>Recepção</option><option>Gerente</option><option>Aprendiz</option><option>Outro</option></select></div></div>
+<div class="actions"><button class="btn" id="addStaff" type="button">Adicionar à lista</button><button class="btn secondary" id="exportTeam" type="button">Exportar CSV</button></div><div class="team-list" id="teamList" aria-live="polite"></div><p class="muted" id="teamCount"></p></section>
+<section class="card" aria-labelledby="stockTitle"><h2 id="stockTitle">3. Planeador de reposição</h2><p>Calcula uma quantidade sugerida para cobrir o consumo durante o prazo de entrega e manter uma reserva.</p>
+<div class="fields"><div class="field"><label for="stockNow">Stock actual (unidades)</label><input id="stockNow" type="number" min="0" value="18"></div><div class="field"><label for="dailyUse">Consumo médio diário</label><input id="dailyUse" type="number" min="0" step=".1" value="4"></div><div class="field"><label for="leadTime">Prazo de entrega (dias)</label><input id="leadTime" type="number" min="0" value="5"></div><div class="field"><label for="reserve">Reserva de segurança (dias)</label><input id="reserve" type="number" min="0" value="3"></div></div>
+<div class="result" id="stockResult" aria-live="polite"></div></section>
+<section class="card" aria-labelledby="breakEvenTitle"><h2 id="breakEvenTitle">4. Ponto de equilíbrio</h2><p>Estima quantos serviços são necessários para cobrir os custos fixos mensais, com base na margem por serviço.</p>
+<div class="fields"><div class="field"><label for="fixed">Custos fixos mensais (MT)</label><input id="fixed" type="number" min="0" value="25000"></div><div class="field"><label for="price">Preço médio por serviço (MT)</label><input id="price" type="number" min="0" value="500"></div><div class="field"><label for="variable">Custo variável por serviço (MT)</label><input id="variable" type="number" min="0" value="120"></div></div>
+<div class="result" id="breakEvenResult" aria-live="polite"></div></section>
+</div>
+<div class="sponsor-slot"><strong>Espaço reservado para parceiro de ferramentas ou formação</strong>Possível apoio a formação de gestão, consumíveis, conectividade ou equipamentos. Não existe patrocínio confirmado nesta área.</div>
+<div class="notice"><strong>Limites desta versão:</strong> os cálculos são estimativas e não substituem contabilidade ou gestão profissional. A equipa é guardada localmente neste dispositivo; não sincroniza entre telemóveis, não cria contas nem atribui permissões. Não introduzas dados pessoais sensíveis. Se limpares os dados do navegador, a lista local poderá desaparecer.</div>
+</main>
+<footer>MOZ SALÕES · Ferramentas gratuitas de apoio à operação · <a href="./ecossistema.html">Ecossistema</a> · <a href="./oportunidades.html">Oportunidades</a></footer>
+<script>
+(function(){
+ const $=id=>document.getElementById(id);
+ const number=id=>Math.max(0,Number($(id).value)||0);
+ const mt=n=>new Intl.NumberFormat('pt-MZ',{maximumFractionDigits:0}).format(n)+' MT';
+ function calculateCapacity(){
+  const pros=Math.max(1,number('pros')), minutes=Math.max(1,number('hours')*60-number('breaks')), duration=Math.max(1,number('duration')), days=Math.max(1,number('days')), occupancy=Math.min(100,number('occupancy'))/100;
+  const raw=pros*Math.floor(minutes/duration), realistic=Math.floor(raw*occupancy);
+  $('capacityResult').innerHTML='<strong>'+realistic+' atendimentos/dia</strong>Capacidade teórica: '+raw+' por dia · Estimativa mensal: '+(realistic*days)+' atendimentos, com '+Math.round(occupancy*100)+'% de ocupação.';
+ }
+ ['pros','hours','duration','breaks','days','occupancy'].forEach(id=>$(id).addEventListener('input',calculateCapacity));
+ function calculateStock(){
+  const current=number('stockNow'), use=number('dailyUse'), lead=number('leadTime'), reserve=number('reserve'), target=Math.ceil(use*(lead+reserve)), order=Math.max(0,target-current);
+  $('stockResult').innerHTML='<strong>'+order+' unidades a repor</strong>Stock-alvo: '+target+' unidades · Cobertura estimada actual: '+(use>0?(current/use).toFixed(1):'—')+' dias.';
+ }
+ ['stockNow','dailyUse','leadTime','reserve'].forEach(id=>$(id).addEventListener('input',calculateStock));
+ function calculateBreakEven(){
+  const fixed=number('fixed'), price=number('price'), variable=number('variable'), margin=price-variable;
+  if(margin<=0){$('breakEvenResult').innerHTML='<strong>Não calculável</strong>O preço médio deve ser superior ao custo variável por serviço.';return;}
+  const count=Math.ceil(fixed/margin);
+  $('breakEvenResult').innerHTML='<strong>'+count+' serviços/mês</strong>Margem estimada por serviço: '+mt(margin)+' · Receita correspondente: '+mt(count*price)+'.';
+ }
+ ['fixed','price','variable'].forEach(id=>$(id).addEventListener('input',calculateBreakEven));
+ const KEY='moz-saloes-local-team-v1';
+ function readTeam(){try{const value=JSON.parse(localStorage.getItem(KEY)||'[]');return Array.isArray(value)?value:[]}catch{return[]}}
+ function saveTeam(items){localStorage.setItem(KEY,JSON.stringify(items))}
+ function renderTeam(){
+  const items=readTeam(), list=$('teamList');list.replaceChildren();
+  if(!items.length){const p=document.createElement('p');p.className='muted';p.textContent='Ainda não adicionaste membros à lista.';list.append(p);}
+  items.forEach((person,index)=>{const row=document.createElement('div');row.className='team-item';const info=document.createElement('div');const name=document.createElement('strong');name.textContent=person.name;const role=document.createElement('small');role.textContent=person.role;info.append(name,role);const remove=document.createElement('button');remove.type='button';remove.className='btn danger';remove.textContent='Remover';remove.setAttribute('aria-label','Remover '+person.name);remove.addEventListener('click',()=>{const next=readTeam();next.splice(index,1);saveTeam(next);renderTeam()});row.append(info,remove);list.append(row)});
+  $('teamCount').textContent=items.length+' membro(s) guardado(s) neste dispositivo.';
+ }
+ $('addStaff').addEventListener('click',()=>{const name=$('staffName').value.trim();if(!name){$('staffName').focus();return;}const items=readTeam();items.push({name,role:$('staffRole').value});saveTeam(items);$('staffName').value='';renderTeam()});
+ $('staffName').addEventListener('keydown',e=>{if(e.key==='Enter')$('addStaff').click()});
+ $('exportTeam').addEventListener('click',()=>{const rows=[['Nome','Função'],...readTeam().map(p=>[p.name,p.role])];const csv=rows.map(row=>row.map(v=>'"'+String(v).replace(/"/g,'""')+'"').join(';')).join('\r\n');const blob=new Blob(['\ufeff'+csv],{type:'text/csv;charset=utf-8'});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download='equipa-moz-saloes.csv';a.click();URL.revokeObjectURL(url)});
+ calculateCapacity();calculateStock();calculateBreakEven();renderTeam();
+})();
+</script>
+</body></html>
