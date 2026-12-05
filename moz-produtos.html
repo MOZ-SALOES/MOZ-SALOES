@@ -62,6 +62,7 @@ const KEY='moz-saloes-moz-produtos-v1';
 const $=id=>document.getElementById(id);
 const esc=value=>String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const money=value=>Number(value).toLocaleString('pt-MZ',{minimumFractionDigits:2,maximumFractionDigits:2})+' MT';
+const csvCell=value=>{let s=String(value??'');if(/^[\\s]*[=+\\-@]/.test(s))s="'"+s;return '"'+s.replace(/"/g,'""')+'"';};
 const csvCell=value=>{let s=String(value??'');if(/^\\s*[=+@-]/.test(s))s="'"+s;return '"'+s.replace(/"/g,'""')+'"';};
 let quotes=[],editingId=null;
 const today=new Date();$('date').value=new Date(today.getTime()-today.getTimezoneOffset()*60000).toISOString().slice(0,10);
@@ -72,12 +73,12 @@ function key(q){return q.product.trim().toLocaleLowerCase('pt')+'|'+q.unit;}
 function resetForm(){editingId=null;$('quoteForm').reset();$('date').value=new Date(Date.now()-new Date().getTimezoneOffset()*60000).toISOString().slice(0,10);$('formTitle').textContent='Registar cotação';$('saveBtn').textContent='Guardar cotação';$('cancelEdit').hidden=true;}
 function fillForm(q){editingId=q.id;for(const field of ['product','category','supplier','price','quantity','unit','province','contact','date','notes'])$(field).value=q[field]??'';$('formTitle').textContent='Editar cotação';$('saveBtn').textContent='Guardar alterações';$('cancelEdit').hidden=false;$('product').focus();}
 function render(){
- const term=$('search').value.trim().toLocaleLowerCase('pt'),cat=$('categoryFilter').value;
- const filtered=quotes.filter(q=>(!cat||q.category===cat)&&(!term||[q.product,q.supplier,q.province,q.notes].join(' ').toLocaleLowerCase('pt').includes(term))).sort((a,b)=>perUnit(a)-perUnit(b));
- $('totalCount').textContent=String(quotes.length);$('productCount').textContent=String(new Set(quotes.map(key)).size);
+ const term=$('search').value.trim().toLocaleLowerCase('pt');
+ $('totalCount'.textContent=String(quotes.length);$('productCount').textContent=String(new Set(quotes.map(key)).size);
  const comparable=new Map();quotes.forEach(q=>{if(!comparable.has(key(q)))comparable.set(key(q),0);comparable.set(key(q),comparable.get(key(q))+1);});$('comparableCount').textContent=String([...comparable.values()].filter(n=>n>1).length);
  const cats=[...new Set(quotes.map(q=>q.category))].sort((a,b)=>a.localeCompare(b,'pt')),old=$('categoryFilter').value;
  $('categoryFilter').innerHTML='<option value="">Todas as categorias</option>'+cats.map(c=>'<option value="'+esc(c)+'">'+esc(c)+'</option>').join('');$('categoryFilter').value=cats.includes(old)?old:'';
+ const cat=$('categoryFilter').value,filtered=quotes.filter(q=>(!cat||q.category===cat)&&(!term||[q.product,q.supplier,q.province,q.notes].join(' ').toLocaleLowerCase('pt').includes(term))).sort((a,b)=>perUnit(a)-perUnit(b));
  if(!filtered.length){$('quoteList').innerHTML='<div class="empty">'+(quotes.length?'Nenhum resultado para estes filtros.':'Ainda não tens cotações. Regista a primeira para começares a comparar.')+'</div>';}
  else{$('quoteList').innerHTML=filtered.map(q=>{const best=quotes.filter(x=>key(x)===key(q)).sort((a,b)=>perUnit(a)-perUnit(b))[0];return '<article class="quote"><div class="quote-top"><div><h3>'+esc(q.product)+'</h3><div class="sub">'+esc(q.category)+' · '+esc(q.supplier)+'</div></div><div class="price">'+money(q.price)+'</div></div><div class="quote-meta"><span class="tag">'+money(perUnit(q))+' / '+esc(q.unit)+'</span>'+(best.id===q.id?'<span class="tag best">Melhor cotação deste produto</span>':'')+(q.province?'<span class="tag">'+esc(q.province)+'</span>':'')+'<span class="tag">'+esc(q.date)+'</span></div>'+(q.contact?'<div class="sub">Contacto: '+esc(q.contact)+'</div>':'')+(q.notes?'<div class="sub">'+esc(q.notes)+'</div>':'')+'<div class="quote-actions"><button class="btn" type="button" data-edit="'+esc(q.id)+'">Editar</button><button class="btn danger" type="button" data-delete="'+esc(q.id)+'">Apagar</button></div></article>';}).join('');}
  const groups=new Map();quotes.forEach(q=>{if(!groups.has(key(q)))groups.set(key(q),[]);groups.get(key(q)).push(q);});
@@ -90,7 +91,7 @@ $('cancelEdit').addEventListener('click',()=>{resetForm();$('formStatus').textCo
 $('quoteList').addEventListener('click',e=>{const edit=e.target.closest('[data-edit]'),del=e.target.closest('[data-delete]');if(edit){const q=quotes.find(x=>x.id===edit.dataset.edit);if(q)fillForm(q);}if(del){const q=quotes.find(x=>x.id===del.dataset.delete);if(q&&confirm('Apagar a cotação de "'+q.product+'" de '+q.supplier+'?')){quotes=quotes.filter(x=>x.id!==q.id);if(!persist())return;if(editingId===q.id)resetForm();render();$('formStatus').textContent='Cotação apagada.';}}});
 $('search').addEventListener('input',render);$('categoryFilter').addEventListener('change',render);
 $('clearBtn').addEventListener('click',()=>{if(!quotes.length)return;if(confirm('Apagar todas as cotações guardadas neste dispositivo? Esta acção não pode ser desfeita.')){quotes=[];if(persist()){resetForm();render();$('formStatus').textContent='Todas as cotações foram apagadas.';}}});
-$('exportBtn').addEventListener('click',()=>{if(!quotes.length){$('formStatus').textContent='Não há cotações para exportar.';return;}const cols=['product','category','supplier','price','quantity','unit','price_per_unit','province','contact','date','notes'];const csv=[cols.join(';'),...quotes.map(q=>cols.map(c=>{const v=c==='price_per_unit'?perUnit(q):q[c]??'';return '"'+String(v).replace(/"/g,'""')+'"';}).join(';'))].join('\r\n');const blob=new Blob(['\ufeff'+csv],{type:'text/csv;charset=utf-8;'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='moz-produtos-cotacoes.csv';a.click();URL.revokeObjectURL(url);$('formStatus').textContent='Ficheiro CSV preparado para exportação.';});
+$('exportBtn').addEventListener('click',()=>{if(!quotes.length){$('formStatus').textContent='Não há cotações para exportar.';return;}const cols=['product','category','supplier','price','quantity','unit','price_per_unit','province','contact','date','notes'];const csv=[cols.join(';'),...quotes.map(q=>cols.map(c=>{const v=c==='price_per_unit'?perUnit(q):q[c]??'';return csvCell(v);}).join(';'))].join('\r\n');const blob=new Blob(['\ufeff'+csv],{type:'text/csv;charset=utf-8;'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='moz-produtos-cotacoes.csv';a.click();URL.revokeObjectURL(url);$('formStatus').textContent='Ficheiro CSV preparado para exportação.';});
 load();render();
 })();
 </script>
