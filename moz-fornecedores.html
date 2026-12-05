@@ -50,13 +50,13 @@ main{max-width:1120px;margin:25px auto;padding:0 17px}.hero{border-radius:22px;p
 const KEY='moz-saloes-fornecedores-v1', $=id=>document.getElementById(id);
 const fields=['name','categories','province','district','phone','address','products','notes'];
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const csvCell=value=>{let s=String(value??'');if(/^[\\s]*[=+\\-@]/.test(s))s="'"+s;return '"'+s.replace(/"/g,'""')+'"';};
+const csvCell=value=>{let s=String(value??'');if(/^[\s]*[=+\-@]/.test(s))s="'"+s;return '"'+s.replace(/"/g,'""')+'"';};
 let items=[],editing=null;
 function load(){try{const v=JSON.parse(localStorage.getItem(KEY)||'[]');items=Array.isArray(v)?v.filter(x=>x&&typeof x==='object'&&typeof x.id==='string'&&typeof x.name==='string'&&typeof x.categories==='string'&&typeof x.province==='string'):[];}catch(e){items=[];$('status').textContent='Não foi possível ler os contactos guardados neste navegador.';}}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(items));return true;}catch(e){$('status').textContent='Armazenamento indisponível ou cheio. Exporta os contactos e liberta espaço.';return false;}}
 function reset(){editing=null;$('supplierForm').reset();$('formTitle').textContent='Adicionar fornecedor';$('saveBtn').textContent='Guardar contacto';$('cancelBtn').hidden=true;}
 function render(){
- $('total'.textContent=String(items.length);$('provinces').textContent=String(new Set(items.map(x=>x.province)).size);$('categoriesCount').textContent=String(new Set(items.map(x=>x.categories)).size);
+ $('total').textContent=String(items.length);$('provinces').textContent=String(new Set(items.map(x=>x.province)).size);$('categoriesCount').textContent=String(new Set(items.map(x=>x.categories)).size);
  const oldP=$('provinceFilter').value,oldC=$('categoryFilter').value,provs=[...new Set(items.map(x=>x.province))].sort((a,b)=>a.localeCompare(b,'pt')),cats=[...new Set(items.map(x=>x.categories))].sort((a,b)=>a.localeCompare(b,'pt'));
  $('provinceFilter').innerHTML='<option value="">Todas as províncias</option>'+provs.map(v=>'<option>'+esc(v)+'</option>').join('');$('provinceFilter').value=provs.includes(oldP)?oldP:'';
  $('categoryFilter').innerHTML='<option value="">Todas as categorias</option>'+cats.map(v=>'<option>'+esc(v)+'</option>').join('');$('categoryFilter').value=cats.includes(oldC)?oldC:'';
