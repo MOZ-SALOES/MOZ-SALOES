@@ -106,7 +106,17 @@
   }
   const remove=event.target.closest('[data-remove-compare]');
   if(remove){selected.delete(String(remove.dataset.removeCompare));update();if(selected.size)open();else close();return;}
-  if(event.target.closest('[data-book-salon]')&&modal.classList.contains('is-open'))close();
+  const booking=event.target.closest('[data-book-salon]');
+  if(booking&&modal.classList.contains('is-open')){
+   const salonId=String(booking.dataset.bookSalon||'');
+   close();
+   // O fluxo de marcação existente está delegado ao directório (#results).
+   // Reutiliza esse botão para preservar autenticação, validações e selecção do serviço.
+   const original=[...document.querySelectorAll('#results [data-book-salon]')].find(button=>String(button.dataset.bookSalon)===salonId);
+   if(original)original.click();
+   else alert('Este salão já não está disponível no directório. Actualiza a página e tenta novamente.');
+   return;
+  }
   if(event.target.id==='mozCompareShare'){share();return;}
   if(event.target.id==='mozCompareOpen'){open();return;}
   if(event.target.id==='mozCompareClear'){selected.clear();update();close();return;}
