@@ -569,13 +569,13 @@ $('ownerServiceForm').addEventListener('submit',async event=>{
  event.preventDefault();if(!ownerSession?.user)return;
  const salonId=$('ownerServiceSalon').value,slots=ownerServiceSlotElements(),entries=slots.filter(x=>!x.hidden).map(slot=>({name:slot.querySelector('.owner-service-name').value.trim(),category_id:slot.querySelector('.owner-service-category').value||null,raw:slot.querySelector('.owner-service-price').value.trim()})).filter(x=>x.name);
  if(!salonId||!entries.length){ownerMessage('Preenche pelo menos um serviço.','error');return;}
- if(entries.some(x=>x.raw===''||!Number.isFinite(Number(x.raw))||Number(x.raw)<0)){ownerMessage('Indica um preço válido para cada serviço preenchido.','error');return;}
+ if(entries.some(x=>x.raw!==''&&(!Number.isFinite(Number(x.raw))||Number(x.raw)<0))){ownerMessage('Indica um preço válido ou deixa em branco para preço sob consulta.','error');return;}
  const button=$('ownerServiceSubmit');button.disabled=true;button.textContent='A publicar…';
  try{
   const {data:owned,error:ownedError}=await supabaseClient.from('salons').select('id').eq('id',salonId).eq('owner_id',ownerSession.user.id).maybeSingle();if(ownedError)throw ownedError;if(!owned)throw new Error('Este perfil não pertence à tua conta.');
   const {count,error:countError}=await supabaseClient.from('services').select('id',{count:'exact',head:true}).eq('salon_id',salonId);if(countError)throw countError;
   if((count||0)+entries.length>5)throw new Error('Este perfil pode ter no máximo cinco serviços. Ainda podes adicionar '+Math.max(0,5-(count||0))+'.');
-  const {error}=await supabaseClient.from('services').insert(entries.map(x=>({salon_id:salonId,name:x.name,category_id:x.category_id,price_mzn:Number(x.raw),active:true})));if(error)throw error;
+  const {error}=await supabaseClient.from('services').insert(entries.map(x=>({salon_id:salonId,name:x.name,category_id:x.category_id,price_mzn:x.raw===''?null:Number(x.raw),active:true})));if(error)throw error;
   slots.forEach((slot,index)=>{slot.querySelector('.owner-service-name').value='';slot.querySelector('.owner-service-price').value='';slot.querySelector('.owner-service-category').value='';slot.hidden=index!==0;});
   await refreshOwnerServiceList();ownerMessage(entries.length===1?'Serviço publicado com sucesso.':'Foram publicados '+entries.length+' serviços com sucesso.','success');
  }catch(error){ownerMessage('Não foi possível publicar os serviços: '+(error.message||'erro desconhecido'),'error');}
