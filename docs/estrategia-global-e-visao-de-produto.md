@@ -162,6 +162,21 @@ Não publicar métricas sem fonte, período, definição e método de cálculo.
 
 Cada fase deve ter critérios de aceitação, testes e plano de reversão. Não activar uma funcionalidade que dependa de migração de produção enquanto a migração não estiver validada.
 
+
+## 12. Implementação adicional já preparada no comparador
+
+O comparador foi reforçado para aproximar a experiência de uma comparação de mercado:
+
+- Matriz lado a lado com linhas por serviço normalizado e colunas por salão.
+- Identificação visual do menor valor publicado para cada serviço.
+- Distinção entre serviço não publicado e preço sob consulta.
+- Quando o mesmo salão publica vários preços para o mesmo nome de serviço, a interface indica que mostra o menor valor.
+- Links de comparação partilháveis através do parâmetro `comparar`, que reconstroem a selecção quando os perfis estão disponíveis.
+- Módulo JavaScript independente, incluído na cache PWA.
+- Aviso explícito: a base de dados actual não fornece a data de confirmação do preço, pelo que a plataforma não afirma que o valor foi actualizado recentemente.
+
+Esta melhoria usa apenas os dados já existentes. Não acrescenta colunas, não altera permissões e não exige migração de produção.
+
 ## Referências de investigação
 
 - [Trivago — diferença entre metapesquisa e site de reservas](https://support.trivago.com/hc/en-us/articles/4404071189009-What-is-the-difference-between-trivago-and-a-booking-site)
