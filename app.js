@@ -1448,7 +1448,7 @@ $('searchArea').addEventListener('click',event=>{
  }
 });
 $('clearDirectoryFilters').addEventListener('click',()=>{
- smartMaxPrice=null;$('smartBudget').value='';$('smartCategory').value='';$('smartProvince').value='';
+ smartMaxPrice=null;$('smartBudget').value='';$('smartService').value='';$('smartProvince').value='';$('smartDistrict').value='';$('smartMode').value='';
  $('q').value='';
  $('province').value='';
  $('district').value='';
