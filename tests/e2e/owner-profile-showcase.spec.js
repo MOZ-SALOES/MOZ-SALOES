@@ -33,4 +33,22 @@ test.describe('Owner profile showcase', () => {
     expect(layout.width).toBeLessThanOrEqual(360);
     expect(layout.scrollWidth).toBeLessThanOrEqual(layout.width + 1);
   });
+  test('owners can share a campaign through a public deep link', async ({ page }) => {
+    await page.goto('/');
+    const app = await page.request.get('/app.js');
+    expect(app.ok()).toBeTruthy();
+    const appSource = await app.text();
+    expect(appSource).toContain('data-promo-share');
+    expect(appSource).toContain("url.searchParams.set('promocao',p.id)");
+    expect(appSource).toContain('navigator.share');
+
+    const offers = await page.request.get('/ofertas.html');
+    expect(offers.ok()).toBeTruthy();
+    const offersSource = await offers.text();
+    expect(offersSource).toContain("get('promocao')");
+    expect(offersSource).toContain('sharedOfferCard');
+    expect(offersSource).toContain('data-share-offer');
+    expect(offersSource).toContain('Partilhar oferta');
+  });
+
 });
