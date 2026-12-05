@@ -39,10 +39,11 @@ test('ecosystem pages are included in the PWA shell cache', async ({ page }) => 
   const response = await page.request.get('/sw.js');
   expect(response.ok()).toBeTruthy();
   const worker = await response.text();
-  expect(worker).toContain('moz-saloes-shell-v22');
+  expect(worker).toContain('moz-saloes-shell-v23');
   expect(worker).toContain('./saloes-parceiros.html');
   expect(worker).toContain('./gestao-salao.html');
   expect(worker).toContain('./fidelizacao.html');
+  expect(worker).toContain('./academia.html');
   expect(worker).toContain('./gestao-salao.html');
   expect(worker).toContain('./ecossistema.html');
   expect(worker).toContain('./desenvolvedores.html');
@@ -116,6 +117,12 @@ test('anchor salon programme links to working tools and discloses current limita
   await page.locator('.person button').filter({hasText:'Registar visita'}).click();
   await expect(page.locator('.person')).toContainText('1 / 5 visitas');
   await page.locator('#export').click();
+  await page.goto('/academia.html');
+  await expect(page).toHaveTitle(/Academia da Beleza/i);
+  await expect(page.locator('body')).toContainText('Higiene e organização do espaço');
+  await page.locator('article.card').filter({hasText:'Atendimento e experiência do cliente'}).locator('input[type=radio]').nth(1).check();
+  await page.locator('article.card').filter({hasText:'Atendimento e experiência do cliente'}).getByRole('button',{name:'Verificar resposta'}).click();
+  await expect(page.locator('#progressText')).toContainText('1 de 5 módulos concluídos');
   await page.goto('/desenvolvedores.html#desafios-tecnicos');
   await expect(page.locator('#desafios-tecnicos')).toContainText('Indicadores e relatórios');
 });
