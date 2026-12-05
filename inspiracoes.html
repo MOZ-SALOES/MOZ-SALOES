@@ -40,7 +40,8 @@ const SUPABASE_URL='https://wxwbxvvjsgmsrukdfmzq.supabase.co';
 const SUPABASE_PUBLISHABLE_KEY='sb_publishable_W7Kyr0OpmOnGqApgnK8Oyg_uyT7RiXB';
 const STORAGE_KEY='moz-saloes-saved-inspirations-v1';
 const $=id=>document.getElementById(id);
-const state={salons:[],images:[],services:[],categories:[],saved:new Set(),savedOnly:false};\nlet client=null;
+const state={salons:[],images:[],services:[],categories:[],saved:new Set(),savedOnly:false};
+let client=null;
 const escapeHTML=value=>String(value??'').replace(/[&<>"']/g,char=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]));
 function readSaved(){try{const value=JSON.parse(localStorage.getItem(STORAGE_KEY)||'[]');return new Set(Array.isArray(value)?value.map(String):[]);}catch{return new Set();}}
 function saveSaved(){try{localStorage.setItem(STORAGE_KEY,JSON.stringify([...state.saved]));}catch{$('status').textContent='O navegador não permitiu guardar esta inspiração. Verifica o espaço disponível.';}}
