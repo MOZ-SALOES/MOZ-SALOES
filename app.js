@@ -1384,7 +1384,9 @@ async function initDirectory(){
   populate($('province'),provinces.map(x=>({value:x,label:x})));
   const districts=[...new Set(state.salons.map(x=>String(x.district||'').trim()).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'pt'));
   populate($('district'),districts.map(x=>({value:x,label:x})));
-  const smartServices=[...new Set(uniquePublishedServices(state.services).map(x=>String(x.name||'').trim()).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'pt'));\n  populate($('smartService'),smartServices.map(x=>({value:x,label:x})));\n  populate($('smartDistrict'),districts.map(x=>({value:x,label:x})));
+  const smartServices=[...new Set(uniquePublishedServices(state.services).map(x=>String(x.name||'').trim()).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'pt'));
+  populate($('smartService'),smartServices.map(x=>({value:x,label:x})));
+  populate($('smartDistrict'),districts.map(x=>({value:x,label:x})));
   populate($('smartProvince'),provinces.map(x=>({value:x,label:x})));
   $('compareService').innerHTML='<option value="">Escolhe um serviço</option>';
   $('compareProvince').innerHTML='<option value="">Todas as províncias</option>';
