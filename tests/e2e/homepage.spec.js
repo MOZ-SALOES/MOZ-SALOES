@@ -258,6 +258,8 @@ test('floating help launcher opens the collapsed help drawer', async ({ page }) 
 
 test('MOZ Escolha guides discovery using real directory filters', async ({ page }) => {
   await page.goto('/');
+  await page.locator('#enterMozSite').click();
+  await page.locator('#service-tools > summary').click();
   await expect(page.locator('#smartMatchForm')).toBeAttached();
   await expect(page.locator('#smartService')).toBeAttached();
   await expect(page.locator('#smartProvince')).toBeAttached();
