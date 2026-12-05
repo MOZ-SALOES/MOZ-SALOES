@@ -412,6 +412,11 @@ $('ownerCoverageSalon').addEventListener('change',()=>{const s=ownerProfilesCach
 $('ownerPortfolioSalon').addEventListener('change',()=>{const id=$('ownerPortfolioSalon').value;if(!$('ownerPortfolioSettings').hidden)loadOwnerSettingsPhotosOnce(id).catch(e=>ownerMessage(e.message,'error'));});
 $('ownerHoursSalon').addEventListener('change',()=>{const id=$('ownerHoursSalon').value;if(!$('ownerHoursSettings').hidden)loadOwnerHoursOnce(id).catch(e=>ownerMessage(e.message,'error'));});
 $('ownerAdvancedProfileForm').addEventListener('submit',async e=>{e.preventDefault();if(!ownerSession?.user)return;const id=$('ownerAdvancedSalon').value,s=ownerProfilesCache.find(x=>x.id===id);if(!s||s.owner_id!==ownerSession.user.id){ownerMessage('Perfil não pertence à tua conta.','error');return;}const b=$('ownerAdvancedSave');b.disabled=true;try{const y=$('ownerExperienceYears').value.trim(),payload={experience_years:y===''?null:Number(y),specialties:ownerListValues($('ownerSpecialties').value),certificates:$('ownerCertificates').value.trim()||null,languages:ownerListValues($('ownerLanguages').value)};if(payload.experience_years!==null&&(!Number.isInteger(payload.experience_years)||payload.experience_years<0||payload.experience_years>80))throw new Error('Indica anos de experiência entre 0 e 80.');const {error}=await supabaseClient.from('salons').update(payload).eq('id',id).eq('owner_id',ownerSession.user.id);if(error)throw error;await loadOwnerDashboard(ownerSession);ownerMessage('Perfil profissional actualizado.','success');}catch(err){ownerMessage('Não foi possível guardar o perfil: '+err.message,'error');}finally{b.disabled=false;}});
+async function removeSalonImageStorageObject(path){
+ if(!path||/^https?:\/\//i.test(path))return null;
+ const {error}=await supabaseClient.storage.from('salon-images').remove([path]);
+ return error||null;
+}
 async function loadOwnerSettingsPhotos(id){const box=$('ownerSettingsPhotoList');box.innerHTML='<span class="owner-muted">A carregar fotografias…</span>';const {data,error}=await supabaseClient.from('salon_images').select('id,image_path,caption,sort_order').eq('salon_id',id).order('sort_order',{ascending:true});if(error)throw error;const rows=data||[];box.innerHTML=rows.map((r,index)=>{const src=/^https?:\/\//i.test(r.image_path)?r.image_path:supabaseClient.storage.from('salon-images').getPublicUrl(r.image_path).data.publicUrl;return '<div class="owner-row"><div class="owner-photo-row"><img src="'+safe(src)+'" alt="Trabalho publicado" loading="lazy"><span>'+safe(r.caption||'Trabalho de beleza')+(index===0?'<br><strong class="owner-muted">Fotografia de capa</strong>':'')+'</span></div><div class="owner-photo-controls">'+(index===0?'<span class="pill owner-photo-cover">Capa actual</span>':'<button class="btn" type="button" data-settings-photo-cover="'+safe(r.id)+'">Definir como capa</button>')+'<button class="btn" type="button" data-settings-photo-delete="'+safe(r.id)+'" data-path="'+safe(r.image_path)+'" style="background:#64748b">Remover</button></div></div>';}).join('')||'<span class="owner-muted">Ainda não publicaste fotografias de trabalhos.</span>';}
 let portfolioPreviewUrls=[];
 function clearPortfolioPreview(){portfolioPreviewUrls.forEach(url=>URL.revokeObjectURL(url));portfolioPreviewUrls=[];$('ownerPortfolioPreview').innerHTML='';}
@@ -480,8 +485,9 @@ $('ownerSettingsPhotoList').addEventListener('click',async e=>{
    if(!confirm('Remover esta fotografia do portefólio?'))return;
    const {error}=await supabaseClient.from('salon_images').delete().eq('id',remove.dataset.settingsPhotoDelete).eq('salon_id',id);
    if(error)throw error;
-   await supabaseClient.storage.from('salon-images').remove([remove.dataset.path]);
-   await loadOwnerSettingsPhotos(id);await init(true);ownerMessage('Fotografia removida.','success');
+   const storageError=await removeSalonImageStorageObject(remove.dataset.path);
+   await loadOwnerSettingsPhotos(id);await init(true);
+   ownerMessage(storageError?'Fotografia removida do perfil, mas o ficheiro não pôde ser eliminado do armazenamento: '+storageError.message:'Fotografia removida.','success');
   }catch(err){ownerMessage('Não foi possível actualizar a fotografia: '+err.message,'error');}
  });
  const ownerWeekdays=['Domingo','Segunda-feira','Terça-feira','Quarta-feira','Quinta-feira','Sexta-feira','Sábado'];
@@ -500,7 +506,7 @@ $('ownerProfileForm').addEventListener('submit',async event=>{
  event.preventDefault();if(!ownerSession?.user)return;
  const id=$('ownerProfileSalon').value,s=ownerProfilesCache.find(x=>x.id===id);
  if(!s||s.owner_id!==ownerSession.user.id){ownerMessage('Perfil não pertence à tua conta.','error');return;}
- const button=$('ownerProfileSave');button.disabled=true;button.textContent='A guardar…';
+ const button=$('ownerProfileSave');button.disabled=true;button.textContent='A guardar…';let profileSaved=false;
  try{
   const photos=[...($('ownerProfilePhotos').files||[])];
   if(photos.length>8)throw new Error('Podes adicionar no máximo 8 fotografias de cada vez.');
@@ -510,7 +516,7 @@ $('ownerProfileForm').addEventListener('submit',async event=>{
   const payload={name:$('ownerProfileName').value.trim(),phone:$('ownerProfilePhone').value.trim()||null,whatsapp:$('ownerProfileWhatsapp').value.trim()||null,email:$('ownerProfileEmail').value.trim()||null,province:$('ownerProfileProvince').value.trim(),district:$('ownerProfileDistrict').value.trim(),city:$('ownerProfileCity').value.trim()||null,neighborhood:$('ownerProfileNeighborhood').value.trim()||null,address:$('ownerProfileAddress').value.trim()||null,description:$('ownerProfileDescription').value.trim()||null};
   if(s.provider_type==='independent')Object.assign(payload,{service_mode:$('ownerProfileMode').value,service_address:$('ownerProfileServiceAddress').value.trim()||null,service_areas:$('ownerProfileServiceAreas').value.trim()||null});
   if(!payload.name||!payload.province||!payload.district)throw new Error('Preenche o nome, a província e o distrito.');
-  const {error}=await supabaseClient.from('salons').update(payload).eq('id',id).eq('owner_id',ownerSession.user.id);if(error)throw error;
+  const {error}=await supabaseClient.from('salons').update(payload).eq('id',id).eq('owner_id',ownerSession.user.id);if(error)throw error;profileSaved=true;
   const uploadedPaths=[],insertedImageIds=[];
   try{
    for(const [index,file] of preparedPhotos.entries()){
@@ -526,7 +532,7 @@ $('ownerProfileForm').addEventListener('submit',async event=>{
    throw uploadError;
   }
   $('ownerProfilePhotos').value='';await loadOwnerDashboard(ownerSession);ownerMessage('Dados e fotografias actualizados com sucesso.','success');
- }catch(error){ownerMessage('Não foi possível guardar as alterações: '+(error.message||'erro desconhecido'),'error');}
+ }catch(error){ownerMessage((profileSaved?'Perfil actualizado, mas não foi possível concluir o envio das fotografias: ':'Não foi possível guardar as alterações: ')+(error.message||'erro desconhecido'),'error');}
  finally{button.disabled=false;button.textContent='Guardar alterações';}
 });
 $('ownerProfilePhotoList').addEventListener('click',async event=>{
@@ -534,7 +540,7 @@ $('ownerProfilePhotoList').addEventListener('click',async event=>{
  try{
   const {data:owned,error:ownedError}=await supabaseClient.from('salons').select('id').eq('owner_id',ownerSession.user.id).eq('id',$('ownerProfileSalon').value).maybeSingle();if(ownedError)throw ownedError;if(!owned)throw new Error('Sem permissão para este perfil.');
   const {error}=await supabaseClient.from('salon_images').delete().eq('id',b.dataset.ownerPhotoDelete).eq('salon_id',owned.id);if(error)throw error;
-  await supabaseClient.storage.from('salon-images').remove([b.dataset.ownerPhotoPath]);await loadOwnerProfilePhotos(owned.id);ownerMessage('Fotografia removida.','success');
+  const storageError=await removeSalonImageStorageObject(b.dataset.ownerPhotoPath);await loadOwnerProfilePhotos(owned.id);ownerMessage(storageError?'Fotografia removida do perfil, mas o ficheiro não pôde ser eliminado do armazenamento: '+storageError.message:'Fotografia removida.','success');
  }catch(error){ownerMessage('Não foi possível remover a fotografia: '+error.message,'error');}
 });
 function refreshOwnerNotificationPermissionState(){

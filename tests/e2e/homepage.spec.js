@@ -62,6 +62,10 @@ test('portfolio photo controls share one delegated click handler', async ({ page
   expect(source).toContain('const prepared=await optimisePortfolioImage(file)');
   expect(source).toContain('Não foi possível reverter todos os registos de fotografias');
   expect(source).toContain('const prepared=await optimisePortfolioImage(photo)');
+  expect(source).toContain('let profileSaved=false');
+  expect(source).toContain('Perfil actualizado, mas não foi possível concluir o envio das fotografias:');
+  expect(source).toContain('async function removeSalonImageStorageObject(path)');
+  expect(source).toContain('Fotografia removida do perfil, mas o ficheiro não pôde ser eliminado do armazenamento:');
 });
 
 test('directory includes private profile reporting and cloud-favourites guidance', async ({ page }) => {
