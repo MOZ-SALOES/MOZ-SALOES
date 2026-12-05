@@ -25,6 +25,7 @@
 const $=id=>document.getElementById(id),safe=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const client=window.supabase.createClient('https://wxwbxvvjsgmsrukdfmzq.supabase.co','sb_publishable_W7Kyr0OpmOnGqApgnK8Oyg_uyT7RiXB');
 let offers=[],salons=[],services=[];
+function mozPhone(value){let digits=String(value||'').replace(/\\D/g,'');if(digits.startsWith('258'))return digits;if(/^8[2-7]\\d{7}$/.test(digits))return '258'+digits;return digits;}
 function remaining(end){const ms=Math.max(0,new Date(end).getTime()-Date.now()),d=Math.floor(ms/86400000),h=Math.floor(ms%86400000/3600000),m=Math.floor(ms%3600000/60000);return d?d+' dia(s) e '+h+' h':h?h+' h e '+m+' min':m+' min';}
 function track(id,type){return client.from('promotion_events').insert({promotion_id:id,event_type:type}).then(({error})=>{if(error)console.warn('Evento promocional:',error.message);});}
 function render(){
