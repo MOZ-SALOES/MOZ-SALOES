@@ -1377,14 +1377,14 @@ async function initDirectory(){
   $('category').innerHTML='<option value="">Todas as categorias</option>';
   $('province').innerHTML='<option value="">Todas as províncias</option>';
   $('district').innerHTML='<option value="">Todos os distritos</option>';
-  $('smartCategory').innerHTML='<option value="">Qualquer serviço</option>';
+  $('smartService').innerHTML='<option value="">Todos os serviços</option>';$('smartDistrict').innerHTML='<option value="">Todos os distritos</option>';
   $('smartProvince').innerHTML='<option value="">Todas as províncias</option>';
   populate($('category'),state.categories.map(x=>({value:x.id,label:x.name})));
   const provinces=['Cabo Delgado','Gaza','Inhambane','Manica','Maputo','Maputo Cidade','Nampula','Niassa','Sofala','Tete','Zambézia'];
   populate($('province'),provinces.map(x=>({value:x,label:x})));
   const districts=[...new Set(state.salons.map(x=>String(x.district||'').trim()).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'pt'));
   populate($('district'),districts.map(x=>({value:x,label:x})));
-  populate($('smartCategory'),state.categories.map(x=>({value:x.id,label:x.name})));
+  const smartServices=[...new Set(uniquePublishedServices(state.services).map(x=>String(x.name||'').trim()).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'pt'));\n  populate($('smartService'),smartServices.map(x=>({value:x,label:x})));\n  populate($('smartDistrict'),districts.map(x=>({value:x,label:x})));
   populate($('smartProvince'),provinces.map(x=>({value:x,label:x})));
   $('compareService').innerHTML='<option value="">Escolhe um serviço</option>';
   $('compareProvince').innerHTML='<option value="">Todas as províncias</option>';
@@ -1435,7 +1435,7 @@ $('retryConnection').addEventListener('click',()=>{ clearTimeout(directoryRecove
 $('searchArea').addEventListener('click',event=>{
  const quick=event.target.closest('[data-quick-search]');
  if(quick){
-  smartMaxPrice=null;$('smartBudget').value='';$('smartCategory').value='';$('smartProvince').value='';
+  smartMaxPrice=null;$('smartBudget').value='';$('smartService').value='';$('smartProvince').value='';$('smartDistrict').value='';$('smartMode').value='';
   $('q').value=quick.dataset.quickSearch;
   $('province').value='';
   $('district').value='';
@@ -1465,12 +1465,17 @@ $('priceCompareForm').addEventListener('submit',event=>{
  if(!matches.length){root.innerHTML='<div class="empty">Ainda não existem preços publicados para este serviço'+(province?' nesta província':'')+'. Podes experimentar outra província ou outro serviço.</div>';return;}
  root.innerHTML=matches.slice(0,15).map((item,index)=>'<div class="compare-row"><div><strong>'+safe(item.salon.name)+'</strong><div class="compare-place">'+safe([item.salon.neighborhood,item.salon.district,item.salon.province].filter(Boolean).join(', ')||'Moçambique')+' · '+(item.salon.provider_type==='independent'?'Profissional independente':'Salão')+'</div><a href="'+safe(salonSeoPath(item.salon))+'">Ver perfil</a></div><div class="compare-price">'+Number(item.service.price_mzn).toLocaleString('pt-MZ')+' MT</div></div>').join('')+'<p class="muted">A mostrar '+Math.min(matches.length,15)+' de '+matches.length+' opção(ões), ordenadas do menor para o maior preço.</p>';
 });
+$('smartChoiceReset').addEventListener('click',()=>{
+ smartMaxPrice=null;$('smartService').value='';$('smartProvince').value='';$('smartDistrict').value='';$('smartMode').value='';$('smartBudget').value='';
+ $('q').value='';$('province').value='';$('district').value='';$('category').value='';$('serviceMode').value='';$('sortPrice').value='name';
+ render();$('smartChoiceNote').textContent='As respostas foram limpas. Podes começar uma nova pesquisa.';
+});
 $('smartMatchForm').addEventListener('submit',event=>{
  event.preventDefault();
  const budget=$('smartBudget').value.trim();
  smartMaxPrice=budget===''?null:Number(budget);
  if(smartMaxPrice!==null&&(!Number.isFinite(smartMaxPrice)||smartMaxPrice<0)){smartMaxPrice=null;$('smartBudget').focus();return;}
- $('q').value='';$('category').value=$('smartCategory').value;$('province').value=$('smartProvince').value;$('district').value='';$('serviceMode').value='';$('sortPrice').value='price-asc';
+ $('q').value=$('smartService').value;$('category').value='';$('province').value=$('smartProvince').value;$('district').value=$('smartDistrict').value;$('serviceMode').value=$('smartMode').value;$('sortPrice').value=smartMaxPrice===null?'name':'price-asc';
  showOnlyFavorites=false;updateFavoritesButton();render();
  $('saloes').scrollIntoView({behavior:'smooth',block:'start'});
 });
