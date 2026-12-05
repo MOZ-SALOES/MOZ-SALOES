@@ -108,7 +108,8 @@ drop policy if exists promotion_events_public_insert on public.promotion_events;
 create policy promotion_events_public_insert
   on public.promotion_events for insert to anon, authenticated
   with check (
-    exists (
+    event_type in ('view','interest','whatsapp','booking')
+    and exists (
       select 1 from public.promotions p
       join public.salons s on s.id = p.salon_id
       where p.id = promotion_id
