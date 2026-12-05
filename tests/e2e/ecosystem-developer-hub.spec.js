@@ -10,7 +10,7 @@ test('ecosystem hub presents distinct commercial and strategic collaboration pat
   await expect(page.locator('body')).toContainText('Não se vendem listas de clientes');
   await expect(page.locator('a[href="./saloes-parceiros.html"]')).toBeVisible();
   await expect(page.getByRole('navigation', { name: 'Navegação principal' }).getByRole('link', { name: 'Desenvolvedores' })).toBeVisible();
-  await expect(page.getByRole('link', { name: 'Manifestar interesse' }).first()).toHaveAttribute('href', /mozdigitalmarket@gmail.com/);
+  await expect(page.getByRole('link', { name: 'Iniciar conversa estratégica' })).toHaveAttribute('href', /mailto:mozdigitalmarket@gmail.com/);
 });
 
 test('developer portal accurately discloses current API limitations', async ({ page }) => {
@@ -94,7 +94,7 @@ test('anchor salon programme links to working tools and discloses current limita
   await expect(page.locator('body')).toContainText('Agenda e capacidade');
   await expect(page.locator('body')).toContainText('Não é uma funcionalidade empresarial já lançada');
   await expect(page.locator('a[href="./gestao-salao.html"]')).toBeVisible();
-  await expect(page.locator('a[href^="mailto:"]')).toBeVisible();
+  await expect(page.getByRole('link', { name: 'Manifestar interesse' })).toHaveAttribute('href', /mailto:mozdigitalmarket@gmail.com/);
 
   await page.goto('/gestao-salao.html');
   await expect(page).toHaveTitle(/Gestão prática do salão/i);
