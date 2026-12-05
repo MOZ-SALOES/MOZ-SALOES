@@ -397,8 +397,7 @@ function loadOwnerHoursOnce(id){
  if(ownerSettingsHoursPending.has(id))return ownerSettingsHoursPending.get(id);
  const task=loadOwnerHours(id).then(()=>ownerSettingsHoursLoaded.add(id)).finally(()=>ownerSettingsHoursPending.delete(id));
  ownerSettingsHoursPending.set(id,task);return task;
-}
-function populateOwnerSettingsSelectors(salons){
+}function populateOwnerSettingsSelectors(salons){
  ['ownerAdvancedSalon','ownerPortfolioSalon','ownerHoursSalon','ownerCoverageSalon'].forEach(id=>{const el=$(id);if(!el)return;const old=el.value;el.innerHTML='';salons.forEach(s=>{const o=document.createElement('option');o.value=s.id;o.textContent=s.name;el.appendChild(o);});if(salons.some(s=>s.id===old))el.value=old;});
  if(salons.length){fillAdvancedOwnerProfile(salons[0]);fillOwnerCoverage(salons[0]);}
 }
@@ -503,15 +502,28 @@ $('ownerProfileForm').addEventListener('submit',async event=>{
  if(!s||s.owner_id!==ownerSession.user.id){ownerMessage('Perfil não pertence à tua conta.','error');return;}
  const button=$('ownerProfileSave');button.disabled=true;button.textContent='A guardar…';
  try{
+  const photos=[...($('ownerProfilePhotos').files||[])];
+  if(photos.length>8)throw new Error('Podes adicionar no máximo 8 fotografias de cada vez.');
+  if(photos.some(file=>!['image/jpeg','image/png','image/webp'].includes(file.type)||file.size>5*1024*1024))throw new Error('Cada fotografia deve ser JPG, PNG ou WEBP e ter até 5 MB.');
+  const preparedPhotos=[];
+  for(const file of photos){const prepared=await optimisePortfolioImage(file);if(!['image/jpeg','image/png','image/webp'].includes(prepared.type)||prepared.size>5*1024*1024)throw new Error('Uma fotografia continua acima de 5 MB depois da optimização.');preparedPhotos.push(prepared);}
   const payload={name:$('ownerProfileName').value.trim(),phone:$('ownerProfilePhone').value.trim()||null,whatsapp:$('ownerProfileWhatsapp').value.trim()||null,email:$('ownerProfileEmail').value.trim()||null,province:$('ownerProfileProvince').value.trim(),district:$('ownerProfileDistrict').value.trim(),city:$('ownerProfileCity').value.trim()||null,neighborhood:$('ownerProfileNeighborhood').value.trim()||null,address:$('ownerProfileAddress').value.trim()||null,description:$('ownerProfileDescription').value.trim()||null};
   if(s.provider_type==='independent')Object.assign(payload,{service_mode:$('ownerProfileMode').value,service_address:$('ownerProfileServiceAddress').value.trim()||null,service_areas:$('ownerProfileServiceAreas').value.trim()||null});
   if(!payload.name||!payload.province||!payload.district)throw new Error('Preenche o nome, a província e o distrito.');
   const {error}=await supabaseClient.from('salons').update(payload).eq('id',id).eq('owner_id',ownerSession.user.id);if(error)throw error;
-  for(const file of [...($('ownerProfilePhotos').files||[])]){
-   if(!['image/jpeg','image/png','image/webp'].includes(file.type)||file.size>5*1024*1024)throw new Error('Cada fotografia deve ser JPG, PNG ou WEBP e ter até 5 MB.');
-   const ext=file.type==='image/png'?'png':file.type==='image/webp'?'webp':'jpg',path=ownerSession.user.id+'/'+id+'/'+crypto.randomUUID()+'.'+ext;
-   const {data:uploaded,error:uploadError}=await supabaseClient.storage.from('salon-images').upload(path,file,{contentType:file.type,upsert:false});if(uploadError)throw uploadError;
-   const {error:imageError}=await supabaseClient.from('salon_images').insert({salon_id:id,image_path:uploaded.path,caption:'Fotografia do salão ou dos serviços',sort_order:Math.floor(Date.now()/1000)});if(imageError){await supabaseClient.storage.from('salon-images').remove([uploaded.path]);throw imageError;}
+  const uploadedPaths=[],insertedImageIds=[];
+  try{
+   for(const [index,file] of preparedPhotos.entries()){
+    const ext=file.type==='image/png'?'png':file.type==='image/webp'?'webp':'jpg',path=ownerSession.user.id+'/'+id+'/'+crypto.randomUUID()+'.'+ext;
+    const {data:uploaded,error:uploadError}=await supabaseClient.storage.from('salon-images').upload(path,file,{contentType:file.type,upsert:false});if(uploadError)throw uploadError;
+    uploadedPaths.push(uploaded.path);
+    const {data:image,error:imageError}=await supabaseClient.from('salon_images').insert({salon_id:id,image_path:uploaded.path,caption:'Fotografia do salão ou dos serviços',sort_order:Math.floor(Date.now()/1000)+index}).select('id').single();
+    if(imageError)throw imageError;insertedImageIds.push(image.id);
+   }
+  }catch(uploadError){
+   if(insertedImageIds.length){const cleanup=await supabaseClient.from('salon_images').delete().in('id',insertedImageIds);if(cleanup.error)console.warn('Não foi possível reverter todos os registos de fotografias:',cleanup.error);}
+   if(uploadedPaths.length){const cleanup=await supabaseClient.storage.from('salon-images').remove(uploadedPaths);if(cleanup.error)console.warn('Não foi possível remover todos os ficheiros de fotografias:',cleanup.error);}
+   throw uploadError;
   }
   $('ownerProfilePhotos').value='';await loadOwnerDashboard(ownerSession);ownerMessage('Dados e fotografias actualizados com sucesso.','success');
  }catch(error){ownerMessage('Não foi possível guardar as alterações: '+(error.message||'erro desconhecido'),'error');}
@@ -797,8 +809,7 @@ $('ownerRecoveryForm').addEventListener('submit',async event=>{
   await supabaseClient.auth.signOut();
  }catch(error){ownerMessage('Não foi possível actualizar a palavra-passe: '+(error.message||'erro desconhecido'),'error');}
  finally{button.disabled=false;button.textContent='Guardar nova palavra-passe';}
-});
-function updateRegistrationType(){
+});function updateRegistrationType(){
  const independent=$('providerType').value==='independent';
  $('registrationHeading').textContent=independent?'Registar profissional independente':'Registar o meu salão';
  $('registrationIntro').textContent=independent?'Divulga os teus serviços de beleza mesmo sem teres um salão. O perfil ficará pendente de aprovação.':'Preenche os dados do estabelecimento. O salão ficará pendente de aprovação.';
@@ -842,10 +853,13 @@ $('salonRegisterForm').addEventListener('submit',async event=>{
    if(serviceError)warning=' O perfil foi criado, mas o primeiro serviço não foi guardado: '+serviceError.message;
   }
   if(photo&&photo.size){
-   const ext=photo.type==='image/png'?'png':photo.type==='image/webp'?'webp':'jpg',path=ownerSession.user.id+'/'+record.id+'/'+crypto.randomUUID()+'.'+ext;
-   const {data:uploaded,error:uploadError}=await supabaseClient.storage.from('salon-images').upload(path,photo,{contentType:photo.type,upsert:false});
-   if(uploadError)warning+=' A fotografia não foi enviada: '+uploadError.message;
-   else{const {error:imageError}=await supabaseClient.from('salon_images').insert({salon_id:record.id,image_path:uploaded.path,caption:independent?'Fotografia do profissional ou dos seus trabalhos':'Fotografia do estabelecimento',sort_order:0});if(imageError)warning+=' A fotografia não foi associada: '+imageError.message;}
+   try{
+    const prepared=await optimisePortfolioImage(photo);if(prepared.size>5*1024*1024)throw new Error('A fotografia continua acima de 5 MB depois da optimização.');
+    const ext=prepared.type==='image/png'?'png':prepared.type==='image/webp'?'webp':'jpg',path=ownerSession.user.id+'/'+record.id+'/'+crypto.randomUUID()+'.'+ext;
+    const {data:uploaded,error:uploadError}=await supabaseClient.storage.from('salon-images').upload(path,prepared,{contentType:prepared.type,upsert:false});if(uploadError)throw uploadError;
+    const {error:imageError}=await supabaseClient.from('salon_images').insert({salon_id:record.id,image_path:uploaded.path,caption:independent?'Fotografia do profissional ou dos seus trabalhos':'Fotografia do estabelecimento',sort_order:0});
+    if(imageError){await supabaseClient.storage.from('salon-images').remove([uploaded.path]);throw imageError;}
+   }catch(photoError){warning+=' A fotografia não foi publicada: '+photoError.message;}
   }
   form.reset();$('providerType').value='salon';updateRegistrationType();
   await loadOwnerDashboard(ownerSession);$('ownerSalonManager').scrollIntoView({behavior:'smooth',block:'start'});
@@ -1197,8 +1211,7 @@ $('salonReportForm').addEventListener('submit',async event=>{
   if(error)throw error;
   salonReportDialog.close();reportSalonId=null;
   $('salonReportStatus').textContent='Denúncia enviada em privado. Obrigado por ajudares a manter o directório fiável.';
- }catch(error){
-  $('salonReportMessage').textContent='Não foi possível enviar a denúncia: '+(error.message||'erro desconhecido');
+ }catch(error){  $('salonReportMessage').textContent='Não foi possível enviar a denúncia: '+(error.message||'erro desconhecido');
  }finally{button.disabled=false;button.textContent='Enviar denúncia';}
 });
 $('results').addEventListener('click',async event=>{
