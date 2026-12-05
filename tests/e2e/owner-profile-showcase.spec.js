@@ -24,6 +24,7 @@ test.describe('Owner profile showcase', () => {
   test('profile preview remains readable on a narrow mobile viewport', async ({ page }) => {
     await page.setViewportSize({ width: 360, height: 800 });
     await page.goto('/');
+    await page.evaluate(() => { document.querySelector('#ownerSection').hidden = false; document.querySelector('#ownerDashboard').hidden = false; });
     const layout = await page.locator('#ownerProfileShowcaseCard').evaluate(el => ({
       width: el.getBoundingClientRect().width,
       scrollWidth: el.scrollWidth,
