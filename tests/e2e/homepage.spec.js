@@ -138,5 +138,7 @@ test('comparison module is cached and price freshness is not overstated', async 
   expect(sw).toContain("'./comparador.js'");
   const html = await page.content();
   expect(html).toContain('src="./comparador.js"');
-  expect(html).toContain('data de confirmação de cada preço');
+  expect(html).toContain('data da última actualização de cada preço');
+  const comparison = await page.request.get('/comparador.js');
+  expect(await comparison.text()).toContain('data de confirmação de cada preço');
 });
