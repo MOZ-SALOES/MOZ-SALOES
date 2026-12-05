@@ -36,6 +36,19 @@ test('partnership section uses formal commercial language', async ({ page }) => 
   await expect(partnerships).not.toContainText('Patrocinadores e apoiantes');
 });
 
+test('owner service catalogue allows prices to be published as consultation-only', async ({ page }) => {
+  await page.goto('/');
+  const prices = page.locator('#ownerServiceSlots .owner-service-price');
+  await expect(prices).toHaveCount(5);
+  for (let i = 0; i < 5; i++) await expect(prices.nth(i)).not.toHaveAttribute('required', '');
+  await expect(page.locator('#ownerServiceSlots')).toContainText('Deixa vazio para sob consulta');
+  const response = await page.request.get('/app.js');
+  expect(response.ok()).toBeTruthy();
+  const source = await response.text();
+  expect(source).toContain("price_mzn:x.raw===''?null:Number(x.raw)");
+  expect(source).toContain("x.raw!==''&&(!Number.isFinite(Number(x.raw))||Number(x.raw)<0)");
+});
+
 test('portfolio photo controls share one delegated click handler', async ({ page }) => {
   await page.goto('/');
   const response = await page.request.get('/app.js');
