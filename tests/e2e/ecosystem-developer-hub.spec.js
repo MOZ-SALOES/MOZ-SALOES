@@ -10,7 +10,7 @@ test('ecosystem hub presents distinct commercial and strategic collaboration pat
   await expect(page.locator('body')).toContainText('Não se vendem listas de clientes');
   await expect(page.locator('a[href="./saloes-parceiros.html"]')).toBeVisible();
   await expect(page.getByRole('navigation', { name: 'Navegação principal' }).getByRole('link', { name: 'Desenvolvedores' })).toBeVisible();
-  await expect(page.locator('a[href^="mailto:"]')).toHaveAttribute('href', /mozdigitalmarket@gmail.com/);
+  await expect(page.locator('a[href^="mailto:"]').first()).toHaveAttribute('href', /mozdigitalmarket@gmail.com/);
 });
 
 test('developer portal accurately discloses current API limitations', async ({ page }) => {
