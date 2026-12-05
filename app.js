@@ -1373,6 +1373,8 @@ async function initDirectory(){
   clearTimeout(directoryRecoveryTimer);directoryRecoveryAttempts=0;directoryLoaded=true;
   $('dot').className='dot ok';$('status').textContent='Ligação ao Supabase estabelecida';$('detail').textContent='Dados carregados com sucesso.';$('retryConnection').hidden=true;
   render();
+  window.mozDirectoryReady=true;
+  document.dispatchEvent(new Event('moz-directory-ready'));
   connectPublicRealtime();
  }catch(error){
   directoryLoaded=false;
