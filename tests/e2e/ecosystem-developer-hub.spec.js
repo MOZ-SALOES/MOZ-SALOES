@@ -136,7 +136,7 @@ test('MOZ Parceiros hub explains collaboration paths and prepares an email witho
   await expect(page.locator('#partnerOrg')).toHaveAttribute('required', '');
   await expect(page.locator('#partnerEmail')).toHaveAttribute('type', 'email');
   await expect(page.locator('#partnerConsent')).toHaveAttribute('required', '');
-  await expect(page.locator('body')).toContainText('não envia nem guarda dados automaticamente');
+  await expect(page.locator('body')).toContainText('Não envia nem guarda dados automaticamente');
   await expect(page.locator('a[href="./academia.html"]')).toBeVisible();
   await expect(page.locator('a[href="./gestao-salao.html"]')).toBeVisible();
   const source = await page.locator('script').textContent();
