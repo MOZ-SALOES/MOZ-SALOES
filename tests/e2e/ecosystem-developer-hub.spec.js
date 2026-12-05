@@ -23,6 +23,8 @@ test('developer portal accurately discloses current API limitations', async ({ p
 
 test('homepage exposes ecosystem and developer portals through the tools menu and journey guide', async ({ page }) => {
   await page.goto('/');
+  await page.locator('#enterMozSite').click();
+  await expect(page.locator('#mozIntro')).toBeHidden();
   await page.locator('#mozToolsMenu > summary').click();
   await expect(page.locator('#mozToolsMenu a[href="./ecossistema.html"]')).toBeVisible();
   await expect(page.locator('#mozToolsMenu a[href="./desenvolvedores.html"]')).toBeVisible();
@@ -63,6 +65,8 @@ test('sponsor and buyer opportunity portal presents concrete paths and a transpa
 
 test('homepage and ecosystem pages expose the sponsor and buyer portal through their available navigation', async ({ page }) => {
   await page.goto('/');
+  await page.locator('#enterMozSite').click();
+  await expect(page.locator('#mozIntro')).toBeHidden();
   await page.locator('#mozToolsMenu > summary').click();
   await expect(page.locator('#mozToolsMenu a[href="./oportunidades.html"]')).toBeVisible();
   await page.locator('#mozPartnersDrawer > summary').click();
