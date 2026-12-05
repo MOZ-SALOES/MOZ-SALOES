@@ -17,6 +17,7 @@ const supabaseClient=window.supabaseClient=window.supabase.createClient(SUPABASE
 const $=id=>document.getElementById(id);
 const state={salons:[],services:[],categories:[],images:[],hours:[],promotions:[]};
 let smartMaxPrice=null;
+let nearbyCoordinates=null;
 let sharedSalonId=new URLSearchParams(window.location.search).get('salao');
 let publicRealtimeChannel=null,publicRealtimeTimer=null;
 const pendingPublicRealtimeTables=new Set();
@@ -1242,6 +1243,12 @@ function renderRecentlyViewed(){
 document.addEventListener('click',event=>{const link=event.target.closest('#results a[href^="saloes/"]');if(!link)return;const card=link.closest('[data-salon-id]');const id=card?.dataset.salonId;if(id)rememberSalonView(id);});
 $('mozClearRecentlyViewed')?.addEventListener('click',()=>{try{localStorage.removeItem(MOZ_RECENT_VIEWS_KEY);}catch(error){}renderRecentlyViewed();});
 
+function distanceBetweenCoordinates(lat1,lon1,lat2,lon2){
+ const toRad=value=>value*Math.PI/180,earthRadiusKm=6371;
+ const dLat=toRad(lat2-lat1),dLon=toRad(lon2-lon1);
+ const a=Math.sin(dLat/2)**2+Math.cos(toRad(lat1))*Math.cos(toRad(lat2))*Math.sin(dLon/2)**2;
+ return 2*earthRadiusKm*Math.atan2(Math.sqrt(a),Math.sqrt(1-a));
+}
 function render(){
  const term=$('q').value.trim().toLocaleLowerCase('pt');
  const province=$('province').value,district=$('district').value,category=$('category').value,serviceMode=$('serviceMode').value,sort=$('sortPrice').value;
@@ -1270,8 +1277,11 @@ function render(){
   const withinBudget=smartMaxPrice===null||services.some(x=>x.price_mzn!==null&&Number.isFinite(Number(x.price_mzn))&&Number(x.price_mzn)<=smartMaxPrice);
   return (!sharedSalonId||s.id===sharedSalonId)&&(!showOnlyFavorites||favoriteSalonIds.has(String(s.id)))&&(!term||searchable.includes(term))&&(!province||s.province===province)&&matchesDistrict&&matchesCategory&&matchesMode&&withinBudget;
  });
- if(sort!=='name')filtered.sort((a,b)=>{const pa=minPriceBySalon.get(a.id)??Number.POSITIVE_INFINITY,pb=minPriceBySalon.get(b.id)??Number.POSITIVE_INFINITY;if(!Number.isFinite(pa))return 1;if(!Number.isFinite(pb))return -1;return sort==='price-asc'?pa-pb:pb-pa;});
- $('count').textContent=filtered.length+' resultado(s) encontrado(s)'+(showOnlyFavorites?' · a mostrar favoritos guardados neste dispositivo':'');
+ if(sort==='distance'&&nearbyCoordinates){
+  const distanceOf=salon=>salon.latitude!==null&&salon.latitude!==undefined&&salon.longitude!==null&&salon.longitude!==undefined&&Number.isFinite(Number(salon.latitude))&&Number.isFinite(Number(salon.longitude))?distanceBetweenCoordinates(nearbyCoordinates.latitude,nearbyCoordinates.longitude,Number(salon.latitude),Number(salon.longitude)):Number.POSITIVE_INFINITY;
+  filtered.sort((a,b)=>distanceOf(a)-distanceOf(b));
+ }else if(sort!=='name')filtered.sort((a,b)=>{const pa=minPriceBySalon.get(a.id)??Number.POSITIVE_INFINITY,pb=minPriceBySalon.get(b.id)??Number.POSITIVE_INFINITY;if(!Number.isFinite(pa))return 1;if(!Number.isFinite(pb))return -1;return sort==='price-asc'?pa-pb:pb-pa;});
+ $('count').textContent=filtered.length+' resultado(s) encontrado(s)'+(showOnlyFavorites?' · a mostrar favoritos guardados neste dispositivo':'')+(sort==='distance'&&nearbyCoordinates?' · ordenados por proximidade':'');
  if(!filtered.length){
   $('results').innerHTML='<div class="empty"><strong>Ainda não existem salões ou profissionais publicados com estes filtros.</strong><br><span class="muted">Os registos serão apresentados aqui depois de aprovados.</span></div>';return;
  }
@@ -1288,6 +1298,9 @@ function render(){
   const prices=services.filter(x=>x.price_mzn!==null).map(x=>Number(x.price_mzn)).filter(Number.isFinite);
   const price=prices.length?'A partir de '+Math.min(...prices).toLocaleString('pt-MZ')+' MT':'Preços sob consulta';
   const place=[s.neighborhood,s.city,s.district,s.province].filter(Boolean).join(', ');
+  const hasSalonCoordinates=s.latitude!==null&&s.latitude!==undefined&&s.longitude!==null&&s.longitude!==undefined&&Number.isFinite(Number(s.latitude))&&Number.isFinite(Number(s.longitude));
+  const distanceKm=nearbyCoordinates&&hasSalonCoordinates?distanceBetweenCoordinates(nearbyCoordinates.latitude,nearbyCoordinates.longitude,Number(s.latitude),Number(s.longitude)):null;
+  const distanceLabel=distanceKm===null?'':distanceKm<1?Math.round(distanceKm*1000)+' m de ti':distanceKm.toFixed(1).replace('.',',')+' km de ti';
   const providerLabel=s.provider_type==='independent'?'Profissional independente':'Salão';
   const serviceModeLabel=s.provider_type==='independent'?({at_location:'Atende no próprio local',home:'Atende ao domicílio',both:'Atende no próprio local e ao domicílio'}[s.service_mode]||'Atendimento por marcação'):'Estabelecimento';
   const servicePlace=s.provider_type==='independent'?(s.service_mode==='home'?'Zonas de atendimento: '+(s.service_areas||place):s.service_mode==='both'?'Local: '+(s.service_address||place)+' · Domicílio: '+(s.service_areas||'consultar'):'Local de atendimento: '+(s.service_address||place)):(s.service_areas?'Atendimento: '+s.service_areas:place);
@@ -1305,7 +1318,7 @@ function render(){
   const locationLabel=s.provider_type==='independent'&&s.service_mode==='home'?'Zona de atendimento':'Localização';
   const galleryCount=galleryRows.length;
   const galleryMarkup=extraGallery?'<div class="salon-card-gallery" aria-label="Mais fotografias">'+extraGallery+'</div>':'';
-  return '<article class="card salon-card" data-salon-id="'+safe(s.id)+'"><div class="salon-visual"><img src="'+safe(photo.src)+'" alt="'+safe(photo.label+' — '+s.name)+'" loading="lazy" data-salon-photo="'+safe(s.id)+'"><span>'+safe(photo.label)+(galleryCount>1?' · '+galleryCount+' fotografias':'')+'</span></div><div class="salon-card-kicker"><span class="pill">'+safe(providerLabel)+'</span><span class="pill">'+safe(serviceModeLabel)+'</span></div><h3>'+safe(s.name)+'</h3><div class="salon-card-location">📍 <span>'+safe(place||'Moçambique')+'</span></div><p class="salon-card-summary">'+safe(s.description||(s.provider_type==='independent'?'Profissional de beleza independente. Consulta os serviços disponíveis.':'Salão de beleza. Consulta os serviços disponíveis.'))+'</p><p class="muted"><strong>'+safe(locationLabel)+':</strong> '+safe(servicePlace||place||'A confirmar com o profissional')+'</p>'+(profileExtras?'<p class="muted">'+safe(profileExtras)+'</p>':'')+(hoursText?'<p class="muted">'+safe(hoursText)+'</p>':'')+galleryMarkup+promoMarkup+'<div class="service-list"><strong class="service-heading">Serviços e preços</strong>'+serviceLines+'</div><p class="price">'+safe(price)+'</p><div class="salon-card-actions"><a class="primary" href="'+safe(profileUrl)+'" aria-label="'+safe(visitLabel)+' '+safe(s.name)+'">'+safe(visitLabel)+' →</a>'+(mapLink||'')+whatsapp+call+'<button type="button" data-share-salon="'+safe(s.id)+'" data-share-url="'+safe(profileUrl)+'">Partilhar perfil</button><button type="button" data-favorite-salon="'+safe(s.id)+'" aria-pressed="'+String(isFavorite)+'">'+(isFavorite?'♥ Nos favoritos':'♡ Favorito')+'</button><button type="button" data-report-salon="'+safe(s.id)+'">Denunciar perfil</button><button type="button" data-compare-salon="'+safe(s.id)+'" aria-pressed="false">＋ Comparar</button><button type="button" class="primary" data-book-salon="'+safe(s.id)+'">Marcar atendimento</button></div></article>';
+  return '<article class="card salon-card" data-salon-id="'+safe(s.id)+'"><div class="salon-visual"><img src="'+safe(photo.src)+'" alt="'+safe(photo.label+' — '+s.name)+'" loading="lazy" data-salon-photo="'+safe(s.id)+'"><span>'+safe(photo.label)+(galleryCount>1?' · '+galleryCount+' fotografias':'')+'</span></div><div class="salon-card-kicker"><span class="pill">'+safe(providerLabel)+'</span><span class="pill">'+safe(serviceModeLabel)+'</span></div><h3>'+safe(s.name)+'</h3><div class="salon-card-location">📍 <span>'+safe(place||'Moçambique')+(distanceLabel?' · '+distanceLabel:'')+'</span></div><p class="salon-card-summary">'+safe(s.description||(s.provider_type==='independent'?'Profissional de beleza independente. Consulta os serviços disponíveis.':'Salão de beleza. Consulta os serviços disponíveis.'))+'</p><p class="muted"><strong>'+safe(locationLabel)+':</strong> '+safe(servicePlace||place||'A confirmar com o profissional')+'</p>'+(profileExtras?'<p class="muted">'+safe(profileExtras)+'</p>':'')+(hoursText?'<p class="muted">'+safe(hoursText)+'</p>':'')+galleryMarkup+promoMarkup+'<div class="service-list"><strong class="service-heading">Serviços e preços</strong>'+serviceLines+'</div><p class="price">'+safe(price)+'</p><div class="salon-card-actions"><a class="primary" href="'+safe(profileUrl)+'" aria-label="'+safe(visitLabel)+' '+safe(s.name)+'">'+safe(visitLabel)+' →</a>'+(mapLink||'')+whatsapp+call+'<button type="button" data-share-salon="'+safe(s.id)+'" data-share-url="'+safe(profileUrl)+'">Partilhar perfil</button><button type="button" data-favorite-salon="'+safe(s.id)+'" aria-pressed="'+String(isFavorite)+'">'+(isFavorite?'♥ Nos favoritos':'♡ Favorito')+'</button><button type="button" data-report-salon="'+safe(s.id)+'">Denunciar perfil</button><button type="button" data-compare-salon="'+safe(s.id)+'" aria-pressed="false">＋ Comparar</button><button type="button" class="primary" data-book-salon="'+safe(s.id)+'">Marcar atendimento</button></div></article>';
  }).join('');
  recordPromotionViews();
  renderRecentlyViewed();
@@ -1462,6 +1475,21 @@ $('smartMatchForm').addEventListener('submit',event=>{
  $('saloes').scrollIntoView({behavior:'smooth',block:'start'});
 });
 $('searchBtn').addEventListener('click',render);
+$('findNearbyBtn').addEventListener('click',()=>{
+ const status=$('nearbyStatus'),button=$('findNearbyBtn'),sortControl=$('sortPrice');
+ if(!navigator.geolocation){status.textContent='Este dispositivo ou navegador não disponibiliza localização. Podes continuar a pesquisar por província e bairro.';return;}
+ button.disabled=true;status.textContent='A obter a tua localização…';
+ navigator.geolocation.getCurrentPosition(position=>{
+  nearbyCoordinates={latitude:position.coords.latitude,longitude:position.coords.longitude};
+  sortControl.querySelector('option[value="distance"]').disabled=false;sortControl.value='distance';
+  button.setAttribute('aria-pressed','true');button.textContent='✓ A ordenar por proximidade';button.disabled=false;
+  status.textContent='Localização usada apenas neste dispositivo para ordenar os salões com coordenadas publicadas. Não guardamos a tua posição.';
+  render();$('saloes').scrollIntoView({behavior:'smooth',block:'start'});
+ },error=>{
+  button.disabled=false;button.setAttribute('aria-pressed','false');
+  status.textContent=error.code===1?'A localização não foi autorizada. Podes pesquisar normalmente por província, distrito ou bairro.':'Não foi possível obter a localização. Verifica as definições do dispositivo e tenta novamente.';
+ },{enableHighAccuracy:false,timeout:10000,maximumAge:300000});
+});
 let directorySearchTimer=null;
 $('q').addEventListener('input',()=>{
  clearTimeout(directorySearchTimer);
