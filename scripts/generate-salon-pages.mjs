@@ -193,7 +193,8 @@ function renderPage(config, salon, services, images) {
 function renderSitemap(urls, lastmod) {
   const entries = [
     '<url><loc>' + SITE + '</loc><lastmod>' + lastmod + '</lastmod><changefreq>daily</changefreq><priority>1.0</priority></url>',
-    '<url><loc>' + SITE + 'inspiracoes.html</loc><lastmod>' + lastmod + '</lastmod><changefreq>weekly</changefreq><priority>0.8</priority></url>',\n    '<url><loc>' + SITE + 'saloes-parceiros.html</loc><lastmod>' + lastmod + '</lastmod><changefreq>monthly</changefreq><priority>0.7</priority></url>',
+    '<url><loc>' + SITE + 'inspiracoes.html</loc><lastmod>' + lastmod + '</lastmod><changefreq>weekly</changefreq><priority>0.8</priority></url>',
+    '<url><loc>' + SITE + 'saloes-parceiros.html</loc><lastmod>' + lastmod + '</lastmod><changefreq>monthly</changefreq><priority>0.7</priority></url>',
     ...urls.map(url => '<url><loc>' + esc(url) + '</loc><lastmod>' + lastmod + '</lastmod><changefreq>weekly</changefreq><priority>0.8</priority></url>')
   ];
   return '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' +
