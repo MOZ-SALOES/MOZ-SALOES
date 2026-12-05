@@ -592,8 +592,8 @@ $('ownerServiceList').addEventListener('click',async event=>{
    const {data:service,error}=await supabaseClient.from('services').select('id,salon_id,name,price_mzn').eq('id',edit.dataset.ownerServiceEdit).in('salon_id',ids).maybeSingle();
    if(error)throw error;if(!service)throw new Error('Serviço não encontrado.');
    const name=prompt('Nome do serviço:',service.name);if(name===null)return;
-   const raw=prompt('Preço em MT:',String(service.price_mzn??''));if(raw===null)return;
-   const price=Number(raw);if(!name.trim()||!Number.isFinite(price)||price<0)throw new Error('Indica um nome e um preço válidos.');
+   const raw=prompt('Preço em MT (deixa vazio para sob consulta):',String(service.price_mzn??''));if(raw===null)return;
+   const price=raw.trim()===''?null:Number(raw);if(!name.trim()||(price!==null&&(!Number.isFinite(price)||price<0)))throw new Error('Indica um nome e um preço válidos, ou deixa vazio para sob consulta.');
    const {error:updateError}=await supabaseClient.from('services').update({name:name.trim(),price_mzn:price}).eq('id',service.id).in('salon_id',ids);
    if(updateError)throw updateError;await refreshOwnerServiceList();ownerMessage('Serviço actualizado.','success');return;
   }
