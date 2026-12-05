@@ -225,3 +225,14 @@ A página `fidelizacao.html` permite ao salão:
 - exportar a lista em CSV.
 
 **Limites assumidos:** os dados permanecem no navegador/dispositivo; não há sincronização entre profissionais ou filiais, autenticação de funcionários, prevenção de fraude, mensagens automáticas ou validação central da recompensa. O salão deve evitar dados pessoais e confirmar manualmente a entrega da recompensa. A evolução para CRM multiutilizador exige consentimento, controlo de acesso, auditoria, minimização e mecanismos de eliminação/exportação dos dados.
+
+## 12. Academia da Beleza
+
+A página `academia.html` apresenta cinco microformações introdutórias com conteúdos e perguntas de verificação:
+- atendimento e experiência do cliente;
+- higiene e organização do espaço;
+- consulta, consentimento e respeito;
+- fotografia e portefólio profissional;
+- organização e sustentabilidade do salão.
+
+O progresso pode ser guardado localmente, exportado em CSV e impresso. Não há certificação, avaliação acreditada, tutor, conta, sincronização ou validação de competências. Os conteúdos são gerais e devem ser revistos por profissionais qualificados antes de serem usados como material formal de formação. Esta área pode evoluir com escolas, formadores, marcas e distribuidores, sem anunciar parcerias antes de existirem acordos.
