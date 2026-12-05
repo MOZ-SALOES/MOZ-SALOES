@@ -19,7 +19,10 @@ test('developer portal accurately discloses current API limitations', async ({ p
   await expect(page.locator('body')).toContainText('Não existe API pública geral');
   await expect(page.locator('body')).toContainText('não disponibiliza uma API pública de produção');
   await expect(page.locator('body')).toContainText('Não uses endpoints internos nem copies chaves do frontend');
-  await expect(page.locator('a[href="https://github.com/MOZ-SALOES/MOZ-SALOES"]')).toBeVisible();\n  await expect(page.locator('#desafios-tecnicos')).toContainText('Operações de grandes salões');\n  await expect(page.locator('#desafios-tecnicos')).toContainText('Agenda e capacidade');\n  await expect(page.locator('a[href="./saloes-parceiros.html"]')).toBeVisible();
+  await expect(page.locator('a[href="https://github.com/MOZ-SALOES/MOZ-SALOES"]')).toBeVisible();
+  await expect(page.locator('#desafios-tecnicos')).toContainText('Operações de grandes salões');
+  await expect(page.locator('#desafios-tecnicos')).toContainText('Agenda e capacidade');
+  await expect(page.locator('a[href="./saloes-parceiros.html"]')).toBeVisible();
 });
 
 test('homepage exposes ecosystem and developer portals through the tools menu and journey guide', async ({ page }) => {
@@ -36,7 +39,8 @@ test('ecosystem pages are included in the PWA shell cache', async ({ page }) => 
   const response = await page.request.get('/sw.js');
   expect(response.ok()).toBeTruthy();
   const worker = await response.text();
-  expect(worker).toContain('moz-saloes-shell-v20');\n  expect(worker).toContain('./saloes-parceiros.html');
+  expect(worker).toContain('moz-saloes-shell-v20');
+  expect(worker).toContain('./saloes-parceiros.html');
   expect(worker).toContain('./ecossistema.html');
   expect(worker).toContain('./desenvolvedores.html');
   expect(worker).toContain('./oportunidades.html');
@@ -77,7 +81,8 @@ test('homepage and ecosystem pages expose the sponsor and buyer portal through t
   await expect(page.locator('nav a[href="./oportunidades.html"]')).toBeVisible();
 });
 
-\ntest('anchor salon programme describes multi-unit needs without claiming unavailable functionality', async ({ page }) => {
+
+test('anchor salon programme describes multi-unit needs without claiming unavailable functionality', async ({ page }) => {
   await page.goto('/saloes-parceiros.html');
   await expect(page).toHaveTitle(/Programa de Salões Parceiros/i);
   await expect(page.locator('h1')).toContainText('grandes salões');
