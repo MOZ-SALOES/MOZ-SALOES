@@ -54,7 +54,7 @@ async function load(){
   const viewKey='moz-saloes-offer-view-v1';let seen={};try{seen=JSON.parse(localStorage.getItem(viewKey)||'{}')||{};}catch(e){}
   const today=new Date().toISOString().slice(0,10);offers.forEach(p=>{if(seen[p.id]!==today){seen[p.id]=today;track(p.id,'view');}});try{localStorage.setItem(viewKey,JSON.stringify(seen));}catch(e){}
   render();
- }catch(error){$('offers').innerHTML='<div class="empty">Não foi possível carregar as promoções. A página do directório continua disponível. '+safe(error.message)+'</div>';$('count').textContent='Não foi possível carregar';}
+ }catch(error){console.warn('Radar de promoções:',error.message);$('offers').innerHTML='<div class="empty">As promoções estão temporariamente indisponíveis ou ainda aguardam activação. O directório principal continua disponível.</div>';$('count').textContent='Promoções temporariamente indisponíveis';}
 }
 $('q').addEventListener('input',render);$('province').addEventListener('change',render);$('sort').addEventListener('change',render);
 $('offers').addEventListener('click',async e=>{
