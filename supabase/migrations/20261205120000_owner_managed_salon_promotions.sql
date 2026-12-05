@@ -115,6 +115,7 @@ create policy promotion_events_public_insert
         and p.active = true
         and p.starts_at <= now()
         and p.ends_at > now()
+        and (p.max_redemptions is null or p.redemption_count < p.max_redemptions)
         and s.status = 'active'
     )
   );
