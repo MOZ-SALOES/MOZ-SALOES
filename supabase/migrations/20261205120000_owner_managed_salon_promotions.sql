@@ -135,19 +135,9 @@ grant select on public.promotions to anon, authenticated;
 grant insert, update, delete on public.promotions to authenticated;
 grant select, insert on public.promotion_events to anon, authenticated;
 
-drop policy if exists promotion_events_owner_redemption_insert on public.promotion_events;
-create policy promotion_events_owner_redemption_insert
-  on public.promotion_events for insert to authenticated
-  with check (
-    event_type = 'redemption'
-    and exists (
-      select 1 from public.promotions p
-      where p.id = promotion_id and p.owner_id = (select auth.uid())
-    )
-  );
-
 -- A contagem de utilizações só pode ser alterada pela função controlada abaixo.
 revoke insert on public.promotions from authenticated;
+revoke insert (redemption_count) on public.promotions from authenticated;
 grant insert (
   name, description, discount_type, discount_value, starts_at, ends_at,
   active, funded_by, salon_id, owner_id, service_id, promo_text, promo_code,
@@ -155,6 +145,7 @@ grant insert (
 ) on public.promotions to authenticated;
 
 revoke update on public.promotions from authenticated;
+revoke update (redemption_count) on public.promotions from authenticated;
 grant update (
   name, description, discount_type, discount_value, starts_at, ends_at,
   active, funded_by, salon_id, owner_id, service_id, promo_text, promo_code,
