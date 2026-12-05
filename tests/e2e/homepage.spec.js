@@ -47,6 +47,8 @@ test('owner service catalogue allows prices to be published as consultation-only
   const source = await response.text();
   expect(source).toContain("price_mzn:x.raw===''?null:Number(x.raw)");
   expect(source).toContain("x.raw!==''&&(!Number.isFinite(Number(x.raw))||Number(x.raw)<0)");
+  expect(source).toContain("raw.trim()===''?null:Number(raw)");
+  expect(source).toContain("Preço em MT (deixa vazio para sob consulta):");
 });
 
 test('portfolio photo controls share one delegated click handler', async ({ page }) => {
