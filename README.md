@@ -73,6 +73,12 @@ No momento da auditoria não existia ainda utilizador autenticado nem perfil adm
 
 A API pública, SDK e webhooks externos ainda não estão disponíveis. Não anunciar funcionalidades planeadas como serviços operacionais. As propostas comerciais devem definir escopo, entregáveis, responsabilidades, indicadores e condições; não se vendem dados pessoais nem posições orgânicas.
 
+## Promoções temporárias por salão
+
+O projecto inclui uma evolução para campanhas com início/fim, texto público, código, condições, limite de utilizações, cartão promocional no perfil, Radar de Promoções e métricas de interacção sem recolha de dados pessoais. A implementação e a migração de segurança estão descritas em [docs/promocoes-temporarias.md](./docs/promocoes-temporarias.md).
+
+**Activação pendente:** a migração `20261205120000_owner_managed_salon_promotions.sql` ainda precisa de ser aplicada e verificada em produção. O workflow de migrações mantém o bloqueio de segurança existente devido a cinco fontes históricas ausentes. Não anunciar a gestão de promoções como activa até concluir essa activação e os testes de RLS.
+
 ## Workflows GitHub Actions
 
 - `.github/workflows/repository-safety.yml`: verifica a referência do projecto e mantém ficheiros de recuperação fora das migrações executáveis.
