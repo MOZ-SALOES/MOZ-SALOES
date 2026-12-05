@@ -33,7 +33,33 @@ test('ecosystem pages are included in the PWA shell cache', async ({ page }) => 
   const response = await page.request.get('/sw.js');
   expect(response.ok()).toBeTruthy();
   const worker = await response.text();
-  expect(worker).toContain('moz-saloes-shell-v12');
+  expect(worker).toContain('moz-saloes-shell-v13');
   expect(worker).toContain('./ecossistema.html');
   expect(worker).toContain('./desenvolvedores.html');
+  expect(worker).toContain('./oportunidades.html');
+});
+
+test('sponsor and buyer opportunity portal presents concrete paths and a transparent contact flow', async ({ page }) => {
+  await page.goto('/oportunidades.html');
+  await expect(page).toHaveTitle(/Patrocinar, investir ou adquirir/i);
+  await expect(page.locator('h1')).toContainText('beleza digital em Moçambique');
+  await expect(page.locator('#patrocinar')).toContainText('Parceiro âncora');
+  await expect(page.locator('#patrocinar')).toContainText('Parceiro de conectividade');
+  await expect(page.locator('#compradores')).toContainText('Aquisição do projecto ou de activos');
+  await expect(page.locator('#dossier')).toContainText('Métricas verificáveis');
+  await expect(page.locator('#interestForm')).toBeVisible();
+  await expect(page.locator('#organization')).toHaveAttribute('required', '');
+  await expect(page.locator('#email')).toHaveAttribute('type', 'email');
+  await expect(page.locator('body')).toContainText('Não vendemos listas de utilizadores');
+  const source = await page.locator('script').textContent();
+  expect(source).toContain('mailto:mozdigitalmarket@gmail.com');
+  expect(source).not.toContain('fetch(');
+});
+
+test('homepage and ecosystem pages expose the sponsor and buyer portal', async ({ page }) => {
+  await page.goto('/');
+  await expect(page.locator('nav a[href="./oportunidades.html"]')).toBeVisible();
+  await expect(page.locator('#mozPartners a[href="./oportunidades.html"]')).toBeVisible();
+  await page.goto('/ecossistema.html');
+  await expect(page.locator('nav a[href="./oportunidades.html"]')).toBeVisible();
 });
