@@ -7,11 +7,22 @@ const OUTPUT = path.join(ROOT, 'saloes');
 const PAGE_SIZE = 1000;
 
 function readConfig() {
-  const html = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8');
-  const url = html.match(/const SUPABASE_URL='([^']+)'/);
-  const key = html.match(/const SUPABASE_PUBLISHABLE_KEY='([^']+)'/);
-  if (!url || !key) throw new Error('Não foi possível identificar a configuração pública do Supabase no index.html.');
-  if (!/^https:\/\/[a-z0-9-]+\.supabase\.co$/i.test(url[1])) throw new Error('URL Supabase inesperado.');
+  // A configuração do cliente foi modularizada para app.js; manter index.html como fallback
+  // permite que o gerador continue compatível com versões anteriores do site.
+  const sources = ['app.js', 'index.html'];
+  let source = '';
+  for (const filename of sources) {
+    const candidate = fs.readFileSync(path.join(ROOT, filename), 'utf8');
+    if (/const\\s+SUPABASE_URL\\s*=/.test(candidate) &&
+        /const\\s+SUPABASE_PUBLISHABLE_KEY\\s*=/.test(candidate)) {
+      source = candidate;
+      break;
+    }
+  }
+  const url = source.match(/const\\s+SUPABASE_URL\\s*=\\s*['"]([^'"]+)['"]/);
+  const key = source.match(/const\\s+SUPABASE_PUBLISHABLE_KEY\\s*=\\s*['"]([^'"]+)['"]/);
+  if (!url || !key) throw new Error('Não foi possível identificar a configuração pública do Supabase em app.js ou index.html.');
+  if (!/^https:\\/\\/[a-z0-9-]+\\.supabase\\.co$/i.test(url[1])) throw new Error('URL Supabase inesperado.');
   if (!key[1].startsWith('sb_publishable_')) throw new Error('A chave configurada não é uma chave publishable.');
   return { url: url[1], key: key[1] };
 }
