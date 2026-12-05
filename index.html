@@ -1175,7 +1175,7 @@ $('ownerServiceList').addEventListener('click',async event=>{
 let ownerPromotionRows=[];
 function localDateTime(value){if(!value)return '';const d=new Date(value);if(Number.isNaN(d.getTime()))return '';const offset=d.getTimezoneOffset()*60000;return new Date(d.getTime()-offset).toISOString().slice(0,16);}
 function promotionDateLabel(value){return value?new Date(value).toLocaleString('pt-MZ',{dateStyle:'medium',timeStyle:'short'}):'—';}
-function promotionState(p){const now=Date.now(),start=new Date(p.starts_at).getTime(),end=new Date(p.ends_at).getTime();if(!p.active)return 'Pausada';if(now<start)return 'Agendada';if(now>=end)return 'Terminada';return 'Em curso';}
+function promotionState(p){const now=Date.now(),start=new Date(p.starts_at).getTime(),end=new Date(p.ends_at).getTime();if(!p.active)return 'Pausada';if(p.max_redemptions&&Number(p.redemption_count)>=Number(p.max_redemptions))return 'Esgotada';if(now<start)return 'Agendada';if(now>=end)return 'Terminada';return 'Em curso';}
 async function refreshOwnerPromotionServices(){
  const salonId=$('ownerPromotionSalon')?.value,select=$('ownerPromotionService');if(!select)return;
  select.innerHTML='<option value="">Todos os serviços / oferta geral</option>';if(!salonId)return;
@@ -1198,7 +1198,7 @@ async function loadOwnerPromotions(salonIds){
   const salon=ownerProfilesCache.find(x=>x.id===p.salon_id),m=metrics.get(p.id)||{view:0,interest:0,whatsapp:0,booking:0},status=promotionState(p);
   const discount=p.discount_type==='percentage'?Number(p.discount_value)+'% de desconto':Number(p.discount_value).toLocaleString('pt-MZ')+' MT preço especial';
   const events=(recent.get(p.id)||[]).map(e=>'<li>'+safe(({view:'Visualização',interest:'Interesse',whatsapp:'Abriu WhatsApp',booking:'Iniciou marcação'}[e.event_type]||e.event_type))+' · '+safe(promotionDateLabel(e.created_at))+'</li>').join('');
-  return '<article class="owner-promo-item"><div class="owner-promo-top"><div><span class="pill">'+safe(status)+'</span><h4>'+safe(p.name)+'</h4><p class="owner-muted">'+safe(salon?.name||'Perfil')+' · '+safe(discount)+'</p></div><span class="owner-promo-code">'+(p.promo_code?'Código '+safe(p.promo_code):'Oferta directa')+'</span></div><p>'+safe(p.promo_text||p.description||'')+'</p><div class="owner-promo-dates"><span>Início: '+safe(promotionDateLabel(p.starts_at))+'</span><span>Fim: '+safe(promotionDateLabel(p.ends_at))+'</span></div><div class="owner-promo-metrics"><span>👁 '+m.view+' visualizações</span><span>♡ '+m.interest+' interesses</span><span>↗ '+m.whatsapp+' WhatsApp</span><span>▣ '+m.booking+' marcações iniciadas</span></div><div class="owner-promo-actions"><button type="button" data-promo-edit="'+safe(p.id)+'">Editar</button><button type="button" data-promo-toggle="'+safe(p.id)+'" data-active="'+String(!p.active)+'">'+(p.active?'Pausar':'Activar')+'</button><button type="button" data-promo-delete="'+safe(p.id)+'">Apagar</button></div>'+(events?'<details class="owner-promo-history"><summary>Movimentações recentes</summary><ul>'+events+'</ul></details>':'<p class="owner-muted">Ainda sem interacções registadas.</p>')+'</article>';
+  return '<article class="owner-promo-item"><div class="owner-promo-top"><div><span class="pill">'+safe(status)+'</span><h4>'+safe(p.name)+'</h4><p class="owner-muted">'+safe(salon?.name||'Perfil')+' · '+safe(discount)+'</p></div><span class="owner-promo-code">'+(p.promo_code?'Código '+safe(p.promo_code):'Oferta directa')+'</span></div><p>'+safe(p.promo_text||p.description||'')+'</p><div class="owner-promo-dates"><span>Início: '+safe(promotionDateLabel(p.starts_at))+'</span><span>Fim: '+safe(promotionDateLabel(p.ends_at))+'</span></div><div class="owner-promo-metrics"><span>👁 '+m.view+' visualizações</span><span>♡ '+m.interest+' interesses</span><span>↗ '+m.whatsapp+' WhatsApp</span><span>▣ '+m.booking+' marcações iniciadas</span><span>✓ '+Number(p.redemption_count||0)+' utilizações confirmadas</span></div><div class="owner-promo-actions"><button type="button" data-promo-redeem="'+safe(p.id)+'">Registar utilização</button><button type="button" data-promo-edit="'+safe(p.id)+'">Editar</button><button type="button" data-promo-toggle="'+safe(p.id)+'" data-active="'+String(!p.active)+'">'+(p.active?'Pausar':'Activar')+'</button><button type="button" data-promo-delete="'+safe(p.id)+'">Apagar</button></div>'+(events?'<details class="owner-promo-history"><summary>Movimentações recentes</summary><ul>'+events+'</ul></details>':'<p class="owner-muted">Ainda sem interacções registadas.</p>')+'</article>';
  }).join(''):'<div class="owner-muted">Ainda não criaste promoções. Publica a tua primeira campanha acima.</div>';
 }
 function resetOwnerPromotionForm(){
@@ -1224,13 +1224,14 @@ $('ownerPromotionForm').addEventListener('submit',async event=>{
   resetOwnerPromotionForm();await loadOwnerPromotions(ownerProfilesCache.map(x=>x.id));
   ownerMessage(id?'Promoção actualizada.':'Promoção criada.','success');
  }catch(error){$('ownerPromotionStatus').textContent='Não foi possível guardar a promoção: '+error.message;}
- finally{button.disabled=false;button.textContent=id?'Actualizar promoção':'Publicar promoção';}
+ finally{button.disabled=false;button.textContent='Publicar promoção';}
 });
 $('ownerPromotionList').addEventListener('click',async event=>{
- const edit=event.target.closest('[data-promo-edit]'),toggle=event.target.closest('[data-promo-toggle]'),del=event.target.closest('[data-promo-delete]');
- const id=edit?.dataset.promoEdit||toggle?.dataset.promoToggle||del?.dataset.promoDelete;if(!id||!ownerSession?.user)return;
+ const edit=event.target.closest('[data-promo-edit]'),toggle=event.target.closest('[data-promo-toggle]'),del=event.target.closest('[data-promo-delete]'),redeem=event.target.closest('[data-promo-redeem]');
+ const id=edit?.dataset.promoEdit||toggle?.dataset.promoToggle||del?.dataset.promoDelete||redeem?.dataset.promoRedeem;if(!id||!ownerSession?.user)return;
  const p=ownerPromotionRows.find(x=>x.id===id);if(!p)return;
  try{
+  if(redeem){const result=await supabaseClient.rpc('register_promotion_redemption',{p_promotion_id:id});if(result.error)throw result.error;await loadOwnerPromotions(ownerProfilesCache.map(x=>x.id));ownerMessage('Utilização confirmada. Total registado: '+result.data+'.','success');return;}
   if(edit){
    $('ownerPromotionId').value=p.id;$('ownerPromotionSalon').value=p.salon_id;await refreshOwnerPromotionServices();$('ownerPromotionService').value=p.service_id||'';
    $('ownerPromotionName').value=p.name||'';$('ownerPromotionText').value=p.promo_text||p.description||'';$('ownerPromotionType').value=p.discount_type;$('ownerPromotionValue').value=p.discount_value;$('ownerPromotionCode').value=p.promo_code||'';$('ownerPromotionLimit').value=p.max_redemptions||'';$('ownerPromotionStart').value=localDateTime(p.starts_at);$('ownerPromotionEnd').value=localDateTime(p.ends_at);$('ownerPromotionTerms').value=p.terms||'';
