@@ -13,16 +13,16 @@ function readConfig() {
   let source = '';
   for (const filename of sources) {
     const candidate = fs.readFileSync(path.join(ROOT, filename), 'utf8');
-    if (/const\\s+SUPABASE_URL\\s*=/.test(candidate) &&
-        /const\\s+SUPABASE_PUBLISHABLE_KEY\\s*=/.test(candidate)) {
+    if (/const SUPABASE_URL=/.test(candidate) &&
+        /const SUPABASE_PUBLISHABLE_KEY=/.test(candidate)) {
       source = candidate;
       break;
     }
   }
-  const url = source.match(/const\\s+SUPABASE_URL\\s*=\\s*['"]([^'"]+)['"]/);
-  const key = source.match(/const\\s+SUPABASE_PUBLISHABLE_KEY\\s*=\\s*['"]([^'"]+)['"]/);
+  const url = source.match(/const SUPABASE_URL=['"]([^'"]+)['"]/);
+  const key = source.match(/const SUPABASE_PUBLISHABLE_KEY=['"]([^'"]+)['"]/);
   if (!url || !key) throw new Error('Não foi possível identificar a configuração pública do Supabase em app.js ou index.html.');
-  if (!/^https:\\/\\/[a-z0-9-]+\\.supabase\\.co$/i.test(url[1])) throw new Error('URL Supabase inesperado.');
+  if (!/^https:\/\/[a-z0-9-]+\.supabase\.co$/i.test(url[1])) throw new Error('URL Supabase inesperado.');
   if (!key[1].startsWith('sb_publishable_')) throw new Error('A chave configurada não é uma chave publishable.');
   return { url: url[1], key: key[1] };
 }
