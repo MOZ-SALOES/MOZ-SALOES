@@ -148,7 +148,7 @@ test('MOZ Parceiros hub explains collaboration paths and prepares an email witho
 test('MOZ Parceiros is linked from the ecosystem and included in the offline shell and sitemap', async ({ page }) => {
   await page.goto('/ecossistema.html');
   await expect(page.locator('nav a[href="./moz-parceiros.html"]')).toBeVisible();
-  await expect(page.locator('a[href="./moz-parceiros.html"]')).toBeVisible();
+  await expect(page.getByRole('link', { name: 'Conhecer o MOZ Parceiros' })).toBeVisible();
   const worker = await (await page.request.get('/sw.js')).text();
   expect(worker).toContain("moz-saloes-shell-v26");
   expect(worker).toContain("'./moz-parceiros.html'");
