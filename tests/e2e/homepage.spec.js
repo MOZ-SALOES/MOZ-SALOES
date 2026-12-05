@@ -41,7 +41,7 @@ test('owner service catalogue allows prices to be published as consultation-only
   const prices = page.locator('#ownerServiceSlots .owner-service-price');
   await expect(prices).toHaveCount(5);
   for (let i = 0; i < 5; i++) await expect(prices.nth(i)).not.toHaveAttribute('required', '');
-  await expect(page.locator('#ownerServiceSlots')).toContainText('Deixa vazio para sob consulta');
+  await expect(prices.first()).toHaveAttribute('placeholder', 'Deixa vazio para sob consulta');
   const response = await page.request.get('/app.js');
   expect(response.ok()).toBeTruthy();
   const source = await response.text();
