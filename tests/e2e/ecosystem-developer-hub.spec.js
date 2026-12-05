@@ -88,7 +88,7 @@ test('anchor salon programme describes multi-unit needs without claiming unavail
   await expect(page.locator('h1')).toContainText('grandes salões');
   await expect(page.locator('body')).toContainText('Gestão de equipa');
   await expect(page.locator('body')).toContainText('Agenda e capacidade');
-  await expect(page.locator('body')).toContainText('não é uma funcionalidade empresarial já lançada');
+  await expect(page.locator('body')).toContainText('Não é uma funcionalidade empresarial já lançada');
   await expect(page.locator('a[href^="mailto:"]')).toBeVisible();
   await page.goto('/desenvolvedores.html#desafios-tecnicos');
   await expect(page.locator('#desafios-tecnicos')).toContainText('Indicadores e relatórios');
