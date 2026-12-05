@@ -16,8 +16,10 @@ test.describe('Partnership section visual polish', () => {
       'Licenciamento ou aquisição',
     ]);
 
-    const appScripts = await page.locator('script').allTextContents();
-    expect(appScripts.join('\n')).toContain("{slug:'corte',icon:'✂️',label:'Corte'}");
+    const appResponse = await page.request.get('/app.js');
+    expect(appResponse.ok()).toBeTruthy();
+    const appSource = await appResponse.text();
+    expect(appSource).toContain("{slug:'corte',icon:'✂️',label:'Corte'}");
     await expect(page.locator('#featuredCategoriesSection')).toHaveCount(1);
   });
 });

@@ -14,7 +14,7 @@ Directório digital de salões de beleza em Moçambique. A interface pública pe
 
 ## Base de dados
 
-O histórico remoto contém 24 migrações. A tabela abaixo documenta todas as versões aplicadas; 19 ficheiros SQL de origem estão presentes no repositório. As fontes originais destas cinco migrações históricas ainda não foram recuperadas: `20261122141630`, `20261123164401`, `20261124040110`, `20261124093624` e `20261124095621`. Por segurança, o workflow automático bloqueia `db push` enquanto estas fontes estiverem ausentes. Não substituir os originais por ficheiros vazios nem mover documentação reconstruída de `supabase/recovery/` para `supabase/migrations/`.
+O histórico remoto contém 24 migrações históricas já aplicadas antes desta nova proposta. A tabela abaixo documenta essas versões; 20 ficheiros SQL de origem estão presentes no repositório, incluindo a migração de promoções ainda pendente. As fontes originais destas cinco migrações históricas ainda não foram recuperadas: `20261122141630`, `20261123164401`, `20261124040110`, `20261124093624` e `20261124095621`. Por segurança, o workflow automático bloqueia `db push` enquanto estas fontes estiverem ausentes. Não substituir os originais por ficheiros vazios nem mover documentação reconstruída de `supabase/recovery/` para `supabase/migrations/`.
 
 | Versão | Migração |
 |---|---|
@@ -73,6 +73,12 @@ No momento da auditoria não existia ainda utilizador autenticado nem perfil adm
 
 A API pública, SDK e webhooks externos ainda não estão disponíveis. Não anunciar funcionalidades planeadas como serviços operacionais. As propostas comerciais devem definir escopo, entregáveis, responsabilidades, indicadores e condições; não se vendem dados pessoais nem posições orgânicas.
 
+## Promoções temporárias por salão
+
+O projecto inclui uma evolução para campanhas com início/fim, texto público, código, condições, limite de utilizações, cartão promocional no perfil, Radar de Promoções e métricas de interacção sem recolha de dados pessoais. A implementação e a migração de segurança estão descritas em [docs/promocoes-temporarias.md](./docs/promocoes-temporarias.md).
+
+**Activação pendente:** a migração `20261205120000_owner_managed_salon_promotions.sql` ainda precisa de ser aplicada e verificada em produção. O workflow de migrações mantém o bloqueio de segurança existente devido a cinco fontes históricas ausentes. Não anunciar a gestão de promoções como activa até concluir essa activação e os testes de RLS.
+
 ## Workflows GitHub Actions
 
 - `.github/workflows/repository-safety.yml`: verifica a referência do projecto e mantém ficheiros de recuperação fora das migrações executáveis.
@@ -96,3 +102,7 @@ Pagamentos e levantamentos estão actualmente desactivados na configuração da 
 ## Notas de recuperação
 
 Os ficheiros em `supabase/recovery/` são documentação de recuperação e não migrações executáveis. Não os mover para `supabase/migrations/`, não executar e não usar `migration repair` com base nesses ficheiros.
+
+## Estratégia de produto e expansão internacional
+
+Consulta a [visão global e estratégia de produto](docs/estrategia-global-e-visao-de-produto.md) para o posicionamento de comparação de serviços, confiança, marcações, ferramentas para profissionais, patrocínios, IA responsável, API e expansão internacional.

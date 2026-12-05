@@ -24,13 +24,15 @@ jobs:
       - name: Verify frontend uses the production Supabase project
         shell: bash
         run: |
-          grep -F "const SUPABASE_URL='https://wxwbxvvjsgmsrukdfmzq.supabase.co';" index.html
-          if grep -Eq 'wmcypueuaszizekaljok|admin_users|location_regions|province_name|publication_status|is_active' index.html; then
-            echo "ERROR: frontend contains an obsolete project reference or database field."
-            exit 1
-          fi
-          grep -F "from('profiles')" index.html
-          grep -F "data.role!=='admin'" index.html
+          grep -F "const SUPABASE_URL='https://wxwbxvvjsgmsrukdfmzq.supabase.co';" app.js
+          for file in index.html app.js; do
+            if grep -Eq 'wmcypueuaszizekaljok|admin_users|location_regions|province_name|publication_status|is_active' "$file"; then
+              echo "ERROR: frontend contains an obsolete project reference or database field in $file."
+              exit 1
+            fi
+          done
+          grep -F "from('profiles')" app.js
+          grep -F "data.role!=='admin'" app.js
 
       - name: Check inline JavaScript syntax
         shell: bash
@@ -38,11 +40,14 @@ jobs:
           awk 'BEGIN { capture=0 } /^<script>$/ { capture=1; next } $0 ~ "^</script>$" && capture { capture=0; exit } capture { print }' index.html > /tmp/moz-saloes-inline.js
           test -s /tmp/moz-saloes-inline.js
           node --check /tmp/moz-saloes-inline.js
+          node --check app.js
+          node --check comparador.js
 
       - name: Check PWA resources
         run: |
           node --check sw.js
           node --check admin.js
+          grep -F "'./comparador.js'" sw.js
           node -e "JSON.parse(require('fs').readFileSync('manifest.webmanifest','utf8'))"
           test -s offline.html
           grep -F "navigator.serviceWorker.register('./sw.js')" index.html

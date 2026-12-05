@@ -1,6 +1,6 @@
-const CACHE_NAME='moz-saloes-shell-v16';
+const CACHE_NAME='moz-saloes-shell-v18';
 const OFFLINE_URL='./offline.html';
-const CORE_FILES=['./','./index.html','./manifest.webmanifest','./favicon.svg','./criador-cartazes.html','./calculadora-precos.html','./ecossistema.html','./desenvolvedores.html','./agora.html','./parcerias.html','./oportunidades.html','./meu-plano.html','./caderno-inspiracoes.html','./gerador-qr.html','./qrcode.js',OFFLINE_URL];
+const CORE_FILES=['./','./index.html','./app.js','./comparador.js','./manifest.webmanifest','./favicon.svg','./criador-cartazes.html','./calculadora-precos.html','./ecossistema.html','./desenvolvedores.html','./agora.html','./parcerias.html','./oportunidades.html','./meu-plano.html','./caderno-inspiracoes.html','./gerador-qr.html','./campanhas.html','./ofertas.html','./qrcode.js',OFFLINE_URL];
 
 self.addEventListener('install',event=>{
  event.waitUntil(

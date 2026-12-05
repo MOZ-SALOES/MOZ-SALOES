@@ -38,7 +38,9 @@ test('partnership section uses formal commercial language', async ({ page }) => 
 
 test('portfolio photo controls share one delegated click handler', async ({ page }) => {
   await page.goto('/');
-  const source = (await page.locator('script').allTextContents()).join('\\n');
+  const response = await page.request.get('/app.js');
+  expect(response.ok()).toBeTruthy();
+  const source = await response.text();
   const matches = source.split("$('ownerSettingsPhotoList').addEventListener('click'").length - 1;
   expect(matches).toBe(1);
 });
@@ -80,7 +82,7 @@ test('service worker versions static cache and excludes cross-origin APIs', asyn
   const response = await page.request.get('/sw.js');
   expect(response.ok()).toBeTruthy();
   const source = await response.text();
-  expect(source).toContain("const CACHE_NAME='moz-saloes-shell-v16'");
+  expect(source).toContain("const CACHE_NAME='moz-saloes-shell-v18'");
   expect(source).toContain("'./agora.html','./parcerias.html'");
   expect(source).toContain('cache.put(request,copy.clone())');
   expect(source).toContain("if(isHome)cache.put('./index.html',copy)");
@@ -107,9 +109,72 @@ test('navigating to another page never overwrites the cached homepage', async ({
   await page.waitForFunction(() => Boolean(navigator.serviceWorker.controller));
   await page.goto('/ecossistema.html');
   const cachedHomepage = await page.evaluate(async () => {
-    const cache = await caches.open('moz-saloes-shell-v16');
+    const cache = await caches.open('moz-saloes-shell-v18');
     const response = await cache.match('./index.html');
     return response ? response.text() : '';
   });
   expect(cachedHomepage).toContain('id="q"');
+});
+
+
+test('like-for-like salon comparison supports shareable comparison links', async ({ page }) => {
+  await page.goto('/');
+  expect(await page.evaluate(() => typeof window.mozCompareContext?.getSalons)).toBe('function');
+  expect(await page.evaluate(() => typeof window.mozCompareContext?.getServices)).toBe('function');
+  const response = await page.request.get('/comparador.js');
+  expect(response.ok()).toBeTruthy();
+  const source = await response.text();
+  expect(source).toContain('serviceMatrix(salons)');
+  expect(source).toContain('moz-compare-lowest');
+  expect(source).toContain("searchParams.set('comparar'");
+  expect(source).toContain("document.addEventListener('moz-directory-ready',restoreFromUrl)");
+  await expect(page.locator('#mozCompareTray')).toBeAttached();
+  await expect(page.locator('#mozCompareModal')).toBeAttached();
+});
+
+test('comparison module is cached and price freshness is not overstated', async ({ page }) => {
+  await page.goto('/');
+  const swResponse = await page.request.get('/sw.js');
+  expect(swResponse.ok()).toBeTruthy();
+  const sw = await swResponse.text();
+  expect(sw).toContain("'./comparador.js'");
+  const html = await page.content();
+  expect(html).toContain('src="./comparador.js"');
+  expect(html).toContain('data da última actualização de cada preço');
+  const comparison = await page.request.get('/comparador.js');
+  expect(await comparison.text()).toContain('data de confirmação de cada preço');
+});
+
+
+test('booking from comparison delegates to the existing directory booking flow', async ({ page }) => {
+  await page.goto('/');
+  await page.evaluate(() => {
+    const results = document.querySelector('#results');
+    const original = document.createElement('button');
+    original.type = 'button';
+    original.dataset.bookSalon = 'test-salon-id';
+    original.addEventListener('click', () => { window.__comparisonBookingDelegated = true; });
+    results.append(original);
+
+    const modal = document.querySelector('#mozCompareModal');
+    modal.classList.add('is-open');
+    const action = document.createElement('button');
+    action.type = 'button';
+    action.dataset.bookSalon = 'test-salon-id';
+    modal.querySelector('#mozCompareCards').append(action);
+  });
+
+  await page.locator('#mozCompareCards [data-book-salon]').click();
+  await expect.poll(() => page.evaluate(() => window.__comparisonBookingDelegated)).toBe(true);
+  await expect(page.locator('#mozCompareModal')).not.toHaveClass(/is-open/);
+});
+
+
+test('offers radar normalizes local Mozambican WhatsApp numbers', async ({ page }) => {
+  const response = await page.request.get('/ofertas.html');
+  expect(response.ok()).toBeTruthy();
+  const source = await response.text();
+  expect(source).toContain('mozPhone(s.whatsapp)||mozPhone(s.phone)');
+  expect(source).toContain("if(digits.startsWith('258'))digits=digits.slice(3)");
+  expect(source).toContain("return /^2588[2-7]\\d{7}$/.test(digits)?digits:''");
 });

@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="pt-MZ">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#102b63">
+<meta name="description" content="Descobre promoções e ofertas de salões e profissionais de beleza em Moçambique. Consulta prazos, serviços e condições.">
+<link rel="canonical" href="https://moz-saloes.github.io/MOZ-SALOES/ofertas.html"><link rel="icon" href="./favicon.svg" type="image/svg+xml"><link rel="manifest" href="./manifest.webmanifest">
+<title>Radar de Promoções — MOZ SALÕES</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f4f7fb;color:#17233b;font-family:Inter,system-ui,-apple-system,"Segoe UI",sans-serif}header{background:#102b63;color:#fff;padding:15px max(18px,calc((100% - 1080px)/2));display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}header a{color:#fff;text-decoration:none;font-weight:850}.back{border:1px solid #ffffff70;border-radius:9px;padding:9px 12px;font-size:.85rem}main{max-width:1080px;margin:28px auto;padding:0 18px}.hero{padding:clamp(24px,5vw,42px);border-radius:22px;background:linear-gradient(125deg,#102b63,#1761b1);color:#fff}.kicker{font-size:.7rem;letter-spacing:.15em;font-weight:900;color:#c3e0ff}.hero h1{font-size:clamp(2rem,5vw,3rem);line-height:1.04;margin:10px 0}.hero p{max-width:700px;color:#e1edff;line-height:1.6;margin:0}.filters{display:grid;grid-template-columns:2fr 1fr 1fr;gap:10px;margin:18px 0}.filters input,.filters select{width:100%;min-width:0;padding:12px;border:1px solid #d6e0ed;border-radius:10px;background:#fff;color:#17233b;font:inherit}.summary{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin:22px 0 12px}.summary h2{margin:0;color:#102b63;font-size:1.25rem}.summary span{color:#68778e;font-size:.85rem}.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,310px),1fr));gap:15px}.offer{background:#fff;border:1px solid #e4eaf2;border-radius:16px;padding:17px;box-shadow:0 9px 25px #102b6309;min-width:0}.offer-head{display:flex;justify-content:space-between;gap:8px;align-items:center;flex-wrap:wrap}.badge{border-radius:99px;padding:6px 9px;background:#fff2d5;color:#81540b;font-size:.68rem;font-weight:900}.discount{color:#145ca8;font-weight:900;font-size:.86rem}.offer h3{margin:12px 0 5px;color:#102b63}.salon{color:#1761b1;font-weight:800;font-size:.86rem}.place{color:#728096;font-size:.78rem;margin-top:4px}.offer p{font-size:.88rem;color:#4e5e75;line-height:1.55;white-space:pre-wrap}.code{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;padding:9px;border:1px dashed #d7b66e;border-radius:9px;color:#79520d;font-size:.82rem}.code button,.actions a{border:1px solid #d6e2f0;border-radius:8px;padding:8px 10px;background:#f7faff;color:#24517f;text-decoration:none;font-size:.78rem;font-weight:850}.time{margin:12px 0;color:#79520d;font-size:.78rem}.track{height:7px;background:#f2e6ca;border-radius:99px;overflow:hidden;margin:7px 0}.track i{display:block;height:100%;background:#d59a27}.dates{color:#7c8798;font-size:.72rem}.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}.actions a.primary{background:#1761b1;color:#fff;border-color:#1761b1}.empty{padding:30px 18px;text-align:center;background:#fff;border:1px dashed #cbd7e6;border-radius:14px;color:#68778e;line-height:1.6}.note{margin:22px 0;padding:14px;border:1px solid #dce6f2;border-radius:12px;background:#fff;color:#617087;font-size:.82rem;line-height:1.6}footer{max-width:1080px;margin:0 auto;padding:0 18px 30px;color:#7a879a;font-size:.78rem}@media(max-width:650px){.filters{grid-template-columns:1fr}.hero{border-radius:16px}}
+</style>
+</head>
+<body>
+<header><a href="./index.html">MOZ SALÕES 🇲🇿</a><a class="back" href="./index.html">← Voltar ao directório</a></header>
+<main>
+<section class="hero"><div class="kicker">RADAR DE OFERTAS · MOÇAMBIQUE</div><h1>Encontra uma boa oportunidade para cuidar de ti.</h1><p>Consulta campanhas publicadas pelos próprios salões e profissionais. Cada oferta mostra o serviço abrangido, o prazo, o código e as condições. Confirma sempre a disponibilidade antes de marcar.</p></section>
+<div class="filters"><input id="q" type="search" placeholder="Pesquisar promoção, salão ou serviço…" aria-label="Pesquisar promoções"><select id="province"><option value="">Todas as províncias</option></select><select id="sort"><option value="ending">A terminar primeiro</option><option value="newest">Mais recentes</option></select></div>
+<div class="summary"><h2>Promoções em curso</h2><span id="count">A carregar ofertas…</span></div>
+<div id="offers" class="grid"><div class="empty">A carregar as promoções disponíveis…</div></div>
+<div class="note">As ofertas são publicadas e geridas pelos respectivos salões. O MOZ SALÕES apresenta os prazos e as condições informadas, mas não recebe pagamentos nem garante a disponibilidade da oferta. As campanhas patrocinadas, quando existirem, serão sempre identificadas separadamente.</div>
+</main><footer>MOZ SALÕES 🇲🇿 · Directório gratuito de beleza em Moçambique</footer>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" onerror="this.onerror=null;this.src='https://unpkg.com/@supabase/supabase-js@2'"></script>
+<script>
+(function(){
+'use strict';
+const $=id=>document.getElementById(id),safe=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+if(!window.supabase){$('offers').innerHTML='<div class="empty">Sem ligação à biblioteca de dados. Liga-te à Internet para consultar as promoções; o directório principal continua disponível.</div>';$('count').textContent='Consulta offline indisponível';return;}
+const client=window.supabase.createClient('https://wxwbxvvjsgmsrukdfmzq.supabase.co','sb_publishable_W7Kyr0OpmOnGqApgnK8Oyg_uyT7RiXB');
+let offers=[],salons=[],services=[];
+function mozPhone(value){let digits=String(value||'').replace(/\D/g,'');if(digits.startsWith('00'))digits=digits.slice(2);if(digits.startsWith('258'))digits=digits.slice(3);if(digits.length===10&&digits.startsWith('0'))digits=digits.slice(1);if(/^8[2-7]\d{7}$/.test(digits))digits='258'+digits;return /^2588[2-7]\d{7}$/.test(digits)?digits:'';}
+function remaining(end){const ms=Math.max(0,new Date(end).getTime()-Date.now()),d=Math.floor(ms/86400000),h=Math.floor(ms%86400000/3600000),m=Math.floor(ms%3600000/60000);return d?d+' dia(s) e '+h+' h':h?h+' h e '+m+' min':m+' min';}
+function track(id,type){return client.from('promotion_events').insert({promotion_id:id,event_type:type}).then(({error})=>{if(error)console.warn('Evento promocional:',error.message);});}
+function render(){
+ const term=$('q').value.trim().toLocaleLowerCase('pt'),province=$('province').value,sort=$('sort').value;
+ const rows=offers.filter(p=>{const s=salons.find(x=>x.id===p.salon_id);const sv=services.filter(x=>x.salon_id===p.salon_id&&(!p.service_id||x.id===p.service_id));const txt=[p.name,p.promo_text,p.promo_code,s?.name,...sv.map(x=>x.name)].join(' ').toLocaleLowerCase('pt');return s&&s.status==='active'&&(!province||s.province===province)&&(!term||txt.includes(term));});
+ rows.sort((a,b)=>sort==='ending'?new Date(a.ends_at)-new Date(b.ends_at):new Date(b.created_at)-new Date(a.created_at));
+ $('count').textContent=rows.length+' oferta(s) disponíveis';
+ if(!rows.length){$('offers').innerHTML='<div class="empty">Não encontrámos promoções com estes filtros. Experimenta outra pesquisa ou volta mais tarde.</div>';return;}
+ $('offers').innerHTML=rows.map(p=>{
+  const s=salons.find(x=>x.id===p.salon_id),sv=services.find(x=>x.id===p.service_id),start=new Date(p.starts_at).getTime(),end=new Date(p.ends_at).getTime(),progress=Math.max(0,Math.min(100,(Date.now()-start)/Math.max(1,end-start)*100)),discount=Number(p.discount_value)>0?(p.discount_type==='percentage'?Number(p.discount_value)+'% de desconto':'Preço especial '+Number(p.discount_value).toLocaleString('pt-MZ')+' MT'):'Oferta especial';
+  const phone=mozPhone(s.whatsapp)||mozPhone(s.phone);const wa=phone?'<a href="https://wa.me/'+safe(phone)+'?text='+encodeURIComponent('Olá! Vi a promoção '+p.name+' no MOZ SALÕES. Gostaria de confirmar a disponibilidade.')+'" target="_blank" rel="noopener noreferrer" data-wa="'+safe(p.id)+'">Consultar no WhatsApp</a>':'';
+  const code=p.promo_code?'<div class="code">Código: <strong>'+safe(p.promo_code)+'</strong><button type="button" data-copy="'+safe(p.id)+'" data-code="'+safe(p.promo_code)+'">Copiar</button></div>':'';
+  return '<article class="offer"><div class="offer-head"><span class="badge">✦ PROMOÇÃO ACTIVA</span><span class="discount">'+safe(discount)+'</span></div><h3>'+safe(p.name)+'</h3><div class="salon">'+safe(s.name)+'</div><div class="place">'+safe([s.neighborhood,s.city,s.district,s.province].filter(Boolean).join(', '))+'</div>'+(sv?'<div class="place">Serviço: '+safe(sv.name)+'</div>':'')+'<p>'+safe(p.promo_text||p.description||'')+'</p>'+code+(p.terms?'<p><small>Condições: '+safe(p.terms)+'</small></p>':'')+'<div class="time">Termina em <strong data-time-left="'+safe(p.ends_at)+'">'+safe(remaining(p.ends_at))+'</strong><div class="track"><i data-progress-start="'+safe(p.starts_at)+'" data-progress-end="'+safe(p.ends_at)+'" style="width:'+progress.toFixed(1)+'%"></i></div><div class="dates">De '+safe(new Date(p.starts_at).toLocaleString('pt-MZ'))+' até '+safe(new Date(p.ends_at).toLocaleString('pt-MZ'))+'</div></div><div class="actions">'+wa+'<a class="primary" href="./index.html?salao='+encodeURIComponent(s.id)+'#saloes" data-profile="'+safe(p.id)+'">Ver perfil e marcar</a></div></article>';
+ }).join('');
+}
+async function load(){
+ try{
+  const now=new Date().toISOString();
+  const {data:p,error:pe}=await client.from('promotions').select('id,salon_id,service_id,name,description,promo_text,promo_code,discount_type,discount_value,starts_at,ends_at,active,terms,created_at').not('salon_id','is',null).eq('active',true).lte('starts_at',now).gt('ends_at',now).order('ends_at');
+  if(pe)throw pe;offers=p||[];
+  if(!offers.length){$('offers').innerHTML='<div class="empty">Ainda não existem promoções activas. Volta em breve para descobrir novas ofertas.</div>';$('count').textContent='0 ofertas';return;}
+  const ids=[...new Set(offers.map(x=>x.salon_id))];
+  const [sr,vr]=await Promise.all([client.from('salons').select('id,name,province,district,city,neighborhood,phone,whatsapp,status').in('id',ids).eq('status','active'),client.from('services').select('id,salon_id,name').in('salon_id',ids).eq('active',true)]);
+  if(sr.error)throw sr.error;if(vr.error)throw vr.error;salons=sr.data||[];services=vr.data||[];
+  const provinces=[...new Set(salons.map(x=>x.province).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'pt'));
+  provinces.forEach(v=>{const o=document.createElement('option');o.value=v;o.textContent=v;$('province').append(o);});
+  const viewKey='moz-saloes-offer-view-v1';let seen={};try{seen=JSON.parse(localStorage.getItem(viewKey)||'{}')||{};}catch(e){}
+  const today=new Date().toISOString().slice(0,10);offers.forEach(p=>{if(seen[p.id]!==today){seen[p.id]=today;track(p.id,'view');}});try{localStorage.setItem(viewKey,JSON.stringify(seen));}catch(e){}
+  render();
+ }catch(error){console.warn('Radar de promoções:',error.message);$('offers').innerHTML='<div class="empty">As promoções estão temporariamente indisponíveis ou ainda aguardam activação. O directório principal continua disponível.</div>';$('count').textContent='Promoções temporariamente indisponíveis';}
+}
+$('q').addEventListener('input',render);$('province').addEventListener('change',render);$('sort').addEventListener('change',render);
+$('offers').addEventListener('click',async e=>{
+ const copy=e.target.closest('[data-copy]');if(copy){try{await navigator.clipboard.writeText(copy.dataset.code);copy.textContent='Copiado ✓';track(copy.dataset.copy,'interest');}catch(err){copy.textContent=copy.dataset.code;}return;}
+ const wa=e.target.closest('[data-wa]');if(wa)track(wa.dataset.wa,'whatsapp');
+ const profile=e.target.closest('[data-profile]');if(profile){e.preventDefault();await track(profile.dataset.profile,'booking');location.href=profile.href;}
+});
+function updateClocks(){document.querySelectorAll('[data-time-left]').forEach(el=>el.textContent=remaining(el.dataset.timeLeft));document.querySelectorAll('[data-progress-start]').forEach(el=>{const a=new Date(el.dataset.progressStart).getTime(),b=new Date(el.dataset.progressEnd).getTime();el.style.width=Math.max(0,Math.min(100,(Date.now()-a)/Math.max(1,b-a)*100)).toFixed(1)+'%';});}
+load().then(()=>{updateClocks();setInterval(updateClocks,60000);});
+})();
+</script>
+</body></html>
