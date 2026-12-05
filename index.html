@@ -198,6 +198,22 @@ body.owner-workspace .owner-auth-switch{display:none!important}
 :focus-visible{outline:3px solid #f0b429;outline-offset:3px}
 @media(prefers-reduced-motion:reduce){html:focus-within{scroll-behavior:auto}*,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
 
+/* Navegação compacta e ferramentas agrupadas em painéis recolhíveis */
+header{position:relative;z-index:1200}.moz-tools-menu{position:relative}
+.moz-tools-menu>summary,.moz-language-settings>summary{list-style:none;display:inline-flex;align-items:center;gap:7px;min-height:40px;padding:9px 12px;border:1px solid #dce5f0;border-radius:10px;background:#fff;color:#24466f;font-size:.84rem;font-weight:800;cursor:pointer}
+.moz-tools-menu>summary::-webkit-details-marker,.moz-home-drawer>summary::-webkit-details-marker{display:none}
+.moz-tools-panel{position:absolute;top:calc(100% + 9px);right:0;z-index:1300;width:min(660px,calc(100vw - 28px));display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;padding:17px;background:#fff;border:1px solid #dce5f0;border-radius:16px;box-shadow:0 18px 48px #102b6328}
+.moz-tools-panel section{min-width:0;display:grid;align-content:start;gap:5px}.moz-tools-panel h3{margin:0 0 5px;color:#102b63;font-size:.83rem}
+.moz-tools-panel a{display:block;padding:8px 9px;border-radius:8px;color:#355574;text-decoration:none;font-size:.82rem;font-weight:700}.moz-tools-panel a:hover,.moz-tools-panel a:focus-visible{background:#edf4ff;color:#124f91}
+.moz-home-drawer{margin:14px 0;border:1px solid #dce5f0;border-radius:15px;background:#fff;box-shadow:0 7px 22px #102b6308;overflow:visible}
+.moz-home-drawer>summary{list-style:none;display:flex;flex-direction:column;gap:4px;padding:15px 17px;cursor:pointer;color:#173d70;font-weight:850}
+.moz-home-drawer>summary::after{content:'＋';align-self:flex-end;margin-top:-27px;color:#1761b1;font-size:1.15rem}.moz-home-drawer[open]>summary::after{content:'−'}
+.moz-home-drawer>summary small{max-width:90%;color:#6b7b91;font-size:.78rem;font-weight:500;line-height:1.4}
+.moz-home-drawer>summary:focus-visible,.moz-tools-menu>summary:focus-visible{outline:3px solid #f0b429;outline-offset:3px}
+.moz-drawer-content{padding:0 17px 17px;border-top:1px solid #edf1f6}.moz-drawer-content>.journey-guide{margin:14px 0 0}
+.moz-drawer-content>.moz-urgent-entry,.moz-drawer-content>.featured-categories,.moz-drawer-content>.smart-match,.moz-drawer-content>.price-compare{margin-top:18px}
+body.owner-workspace .moz-home-drawer,body.owner-workspace .moz-secondary-drawer{display:none!important}
+@media(max-width:760px){.moz-tools-panel{position:fixed;top:74px;left:12px;right:12px;width:auto;max-height:calc(100dvh - 100px);overflow:auto;grid-template-columns:1fr}.moz-tools-panel section{padding-bottom:8px;border-bottom:1px solid #edf1f6}.moz-tools-panel section:last-child{border-bottom:0}.moz-home-drawer>summary{padding:13px 14px}.moz-drawer-content{padding:0 12px 13px}}
 /* Navegação rápida e percursos claros para clientes e profissionais */
 .hero-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:22px}
 .hero-actions a{display:inline-flex;align-items:center;justify-content:center;min-height:46px;padding:12px 18px;border-radius:12px;text-decoration:none;font-weight:850}
@@ -311,13 +327,13 @@ input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):not([type="r
 
 <header>
  <div><div class="brand">MOZ <span>SALÕES</span> 🇲🇿</div><div class="tag">Directório digital de salões de Moçambique</div></div>
- <nav class="main-nav" style="display:flex;gap:9px;align-items:center;flex-wrap:wrap"><details class="moz-language-settings"><summary id="mozSettingsSummary">⚙ Definições</summary><div class="moz-language-panel"><label for="mozLanguageSelect" id="mozLanguageLabel">Idioma / Language</label><select id="mozLanguageSelect"><option value="pt">Português</option><option value="en">English</option></select><small id="mozLanguageHint">A preferência fica guardada neste dispositivo.</small></div></details><button type="button" id="mozPwaInstall" class="pwa-install" hidden>＋ Instalar app</button><a href="#saloes">Explorar salões</a><a href="#mozHelp">Ajuda</a><a href="./ecossistema.html">Ecossistema</a><a href="./oportunidades.html">Oportunidades</a><a href="#mozPartners">Parcerias</a><a href="./criador-cartazes.html">Criar cartaz grátis</a><a href="./calculadora-precos.html">Calculadora de preços</a><a href="./meu-plano.html">Meu plano de beleza</a><a href="./caderno-inspiracoes.html">Caderno de inspirações</a><a href="./gerador-qr.html">Gerador de QR Code</a><a href="./campanhas.html">Estúdio de campanhas</a><a href="#owner" id="ownerNav">Entrar / Criar conta</a><a href="#owner" id="ownerAccountNav" hidden> A minha conta </a><a href="#owner" id="publishSalonNav" class="publish-salon-link">＋ Registar serviços</a></nav>
+ <nav class="main-nav" aria-label="Navegação principal"><a href="#saloes">Explorar salões</a><a href="#mozHelp">Ajuda</a><details class="moz-tools-menu" id="mozToolsMenu"><summary>Mais ferramentas ⌄</summary><div class="moz-tools-panel"><section><h3>Para clientes</h3><a href="./agora.html">Atendimento agora</a><a href="./ofertas.html">Radar de promoções</a><a href="./calculadora-precos.html">Calculadora de preços</a><a href="./meu-plano.html">Meu plano de beleza</a><a href="./caderno-inspiracoes.html">Caderno de inspirações</a></section><section><h3>Para profissionais</h3><a href="./campanhas.html">Estúdio de campanhas</a><a href="./criador-cartazes.html">Criar cartaz grátis</a><a href="./gerador-qr.html">Gerador de QR Code</a><a href="#owner" id="publishSalonNav" class="publish-salon-link">＋ Registar serviços</a></section><section><h3>Ecossistema</h3><a href="./ecossistema.html">Ecossistema MOZ SALÕES</a><a href="./oportunidades.html">Patrocínios e oportunidades</a><a href="./parcerias.html">Laboratório de campanhas</a><a href="./desenvolvedores.html">Portal de desenvolvedores</a><a href="#mozPartners">Parcerias institucionais</a></section></div></details><details class="moz-language-settings"><summary id="mozSettingsSummary">⚙ Definições</summary><div class="moz-language-panel"><label for="mozLanguageSelect" id="mozLanguageLabel">Idioma / Language</label><select id="mozLanguageSelect"><option value="pt">Português</option><option value="en">English</option></select><small id="mozLanguageHint">A preferência fica guardada neste dispositivo.</small></div></details><button type="button" id="mozPwaInstall" class="pwa-install" hidden>＋ Instalar app</button><a href="#owner" id="ownerNav">Entrar / Criar conta</a><a href="#owner" id="ownerAccountNav" hidden>A minha conta</a></nav>
 </header>
 <div id="mozNetworkNotice" class="network-notice" role="status" aria-live="polite" hidden></div>
-<nav class="mobile-quick-nav" aria-label="Navegação rápida"><a href="#saloes"><span class="nav-icon" aria-hidden="true">⌕</span><span>Explorar</span></a><a href="#featuredCategoriesSection"><span class="nav-icon" aria-hidden="true">✂</span><span>Serviços</span></a><button type="button" id="mobileAccountNav"><span class="nav-icon" aria-hidden="true">♙</span><span>Minha conta</span></button><button type="button" class="nav-register" id="mobileRegisterNav"><span class="nav-icon" aria-hidden="true">＋</span><span>Divulgar</span></button></nav>
+<nav class="mobile-quick-nav" aria-label="Navegação rápida"><a href="#saloes"><span class="nav-icon" aria-hidden="true">⌕</span><span>Explorar</span></a><a href="#service-tools"><span class="nav-icon" aria-hidden="true">✂</span><span>Serviços</span></a><button type="button" id="mobileAccountNav"><span class="nav-icon" aria-hidden="true">♙</span><span>Minha conta</span></button><button type="button" class="nav-register" id="mobileRegisterNav"><span class="nav-icon" aria-hidden="true">＋</span><span>Divulgar</span></button></nav>
 <main id="main-content" tabindex="-1">
  <section class="hero"><div class="eyebrow">Beleza perto de ti</div><h1>Encontra o salão certo, onde estiveres.</h1><p>Descobre salões, serviços, preços e contactos em Moçambique. Pesquisa por província, categoria ou nome e encontra opções na tua região.</p><div class="hero-actions"><a class="hero-primary" href="#searchArea">Encontrar um serviço <span aria-hidden="true">→</span></a><a class="hero-secondary" href="#owner" id="heroProviderLink">Divulgar o meu trabalho</a></div></section>
- <section class="journey-guide" aria-label="Como utilizar o MOZ SALÕES">
+ <details class="moz-home-drawer" id="mozJourneyDrawer"><summary><span>Como utilizar o MOZ SALÕES</span><small>Escolhe se procuras um serviço ou queres divulgar o teu trabalho</small></summary><div class="moz-drawer-content"><section class="journey-guide" aria-label="Como utilizar o MOZ SALÕES">
   <article class="journey-card"><h2>És cliente?</h2><p>Pesquisa por serviço e localização, compara preços, consulta fotografias e contacta o profissional ou pede uma marcação.</p><a href="#searchArea">Começar a explorar</a></article>
   <article class="journey-card"><h2>Tens um salão ou prestas serviços?</h2><p>Cria a tua conta gratuita, publica o teu perfil e gere os teus serviços e pedidos de atendimento num espaço privado.</p><a href="#owner" id="journeyProviderLink">Publicar o meu perfil</a></article>
  </section>
@@ -500,7 +516,7 @@ input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):not([type="r
  </section>
 
 
- <section id="mozPartners" class="moz-partners" aria-labelledby="mozPartnersTitle">
+ <details class="moz-home-drawer moz-secondary-drawer" id="mozPartnersDrawer"><summary><span>Parcerias, patrocínios e colaboração</span><small>Informação para instituições, empresas e parceiros tecnológicos</small></summary><div class="moz-drawer-content"><section id="mozPartners" class="moz-partners" aria-labelledby="mozPartnersTitle">
   <div class="moz-partners-hero">
    <span class="moz-partners-kicker">MOZ SALÕES · CRESCIMENTO E COLABORAÇÃO</span>
    <h2 id="mozPartnersTitle">Uma plataforma moçambicana aberta a boas parcerias.</h2>
@@ -534,10 +550,10 @@ input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):not([type="r
    <a class="moz-partners-cta" href="#mozHelp">Consultar o Centro de Ajuda</a>
   </div>
   </div>
- </section>
+ </section></div></details>
 
 </main>
- <section id="mozHelp" aria-labelledby="mozHelpTitle">
+ <details class="moz-home-drawer moz-secondary-drawer" id="mozHelpDrawer"><summary><span>Centro de Ajuda e assistente virtual</span><small>Respostas sobre contas, serviços, marcações e utilização da aplicação</small></summary><div class="moz-drawer-content"><section id="mozHelp" aria-labelledby="mozHelpTitle">
   <div class="moz-help-hero"><div class="eyebrow">Estamos aqui para ajudar</div><h2 id="mozHelpTitle">Centro de Ajuda MOZ SALÕES</h2><p>Selecciona uma das perguntas abaixo para veres a resposta completa. Não precisas de escrever.</p></div>
   <div class="moz-help-grid">
    <article class="moz-help-topic"><strong>👤 Conta e acesso</strong><p>Criar conta, entrar, recuperar o acesso e gerir o teu espaço profissional.</p></article>
@@ -796,6 +812,24 @@ input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):not([type="r
 <button type="button" id="mozHelpLauncher" aria-label="Abrir ajuda MOZ SALÕES"><span aria-hidden="true">✦</span>Ajuda</button>
 
 
+<script>
+(function(){
+ 'use strict';
+ const menu=document.getElementById('mozToolsMenu'),closeMenu=()=>{if(menu)menu.open=false;};
+ document.addEventListener('click',event=>{
+  if(menu&&menu.open&&!menu.contains(event.target))closeMenu();
+  const link=event.target.closest('a[href^="#"]');if(!link)return;
+  const raw=link.getAttribute('href');if(!raw||raw==='#')return;
+  let target;try{target=document.getElementById(decodeURIComponent(raw.slice(1)));}catch(_){return;}
+  if(!target)return;
+  const drawers=[];for(let node=target;node&&node!==document.body;node=node.parentElement){if(node.tagName==='DETAILS')drawers.unshift(node);}
+  if(drawers.length){event.preventDefault();drawers.forEach(drawer=>drawer.open=true);closeMenu();history.pushState(null,'',raw);requestAnimationFrame(()=>target.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'start'}));}
+  else if(menu&&menu.contains(link))closeMenu();
+ });
+ document.addEventListener('keydown',event=>{if(event.key!=='Escape')return;const open=[...document.querySelectorAll('details[open]')].filter(item=>!item.closest('[hidden]'));const last=open[open.length-1];if(last){last.open=false;last.querySelector(':scope > summary')?.focus();}});
+ window.addEventListener('hashchange',()=>{const target=document.getElementById(decodeURIComponent(location.hash.slice(1)));if(target)for(let node=target;node&&node!==document.body;node=node.parentElement)if(node.tagName==='DETAILS')node.open=true;});
+})();
+</script>
 <script src="./comparador.js"></script>
 
 
