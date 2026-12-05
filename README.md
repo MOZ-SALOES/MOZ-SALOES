@@ -102,3 +102,7 @@ Pagamentos e levantamentos estão actualmente desactivados na configuração da 
 ## Notas de recuperação
 
 Os ficheiros em `supabase/recovery/` são documentação de recuperação e não migrações executáveis. Não os mover para `supabase/migrations/`, não executar e não usar `migration repair` com base nesses ficheiros.
+
+## Estratégia de produto e expansão internacional
+
+Consulta a [visão global e estratégia de produto](docs/estrategia-global-e-visao-de-produto.md) para o posicionamento de comparação de serviços, confiança, marcações, ferramentas para profissionais, patrocínios, IA responsável, API e expansão internacional.
