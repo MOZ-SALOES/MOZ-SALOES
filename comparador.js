@@ -30,7 +30,7 @@
  function serviceMatrix(salons){
   const matrix=new Map();
   salons.forEach(salon=>{
-   const entries=uniquePublishedServices(state.services.filter(service=>service.salon_id===salon.id));
+   const entries=window.mozCompareContext.uniquePublishedServices(window.mozCompareContext.getServices().filter(service=>service.salon_id===salon.id));
    entries.forEach(service=>{
     const key=normalize(service.name);
     if(!key)return;
@@ -50,7 +50,7 @@
   return '<strong class="'+(min===lowest?'moz-compare-lowest':'')+'">'+(multiple?'A partir de ':'')+money(min)+'</strong>'+(multiple?'<small class="moz-compare-cell-note">Menor de '+numeric.length+' preços publicados</small>':'');
  }
  function open(){
-  const salons=[...selected].map(id=>state.salons.find(salon=>String(salon.id)===id)).filter(Boolean);
+  const salons=[...selected].map(id=>window.mozCompareContext.getSalons().find(salon=>String(salon.id)===id)).filter(Boolean);
   if(!salons.length)return;
   const rows=serviceMatrix(salons);
   const headers=salons.map(salon=>'<th scope="col"><strong>'+esc(salon.name)+'</strong><small>'+esc([salon.neighborhood,salon.district,salon.province].filter(Boolean).join(', ')||'Localização não indicada')+'</small></th>').join('');
@@ -61,8 +61,8 @@
   }).join('');
   const cards=salons.map(salon=>{
    const mode=salon.provider_type==='independent'?({at_location:'No próprio local',home:'Ao domicílio',both:'No local e ao domicílio'}[salon.service_mode]||'Por marcação'):'Estabelecimento';
-   const phone=salonWhatsAppNumber(salon),contact=phone?'<a href="https://wa.me/'+esc(phone)+'" target="_blank" rel="noopener noreferrer">WhatsApp</a>':'';
-   return '<article class="moz-compare-card"><h3>'+esc(salon.name)+'</h3><p>'+esc(mode)+'</p><a href="'+esc(salonSeoPath(salon))+'">Ver perfil completo</a>'+contact+'<button type="button" class="btn" data-book-salon="'+esc(salon.id)+'">Pedir marcação</button><button type="button" data-remove-compare="'+esc(salon.id)+'">Remover</button></article>';
+   const phone=window.mozCompareContext.salonWhatsAppNumber(salon),contact=phone?'<a href="https://wa.me/'+esc(phone)+'" target="_blank" rel="noopener noreferrer">WhatsApp</a>':'';
+   return '<article class="moz-compare-card"><h3>'+esc(salon.name)+'</h3><p>'+esc(mode)+'</p><a href="'+esc(window.mozCompareContext.salonSeoPath(salon))+'">Ver perfil completo</a>'+contact+'<button type="button" class="btn" data-book-salon="'+esc(salon.id)+'">Pedir marcação</button><button type="button" data-remove-compare="'+esc(salon.id)+'">Remover</button></article>';
   }).join('');
   const table=rows.length?'<div class="moz-compare-table-wrap"><table class="moz-compare-table"><thead><tr><th scope="col">Serviço</th>'+headers+'</tr></thead><tbody>'+body+'</tbody></table></div>':'<p class="empty">Ainda não há serviços publicados nestes perfis.</p>';
   byId('mozCompareCards').innerHTML=table+'<p class="moz-compare-disclaimer">Os valores são os publicados pelos profissionais. A base de dados ainda não fornece a data de confirmação de cada preço. Quando há vários preços para o mesmo nome de serviço, mostramos o menor valor publicado. Confirma sempre o preço final e a disponibilidade antes de marcar.</p><div class="moz-compare-businesses">'+cards+'</div>';
@@ -74,12 +74,12 @@
   return url.href;
  }
  function share(){
-  const salons=[...selected].map(id=>state.salons.find(salon=>String(salon.id)===id)).filter(Boolean);
+  const salons=[...selected].map(id=>window.mozCompareContext.getSalons().find(salon=>String(salon.id)===id)).filter(Boolean);
   if(!salons.length)return;
   const url=comparisonUrl(),lines=['Comparação MOZ SALÕES'];
   salons.forEach(salon=>{
    lines.push('',salon.name,'Localização: '+[salon.neighborhood,salon.district,salon.province].filter(Boolean).join(', '));
-   state.services.filter(service=>service.salon_id===salon.id).forEach(service=>lines.push(service.name+': '+(service.price_mzn!==null&&Number.isFinite(Number(service.price_mzn))?money(Number(service.price_mzn)):'Sob consulta')));
+   window.mozCompareContext.getServices().filter(service=>service.salon_id===salon.id).forEach(service=>lines.push(service.name+': '+(service.price_mzn!==null&&Number.isFinite(Number(service.price_mzn))?money(Number(service.price_mzn)):'Sob consulta')));
   });
   lines.push('Abre a comparação completa: '+url);
   const payload={title:'Comparação MOZ SALÕES',text:lines.join('\n'),url};
@@ -89,9 +89,9 @@
  }
  function restoreFromUrl(){
   const ids=(new URLSearchParams(location.search).get('comparar')||'').split(',').map(id=>id.trim()).filter(Boolean).slice(0,3);
-  if(!ids.length||!Array.isArray(state.salons)||!state.salons.length)return;
+  if(!ids.length||!Array.isArray(window.mozCompareContext.getSalons())||!window.mozCompareContext.getSalons().length)return;
   selected.clear();
-  ids.forEach(id=>{if(state.salons.some(salon=>String(salon.id)===id))selected.add(id);});
+  ids.forEach(id=>{if(window.mozCompareContext.getSalons().some(salon=>String(salon.id)===id))selected.add(id);});
   update();
   if(selected.size){open();}
  }
