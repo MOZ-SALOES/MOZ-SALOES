@@ -39,6 +39,7 @@ create policy promotions_public_read_active
     active = true
     and (starts_at is null or starts_at <= now())
     and (ends_at is null or ends_at > now())
+    and (max_redemptions is null or redemption_count < max_redemptions)
   );
 
 drop policy if exists promotions_owner_read on public.promotions;
@@ -92,7 +93,7 @@ create policy promotions_owner_delete
 create table if not exists public.promotion_events (
   id uuid primary key default gen_random_uuid(),
   promotion_id uuid not null references public.promotions(id) on delete cascade,
-  event_type text not null check (event_type in ('view','interest','whatsapp','booking')),
+  event_type text not null check (event_type in ('view','interest','whatsapp','booking','redemption')),
   created_at timestamptz not null default now()
 );
 create index if not exists promotion_events_promotion_created_idx
@@ -130,6 +131,49 @@ create policy promotion_events_owner_read
 grant select on public.promotions to anon, authenticated;
 grant insert, update, delete on public.promotions to authenticated;
 grant select, insert on public.promotion_events to anon, authenticated;
+
+drop policy if exists promotion_events_owner_redemption_insert on public.promotion_events;
+create policy promotion_events_owner_redemption_insert
+  on public.promotion_events for insert to authenticated
+  with check (
+    event_type = 'redemption'
+    and exists (
+      select 1 from public.promotions p
+      where p.id = promotion_id and p.owner_id = (select auth.uid())
+    )
+  );
+
+create or replace function public.register_promotion_redemption(p_promotion_id uuid)
+returns integer
+language plpgsql
+set search_path = ''
+as $function$
+declare
+  v_count integer;
+begin
+  update public.promotions p
+     set redemption_count = p.redemption_count + 1,
+         updated_at = now()
+   where p.id = p_promotion_id
+     and p.owner_id = (select auth.uid())
+     and p.active = true
+     and (p.max_redemptions is null or p.redemption_count < p.max_redemptions)
+  returning p.redemption_count into v_count;
+
+  if v_count is null then
+    raise exception 'Promotion not found, inactive, or redemption limit reached';
+  end if;
+
+  insert into public.promotion_events(promotion_id, event_type)
+  values (p_promotion_id, 'redemption');
+
+  return v_count;
+end;
+$function$;
+
+revoke all on function public.register_promotion_redemption(uuid) from public;
+grant execute on function public.register_promotion_redemption(uuid) to authenticated;
+
 
 comment on table public.promotion_events is
   'Interacções agregáveis das promoções; não contém identidade, telefone, IP ou dados pessoais do visitante.';
