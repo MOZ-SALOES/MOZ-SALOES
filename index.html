@@ -304,6 +304,7 @@ input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):not([type="r
 .moz-compare-card{display:grid;align-content:start;gap:9px;padding:14px;border:1px solid #dbe4f0;border-radius:12px;background:#fff}
 .moz-compare-card h3,.moz-compare-card p{margin:0}.moz-compare-card a{color:#145ca8;font-weight:750}.moz-compare-card button{padding:9px;border:1px solid #dbe4f0;border-radius:9px;background:#f5f8fc;color:#17477d;cursor:pointer}
 @media(max-width:560px){.moz-compare-actions{width:100%}.moz-compare-actions button{flex:1}.moz-compare-table th,.moz-compare-table td{padding:9px}}
+.moz-choice-trust{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}.moz-choice-trust span{font-size:.72rem;font-weight:750;color:#24558e;background:#eaf3ff;border:1px solid #d4e5fa;border-radius:99px;padding:6px 9px}.smart-match-form .moz-choice-reset{grid-column:1/-1;min-height:38px;border:1px solid #d5dfed;border-radius:10px;background:#fff;color:#52647d;font-weight:750;cursor:pointer}.smart-match-form button[type=submit]{grid-column:1/-1}@media(max-width:680px){.smart-match-form label:nth-child(5),.smart-match-form button{grid-column:1/-1}}
 </style>
 <meta name="google-site-verification" content="jJiRy8TwcHnRaLS71cvnFGQlY7TaxPSs7dK4Y-Etd_E" />
 </head>
@@ -350,14 +351,17 @@ input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):not([type="r
   </div>
  </section>
  <section class="smart-match" id="smartMatchSection" aria-labelledby="smartMatchTitle">
- <div class="smart-match-copy"><span class="smart-match-kicker">FERRAMENTA EXCLUSIVA · MOZ SALÕES</span><h2 id="smartMatchTitle">Encontra a opção certa para o teu bolso.</h2><p>Escolhe o serviço, a província e o teu orçamento. Procuramos nos perfis publicados e mostramos opções com preços dentro do limite indicado.</p></div>
+ <div class="smart-match-copy"><span class="smart-match-kicker">MOZ ESCOLHA · GUIA DE DESCOBERTA</span><h2 id="smartMatchTitle">Vamos encontrar o serviço certo para ti.</h2><p>Responde a algumas perguntas. O MOZ ESCOLHA procura apenas nos perfis activos e usa serviços, preços e localizações realmente publicados pelos profissionais.</p><div class="moz-choice-trust"><span>✓ Sem rankings pagos</span><span>✓ Sem preços inventados</span><span>✓ Podes pesquisar sem localização</span></div></div>
  <form id="smartMatchForm" class="smart-match-form">
-  <label>Que serviço procuras?<select id="smartCategory"><option value="">Qualquer serviço</option></select></label>
-  <label>Em que província?<select id="smartProvince"><option value="">Todas as províncias</option></select></label>
-  <label>Orçamento máximo (MT)<input id="smartBudget" type="number" min="0" step="10" inputmode="numeric" placeholder="Ex.: 500"></label>
-  <button class="btn" type="submit">Encontrar opções →</button>
+  <label>1. Que serviço procuras?<select id="smartService"><option value="">Todos os serviços</option></select></label>
+  <label>2. Em que província?<select id="smartProvince"><option value="">Todas as províncias</option></select></label>
+  <label>3. Em que distrito?<select id="smartDistrict"><option value="">Todos os distritos</option></select></label>
+  <label>4. Onde preferes ser atendido?<select id="smartMode"><option value="">Qualquer modalidade</option><option value="at_location">No salão ou local do profissional</option><option value="home">Ao domicílio</option></select></label>
+  <label>5. Qual é o teu orçamento máximo? (MT)<input id="smartBudget" type="number" min="0" step="10" inputmode="numeric" placeholder="Ex.: 500"></label>
+  <button class="btn" type="submit">Ver opções compatíveis →</button>
+  <button class="moz-choice-reset" id="smartChoiceReset" type="button">Limpar respostas</button>
  </form>
- <p class="smart-match-note">Resultados baseados nos serviços e preços publicados pelos próprios profissionais. Sem posições patrocinadas.</p>
+ <p class="smart-match-note" id="smartChoiceNote">Os resultados são filtrados com os dados publicados. Um preço não publicado aparece como “sob consulta” e não é tratado como se fosse gratuito. A disponibilidade deve ser confirmada com o profissional.</p>
 </section>
 <section class="price-compare" id="priceCompare" aria-labelledby="priceCompareTitle">
  <div class="price-compare-heading"><span class="smart-match-kicker">TRANSPARÊNCIA DE PREÇOS</span><h2 id="priceCompareTitle">Compara preços antes de escolher.</h2><p>Vê quanto diferentes salões e profissionais cobram pelo mesmo serviço. Os valores são os publicados pelos próprios profissionais.</p></div>
