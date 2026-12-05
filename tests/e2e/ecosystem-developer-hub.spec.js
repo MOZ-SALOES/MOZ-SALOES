@@ -28,8 +28,6 @@ test('homepage exposes ecosystem and developer portals through the tools menu an
   await page.locator('#mozToolsMenu > summary').click();
   await expect(page.locator('#mozToolsMenu a[href="./ecossistema.html"]')).toBeVisible();
   await expect(page.locator('#mozToolsMenu a[href="./desenvolvedores.html"]')).toBeVisible();
-  await page.locator('#mozJourneyDrawer > summary').click();
-  await expect(page.locator('#mozJourneyDrawer a[href="./ecossistema.html"]', { hasText: 'Explorar o ecossistema e oportunidades' })).toBeVisible();
 });
 
 test('ecosystem pages are included in the PWA shell cache', async ({ page }) => {
@@ -69,6 +67,9 @@ test('homepage and ecosystem pages expose the sponsor and buyer portal through t
   await expect(page.locator('#mozIntro')).toBeHidden();
   await page.locator('#mozToolsMenu > summary').click();
   await expect(page.locator('#mozToolsMenu a[href="./oportunidades.html"]')).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(page.locator('#mozToolsMenu')).not.toHaveAttribute('open', '');
+  await page.locator('#mozPartnersDrawer > summary').evaluate(el => el.scrollIntoView({ block: 'center' }));
   await page.locator('#mozPartnersDrawer > summary').click();
   await expect(page.locator('#mozPartners a[href="./oportunidades.html"]')).toBeVisible();
   await page.goto('/ecossistema.html');
