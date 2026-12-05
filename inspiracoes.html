@@ -54,7 +54,7 @@ function buildCards(){
   const salon=state.salons.find(item=>item.id===row.salon_id);if(!salon)return false;
   if(province&&salon.province!==province)return false;
   const services=state.services.filter(item=>item.salon_id===salon.id);
-  if(category&&!services.some(item=>String(item.category_id)===category))return false;
+  if(category&&!services.some(item=>String(item.category_id)===category&&String(row.caption||'').toLocaleLowerCase('pt').includes(String(item.name||'').toLocaleLowerCase('pt'))))return false;
   const names=services.map(item=>item.name).join(' ');
   const text=[row.caption,salon.name,salon.province,salon.district,salon.neighborhood,salon.description,names].join(' ').toLocaleLowerCase('pt');
   if(q&&!text.includes(q))return false;
