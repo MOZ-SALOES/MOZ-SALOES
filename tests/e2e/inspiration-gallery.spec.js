@@ -18,7 +18,7 @@ window.supabase = {
             ],
             services: [
               { salon_id: 'salon-1', name: 'Tranças', category_id: 'cat-hair' },
-              { salon_id: 'salon-1', name: 'Manicure', category_id: 'cat-nails' }
+              { salon_id: 'salon-1', name: 'Unhas francesas', category_id: 'cat-nails' }
             ],
             categories: [
               { id: 'cat-hair', name: 'Cabelo', slug: 'cabelo' },
