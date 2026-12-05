@@ -40,6 +40,7 @@ create policy promotions_public_read_active
     and (starts_at is null or starts_at <= now())
     and (ends_at is null or ends_at > now())
     and (max_redemptions is null or redemption_count < max_redemptions)
+    and (salon_id is null or exists (select 1 from public.salons s where s.id = salon_id and s.status = 'active'))
   );
 
 drop policy if exists promotions_owner_read on public.promotions;
