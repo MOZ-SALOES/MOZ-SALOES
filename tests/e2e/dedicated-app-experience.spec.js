@@ -13,7 +13,8 @@ test('installed app opens a dedicated interface rather than the public website',
   expect(app).toContain("data-customer-action");
   expect(app).toContain("data-proposal-form");
   expect(app).toContain("user_notifications");
-  expect(app).toContain("moz-app:notifications");
+  expect(app).toContain("cacheKey('notifications'");
+  expect(app).toContain("cacheKey('bookings'");
   expect(app).toContain("location.hash.replace");
   await expect(page.locator('#professionalToolsLink')).toHaveAttribute('data-go', 'tools');
   await expect(page.locator('#screen-tools')).toBeAttached();
