@@ -42,7 +42,7 @@ create policy appointments_customer_create on public.appointments for insert to 
     and exists(select 1 from public.salons s where s.id=salon_id and s.status='active')
     and (service_id is null or exists(
       select 1 from public.services sv
-      where sv.id=service_id and sv.salon_id=salon_id and sv.active=true
+      where sv.id=service_id and sv.salon_id=appointments.salon_id and sv.active=true
     ))
     and status='pending'
     and owner_response is null
