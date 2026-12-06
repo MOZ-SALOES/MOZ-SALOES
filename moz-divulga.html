@@ -52,6 +52,15 @@
  <div class="field"><label for="publishSalon">Perfil do salão</label><select id="publishSalon" disabled><option value="">A verificar a tua conta…</option></select></div>
  <button class="btn" id="publish" type="button" disabled>Publicar cartaz no perfil</button>
  <p class="hint" id="publishStatus" role="status" aria-live="polite">A verificar se tens um perfil profissional activo.</p>
+<section class="panel" id="metaSocialPanel" hidden style="margin-top:16px">
+ <h2>Publicação automática no Facebook e Instagram</h2>
+ <p class="hint">Liga uma Página Facebook e uma conta profissional Instagram. A ligação não publica nada por si só; escolhes sempre os destinos antes de publicar.</p>
+ <div class="actions"><button class="btn secondary" id="metaConnect" type="button">Ligar Facebook / Instagram</button><button class="btn secondary" id="metaRefresh" type="button">Actualizar contas ligadas</button><button class="btn secondary" id="metaDisconnect" type="button">Desligar Página seleccionada</button></div>
+ <div class="field"><label for="metaPage">Página Facebook</label><select id="metaPage" disabled><option value="">A verificar ligação…</option></select></div>
+ <div class="actions"><label><input type="checkbox" id="metaFacebook" checked> Facebook</label><label><input type="checkbox" id="metaInstagram" disabled> Instagram profissional</label></div>
+ <button class="btn" id="metaPublish" type="button" disabled>Publicar cartaz automaticamente</button>
+ <p class="hint" id="metaStatus" role="status" aria-live="polite">A verificar se a integração está configurada.</p><div id="metaHistory" class="hint" aria-live="polite"></div>
+</section>
 </section>
 <p class="hint">Antes de divulgar, confirma o link, o preço, a localização e se tens autorização para usar todas as fotografias e marcas que acrescentares noutros materiais.</p>
 </section>
@@ -121,7 +130,7 @@ function invalidatePoster(message='Os dados foram alterados. Cria novamente o ca
 $('photo').addEventListener('change',event=>{const file=event.target.files?.[0];if(!file){photo=null;invalidatePoster('Fotografia removida. Cria novamente o cartaz.');$('status').textContent='Fotografia removida. Cria novamente o cartaz para aplicar a alteração.';return;}if(!['image/jpeg','image/png','image/webp'].includes(file.type)||file.size>5*1024*1024){event.target.value='';photo=null;invalidatePoster('Escolhe uma imagem PNG, JPEG ou WebP até 5 MB.');$('status').textContent='Escolhe uma imagem PNG, JPEG ou WebP até 5 MB.';return;}const image=new Image(),objectUrl=URL.createObjectURL(file);image.onload=()=>{photo=image;URL.revokeObjectURL(objectUrl);invalidatePoster('Fotografia carregada. Cria novamente o cartaz para aplicar o novo fundo.');$('status').textContent='Fotografia carregada. Cria novamente o cartaz para aplicar o novo fundo.';};image.onerror=()=>{URL.revokeObjectURL(objectUrl);photo=null;invalidatePoster('Não foi possível abrir essa fotografia. Escolhe outra imagem.');$('status').textContent='Não foi possível abrir essa fotografia. Escolhe outra imagem.';};image.src=objectUrl;});
 $('style').addEventListener('change',()=>invalidatePoster('A paleta foi alterada. Cria novamente o cartaz para aplicar a mudança.'));$('layout').addEventListener('change',()=>invalidatePoster('A composição foi alterada. Cria novamente o cartaz para aplicar a mudança.'));
 $('suggestCopy').addEventListener('click',()=>{const service=$('service').value.trim()||'os nossos serviços',name=$('business').value.trim()||'o nosso salão',price=$('price').value.trim();$('headline').value='Realça a tua beleza';$('cta').value='Reserva o teu horário hoje';$('message').value='Descobre '+service+' em '+name+'. '+(price?'Opções a partir de '+price+'. ':'')+'Entra em contacto e marca o teu atendimento. Cada detalhe merece cuidado!';ready=false;['download','copy','whatsapp','share','facebook','instagram','waStatus'].forEach(buttonId=>$(buttonId).disabled=true);updatePublishButton();$('status').textContent='Texto sugerido. Revê e cria novamente o cartaz para aplicar as alterações.';});
-$('build').addEventListener('click',build);
+$('build').addEventListener('click',()=>{build();setTimeout(updateMetaPublishButton,0);});
 function posterBlob(){return new Promise(resolve=>canvas.toBlob(resolve,'image/png'));}
 function downloadBlob(blob){const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='divulgacao-moz-saloes.png';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);}
 $('download').addEventListener('click',async()=>{if(!ready)return;const blob=await posterBlob();if(!blob){$('status').textContent='Não foi possível criar o PNG.';return;}downloadBlob(blob);$('status').textContent='Cartaz PNG guardado no dispositivo, em 1080 × 1350.';});
@@ -165,6 +174,76 @@ async function generateAiPhoto(){
  finally{button.disabled=false;}
 }
 $('generateAiPhoto')?.addEventListener('click',generateAiPhoto);
+window.MOZ_META_SOCIAL_ENABLED=false;
+async function metaStatus(){
+ const panel=$('metaSocialPanel');panel.hidden=true;
+ if(window.MOZ_META_SOCIAL_ENABLED!==true)return;
+ if(!client)return;
+ try{
+  const {data:{session},error:sessionError}=await client.auth.getSession();
+  if(sessionError||!session)return;
+  const {data,error}=await client.functions.invoke('meta-social',{body:{action:'status'}});
+  if(error||!data?.enabled)return;
+  panel.hidden=false;
+  await loadMetaConnections();
+  const params=new URLSearchParams(location.search);
+  if(params.get('meta_connected')==='1'){$('metaStatus').textContent='Conta Meta ligada. Escolhe os destinos e confirma a publicação.';history.replaceState({},'',location.pathname);}
+  if(params.has('meta_error')){$('metaStatus').textContent='Não foi possível ligar a Meta: '+params.get('meta_error');history.replaceState({},'',location.pathname);}
+ }catch{$('metaStatus').textContent='A integração Meta ainda não está disponível.';}
+}
+async function loadMetaConnections(){
+ const {data,error}=await client.functions.invoke('meta-social',{body:{action:'list'}});
+ if(error||!Array.isArray(data?.connections)){$('metaStatus').textContent='Não foi possível carregar as contas Meta ligadas.';return;}
+ const history=$('metaHistory');history.replaceChildren();(data.publications||[]).forEach(item=>{const row=document.createElement('p');row.textContent=(item.destination||'Rede')+' · '+(item.status||'')+' · '+(item.created_at||'');history.append(row);});
+ const select=$('metaPage');select.replaceChildren();
+ data.connections.forEach(connection=>{const option=document.createElement('option');option.value=connection.page_id;option.textContent=connection.page_name+(connection.instagram_username?' · @'+connection.instagram_username:'');option.dataset.instagram=connection.instagram_user_id||'';select.append(option);});
+ select.disabled=!data.connections.length;
+ if(!data.connections.length){const option=document.createElement('option');option.value='';option.textContent='Ainda não ligaste uma Página Facebook';select.append(option);$('metaStatus').textContent='Liga uma Página Facebook para começar.';}
+ if($('metaDisconnect'))$('metaDisconnect').disabled=!data.connections.length;
+ updateMetaPublishButton();
+}
+function updateMetaPublishButton(){
+ const page=$('metaPage')?.selectedOptions?.[0];
+ const hasTarget=$('metaFacebook')?.checked||$('metaInstagram')?.checked;
+ if($('metaPublish'))$('metaPublish').disabled=!ready||!page?.value||!hasTarget;
+ if($('metaInstagram')&&page)$('metaInstagram').disabled=!Boolean(page.dataset.instagram);
+}
+async function connectMeta(){
+ $('metaConnect').disabled=true;$('metaStatus').textContent='A preparar ligação segura à Meta…';
+ try{const {data,error}=await client.functions.invoke('meta-oauth-start',{body:{}});
+ if(error||!data?.authorization_url)throw new Error('Não foi possível iniciar a ligação.');
+ location.assign(data.authorization_url);
+ }catch(error){$('metaStatus').textContent=error.message||'Falha ao iniciar ligação Meta.';$('metaConnect').disabled=false;}
+}
+function bytesToBase64(bytes){let binary='';for(let i=0;i<bytes.length;i+=0x8000)binary+=String.fromCharCode(...bytes.subarray(i,i+0x8000));return btoa(binary);}
+async function publishMeta(){
+ if(!ready||!client)return;
+ const pageId=$('metaPage').value,targets=[];
+ if($('metaFacebook').checked)targets.push('facebook');
+ if($('metaInstagram').checked)targets.push('instagram');
+ if(!pageId||!targets.length)return;
+ $('metaPublish').disabled=true;$('metaStatus').textContent='A publicar. Cada rede terá o seu próprio resultado…';
+ try{
+  const blob=await new Promise(resolve=>canvas.toBlob(resolve,'image/jpeg',0.88));if(!blob)throw new Error('Não foi possível preparar a imagem.');
+  const bytes=new Uint8Array(await blob.arrayBuffer());
+  const captionBytes=new TextEncoder().encode(caption+'|'+pageId);
+  const combined=new Uint8Array(bytes.length+captionBytes.length);combined.set(bytes);combined.set(captionBytes,bytes.length);
+  const digest=await crypto.subtle.digest('SHA-256',combined);
+  const idempotencyKey=Array.from(new Uint8Array(digest)).map(x=>x.toString(16).padStart(2,'0')).join('');
+  const {data,error}=await client.functions.invoke('meta-social',{body:{action:'publish',page_id:pageId,targets,caption,image_base64:bytesToBase64(bytes),mime_type:'image/jpeg',idempotency_key:idempotencyKey}});
+  if(error||!Array.isArray(data?.results))throw new Error(data?.error||error?.message||'Publicação não concluída.');
+  $('metaStatus').textContent=data.results.map(x=>x.destination+': '+x.status+(x.error?' ('+x.error+')':'')).join(' · ');
+ }catch(error){$('metaStatus').textContent=error.message||'Falha ao publicar nas redes Meta.';}
+ finally{updateMetaPublishButton();}
+}
+$('metaConnect')?.addEventListener('click',connectMeta);
+$('metaRefresh')?.addEventListener('click',loadMetaConnections);
+$('metaDisconnect')?.addEventListener('click',async()=>{const pageId=$('metaPage').value;if(!pageId)return;$('metaDisconnect').disabled=true;try{const {data,error}=await client.functions.invoke('meta-social',{body:{action:'disconnect',page_id:pageId}});if(error||!data?.disconnected)throw new Error('Não foi possível desligar a Página.');$('metaStatus').textContent='Página desligada. O histórico de publicações foi preservado.';await loadMetaConnections();}catch(error){$('metaStatus').textContent=error.message||'Não foi possível desligar a Página.';$('metaDisconnect').disabled=false;}});
+$('metaPage')?.addEventListener('change',updateMetaPublishButton);
+$('metaFacebook')?.addEventListener('change',updateMetaPublishButton);
+$('metaInstagram')?.addEventListener('change',updateMetaPublishButton);
+$('metaPublish')?.addEventListener('click',publishMeta);
+
 function updatePublishButton(){const key=currentPosterKey+'|'+$('publishSalon').value;$('publish').disabled=!ready||!client||!$('publishSalon').value||publishedPosterKeys.has(key);}
 async function loadPublishTargets(){
  if(!client){$('publishStatus').textContent='Não foi possível iniciar o módulo de publicação. Podes continuar a criar e guardar o cartaz.';return;}
@@ -221,7 +300,8 @@ async function publishPoster(){
 }
 const posterFields=['business','service','price','place','phone','url','message','headline','cta'];posterFields.forEach(id=>$(id).addEventListener('input',()=>invalidatePoster()));
 $('publishSalon').addEventListener('change',()=>{updatePublishButton();const key=currentPosterKey+'|'+$('publishSalon').value;if(ready&&publishedPosterKeys.has(key))$('publishStatus').textContent='Esta versão já foi publicada neste perfil. Não será criada uma cópia.';});$('publish').addEventListener('click',publishPoster);
-if(client){client.auth.onAuthStateChange(()=>{Promise.resolve().then(()=>{loadPublishTargets();checkAiAvailability();});});}
+if(client){client.auth.onAuthStateChange(()=>{Promise.resolve().then(()=>{loadPublishTargets();checkAiAvailability();
+metaStatus();});});}
 loadPublishTargets();
 checkAiAvailability();
 if('serviceWorker'in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
