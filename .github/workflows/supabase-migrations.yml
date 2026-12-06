@@ -121,5 +121,5 @@ jobs:
         run: supabase migration list --db-url="$SUPABASE_DB_URL"
 
       - name: Report deployment safely blocked
-        if: steps.credentials.outputs.ready != 'true' || steps.history.outputs.ready != 'true' || steps.baseline.outputs.ready != 'true'
+        if: always() && (steps.credentials.outputs.ready != 'true' || steps.history.outputs.ready != 'true' || steps.baseline.outputs.ready != 'true')
         run: echo "Deployment was not attempted because credentials or the complete migration baseline are missing."
