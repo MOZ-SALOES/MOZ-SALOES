@@ -59,7 +59,8 @@ function buildCards(){
   const names=services.map(item=>item.name).join(' ');
   const text=[row.caption,salon.name,salon.province,salon.district,salon.neighborhood,salon.description,names].join(' ').toLocaleLowerCase('pt');
   if(q&&!text.includes(q))return false;
-  if(state.sharedIds.size&&!state.sharedIds.has(imageKey(row)))return false;\n  if(state.savedOnly&&!state.saved.has(imageKey(row)))return false;
+  if(state.sharedIds.size&&!state.sharedIds.has(imageKey(row)))return false;
+  if(state.savedOnly&&!state.saved.has(imageKey(row)))return false;
   return true;
  });
  $('count').textContent=rows.length+' '+(rows.length===1?'fotografia':'fotografias');
