@@ -64,9 +64,16 @@ Deno.serve(async(req:Request)=>{
  if(salonError||!salon)return reply(403,{error:"active_salon_required"});
  let body:Record<string,unknown>;try{body=await req.json();}catch{return reply(400,{error:"invalid_json"});}
  const admin=createClient(url,secret,{auth:{autoRefreshToken:false,persistSession:false}});
- const configured=Boolean(appId&&appSecret&&redirectUri&&encryptionKey);
+ let encryptionValid=false;try{encryptionValid=decode(encryptionKey).length===32;}catch{}
+ const configured=Boolean(appId&&appSecret&&redirectUri&&encryptionValid);
  if(body.action==="status")return reply(200,{enabled:configured});
  if(!configured)return reply(503,{error:"meta_integration_not_configured"});
+ if(body.action==="disconnect"){
+  const pageId=clean(body.page_id,80);if(!pageId)return reply(400,{error:"page_id_required"});
+  const {error}=await admin.from("meta_social_connections").update({status:"revoked",token_ciphertext:"",token_iv:"",updated_at:new Date().toISOString()}).eq("user_id",userId).eq("page_id",pageId);
+  if(error)return reply(503,{error:"disconnect_failed"});
+  return reply(200,{disconnected:true});
+ }
  if(body.action==="list"){
   const {data:connections,error}=await admin.from("meta_social_connections").select("page_id,page_name,instagram_user_id,instagram_username,status,token_expires_at").eq("user_id",userId).eq("status","active").order("page_name");
   if(error)return reply(503,{error:"connection_list_unavailable"});
@@ -81,7 +88,10 @@ Deno.serve(async(req:Request)=>{
  if(!pageId||!targets.length||new Set(targets).size!==targets.length||!idempotencyKey.match(/^[a-f0-9]{64}$/)||!caption||!["image/png","image/jpeg","image/webp"].includes(mime)||imageBase64.length<1000||imageBase64.length>8000000)return reply(400,{error:"invalid_publication_payload"});
  const {data:connection,error:connectionError}=await admin.from("meta_social_connections").select("*").eq("user_id",userId).eq("page_id",pageId).eq("status","active").maybeSingle();
  if(connectionError||!connection)return reply(404,{error:"meta_page_not_connected"});
- if(connection.token_expires_at&&new Date(connection.token_expires_at).getTime()<Date.now())return reply(401,{error:"meta_reconnect_required"});
+ if(connection.token_expires_at&&new Date(connection.token_expires_at).getTime()<Date.now()){
+  await admin.from("meta_social_connections").update({status:"reconnect_required",updated_at:new Date().toISOString()}).eq("id",connection.id);
+  return reply(401,{error:"meta_reconnect_required"});
+ }
  let pageToken:string;try{pageToken=await decryptToken(connection.token_ciphertext,connection.token_iv,encryptionKey);}catch{return reply(503,{error:"token_decryption_failed"});}
  const results:Record<string,unknown>[]=[];
  const claimed:{destination:string,id:string,claim:string}[]=[];
