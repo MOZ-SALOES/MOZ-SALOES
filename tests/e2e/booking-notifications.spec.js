@@ -39,3 +39,10 @@ test('salon owners can propose another appointment time and customers can accept
   expect(policy).toContain('appointments.proposed_appointment_date is null');
   expect(policy).toContain('appointments.proposed_appointment_time is null');
 });
+
+
+test('booking counter-proposals stay disabled until production schema is migrated', async ({ page }) => {
+  await page.goto('/');
+  const scripts = await page.locator('script').evaluateAll(nodes => nodes.map(n => n.textContent || '').join('\n'));
+  expect(scripts).toContain('MOZ_BOOKING_COUNTERPROPOSALS_ENABLED=false');
+});
