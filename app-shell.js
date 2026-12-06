@@ -111,7 +111,7 @@ function renderHome(){
  const bookings=state.bookings||[];
  $('summaryBookings').textContent=String(bookings.length);
  $('summaryPending').textContent=String(bookings.filter(a=>a.status==='pending'||a.status==='reschedule_proposed').length);
- $('summaryNotifications').textContent=String(state.notifications.length);
+ $('summaryNotifications').textContent='';$('summaryNotifications').hidden=true;
  const upcoming=bookings.filter(a=>a.appointment_date>=localDate()&&!['rejected','cancelled','completed'].includes(a.status)).sort((a,b)=>(a.appointment_date+a.appointment_time).localeCompare(b.appointment_date+b.appointment_time)).slice(0,3);
  $('homeAppointments').innerHTML=upcoming.length?upcoming.map(a=>'<article class="booking-card"><div class="booking-card-head"><div><h3>'+safe(a._salonName||'Salão')+'</h3><p>'+safe(prettyDate(a.appointment_date,a.appointment_time))+'</p></div><span class="status '+safe(a.status)+'">'+safe(statusLabel(a.status))+'</span></div></article>').join(''):'<div class="empty-state">Ainda não tens próximas marcações.</div>';
 }
