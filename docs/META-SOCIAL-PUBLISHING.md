@@ -33,7 +33,8 @@ Nunca colocar estes valores em HTML, JavaScript do browser, GitHub, mensagens ou
 - O callback só aceita Pages com tarefa de publicação.
 - Os ficheiros são carregados para um bucket privado e partilhados com a Meta por URL assinado temporário.
 - Facebook e Instagram têm estados independentes. Uma falha num destino não desfaz o outro.
-- A chave idempotente é calculada sobre imagem, legenda e Página; repetir a operação não duplica uma publicação já concluída.
+- A chave idempotente é validada no servidor sobre imagem, legenda e Página; repetir a operação não duplica uma publicação já concluída.
+- Respostas ambíguas do fornecedor ficam em estado `processing` e não são repetidas automaticamente, para evitar publicações duplicadas; exigem reconciliação manual.
 - O utilizador escolhe os destinos e confirma cada publicação. Ligar uma conta não publica automaticamente.
 - O histórico por destino é guardado no servidor e pode ser consultado pelo site e pela aplicação.
 - Tokens expirados passam a `reconnect_required`; o utilizador pode desligar a Página sem apagar o histórico.
