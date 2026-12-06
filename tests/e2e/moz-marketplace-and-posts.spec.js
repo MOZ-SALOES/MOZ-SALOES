@@ -52,10 +52,10 @@ test.describe('MOZ Mercado — segurança e experiência pública', () => {
 
   test('as políticas da base limitam anúncios públicos aos aprovados e vendedores aos seus salões', async ({ page }) => {
     const [response, policies, storage, privileges] = await Promise.all([
-      page.request.get('/supabase/migrations/20261206120000_salon_posts_and_beauty_marketplace.sql'),
-      page.request.get('/supabase/migrations/20261206121000_consolidate_marketplace_rls_and_indexes.sql'),
-      page.request.get('/supabase/migrations/20261206123000_fix_marketplace_storage_path_policy.sql'),
-      page.request.get('/supabase/migrations/20261206124000_marketplace_column_privileges.sql')
+      page.request.get('/supabase/migrations/20261206115001_salon_posts_and_beauty_marketplace.sql'),
+      page.request.get('/supabase/migrations/20261206115007_consolidate_marketplace_rls_and_indexes.sql'),
+      page.request.get('/supabase/migrations/20261206115017_fix_marketplace_storage_path_policy.sql'),
+      page.request.get('/supabase/migrations/20261206115023_marketplace_column_privileges.sql')
     ]);
     expect(response.ok() && policies.ok() && storage.ok() && privileges.ok()).toBeTruthy();
     const [sql, policySql, storageSql, privilegeSql] = await Promise.all([response.text(), policies.text(), storage.text(), privileges.text()]);
