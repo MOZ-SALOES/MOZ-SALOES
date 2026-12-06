@@ -9,6 +9,7 @@ if(!window.supabase?.createClient){
  document.getElementById('results').innerHTML='<div class="empty">Não foi possível iniciar a ligação ao directório. Verifica a Internet e tenta novamente.</div>';
 }else{
 'use strict';
+// Booking counter-proposals rely on migration 20261206075616 and its RLS transition guard.
 const SUPABASE_URL='https://wxwbxvvjsgmsrukdfmzq.supabase.co';
 const SUPABASE_PUBLISHABLE_KEY='sb_publishable_W7Kyr0OpmOnGqApgnK8Oyg_uyT7RiXB';
 const ADMIN_NAME='Silda';
