@@ -1,0 +1,56 @@
+name: Supabase migration readiness
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - "supabase/migrations/**"
+      - ".github/workflows/supabase-migrations.yml"
+      - ".github/workflows/supabase-migration-pr-check.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  production-credentials:
+    name: Verify production migration access and baseline
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check secret presence without exposing its value
+        env:
+          SUPABASE_DB_URL: ${{ secrets.SUPABASE_DB_URL }}
+        shell: bash
+        run: |
+          if [[ -z "$SUPABASE_DB_URL" ]]; then
+            echo "::error::Configure SUPABASE_DB_URL in repository Actions secrets before merging database migrations."
+            exit 1
+          fi
+          echo "Production migration credential is configured; its value remains hidden."
+
+      - name: Install PostgreSQL client
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y postgresql-client
+
+      - name: Verify production connection and historical baseline
+        env:
+          SUPABASE_DB_URL: ${{ secrets.SUPABASE_DB_URL }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          applied="$(psql "$SUPABASE_DB_URL" -XAt -v ON_ERROR_STOP=1 -c "select version from supabase_migrations.schema_migrations")"
+          expected=(
+            20261122141630
+            20261123164401
+            20261124040110
+            20261124093624
+            20261124095621
+            20261128092929
+          )
+          for version in "${expected[@]}"; do
+            if ! grep -Fxq "$version" <<< "$applied"; then
+              echo "::error::Production baseline is incomplete: missing $version. No migration was applied."
+              exit 1
+            fi
+          done
+          echo "Production database is reachable and all six historical placeholders are confirmed as applied."

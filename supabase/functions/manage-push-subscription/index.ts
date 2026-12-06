@@ -65,8 +65,14 @@ Deno.serve(async (req: Request) => {
   const subscription = (body.subscription && typeof body.subscription === "object")
     ? body.subscription as Record<string, unknown>
     : {};
-  const endpoint = subscription.endpoint;
+  if (action === "get-config") {
+    // Only the public application-server key is returned, and only to an authenticated session.
+    const vapidPublicKey = Deno.env.get("MOZ_VAPID_PUBLIC_KEY") ?? "";
+    if (!vapidPublicKey) return json(503, { error: "push_not_configured" });
+    return json(200, { vapidPublicKey });
+  }
 
+  const endpoint = subscription.endpoint;
   if (!isAllowedPushEndpoint(endpoint)) return json(400, { error: "invalid_push_endpoint" });
 
   const admin = createClient(supabaseUrl, serviceKey, {
