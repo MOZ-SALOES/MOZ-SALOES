@@ -42,7 +42,7 @@
     <button type="button" data-go="explore"><span>⌕</span><strong>Encontrar salão</strong><small>Descobrir serviços</small></button>
     <button type="button" data-go="bookings"><span>▦</span><strong>Marcações</strong><small>Acompanhar pedidos</small></button>
     <button type="button" data-go="notifications"><span>♧</span><strong>Notificações</strong><small>Ver os teus avisos</small></button>
-    <a href="./#owner" id="professionalToolsLink"><span>✂</span><strong>Ferramentas profissionais</strong><small>Gerir e divulgar o teu trabalho</small></a>
+    <button type="button" data-go="tools" id="professionalToolsLink"><span>✂</span><strong>Ferramentas profissionais</strong><small>Gerir o teu dia de trabalho</small></button>
    </div>
    <div class="section-heading"><div><span class="eyebrow">RESUMO</span><h2>O que precisa da tua atenção</h2></div><button class="text-button" id="refreshHome" type="button">Actualizar</button></div>
    <div class="summary-grid"><article><strong id="summaryBookings">—</strong><span>Marcações</span></article><article><strong id="summaryPending">—</strong><span>A aguardar resposta</span></article><article><strong id="summaryNotifications">—</strong><span>Avisos recentes</span></article></div>
@@ -66,6 +66,14 @@
    <div class="screen-heading"><span class="eyebrow">CENTRO DE AVISOS</span><h1>Não percas o que importa.</h1><p>Confirmações, recusas, propostas de horário e novidades da tua actividade.</p></div>
    <div class="notification-actions"><span id="notificationSyncState" class="muted">A sincronizar…</span><button id="markAllRead" class="text-button" type="button">Marcar todas como lidas</button></div>
    <div id="appNotifications" class="notification-list"><div class="empty-state">A carregar notificações…</div></div>
+  </section>
+
+  <section id="screen-tools" class="app-screen" hidden>
+   <div class="screen-heading"><span class="eyebrow">KIT DE TRABALHO</span><h1>Ferramentas para o teu negócio.</h1><p>Pequenos utilitários dentro da aplicação, sem precisares de abrir páginas do site.</p></div>
+   <article class="app-card"><h2>Calculadora de comissão</h2><p>Calcula a parte do profissional e a parte do salão num atendimento.</p><div class="form-pair"><label>Valor do serviço (MT)<input id="toolRevenue" type="number" min="0" step="0.01" value="1000"></label><label>Comissão do profissional (%)<input id="toolCommission" type="number" min="0" max="100" step="1" value="50"></label></div><div class="summary-grid"><article><strong id="toolProfessionalShare">500 MT</strong><span>Profissional</span></article><article><strong id="toolSalonShare">500 MT</strong><span>Salão</span></article></div><button id="calculateCommission" class="secondary-button" type="button">Calcular divisão</button></article>
+   <article class="app-card"><h2>Alerta de reposição de stock</h2><p>Estima quando deves repor produtos para não interromper os atendimentos.</p><div class="form-pair"><label>Consumo diário<input id="stockDaily" type="number" min="0" step="0.1" value="2"></label><label>Dias de entrega<input id="stockLead" type="number" min="0" step="1" value="5"></label></div><label class="muted">Stock de segurança<input id="stockSafety" type="number" min="0" step="1" value="3"></label><p id="stockResult" class="role-pill">Ponto de reposição: 13 unidades</p><button id="calculateStock" class="secondary-button" type="button">Actualizar cálculo</button></article>
+   <article class="app-card"><h2>Plano de trabalho de hoje</h2><p>Lista de tarefas guardada neste dispositivo. Não introduzas dados pessoais de clientes.</p><form id="taskForm" class="form-pair"><label class="muted">Nova tarefa<input id="taskInput" maxlength="100" placeholder="Ex.: Confirmar produtos para amanhã" required></label><button class="primary-button" type="submit">Adicionar tarefa</button></form><div id="taskList" class="notification-list"><div class="empty-state">Ainda não adicionaste tarefas.</div></div></article>
+   <article class="app-card"><h2>Divulgar o teu perfil</h2><p>Partilha o teu salão ou perfil profissional com clientes e nas redes sociais.</p><button id="shareProfessionalProfile" class="primary-button" type="button">Partilhar perfil</button><p id="shareProfileStatus" class="muted" role="status" aria-live="polite"></p></article>
   </section>
 
   <section id="screen-account" class="app-screen" hidden>
