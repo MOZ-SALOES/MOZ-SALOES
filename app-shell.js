@@ -136,12 +136,19 @@ function renderNotifications(){
  list.innerHTML=state.notifications.map(n=>'<article class="notification-card '+(n.read_at?'':'unread')+'"><div class="notification-card-head"><h3>'+safe(n.title||'MOZ SALÕES')+'</h3><time>'+safe(n.created_at?new Date(n.created_at).toLocaleString('pt-MZ',{dateStyle:'short',timeStyle:'short'}):'')+'</time></div><p>'+safe(n.message)+'</p>'+(n.read_at?'':'<button type="button" data-read-notification="'+safe(n.id)+'">Marcar como lida</button>')+'</article>').join('');
  updateNotificationDot();
 }
+function queueNotificationReads(ids){
+ const uid=state.session?.user?.id;if(!uid||!ids.length)return;
+ const key=cacheKey('read-queue',uid);let queue=[];
+ try{queue=JSON.parse(localStorage.getItem(key)||'[]');}catch{}
+ const merged=[...new Set([...(Array.isArray(queue)?queue:[]),...ids])];
+ try{localStorage.setItem(key,JSON.stringify(merged));}catch(error){console.warn('Não foi possível guardar a fila de leituras offline:',error);}
+}
 async function markNotification(id){
  const uid=state.session.user.id,now=new Date().toISOString();
  state.notifications=state.notifications.map(n=>n.id===id?{...n,read_at:now}:n);
  try{localStorage.setItem(cacheKey('notifications',uid),JSON.stringify(state.notifications));}catch{}
- if(navigator.onLine){const {error}=await state.client.from('user_notifications').update({read_at:now}).eq('id',id).eq('recipient_id',uid).is('read_at',null);if(error)toast('A leitura ficará pendente de sincronização.');}
- else{const key=cacheKey('read-queue',uid);let q=[];try{q=JSON.parse(localStorage.getItem(key)||'[]');}catch{}if(!q.includes(id))q.push(id);localStorage.setItem(key,JSON.stringify(q));}
+ if(navigator.onLine){const {error}=await state.client.from('user_notifications').update({read_at:now}).eq('id',id).eq('recipient_id',uid).is('read_at',null);if(error){queueNotificationReads([id]);toast('A leitura será sincronizada quando a ligação estabilizar.');}}
+ else queueNotificationReads([id]);
  renderNotifications();
 }
 function taskStorageKey(){return cacheKey('tasks',state.session?.user?.id||'guest');}
@@ -208,7 +215,15 @@ $('closeBooking').addEventListener('click',()=>$('bookingDialog').close());$('ap
 $('bookingLists').addEventListener('click',async e=>{const b=e.target.closest('[data-owner-action],[data-customer-action]');if(!b)return;b.disabled=true;try{if(b.dataset.ownerAction)await ownerDecision(b.dataset.id,b.dataset.ownerAction);else await customerProposal(b.dataset.id,b.dataset.customerAction);}catch(error){toast(error.message||'Não foi possível responder.');b.disabled=false;}});
 $('bookingLists').addEventListener('submit',async e=>{const form=e.target.closest('[data-proposal-form]');if(!form)return;e.preventDefault();const data=new FormData(form),date=data.get('date'),time=data.get('time');if(!date||date<localDate()||!time){toast('Indica uma data e hora válidas.');return;}const b=form.querySelector('button');b.disabled=true;try{const {error}=await state.client.from('appointments').update({status:'reschedule_proposed',proposed_appointment_date:date,proposed_appointment_time:time,owner_response:'O salão propôs outro horário.'}).eq('id',form.dataset.proposalForm).eq('status','pending');if(error)throw error;toast('Proposta enviada ao cliente.');await loadBookings();}catch(error){toast('Não foi possível enviar a proposta: '+error.message);b.disabled=false;}});
 $('appNotifications').addEventListener('click',e=>{const b=e.target.closest('[data-read-notification]');if(b)markNotification(b.dataset.readNotification);});
-$('markAllRead').addEventListener('click',async()=>{const unread=state.notifications.filter(n=>!n.read_at);for(const n of unread)await markNotification(n.id);});
+$('markAllRead').addEventListener('click',async()=>{
+ const uid=state.session?.user?.id;if(!uid)return;const unread=state.notifications.filter(n=>!n.read_at);if(!unread.length)return;
+ const now=new Date().toISOString(),ids=unread.map(n=>n.id);
+ state.notifications=state.notifications.map(n=>({...n,read_at:n.read_at||now}));
+ try{localStorage.setItem(cacheKey('notifications',uid),JSON.stringify(state.notifications));}catch{}
+ if(navigator.onLine){const {error}=await state.client.from('user_notifications').update({read_at:now}).eq('recipient_id',uid).is('read_at',null);if(error){queueNotificationReads(ids);toast('As leituras serão sincronizadas quando a ligação estabilizar.');}}
+ else queueNotificationReads(ids);
+ renderNotifications();
+});
 $('enableAppNotifications').addEventListener('click',enableNotifications);$('accountEnableNotifications').addEventListener('click',enableNotifications);
 $('refreshHome').addEventListener('click',async()=>{await Promise.all([loadDirectory(),loadBookings(),loadNotifications()]);toast('Informações actualizadas.');});
 $('openWebsite').addEventListener('click',()=>location.href='./');$('signOut').addEventListener('click',async()=>{const uid=state.session?.user?.id;try{const reg=await navigator.serviceWorker?.ready;const sub=await reg?.pushManager?.getSubscription();if(sub){await state.client.functions.invoke('manage-push-subscription',{body:{action:'remove',subscription:sub.toJSON()}}).catch(()=>{});await sub.unsubscribe();}}catch(error){console.warn('Não foi possível remover a subscrição push deste dispositivo:',error);}const {error}=await state.client.auth.signOut();if(error){toast(error.message);return;}if(uid){['notifications','bookings','read-queue','profile','owner-salons','tasks'].forEach(kind=>localStorage.removeItem(cacheKey(kind,uid)));}toast('Sessão terminada.');});
