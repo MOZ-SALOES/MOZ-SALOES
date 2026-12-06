@@ -29,7 +29,7 @@ async function graphPost(version:string,path:string,params:Record<string,string>
 }
 async function publishFacebook(version:string,pageId:string,token:string,url:string,caption:string){
  const result=await graphPost(version,pageId+"/photos",{url,caption,published:"true",access_token:token});
- return String(result.post_id??result.id??"");
+ const id=String(result.post_id??result.id??"");if(!id)throw new MetaError("facebook_post_id_missing");return id;
 }
 async function publishInstagram(version:string,igId:string,token:string,url:string,caption:string){
  const created=await graphPost(version,igId+"/media",{image_url:url,caption,access_token:token});
@@ -43,7 +43,7 @@ async function publishInstagram(version:string,igId:string,token:string,url:stri
  }
  if(!ready)throw new MetaError("instagram_media_processing_timeout");
  const published=await graphPost(version,igId+"/media_publish",{creation_id:containerId,access_token:token});
- return String(published.id??"");
+ const id=String(published.id??"");if(!id)throw new MetaError("instagram_post_id_missing");return id;
 }
 Deno.serve(async(req:Request)=>{
  if(req.method==="OPTIONS")return new Response("ok",{headers:cors});
@@ -95,16 +95,14 @@ Deno.serve(async(req:Request)=>{
  let pageToken:string;try{pageToken=await decryptToken(connection.token_ciphertext,connection.token_iv,encryptionKey);}catch{return reply(503,{error:"token_decryption_failed"});}
  const results:Record<string,unknown>[]=[];
  const claimed:{destination:string,id:string,claim:string}[]=[];
- const staleBefore=new Date(Date.now()-15*60*1000).toISOString();
  for(const destination of targets){
   if(destination==="instagram"&&!connection.instagram_user_id){results.push({destination,status:"failed",error:"instagram_not_linked"});continue;}
   const {data:existing}=await admin.from("meta_publications").select("id,status,updated_at").eq("user_id",userId).eq("page_id",pageId).eq("idempotency_key",idempotencyKey).eq("destination",destination).maybeSingle();
   if(existing?.status==="published"){results.push({destination,status:"already_published",provider_post_id:undefined});continue;}
-  if(existing?.status==="processing"&&new Date(existing.updated_at).getTime()>Date.now()-15*60*1000){results.push({destination,status:"already_processing"});continue;}
+  if(existing?.status==="processing"){results.push({destination,status:"already_processing"});continue;}
   const claim=crypto.randomUUID();
   if(existing){
-   let update=admin.from("meta_publications").update({status:"processing",claim_token:claim,caption,updated_at:new Date().toISOString(),error_code:null}).eq("id",existing.id).eq("status",existing.status);
-   if(existing.status==="processing")update=update.lt("updated_at",staleBefore);
+   const update=admin.from("meta_publications").update({status:"processing",claim_token:claim,caption,updated_at:new Date().toISOString(),error_code:null}).eq("id",existing.id).eq("status",existing.status);
    const {data:updated,error}=await update.select("id").maybeSingle();
    if(error||!updated){results.push({destination,status:"already_processing"});continue;}
    claimed.push({destination,id:updated.id,claim});
@@ -145,7 +143,7 @@ Deno.serve(async(req:Request)=>{
   }catch(error){
    const code=error instanceof MetaError?error.code:"meta_publish_failed";
    if(code==="190")await admin.from("meta_social_connections").update({status:"reconnect_required",updated_at:new Date().toISOString()}).eq("id",connection.id);
-   const status=code==="190"?"reconnect_required":"failed";
+   const status=code==="190"?"reconnect_required":error instanceof MetaError?"failed":"processing";
    await admin.from("meta_publications").update({status,claim_token:null,error_code:code,updated_at:new Date().toISOString()}).eq("id",item.id).eq("claim_token",item.claim);
    results.push({destination:item.destination,status,error:code});
   }
