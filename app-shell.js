@@ -79,7 +79,7 @@ async function sendBooking(event){
 async function loadBookings(){
  if(!state.session)return;
  const userId=state.session.user.id;
- if(!navigator.onLine){try{state.bookings=JSON.parse(localStorage.getItem(cacheKey('bookings',userId))||'[]');}catch{state.bookings=[];}renderBookings();return;}
+ if(!navigator.onLine){try{state.bookings=JSON.parse(localStorage.getItem(cacheKey('bookings',userId))||'[]');}catch{state.bookings=[];}renderBookings();renderHome();return;}
  const customerQuery=state.client.from('appointments').select('id,salon_id,service_id,customer_id,customer_phone,appointment_date,appointment_time,customer_note,status,owner_response,proposed_appointment_date,proposed_appointment_time').eq('customer_id',userId).order('appointment_date',{ascending:false}).limit(50);
  const ownerQuery=state.ownerSalons.length?state.client.from('appointments').select('id,salon_id,service_id,customer_id,customer_phone,appointment_date,appointment_time,customer_note,status,owner_response,proposed_appointment_date,proposed_appointment_time').in('salon_id',state.ownerSalons.map(s=>s.id)).order('appointment_date').limit(100):Promise.resolve({data:[],error:null});
  const [customer,owner]=await Promise.all([customerQuery,ownerQuery]);
