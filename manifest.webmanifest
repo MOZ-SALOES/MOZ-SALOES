@@ -1,10 +1,10 @@
 {
   "id": "/MOZ-SALOES/",
-  "name": "MOZ SALÕES — Directório de beleza de Moçambique",
+  "name": "MOZ SALÕES — Aplicação de beleza e trabalho",
   "short_name": "MOZ SALÕES",
-  "description": "Encontra salões e profissionais de beleza, serviços, preços e contactos em Moçambique.",
+  "description": "A aplicação MOZ SALÕES para gerir marcações, receber notificações e acompanhar o teu trabalho e os teus serviços de beleza em Moçambique.",
   "lang": "pt-MZ",
-  "start_url": "./",
+  "start_url": "./app.html",
   "scope": "./",
   "display": "standalone",
   "orientation": "any",
@@ -22,5 +22,9 @@
       "type": "image/svg+xml",
       "purpose": "any"
     }
+  ],
+  "display_override": [
+    "standalone",
+    "minimal-ui"
   ]
 }
