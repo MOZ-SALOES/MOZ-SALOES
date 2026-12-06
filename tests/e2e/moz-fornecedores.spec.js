@@ -57,3 +57,22 @@ test('MOZ Fornecedores edits, deletes and exports contacts', async ({ page }) =>
   await page.locator('[data-delete]').click();
   await expect(page.locator('#total')).toHaveText('0');
 });
+
+test('MOZ Fornecedores keeps contacts separated between signed-in accounts', async ({ page }) => {
+  await page.goto('/moz-fornecedores.html');
+  const accountA = '11111111-1111-4111-8111-111111111111';
+  const accountB = '22222222-2222-4222-8222-222222222222';
+  const setAccount = id => page.evaluate(id => localStorage.setItem('sb-wxwbxvvjsgmsrukdfmzq-auth-token', JSON.stringify({ user: { id } })), id);
+  await setAccount(accountA);
+  await page.reload();
+  await page.locator('#name').fill('Contacto privado A');
+  await page.locator('#categories').selectOption('Tranças e extensões');
+  await page.locator('#province').selectOption('Maputo Província');
+  await page.locator('#saveBtn').click();
+  await setAccount(accountB);
+  await page.reload();
+  await expect(page.locator('#total')).toHaveText('0');
+  await setAccount(accountA);
+  await page.reload();
+  await expect(page.locator('#list')).toContainText('Contacto privado A');
+});
