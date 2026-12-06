@@ -1,0 +1,50 @@
+(function(){
+ 'use strict';
+ const state=()=>document.getElementById('ownerNotificationState');
+ const setState=message=>{const node=state();if(node)node.textContent=message;};
+ function decodeVapidKey(value){
+  const padding='='.repeat((4-value.length%4)%4);
+  const base64=(value+padding).replace(/-/g,'+').replace(/_/g,'/');
+  const raw=atob(base64),output=new Uint8Array(raw.length);
+  for(let i=0;i<raw.length;i++)output[i]=raw.charCodeAt(i);
+  return output;
+ }
+ async function enable(){
+  if(!('serviceWorker' in navigator)||!('PushManager' in window)||!('Notification' in window)){
+   setState('Este dispositivo ou navegador não suporta notificações push. Os avisos continuam disponíveis dentro da aplicação.');
+   return false;
+  }
+  if(Notification.permission!=='granted'){
+   setState('Autoriza primeiro as notificações nas definições do dispositivo.');
+   return false;
+  }
+  const publicKey=String(window.MOZ_PUSH_VAPID_PUBLIC_KEY||'').trim();
+  if(!publicKey){
+   setState('Permissão concedida. Falta configurar a chave pública VAPID de produção para activar avisos com a aplicação fechada.');
+   return false;
+  }
+  const client=window.supabaseClient;
+  if(!client){setState('A ligação segura ainda está a iniciar. Tenta novamente dentro de instantes.');return false;}
+  const {data:sessionData,error:sessionError}=await client.auth.getSession();
+  if(sessionError||!sessionData?.session?.user){setState('Entra na tua conta para associar as notificações a este dispositivo.');return false;}
+  const registration=await navigator.serviceWorker.ready;
+  if(!registration.pushManager){setState('O serviço de notificações não está disponível neste navegador.');return false;}
+  let subscription=await registration.pushManager.getSubscription();
+  if(!subscription){
+   subscription=await registration.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:decodeVapidKey(publicKey)});
+  }
+  const {error}=await client.functions.invoke('manage-push-subscription',{body:{action:'register',subscription:subscription.toJSON()}});
+  if(error)throw error;
+  setState('Notificações activadas neste dispositivo. Os novos avisos serão guardados na aplicação e enviados pelo sistema quando houver ligação.');
+  return true;
+ }
+ window.MOZPushNotifications={enable};
+ if(window.supabaseClient?.auth?.onAuthStateChange){
+  window.supabaseClient.auth.onAuthStateChange((event)=>{
+   if(event==='SIGNED_OUT'&&'serviceWorker' in navigator){
+    navigator.serviceWorker.ready.then(reg=>reg.pushManager?.getSubscription()).then(sub=>sub?.unsubscribe()).catch(()=>{});
+   }
+  });
+ }
+ document.addEventListener('DOMContentLoaded',()=>{const node=state();if(node&&!window.MOZ_PUSH_VAPID_PUBLIC_KEY)node.textContent='Os avisos dentro da aplicação estão disponíveis. Autoriza as notificações do dispositivo para receber alertas externos quando o push estiver configurado.';});
+})();
