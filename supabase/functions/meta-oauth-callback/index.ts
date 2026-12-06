@@ -36,27 +36,29 @@ Deno.serve(async(req:Request)=>{
   const shortToken=await shortResponse.json();
   if(!shortResponse.ok||!shortToken.access_token)return redirect("meta_error=token_exchange_failed");
   const longParams=new URLSearchParams({grant_type:"fb_exchange_token",client_id:appId,client_secret:appSecret,fb_exchange_token:shortToken.access_token});
-  const longResponse=await fetch("https://graph.facebook.com/"+version+"/oauth/access_token",{method:"GET"});
   const longUrl=new URL("https://graph.facebook.com/"+version+"/oauth/access_token");longUrl.search=longParams.toString();
   const longResult=await fetch(longUrl);
   const longToken=await longResult.json();
-  const userToken=longResponse.ok&&longToken.access_token?longToken.access_token:shortToken.access_token;
+  const userToken=longResult.ok&&longToken.access_token?longToken.access_token:shortToken.access_token;
   const pagesUrl=new URL("https://graph.facebook.com/"+version+"/me/accounts");
   pagesUrl.searchParams.set("fields","id,name,access_token,tasks,instagram_business_account{id,username}");
   pagesUrl.searchParams.set("access_token",userToken);
   const pagesResponse=await fetch(pagesUrl);
   const pages=await pagesResponse.json();
   if(!pagesResponse.ok||!Array.isArray(pages.data)||!pages.data.length)return redirect("meta_error=no_pages_or_permissions");
-  const expiresAt=longToken.expires_in?new Date(Date.now()+Number(longToken.expires_in)*1000).toISOString():null;
+  const expiresIn=longResult.ok&&longToken.expires_in?longToken.expires_in:shortToken.expires_in;
+  const expiresAt=expiresIn?new Date(Date.now()+Number(expiresIn)*1000).toISOString():null;
   for(const page of pages.data){
    if(!page.id||!page.access_token)continue;
+   const tasks=Array.isArray(page.tasks)?page.tasks:[];
+   if(!tasks.includes("CREATE_CONTENT")&&!tasks.includes("MANAGE"))continue;
    const encrypted=await encryptToken(page.access_token,encryptionKey);
    const {error:saveError}=await admin.from("meta_social_connections").upsert({
     user_id:stateRow.user_id,page_id:String(page.id),page_name:String(page.name??"Página Facebook"),
     instagram_user_id:page.instagram_business_account?.id?String(page.instagram_business_account.id):null,
     instagram_username:page.instagram_business_account?.username?String(page.instagram_business_account.username):null,
     token_ciphertext:encrypted.ciphertext,token_iv:encrypted.iv,token_expires_at:expiresAt,
-    scopes:["pages_show_list","pages_manage_posts","pages_read_engagement","instagram_basic","instagram_content_publish"],
+    scopes:[],page_tasks:tasks,
     status:"active",updated_at:new Date().toISOString()
    },{onConflict:"user_id,page_id"});
    if(saveError)throw new Error("connection_save_failed");
