@@ -74,7 +74,8 @@ test.describe('MOZ Mercado — segurança e experiência pública', () => {
         expect(scripts.length, 'mercado deve conter JavaScript inline').toBeGreaterThan(0);
         for (const code of scripts) expect(() => new vm.Script(code)).not.toThrow();
       } else {
-        expect(() => new vm.Script(source, { filename: path })).not.toThrow();
+        const parseable = path.endsWith('.mjs') ? source.replace(/^import .*;[ \\t]*$/gm, '') : source;
+        expect(() => new vm.Script(parseable, { filename: path })).not.toThrow();
       }
     }
   });
