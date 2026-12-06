@@ -2,7 +2,7 @@
 
 ## Estado
 
-O código está preparado, mas a geração fica invisível até a Edge Function confirmar que existe uma chave de fornecedor e que o utilizador autenticado possui um salão activo. Nenhuma chave é colocada no HTML ou no JavaScript do browser.
+O código está preparado, mas a geração fica invisível até a flag `window.MOZ_AI_IMAGE_ENABLED` ser activada no site e a Edge Function confirmar que existe uma chave de fornecedor e que o utilizador autenticado possui um salão activo. Nenhuma chave é colocada no HTML ou no JavaScript do browser.
 
 ## Configuração do backend
 
