@@ -18,15 +18,16 @@
    setState('Autoriza primeiro as notificações nas definições do dispositivo.');
    return false;
   }
-  const publicKey=String(window.MOZ_PUSH_VAPID_PUBLIC_KEY||'').trim();
-  if(!publicKey){
-   setState('Permissão concedida. Falta configurar a chave pública VAPID de produção para activar avisos com a aplicação fechada.');
-   return false;
-  }
   const client=window.supabaseClient;
   if(!client){setState('A ligação segura ainda está a iniciar. Tenta novamente dentro de instantes.');return false;}
   const {data:sessionData,error:sessionError}=await client.auth.getSession();
   if(sessionError||!sessionData?.session?.user){setState('Entra na tua conta para associar as notificações a este dispositivo.');return false;}
+  const {data:config,error:configError}=await client.functions.invoke('manage-push-subscription',{body:{action:'get-config'}});
+  const publicKey=String(config?.vapidPublicKey||'').trim();
+  if(configError||!publicKey){
+   setState('A configuração segura do Web Push ainda não está completa no servidor. Os avisos continuam disponíveis dentro da aplicação.');
+   return false;
+  }
   const registration=await navigator.serviceWorker.ready;
   if(!registration.pushManager){setState('O serviço de notificações não está disponível neste navegador.');return false;}
   let subscription=await registration.pushManager.getSubscription();
@@ -46,5 +47,5 @@
    }
   });
  }
- document.addEventListener('DOMContentLoaded',()=>{const node=state();if(node&&!window.MOZ_PUSH_VAPID_PUBLIC_KEY)node.textContent='Os avisos dentro da aplicação estão disponíveis. Autoriza as notificações do dispositivo para receber alertas externos quando o push estiver configurado.';});
+ document.addEventListener('DOMContentLoaded',()=>{const node=state();if(node)node.textContent='Os avisos dentro da aplicação estão disponíveis. Podes activar alertas externos nas definições de notificações.';});
 })();
