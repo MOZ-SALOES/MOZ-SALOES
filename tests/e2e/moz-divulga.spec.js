@@ -242,3 +242,20 @@ test('alterar a fotografia invalida a versão anterior antes de partilhar', asyn
   await expect(page.locator('#download')).toBeDisabled();
   await expect(page.locator('#publish')).toBeDisabled();
 });
+
+test('inclui o QR Code e o contacto WhatsApp no ficheiro do cartaz', async ({ page }) => {
+  await page.goto('/moz-divulga.html');
+  await page.locator('#business').fill('Salão Teste');
+  await page.locator('#service').fill('Tranças');
+  await page.locator('#phone').fill('84 123 4567');
+  await page.locator('#url').fill('https://moz-saloes.github.io/MOZ-SALOES/');
+  await page.getByRole('button',{name:'Criar a minha divulgação'}).click();
+  await expect(page.locator('#status')).toContainText('Material preparado');
+  const qrPixels=await page.evaluate(()=>{
+    const canvas=document.querySelector('#poster'),ctx=canvas.getContext('2d'),image=ctx.getImageData(835,1088,165,165).data;
+    let dark=0;for(let i=0;i<image.length;i+=4){if(image[i]<80&&image[i+1]<80&&image[i+2]<80)dark++;}
+    return dark;
+  });
+  expect(qrPixels).toBeGreaterThan(100);
+  await expect(page.locator('#qrhelp')).toContainText('incluído no cartaz');
+});
