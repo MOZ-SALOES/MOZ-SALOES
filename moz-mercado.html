@@ -92,8 +92,7 @@ function renderListings(){
  let rows=listings.filter(r=>(!term||normal([r.title,r.brand,r.description,r.category].join(' ')).includes(term))&&(!cat||r.category===cat)&&(!province||r.province===province)&&(!compareKey||keyOf(r)===compareKey));
  if(sort==='price')rows.sort((a,b)=>Number(a.price_mzn)-Number(b.price_mzn));
  if(sort==='near'&&userCoords)rows.sort((a,b)=>{const da=Number.isFinite(a.latitude)&&Number.isFinite(a.longitude)?distance(userCoords,a):Infinity,db=Number.isFinite(b.latitude)&&Number.isFinite(b.longitude)?distance(userCoords,b):Infinity;return da-db||Number(a.price_mzn)-Number(b.price_mzn);});
- if(sort==='near'&&!userCoords)setMessage($('resultCount'),'Autoriza a localização para ordenar por proximidade; a lista mantém-se por preço.');
- $('resultCount').textContent=rows.length+' anúncio(s) aprovado(s)';
+ $('resultCount').textContent=rows.length+' anúncio(s) aprovado(s)'+(sort==='near'&&!userCoords?' · autoriza a localização para ordenar por proximidade':'');
  if(!rows.length){$('productGrid').innerHTML='<div class="empty">Não encontrámos produtos com estes filtros. Experimenta outra categoria, nome ou província.</div>';renderCompare();return;}
  $('productGrid').innerHTML=rows.map(row=>{
   const seller=row.salons||{},where=[row.neighborhood,row.district,row.province].filter(Boolean).join(', '),km=userCoords&&Number.isFinite(row.latitude)&&Number.isFinite(row.longitude)?distance(userCoords,row).toFixed(1)+' km de ti':'';
