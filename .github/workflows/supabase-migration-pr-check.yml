@@ -1,0 +1,28 @@
+name: Supabase migration readiness
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - "supabase/migrations/**"
+      - ".github/workflows/supabase-migrations.yml"
+      - ".github/workflows/supabase-migration-pr-check.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  production-credentials:
+    name: Verify production migration credentials are configured
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check secret presence without exposing its value
+        env:
+          SUPABASE_DB_URL: ${{ secrets.SUPABASE_DB_URL }}
+        shell: bash
+        run: |
+          if [[ -z "$SUPABASE_DB_URL" ]]; then
+            echo "::error::Configure SUPABASE_DB_URL in repository Actions secrets before merging database migrations."
+            exit 1
+          fi
+          echo "Production migration credential is configured; its value remains hidden."
