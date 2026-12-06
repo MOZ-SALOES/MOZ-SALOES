@@ -133,6 +133,7 @@ $('facebook').addEventListener('click',()=>{if(ready){window.open('https://www.f
 $('instagram').addEventListener('click',()=>sharePosterFile('Instagram'));
 $('waStatus').addEventListener('click',()=>sharePosterFile('Estado do WhatsApp'));
 async function checkAiAvailability(){
+ $('aiPhotoPanel').hidden=true;
  if(!client)return;
  try{
   const {data:{session},error:sessionError}=await client.auth.getSession();
@@ -156,7 +157,7 @@ async function generateAiPhoto(){
   const blob=new Blob([bytes],{type:data.mime_type||'image/webp'});
   const objectUrl=URL.createObjectURL(blob),image=new Image();
   image.onload=()=>{photo=image;URL.revokeObjectURL(objectUrl);$('photo').value='';invalidatePoster('Fotografia de IA carregada. Cria novamente o cartaz para aplicar o novo fundo.');$('aiPhotoStatus').textContent='Fotografia original pronta. Revê o cartaz e cria a divulgação.';};
-  image.onerror=()=>{URL.revokeObjectURL(objectUrl);throw new Error('O ficheiro gerado não pôde ser aberto neste dispositivo.');};
+  image.onerror=()=>{URL.revokeObjectURL(objectUrl);$('aiPhotoStatus').textContent='O ficheiro gerado não pôde ser aberto neste dispositivo.';};
   image.src=objectUrl;
  }catch(error){$('aiPhotoStatus').textContent=error.message||'Serviço de IA indisponível. Tenta novamente mais tarde.';}
  finally{button.disabled=false;}
@@ -218,7 +219,7 @@ async function publishPoster(){
 }
 const posterFields=['business','service','price','place','phone','url','message','headline','cta'];posterFields.forEach(id=>$(id).addEventListener('input',()=>invalidatePoster()));
 $('publishSalon').addEventListener('change',()=>{updatePublishButton();const key=currentPosterKey+'|'+$('publishSalon').value;if(ready&&publishedPosterKeys.has(key))$('publishStatus').textContent='Esta versão já foi publicada neste perfil. Não será criada uma cópia.';});$('publish').addEventListener('click',publishPoster);
-if(client){client.auth.onAuthStateChange(()=>{Promise.resolve().then(loadPublishTargets);});}
+if(client){client.auth.onAuthStateChange(()=>{Promise.resolve().then(()=>{loadPublishTargets();checkAiAvailability();});});}
 loadPublishTargets();
 checkAiAvailability();
 if('serviceWorker'in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
