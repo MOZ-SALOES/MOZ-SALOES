@@ -136,6 +136,7 @@ async function publishPoster(){
  }catch(error){$('publishStatus').textContent='Não foi possível publicar: '+(error.message||'verifica a ligação e as permissões do perfil.');}
  finally{updatePublishButton();}
 }
+const posterFields=['business','service','price','location','phone','url','message'];posterFields.forEach(id=>$(id).addEventListener('input',()=>{if(!ready)return;ready=false;['download','copy','whatsapp','share'].forEach(buttonId=>$(buttonId).disabled=true);updatePublishButton();$('status').textContent='Os dados foram alterados. Cria novamente o cartaz antes de partilhar ou publicar.';}));
 $('publishSalon').addEventListener('change',updatePublishButton);$('publish').addEventListener('click',publishPoster);
 if(client){client.auth.onAuthStateChange(()=>loadPublishTargets());}
 loadPublishTargets();
