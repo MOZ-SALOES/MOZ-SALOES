@@ -107,3 +107,15 @@ test('production migration workflow fails instead of silently skipping without c
   expect(workflow).toContain('Production migrations were not attempted');
   expect(workflow).toContain('exit 1');
 });
+
+
+test('sensitive booking and push tables do not grant administrative table privileges', async ({ page }) => {
+  const response = await page.request.get('/supabase/migrations/20261206191500_restrict_sensitive_table_privileges.sql');
+  expect(response.ok()).toBeTruthy();
+  const sql = await response.text();
+  expect(sql).toContain('revoke all privileges on table public.appointments from public, anon, authenticated');
+  expect(sql).toContain('grant select, insert on table public.appointments to authenticated');
+  expect(sql).toContain('revoke all privileges on table public.push_subscriptions from public, anon, authenticated');
+  expect(sql).toContain('grant select on table public.push_subscriptions to authenticated');
+  expect(sql).toContain('revoke truncate, references, trigger on table public.promotions from public, anon, authenticated');
+});
