@@ -3,7 +3,7 @@ create table if not exists public.salon_posts (
  id uuid primary key default gen_random_uuid(),
  salon_id uuid not null references public.salons(id) on delete cascade,
  image_path text not null,
- caption text not null default '',
+ caption text not null check (char_length(trim(caption)) between 1 and 500),
  created_at timestamptz not null default now()
 );
 create index if not exists salon_posts_public_feed_idx on public.salon_posts (salon_id, created_at desc);
