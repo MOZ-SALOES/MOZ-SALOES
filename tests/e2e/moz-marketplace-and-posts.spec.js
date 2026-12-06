@@ -100,5 +100,8 @@ test.describe('MOZ Mercado — segurança e experiência pública', () => {
     expect(gen).toContain('salon_posts?select=id,image_path,caption,created_at');
     expect(appHtml).toContain('Explorar MOZ MERCADO');
     expect(appHtml).toContain('Publicações do teu salão');
+    const appToolsCards = await page.evaluate(source => { const doc = new DOMParser().parseFromString(source, 'text/html'); return [...doc.querySelectorAll('#screen-tools > article.app-card')].map(card => card.textContent); }, appHtml);
+    expect(appToolsCards.some(text => text.includes('MOZ MERCADO'))).toBeTruthy();
+    expect(appToolsCards.some(text => text.includes('Publicações do teu salão'))).toBeTruthy();
   });
 });
