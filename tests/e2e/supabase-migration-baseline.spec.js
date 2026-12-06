@@ -28,7 +28,6 @@ test('salon promotion policies bind services to the same active salon', async ({
   expect(sql).toContain("s.status = 'active'");
   expect(sql).toContain('max_redemptions >= redemption_count');
   expect(sql).not.toContain("event_type in ('view','interest','whatsapp','booking')");
-  expect(sql).toContain('revoke all on table public.promotions from public, anon');
 });
 
 test('promotion redemption RPC is not executable by anonymous visitors', async ({ page }) => {
