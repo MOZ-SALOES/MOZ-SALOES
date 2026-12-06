@@ -167,7 +167,7 @@ async function publishPoster(){
 }
 const posterFields=['business','service','price','place','phone','url','message','headline','cta'];posterFields.forEach(id=>$(id).addEventListener('input',()=>invalidatePoster()));
 $('publishSalon').addEventListener('change',()=>{updatePublishButton();const key=currentPosterKey+'|'+$('publishSalon').value;if(ready&&publishedPosterKeys.has(key))$('publishStatus').textContent='Esta versão já foi publicada neste perfil. Não será criada uma cópia.';});$('publish').addEventListener('click',publishPoster);
-if(client){client.auth.onAuthStateChange(()=>loadPublishTargets());}
+if(client){client.auth.onAuthStateChange(()=>{Promise.resolve().then(loadPublishTargets);});}
 loadPublishTargets();
 if('serviceWorker'in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
 })();
