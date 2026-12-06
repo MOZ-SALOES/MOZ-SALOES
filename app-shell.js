@@ -68,12 +68,16 @@ async function loadDirectory(){
  try{localStorage.setItem('moz-app:directory:v1',JSON.stringify(state.salons));localStorage.setItem('moz-app:services:v1',JSON.stringify(state.services));}catch{}
  renderSalons();
 }
+function salonPublicProfilePath(salon){
+ const slug=String(salon?.name||'salao').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-+|-+$/g,'').slice(0,70)||'salao';
+ return './saloes/'+slug+'-'+String(salon?.id||'')+'/';
+}
 function renderSalons(){
  const list=$('salonResults');if(!list)return;
  if(!state.salons.length){list.innerHTML='<div class="empty-state">Ainda não há perfis guardados. Liga-te à Internet para actualizar a pesquisa.</div>';return;}
  const q=String($('salonSearch')?.value||'').trim().toLocaleLowerCase('pt');
  const matches=state.salons.filter(s=>[s.name,s.description,s.province,s.district,s.city,s.neighborhood,s.address,...state.services.filter(v=>v.salon_id===s.id).map(v=>v.name)].filter(Boolean).join(' ').toLocaleLowerCase('pt').includes(q));
- list.innerHTML=matches.length?matches.map(s=>{const services=state.services.filter(v=>v.salon_id===s.id).slice(0,4);return '<article class="salon-card"><div class="salon-card-head"><div><h3>'+safe(s.name)+'</h3><p class="salon-location">⌖ '+safe([s.neighborhood,s.city,s.district,s.province].filter(Boolean).join(', ')||'Moçambique')+'</p></div><span class="role-pill">'+(s.provider_type==='independent'?'Profissional':'Salão')+'</span></div><p class="salon-description">'+safe(s.description||'Perfil de beleza no MOZ SALÕES.')+'</p><div class="service-chips">'+(services.map(v=>'<span class="service-chip">'+safe(v.name)+(v.price!==null&&v.price!==undefined?' · '+safe(v.price)+' MT':'')+'</span>').join('')||'<span class="service-chip">Serviços por consulta</span>')+'</div><button class="primary-button" type="button" data-book-salon="'+safe(s.id)+'">Pedir marcação</button></article>';}).join(''):'<div class="empty-state">Não encontrámos resultados para essa pesquisa.</div>';
+ list.innerHTML=matches.length?matches.map(s=>{const services=state.services.filter(v=>v.salon_id===s.id).slice(0,4);return '<article class="salon-card"><div class="salon-card-head"><div><h3>'+safe(s.name)+'</h3><p class="salon-location">⌖ '+safe([s.neighborhood,s.city,s.district,s.province].filter(Boolean).join(', ')||'Moçambique')+'</p></div><span class="role-pill">'+(s.provider_type==='independent'?'Profissional':'Salão')+'</span></div><p class="salon-description">'+safe(s.description||'Perfil de beleza no MOZ SALÕES.')+'</p><div class="service-chips">'+(services.map(v=>'<span class="service-chip">'+safe(v.name)+(v.price!==null&&v.price!==undefined?' · '+safe(v.price)+' MT':'')+'</span>').join('')||'<span class="service-chip">Serviços por consulta</span>')+'</div><a class="secondary-button" href="'+safe(salonPublicProfilePath(s))+'">Ver perfil e publicações</a><button class="primary-button" type="button" data-book-salon="'+safe(s.id)+'">Pedir marcação</button></article>';}).join(''):'<div class="empty-state">Não encontrámos resultados para essa pesquisa.</div>';
 }
 function openBooking(salonId){
  if(!state.session){toast('Entra na tua conta para pedir uma marcação.');$('authPanel').hidden=false;$('authPanel').scrollIntoView({behavior:'smooth'});return;}
