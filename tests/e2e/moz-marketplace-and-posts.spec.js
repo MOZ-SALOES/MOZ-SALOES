@@ -69,7 +69,7 @@ test.describe('MOZ Mercado — segurança e experiência pública', () => {
       expect(response.ok(), path).toBeTruthy();
       const source = await response.text();
       if (path.endsWith('.html')) {
-        const scripts = [...source.matchAll(/<script(?:\\s[^>]*)?>([\\s\\S]*?)<\\/script>/gi)]
+        const scripts = [...source.matchAll(/<script(?:\s[^>]*)?>([\s\S]*?)<\/script>/gi)]
           .map(match => match[1]).filter(code => code.trim());
         expect(scripts.length, 'mercado deve conter JavaScript inline').toBeGreaterThan(0);
         for (const code of scripts) expect(() => new vm.Script(code)).not.toThrow();
