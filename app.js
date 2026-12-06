@@ -972,13 +972,18 @@ function renderUserNotifications(){
 }
 async function loadUserNotifications(userId=userNotificationUserId){
  if(!userId||userNotificationLoading)return;
- const cacheKey='moz-saloes:notifications:v1:'+userId;
+ const cacheKey='moz-saloes:notifications:v1:'+userId,queueKey='moz-saloes:notification-read-queue:v1:'+userId;
  if(!navigator.onLine){
   try{const cached=JSON.parse(localStorage.getItem(cacheKey)||'[]');if(ownerSession?.user?.id===userId&&Array.isArray(cached)){userNotificationRows=cached;renderUserNotifications();}}catch(error){console.warn('Não foi possível abrir o arquivo local de notificações:',error);}
   return;
  }
  userNotificationLoading=true;
  try{
+  let queued=[];try{queued=JSON.parse(localStorage.getItem(queueKey)||'[]');}catch{}
+  if(Array.isArray(queued)&&queued.length){
+   const {error:syncError}=await supabaseClient.from('user_notifications').update({read_at:new Date().toISOString()}).eq('recipient_id',userId).in('id',queued).is('read_at',null);
+   if(!syncError)localStorage.removeItem(queueKey);
+  }
   const {data,error}=await supabaseClient.from('user_notifications').select('id,notification_type,title,message,entity_type,entity_id,metadata,read_at,created_at').eq('recipient_id',userId).order('created_at',{ascending:false}).limit(30);
   if(error)throw error;
   if(ownerSession?.user?.id!==userId)return;
@@ -993,6 +998,11 @@ async function loadUserNotifications(userId=userNotificationUserId){
 }
 async function markUserNotificationRead(id){
  const userId=ownerSession?.user?.id;if(!userId||!id)return;
+ if(!navigator.onLine){
+  const now=new Date().toISOString();userNotificationRows=userNotificationRows.map(n=>n.id===id?{...n,read_at:n.read_at||now}:n);
+  try{localStorage.setItem('moz-saloes:notifications:v1:'+userId,JSON.stringify(userNotificationRows));const key='moz-saloes:notification-read-queue:v1:'+userId,queue=JSON.parse(localStorage.getItem(key)||'[]');if(!queue.includes(id))queue.push(id);localStorage.setItem(key,JSON.stringify(queue));}catch(error){console.warn('Não foi possível guardar a leitura offline:',error);}
+  renderUserNotifications();return;
+ }
  const {error}=await supabaseClient.from('user_notifications').update({read_at:new Date().toISOString()}).eq('id',id).eq('recipient_id',userId).is('read_at',null);
  if(error){ownerMessage('Não foi possível marcar a notificação como lida: '+error.message,'error');return;}
  await loadUserNotifications(userId);
@@ -1006,7 +1016,7 @@ function showUserSystemNotification(n){
 function stopUserNotificationSync(){
  if(userNotificationPollTimer){clearInterval(userNotificationPollTimer);userNotificationPollTimer=null;}
  if(userNotificationChannel){supabaseClient.removeChannel(userNotificationChannel);userNotificationChannel=null;}
- if(userNotificationUserId){try{localStorage.removeItem('moz-saloes:notifications:v1:'+userNotificationUserId);}catch{}}
+ if(userNotificationUserId){try{localStorage.removeItem('moz-saloes:notifications:v1:'+userNotificationUserId);localStorage.removeItem('moz-saloes:notification-read-queue:v1:'+userNotificationUserId);}catch{}}
  userNotificationUserId=null;userNotificationRows=[];userNotificationLoading=false;renderUserNotifications();
 }
 function startUserNotificationSync(userId){
@@ -1030,8 +1040,13 @@ $('ownerNotificationList').addEventListener('click',async event=>{
 });
 $('ownerMarkAllNotificationsRead').addEventListener('click',async()=>{
  const userId=ownerSession?.user?.id;if(!userId)return;
- const button=$('ownerMarkAllNotificationsRead');button.disabled=true;
- const {error}=await supabaseClient.from('user_notifications').update({read_at:new Date().toISOString()}).eq('recipient_id',userId).is('read_at',null);
+ const button=$('ownerMarkAllNotificationsRead');button.disabled=true;const now=new Date().toISOString();
+ if(!navigator.onLine){
+  const ids=userNotificationRows.filter(n=>!n.read_at).map(n=>n.id);userNotificationRows=userNotificationRows.map(n=>({...n,read_at:n.read_at||now}));
+  try{localStorage.setItem('moz-saloes:notifications:v1:'+userId,JSON.stringify(userNotificationRows));const key='moz-saloes:notification-read-queue:v1:'+userId,queue=JSON.parse(localStorage.getItem(key)||'[]');localStorage.setItem(key,JSON.stringify([...new Set([...queue,...ids])]));}catch(error){console.warn('Não foi possível guardar as leituras offline:',error);}
+  renderUserNotifications();button.disabled=false;return;
+ }
+ const {error}=await supabaseClient.from('user_notifications').update({read_at:now}).eq('recipient_id',userId).is('read_at',null);
  if(error){ownerMessage('Não foi possível actualizar as notificações: '+error.message,'error');button.disabled=false;return;}
  await loadUserNotifications(userId);
 });
