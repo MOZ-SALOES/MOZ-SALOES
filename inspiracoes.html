@@ -108,7 +108,8 @@ async function shareSavedCollection(){
   else{$('status').textContent=url.href;}
  }catch(error){if(error?.name!=='AbortError')$('status').textContent='Não foi possível partilhar a selecção neste dispositivo.';}
 }
-\nasync function load(){
+
+async function load(){
  if(!window.supabase?.createClient){$('count').textContent='Ligação indisponível';$('gallery').innerHTML='<div class="empty">Não foi possível iniciar a galeria. Verifica a Internet e tenta novamente.</div>';return;}
  $('count').textContent='A carregar fotografias…';
  try{
