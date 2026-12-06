@@ -22,6 +22,22 @@ test('installed app opens a dedicated interface rather than the public website',
   expect(app).toContain('taskStorageKey');
 });
 
+test('app can show previously cached public profiles when the Supabase SDK is unavailable', async ({ page }) => {
+  await page.addInitScript(() => {
+    localStorage.setItem('moz-app:directory:v1', JSON.stringify([{
+      id: 'offline-salon', name: 'Salão Offline', description: 'Perfil guardado neste dispositivo',
+      province: 'Maputo', city: 'Matola', status: 'active', provider_type: 'salon'
+    }]));
+    localStorage.setItem('moz-app:services:v1', '[]');
+  });
+  await page.route('https://cdn.jsdelivr.net/**', route => route.abort());
+  await page.route('https://unpkg.com/**', route => route.abort());
+  await page.goto('/app.html');
+  await expect(page.locator('#screen-explore')).toBeVisible();
+  await expect(page.locator('#salonResults')).toContainText('Salão Offline');
+  await expect(page.locator('#networkState')).toBeVisible();
+});
+
 test('PWA installation launches the dedicated app and offline cache includes its shell', async ({ page }) => {
   const manifestResponse = await page.request.get('/manifest.webmanifest');
   expect(manifestResponse.ok()).toBeTruthy();
