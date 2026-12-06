@@ -44,7 +44,7 @@ test('planner is included in the offline shell and homepage navigation', async (
   const response = await page.request.get('/sw.js');
   expect(response.ok()).toBeTruthy();
   const source = await response.text();
-  expect(source).toContain("const CACHE_NAME='moz-saloes-shell-v26'");
+  expect(source).toContain("const CACHE_NAME='moz-saloes-shell-v27'");
   expect(source).toContain("'./meu-plano.html'");
   const sitemap = await page.request.get('/sitemap.xml');
   expect(await sitemap.text()).toContain('/meu-plano.html');

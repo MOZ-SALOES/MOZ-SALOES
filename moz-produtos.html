@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="pt-MZ">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#102b63">
+<meta name="description" content="Regista cotações de produtos de beleza e compara preços de fornecedores para gerir melhor as compras do teu salão em Moçambique.">
+<link rel="canonical" href="https://moz-saloes.github.io/MOZ-SALOES/moz-produtos.html">
+<link rel="icon" href="./favicon.svg" type="image/svg+xml">
+<link rel="manifest" href="./manifest.webmanifest">
+<title>MOZ PRODUTOS — Comparador de compras profissionais</title>
+<style>
+:root{font-family:Inter,system-ui,-apple-system,"Segoe UI",sans-serif;color:#17233b;background:#f3f6fb;--navy:#102b63;--blue:#1761b1;--muted:#65748b;--line:#dfe7f1;--green:#14734b}
+*{box-sizing:border-box}body{margin:0}a{color:inherit}button,input,select,textarea{font:inherit}
+header{background:var(--navy);color:#fff;padding:14px max(18px,calc((100% - 1120px)/2));display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.brand{font-weight:950;letter-spacing:.04em;text-decoration:none}.brand span{color:#9acbff}.back{font-size:.84rem;text-decoration:none;border:1px solid #ffffff65;border-radius:9px;padding:9px 12px}
+main{max-width:1120px;margin:25px auto;padding:0 17px}.hero{border-radius:22px;padding:clamp(24px,5vw,45px);background:linear-gradient(125deg,#0c2250,#1761b1);color:#fff}
+.kicker{font-size:.7rem;font-weight:900;letter-spacing:.15em;color:#c9e3ff}.hero h1{font-size:clamp(2rem,5vw,3.2rem);letter-spacing:-.04em;line-height:1.04;margin:12px 0}.hero p{max-width:760px;color:#e2edff;line-height:1.65;margin:0}
+.notice{margin:16px 0;padding:13px 15px;border:1px solid #d7e4f2;border-radius:12px;background:#fff;color:#53647c;font-size:.82rem;line-height:1.55}
+.section-title{display:flex;justify-content:space-between;align-items:end;gap:12px;flex-wrap:wrap;margin:26px 0 13px}.section-title h2{margin:0;color:var(--navy);font-size:1.25rem}.section-title p{margin:5px 0 0;color:var(--muted);font-size:.82rem}
+.layout{display:grid;grid-template-columns:minmax(270px,.82fr) minmax(0,1.5fr);gap:16px;align-items:start}
+.panel{background:#fff;border:1px solid var(--line);border-radius:16px;padding:18px;min-width:0}.panel h2,.panel h3{color:var(--navy);margin:0 0 13px}.field{display:grid;gap:6px;margin:0 0 12px}.field label{font-size:.78rem;font-weight:800;color:#40516b}.field input,.field select,.field textarea,.filters input,.filters select{width:100%;min-width:0;padding:11px 12px;border:1px solid #d3deeb;border-radius:9px;background:#fff;color:#17233b;font:inherit;font-size:.88rem}.field textarea{resize:vertical;min-height:68px}.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;border:1px solid #d6e1ef;border-radius:9px;padding:10px 13px;background:#f6f9fd;color:#174b80;text-decoration:none;font-size:.82rem;font-weight:850;cursor:pointer}.btn.primary{background:var(--blue);border-color:var(--blue);color:#fff}.btn.danger{color:#a33b35;background:#fff7f6;border-color:#f0d4d1}.btn:disabled{opacity:.5;cursor:not-allowed}.form-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:5px}.status{min-height:20px;margin:9px 0 0;color:var(--green);font-size:.78rem}
+.summary{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px;margin-bottom:13px}.metric{background:#f5f8fc;border:1px solid #e5ebf3;border-radius:11px;padding:12px}.metric span{display:block;color:var(--muted);font-size:.72rem}.metric strong{display:block;color:var(--navy);font-size:1.2rem;margin-top:4px}
+.filters{display:grid;grid-template-columns:1.5fr 1fr;gap:8px;margin-bottom:12px}.quote-list{display:grid;gap:10px}.quote{border:1px solid #e2e9f2;border-radius:12px;padding:13px}.quote-top{display:flex;justify-content:space-between;align-items:start;gap:8px}.quote h3{margin:0 0 4px;color:var(--navy);font-size:.95rem}.sub{font-size:.75rem;color:var(--muted);line-height:1.5}.price{font-weight:950;color:var(--navy);white-space:nowrap}.quote-meta{display:flex;gap:7px;flex-wrap:wrap;margin:10px 0}.tag{font-size:.69rem;padding:5px 8px;border-radius:20px;background:#edf3fb;color:#365b84;font-weight:800}.tag.best{background:#e5f5ed;color:#126443}.quote-actions{display:flex;gap:7px;flex-wrap:wrap;margin-top:10px}.quote-actions button{font-size:.74rem;padding:7px 9px}.empty{padding:25px 15px;text-align:center;border:1px dashed #cbd7e6;border-radius:12px;color:#6a7890;font-size:.84rem;line-height:1.6}
+.compare{margin-top:15px;border:1px solid #d9e5f2;border-radius:13px;overflow:hidden}.compare-head{background:#edf4fc;padding:12px 14px;color:var(--navy);font-weight:900;font-size:.85rem}.compare-row{display:flex;justify-content:space-between;gap:10px;padding:11px 14px;border-top:1px solid #e8eef5;font-size:.8rem}.compare-row strong{color:var(--navy);text-align:right}.foot{margin:24px 0 30px;color:#748198;font-size:.75rem;line-height:1.6}
+@media(max-width:760px){.layout{grid-template-columns:1fr}.summary{grid-template-columns:repeat(3,1fr)}}
+@media(max-width:440px){.two,.filters{grid-template-columns:1fr}.summary{gap:6px}.metric{padding:9px}.metric strong{font-size:1rem}.panel{padding:14px}.quote-top{display:block}.price{display:block;margin-top:6px}}
+</style>
+</head>
+<body>
+<header><a class="brand" href="./index.html">MOZ SALÕES <span>🇲🇿</span></a><a class="back" href="./index.html">← Voltar ao directório</a></header>
+<main>
+<section class="hero"><div class="kicker">MOZ PRODUTOS · FERRAMENTA PARA PROFISSIONAIS</div><h1>Compra melhor. Compara antes de decidir.</h1><p>Regista as cotações que recebes de lojas e fornecedores, compara o preço por unidade e acompanha as tuas opções de compra. Uma ferramenta prática para organizar os custos do teu salão.</p></section>
+<div class="notice"><strong>Privacidade:</strong> as cotações ficam guardadas apenas neste navegador e neste dispositivo. Não são enviadas para o MOZ SALÕES nem partilhadas com fornecedores. Esta versão não apresenta fornecedores verificados nem preços de mercado em tempo real.</div>
+<div class="section-title"><div><h2>O teu comparador de compras</h2><p>Adiciona cotações reais que recebeste. Podes editar ou apagar cada registo.</p></div><div class="form-actions"><button class="btn" id="exportBtn" type="button">Exportar CSV</button><button class="btn danger" id="clearBtn" type="button">Apagar todos</button></div></div>
+<div class="layout">
+<section class="panel" aria-labelledby="formTitle"><h2 id="formTitle">Registar cotação</h2>
+<form id="quoteForm">
+<div class="field"><label for="product">Nome do produto *</label><input id="product" name="product" maxlength="90" placeholder="Ex.: Champô profissional 1 L" required></div>
+<div class="field"><label for="category">Categoria *</label><select id="category" name="category" required><option value="">Seleccionar categoria</option><option>Champôs e cuidados capilares</option><option>Tintas e tratamentos</option><option>Tranças e extensões</option><option>Unhas e manicure</option><option>Maquilhagem</option><option>Higiene e descartáveis</option><option>Equipamentos e mobiliário</option><option>Ferramentas e acessórios</option><option>Outros</option></select></div>
+<div class="field"><label for="supplier">Loja ou fornecedor *</label><input id="supplier" name="supplier" maxlength="90" placeholder="Nome da loja ou fornecedor" required></div>
+<div class="two"><div class="field"><label for="price">Preço total (MT) *</label><input id="price" name="price" type="number" min="0.01" max="999999999" step="0.01" inputmode="decimal" placeholder="0,00" required></div><div class="field"><label for="quantity">Quantidade *</label><input id="quantity" name="quantity" type="number" min="0.001" max="1000000" step="any" inputmode="decimal" placeholder="1" required></div></div>
+<div class="two"><div class="field"><label for="unit">Unidade *</label><select id="unit" name="unit" required><option value="">Seleccionar</option><option value="unidade">Unidade</option><option value="litro">Litro</option><option value="ml">Mililitro</option><option value="kg">Quilograma</option><option value="g">Grama</option><option value="pacote">Pacote</option><option value="caixa">Caixa</option><option value="rolo">Rolo</option><option value="par">Par</option></select></div><div class="field"><label for="province">Província</label><select id="province" name="province"><option value="">Não indicada</option><option>Maputo Cidade</option><option>Maputo Província</option><option>Gaza</option><option>Inhambane</option><option>Sofala</option><option>Manica</option><option>Tete</option><option>Zambézia</option><option>Nampula</option><option>Niassa</option><option>Cabo Delgado</option></select></div></div>
+<div class="two"><div class="field"><label for="contact">Contacto (opcional)</label><input id="contact" name="contact" maxlength="50" placeholder="Telefone ou WhatsApp"></div><div class="field"><label for="date">Data da cotação *</label><input id="date" name="date" type="date" required></div></div>
+<div class="field"><label for="notes">Notas (opcional)</label><textarea id="notes" name="notes" maxlength="300" placeholder="Marca, tamanho, transporte, validade da cotação…"></textarea></div>
+<div class="form-actions"><button class="btn primary" id="saveBtn" type="submit">Guardar cotação</button><button class="btn" id="cancelEdit" type="button" hidden>Cancelar edição</button></div><p class="status" id="formStatus" role="status" aria-live="polite"></p>
+</form></section>
+<section class="panel" aria-labelledby="listTitle"><h2 id="listTitle">Cotações guardadas</h2>
+<div class="summary"><div class="metric"><span>Registos</span><strong id="totalCount">0</strong></div><div class="metric"><span>Produtos diferentes</span><strong id="productCount">0</strong></div><div class="metric"><span>Grupos comparáveis</span><strong id="comparableCount">0</strong></div></div>
+<div class="filters"><input id="search" type="search" placeholder="Pesquisar produto ou fornecedor" aria-label="Pesquisar cotações"><select id="categoryFilter" aria-label="Filtrar por categoria"><option value="">Todas as categorias</option></select></div>
+<div id="quoteList" class="quote-list"><div class="empty">Ainda não tens cotações. Regista a primeira para começares a comparar.</div></div>
+<div id="compareBox" class="compare" hidden><div class="compare-head">Comparação por produto e unidade</div><div id="compareRows"></div></div>
+</section>
+</div>
+<p class="foot">MOZ PRODUTOS é uma ferramenta de organização pessoal. Os registos ficam neste navegador, não são enviados ao MOZ SALÕES e, com sessão iniciada, são separados por conta. Sem sessão, ficam na área local de visitante, acessível a quem usar este perfil do navegador. Confirma directamente com cada loja a disponibilidade, a qualidade, o transporte e o preço final. O preço por unidade é calculado dividindo o preço total pela quantidade indicada; compara apenas registos com a mesma unidade. Faz exportações regulares se precisares de guardar uma cópia fora deste dispositivo.</p>
+</main>
+<script>
+(function(){
+'use strict';
+function accountScope(){try{const raw=localStorage.getItem('sb-wxwbxvvjsgmsrukdfmzq-auth-token');const session=raw?JSON.parse(raw):null;const id=session?.user?.id;return typeof id==='string'&&/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(id)?id:'guest';}catch{return 'guest';}}
+const SCOPE=accountScope(),LEGACY_KEY='moz-saloes-moz-produtos-v1',KEY=LEGACY_KEY+':'+SCOPE;
+const $=id=>document.getElementById(id);
+const esc=value=>String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const money=value=>Number(value).toLocaleString('pt-MZ',{minimumFractionDigits:2,maximumFractionDigits:2})+' MT';
+const csvCell=value=>{let s=String(value??'');if(/^[\s]*[=+\-@]/.test(s))s="'"+s;return '"'+s.replace(/"/g,'""')+'"';};
+let quotes=[],editingId=null;
+const today=new Date();$('date').value=new Date(today.getTime()-today.getTimezoneOffset()*60000).toISOString().slice(0,10);
+function load(){try{let raw=localStorage.getItem(KEY);if(!raw&&SCOPE==='guest'){raw=localStorage.getItem(LEGACY_KEY);if(raw)try{localStorage.setItem(KEY,raw)}catch{}}const parsed=raw?JSON.parse(raw):[];quotes=Array.isArray(parsed)?parsed.filter(q=>q&&typeof q==='object'&&typeof q.product==='string'&&typeof q.unit==='string'&&Number.isFinite(Number(q.price))&&Number(q.price)>0&&Number.isFinite(Number(q.quantity))&&Number(q.quantity)>0&&typeof q.id==='string'):[];}catch(e){quotes=[];$('formStatus').textContent='Não foi possível ler os dados guardados neste navegador.';}}
+function persist(){try{localStorage.setItem(KEY,JSON.stringify(quotes));return true;}catch(e){$('formStatus').textContent='O armazenamento deste navegador está cheio ou indisponível. Exporta os dados ou liberta espaço.';return false;}}
+function perUnit(q){return Number(q.price)/Number(q.quantity);}
+function key(q){return q.product.trim().toLocaleLowerCase('pt')+'|'+q.unit;}
+function resetForm(){editingId=null;$('quoteForm').reset();$('date').value=new Date(Date.now()-new Date().getTimezoneOffset()*60000).toISOString().slice(0,10);$('formTitle').textContent='Registar cotação';$('saveBtn').textContent='Guardar cotação';$('cancelEdit').hidden=true;}
+function fillForm(q){editingId=q.id;for(const field of ['product','category','supplier','price','quantity','unit','province','contact','date','notes'])$(field).value=q[field]??'';$('formTitle').textContent='Editar cotação';$('saveBtn').textContent='Guardar alterações';$('cancelEdit').hidden=false;$('product').focus();}
+function render(){
+ const term=$('search').value.trim().toLocaleLowerCase('pt');
+ $('totalCount').textContent=String(quotes.length);$('productCount').textContent=String(new Set(quotes.map(key)).size);
+ const comparable=new Map();quotes.forEach(q=>{if(!comparable.has(key(q)))comparable.set(key(q),0);comparable.set(key(q),comparable.get(key(q))+1);});$('comparableCount').textContent=String([...comparable.values()].filter(n=>n>1).length);
+ const cats=[...new Set(quotes.map(q=>q.category))].sort((a,b)=>a.localeCompare(b,'pt')),old=$('categoryFilter').value;
+ $('categoryFilter').innerHTML='<option value="">Todas as categorias</option>'+cats.map(c=>'<option value="'+esc(c)+'">'+esc(c)+'</option>').join('');$('categoryFilter').value=cats.includes(old)?old:'';
+ const cat=$('categoryFilter').value,filtered=quotes.filter(q=>(!cat||q.category===cat)&&(!term||[q.product,q.supplier,q.province,q.notes].join(' ').toLocaleLowerCase('pt').includes(term))).sort((a,b)=>perUnit(a)-perUnit(b));
+ if(!filtered.length){$('quoteList').innerHTML='<div class="empty">'+(quotes.length?'Nenhum resultado para estes filtros.':'Ainda não tens cotações. Regista a primeira para começares a comparar.')+'</div>';}
+ else{$('quoteList').innerHTML=filtered.map(q=>{const best=quotes.filter(x=>key(x)===key(q)).sort((a,b)=>perUnit(a)-perUnit(b))[0];return '<article class="quote"><div class="quote-top"><div><h3>'+esc(q.product)+'</h3><div class="sub">'+esc(q.category)+' · '+esc(q.supplier)+'</div></div><div class="price">'+money(q.price)+'</div></div><div class="quote-meta"><span class="tag">'+money(perUnit(q))+' / '+esc(q.unit)+'</span>'+(best.id===q.id?'<span class="tag best">Melhor cotação deste produto</span>':'')+(q.province?'<span class="tag">'+esc(q.province)+'</span>':'')+'<span class="tag">'+esc(q.date)+'</span></div>'+(q.contact?'<div class="sub">Contacto: '+esc(q.contact)+'</div>':'')+(q.notes?'<div class="sub">'+esc(q.notes)+'</div>':'')+'<div class="quote-actions"><button class="btn" type="button" data-edit="'+esc(q.id)+'">Editar</button><button class="btn danger" type="button" data-delete="'+esc(q.id)+'">Apagar</button></div></article>';}).join('');}
+ const groups=new Map();quotes.forEach(q=>{if(!groups.has(key(q)))groups.set(key(q),[]);groups.get(key(q)).push(q);});
+ const rows=[...groups.entries()].filter(([,arr])=>arr.length>1).map(([,arr])=>{arr.sort((a,b)=>perUnit(a)-perUnit(b));return {name:arr[0].product,unit:arr[0].unit,arr};});
+ $('compareBox').hidden=!rows.length;
+ $('compareRows').innerHTML=rows.map(g=>'<div class="compare-row"><span>'+esc(g.name)+' · '+esc(g.unit)+'<br><small>'+g.arr.length+' cotações</small></span><strong>'+esc(g.arr[0].supplier)+'<br>'+money(perUnit(g.arr[0]))+'/'+esc(g.unit)+'</strong></div>').join('');
+}
+$('quoteForm').addEventListener('submit',e=>{e.preventDefault();const data=Object.fromEntries(new FormData(e.currentTarget).entries());data.price=Number(data.price);data.quantity=Number(data.quantity);if(!Number.isFinite(data.price)||data.price<=0||!Number.isFinite(data.quantity)||data.quantity<=0){$('formStatus').textContent='Indica um preço e uma quantidade superiores a zero.';return;}if(editingId){const i=quotes.findIndex(q=>q.id===editingId);if(i>=0)quotes[i]={...quotes[i],...data};}else quotes.push({id:crypto.randomUUID?crypto.randomUUID():'q-'+Date.now()+'-'+Math.random().toString(16).slice(2),...data,createdAt:new Date().toISOString()});if(!persist())return;$('formStatus').textContent='Cotação guardada neste dispositivo.';resetForm();render();});
+$('cancelEdit').addEventListener('click',()=>{resetForm();$('formStatus').textContent='Edição cancelada.';});
+$('quoteList').addEventListener('click',e=>{const edit=e.target.closest('[data-edit]'),del=e.target.closest('[data-delete]');if(edit){const q=quotes.find(x=>x.id===edit.dataset.edit);if(q)fillForm(q);}if(del){const q=quotes.find(x=>x.id===del.dataset.delete);if(q&&confirm('Apagar a cotação de "'+q.product+'" de '+q.supplier+'?')){quotes=quotes.filter(x=>x.id!==q.id);if(!persist())return;if(editingId===q.id)resetForm();render();$('formStatus').textContent='Cotação apagada.';}}});
+$('search').addEventListener('input',render);$('categoryFilter').addEventListener('change',render);
+$('clearBtn').addEventListener('click',()=>{if(!quotes.length)return;if(confirm('Apagar todas as cotações guardadas neste dispositivo? Esta acção não pode ser desfeita.')){quotes=[];if(persist()){resetForm();render();$('formStatus').textContent='Todas as cotações foram apagadas.';}}});
+$('exportBtn').addEventListener('click',()=>{if(!quotes.length){$('formStatus').textContent='Não há cotações para exportar.';return;}const cols=['product','category','supplier','price','quantity','unit','price_per_unit','province','contact','date','notes'];const csv=[cols.join(';'),...quotes.map(q=>cols.map(c=>{const v=c==='price_per_unit'?perUnit(q):q[c]??'';return csvCell(v);}).join(';'))].join('\r\n');const blob=new Blob(['\ufeff'+csv],{type:'text/csv;charset=utf-8;'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='moz-produtos-cotacoes.csv';a.click();URL.revokeObjectURL(url);$('formStatus').textContent='Ficheiro CSV preparado para exportação.';});
+load();render();
+})();
+</script>
+</body>
+</html>
