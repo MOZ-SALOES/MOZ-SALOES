@@ -6,10 +6,9 @@ const historicalVersions = [
   '20261124040110_admin_notifications_and_registration_triggers.sql',
   '20261124093624_private_owner_workspace_directory_access.sql',
   '20261124095621_promote_salon_accounts_to_owner.sql',
-  '20261128092929_create_secure_push_subscriptions.sql',
 ];
 
-test('historical migration recovery placeholders contain no executable SQL', async ({ page }) => {
+test('five unrecovered historical migration placeholders contain no executable SQL', async ({ page }) => {
   for (const file of historicalVersions) {
     const response = await page.request.get('/supabase/migrations/' + file);
     expect(response.ok(), file).toBeTruthy();
@@ -17,6 +16,17 @@ test('historical migration recovery placeholders contain no executable SQL', asy
     const executable = sql.replace(/\/\*[\s\S]*?\*\//g, '').replace(/--.*$/gm, '').trim();
     expect(executable, file).toBe('');
   }
+});
+
+
+test('recovered secure push migration contains the original subscription schema and server-only writes', async ({ page }) => {
+  const response = await page.request.get('/supabase/migrations/20261128092929_create_secure_push_subscriptions.sql');
+  expect(response.ok()).toBeTruthy();
+  const sql = await response.text();
+  expect(sql).toContain('create table if not exists public.push_subscriptions');
+  expect(sql).toContain('constraint push_subscriptions_endpoint_unique unique (endpoint)');
+  expect(sql).toContain('create policy push_subscriptions_select_own');
+  expect(sql).toContain('revoke insert, update, delete on table public.push_subscriptions from authenticated');
 });
 
 test('salon promotion policies bind services to the same active salon', async ({ page }) => {
