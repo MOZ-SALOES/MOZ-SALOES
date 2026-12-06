@@ -20,7 +20,7 @@ test('historical migration recovery placeholders contain no executable SQL', asy
 });
 
 test('salon promotion policies bind services to the same active salon', async ({ page }) => {
-  const response = await page.request.get('/supabase/migrations/20261205120000_owner_managed_salon_promotions.sql');
+  const response = await page.request.get('/supabase/migrations/20261206112152_owner_managed_salon_promotions_validation.sql');
   expect(response.ok()).toBeTruthy();
   const sql = await response.text();
   expect(sql).toContain('alter table public.promotions enable row level security');
