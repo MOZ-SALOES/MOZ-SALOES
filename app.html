@@ -46,7 +46,7 @@
     <button type="button" data-go="tools" id="professionalToolsLink"><span>✂</span><strong>Ferramentas profissionais</strong><small>Gerir o teu dia de trabalho</small></button>
    </div>
    <div class="section-heading"><div><span class="eyebrow">RESUMO</span><h2>O que precisa da tua atenção</h2></div><button class="text-button" id="refreshHome" type="button">Actualizar</button></div>
-   <div class="summary-grid"><article><strong id="summaryBookings">—</strong><span>Marcações</span></article><article><strong id="summaryPending">—</strong><span>A aguardar resposta</span></article><article><strong id="summaryNotifications">—</strong><span>Avisos recentes</span></article></div>
+   <div class="summary-grid"><article><strong id="summaryBookings">—</strong><span>Marcações</span></article><article><strong id="summaryPending">—</strong><span>A aguardar resposta</span></article><article><strong id="summaryNotifications" hidden>—</strong><span>Avisos recentes</span></article></div>
    <section class="app-card"><div class="section-heading"><h2>Próximas marcações</h2><button class="text-button" type="button" data-go="bookings">Ver todas</button></div><div id="homeAppointments" class="empty-state">A carregar a tua actividade…</div></section>
    <section class="app-card app-push-card"><div><span class="eyebrow">NÃO PERCAS NOVIDADES</span><h2>Recebe avisos no dispositivo</h2><p>Autoriza as notificações para saberes quando uma marcação é aceite, recusada ou recebe uma proposta de novo horário.</p></div><button class="primary-button" id="enableAppNotifications" type="button">Activar notificações</button><p id="ownerNotificationState" class="muted" role="status" aria-live="polite">As notificações ficam também guardadas nesta aplicação.</p></section>
   </section>
@@ -90,7 +90,7 @@
  <button type="button" data-tab="home" class="active" aria-current="page"><span>⌂</span><small>Início</small></button>
  <button type="button" data-tab="explore"><span>⌕</span><small>Descobrir</small></button>
  <button type="button" data-tab="bookings"><span>▦</span><small>Marcações</small></button>
- <button type="button" data-tab="notifications"><span>♧</span><small>Avisos</small><i id="notificationDot" hidden></i></button>
+ <button type="button" data-tab="notifications"><span>♧</span><small>Avisos</small><i id="notificationDot" hidden hidden></i></button>
  <button type="button" data-tab="account"><span>◉</span><small>Conta</small></button>
 </nav>
 
