@@ -1,6 +1,6 @@
 const CACHE_NAME='moz-saloes-shell-v27';
 const OFFLINE_URL='./offline.html';
-const CORE_FILES=['./','./index.html','./app.js','./comparador.js','./manifest.webmanifest','./favicon.svg','./criador-cartazes.html','./calculadora-precos.html','./ecossistema.html','./desenvolvedores.html','./saloes-parceiros.html','./agora.html','./parcerias.html','./oportunidades.html','./moz-parceiros.html','./moz-produtos.html','./moz-fornecedores.html','./meu-plano.html','./inspiracoes.html','./caderno-inspiracoes.html','./gerador-qr.html','./gestao-salao.html','./fidelizacao.html','./academia.html','./campanhas.html','./ofertas.html','./qrcode.js',OFFLINE_URL];
+const CORE_FILES=['./','./index.html','./app.js','./comparador.js','./manifest.webmanifest','./favicon.svg','./criador-cartazes.html','./calculadora-precos.html','./ecossistema.html','./desenvolvedores.html','./saloes-parceiros.html','./agora.html','./parcerias.html','./oportunidades.html','./moz-parceiros.html','./moz-produtos.html','./moz-fornecedores.html','./ferramentas-profissionais.html','./meu-plano.html','./inspiracoes.html','./caderno-inspiracoes.html','./gerador-qr.html','./gestao-salao.html','./fidelizacao.html','./academia.html','./campanhas.html','./ofertas.html','./qrcode.js',OFFLINE_URL];
 
 self.addEventListener('install',event=>{
  event.waitUntil(
