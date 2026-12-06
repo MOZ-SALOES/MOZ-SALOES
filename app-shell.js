@@ -9,7 +9,7 @@ const cacheKey=(kind,id)=>'moz-app:'+kind+':v1:'+id;
 function toast(message){const node=$('appToast');node.textContent=message;node.classList.add('show');clearTimeout(toast.timer);toast.timer=setTimeout(()=>node.classList.remove('show'),3200);}
 function message(id,text,type=''){const node=$(id);if(node){node.textContent=text;node.className='inline-message'+(type?' '+type:'');}}
 function setNetwork(){const node=$('networkState');node.textContent=navigator.onLine?'Online':'Offline';node.className='network-pill '+(navigator.onLine?'online':'offline');}
-function switchTab(tab){state.activeTab=tab;document.querySelectorAll('.app-screen').forEach(n=>n.hidden=n.id!=='screen-'+tab);document.querySelectorAll('[data-tab]').forEach(b=>{const active=b.dataset.tab===tab;b.classList.toggle('active',active);if(active)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current');});if(tab==='notifications')loadNotifications();if(tab==='bookings')loadBookings();if(tab==='explore')renderSalons();if(tab==='home')renderHome();}
+function switchTab(tab){state.activeTab=tab;document.querySelectorAll('.app-screen').forEach(n=>n.hidden=n.id!=='screen-'+tab);document.querySelectorAll('[data-tab]').forEach(b=>{const active=b.dataset.tab===tab;b.classList.toggle('active',active);if(active)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current');});if(tab==='notifications')loadNotifications();if(tab==='bookings')loadBookings();if(tab==='explore')renderSalons();if(tab==='home')renderHome();if(tab==='tools')renderTasks();}
 function updateNotificationDot(){const unread=state.notifications.some(n=>!n.read_at);$('notificationDot').hidden=!unread;$('summaryNotifications').textContent=String(state.notifications.length);}
 function statusLabel(s){return ({pending:'A aguardar resposta',reschedule_proposed:'Novo horário proposto',accepted:'Confirmada',rejected:'Recusada',cancelled:'Cancelada',completed:'Concluída'})[s]||s;}
 function normalizePhone(value){let d=String(value||'').replace(/\D/g,'');if(d.startsWith('00'))d=d.slice(2);if(d.startsWith('258'))d=d.slice(3);if(d.length===10&&d.startsWith('0'))d=d.slice(1);if(d.length===9&&d.startsWith('8'))d='258'+d;return /^2588[2-7]\d{7}$/.test(d)?d:'';}
@@ -136,6 +136,33 @@ async function markNotification(id){
  else{const key=cacheKey('read-queue',uid);let q=[];try{q=JSON.parse(localStorage.getItem(key)||'[]');}catch{}if(!q.includes(id))q.push(id);localStorage.setItem(key,JSON.stringify(q));}
  renderNotifications();
 }
+function taskStorageKey(){return cacheKey('tasks',state.session?.user?.id||'guest');}
+function renderTasks(){
+ const list=$('taskList');if(!list)return;let tasks=[];try{tasks=JSON.parse(localStorage.getItem(taskStorageKey())||'[]');}catch{}
+ list.innerHTML=tasks.length?tasks.map(t=>'<article class="notification-card"><div class="notification-card-head"><label><input type="checkbox" data-task-toggle="'+safe(t.id)+'" '+(t.done?'checked':'')+'> '+safe(t.text)+'</label><button type="button" data-task-delete="'+safe(t.id)+'" aria-label="Apagar tarefa">×</button></div></article>').join(''):'<div class="empty-state">Ainda não adicionaste tarefas.</div>';
+}
+function saveTasks(tasks){try{localStorage.setItem(taskStorageKey(),JSON.stringify(tasks));}catch{toast('Não foi possível guardar a lista neste dispositivo.');}}
+function calculateCommission(){
+ const total=Math.max(0,Number($('toolRevenue').value)||0),percent=Math.min(100,Math.max(0,Number($('toolCommission').value)||0));
+ const professional=total*percent/100,salon=total-professional;
+ $('toolProfessionalShare').textContent=professional.toLocaleString('pt-MZ',{maximumFractionDigits:2})+' MT';
+ $('toolSalonShare').textContent=salon.toLocaleString('pt-MZ',{maximumFractionDigits:2})+' MT';
+}
+function calculateStock(){
+ const daily=Math.max(0,Number($('stockDaily').value)||0),lead=Math.max(0,Number($('stockLead').value)||0),safety=Math.max(0,Number($('stockSafety').value)||0);
+ $('stockResult').textContent='Ponto de reposição: '+Math.ceil(daily*lead+safety)+' unidades';
+}
+async function shareProfessionalProfile(){
+ const salon=state.ownerSalons.find(s=>s.status==='active')||state.ownerSalons[0];
+ if(!salon){$('shareProfileStatus').textContent='Ainda não tens um perfil registado. Podes criar um no site público.';return;}
+ const base=location.href.split('/').slice(0,-1).join('/')+'/';
+ const url=base+'?salao='+encodeURIComponent(salon.id);
+ try{
+  if(navigator.share)await navigator.share({title:salon.name,text:'Conhece o meu perfil no MOZ SALÕES.',url});
+  else if(navigator.clipboard?.writeText){await navigator.clipboard.writeText(url);$('shareProfileStatus').textContent='Link copiado. Já podes partilhar com os teus clientes.';}
+  else{$('shareProfileStatus').textContent=url;}
+ }catch(error){if(error.name!=='AbortError')$('shareProfileStatus').textContent='Não foi possível partilhar agora.';}
+}
 function startLiveSync(uid){
  if(state.channel)state.client.removeChannel(state.channel);
  state.channel=state.client.channel('moz-app-notifications-'+uid).on('postgres_changes',{event:'*',schema:'public',table:'user_notifications',filter:'recipient_id=eq.'+uid},()=>{loadNotifications();loadBookings();}).subscribe();
@@ -161,6 +188,11 @@ $('authForm').addEventListener('submit',async e=>{e.preventDefault();if(!navigat
 $('forgotPassword').addEventListener('click',async()=>{const email=$('email').value.trim().toLowerCase();if(!email){message('authMessage','Introduz o teu email primeiro.','error');return;}const {error}=await state.client.auth.resetPasswordForEmail(email,{redirectTo:location.origin+location.pathname});message('authMessage',error?'Não foi possível enviar a recuperação: '+error.message:'Se a conta existir, receberás instruções para recuperar a palavra-passe.',error?'error':'success');});
 document.querySelectorAll('[data-tab]').forEach(b=>b.addEventListener('click',()=>switchTab(b.dataset.tab)));
 document.querySelectorAll('[data-go]').forEach(b=>b.addEventListener('click',()=>switchTab(b.dataset.go)));
+$('calculateCommission').addEventListener('click',calculateCommission);$('calculateStock').addEventListener('click',calculateStock);
+$('taskForm').addEventListener('submit',e=>{e.preventDefault();const text=$('taskInput').value.trim();if(!text)return;let tasks=[];try{tasks=JSON.parse(localStorage.getItem(taskStorageKey())||'[]');}catch{}tasks.unshift({id:String(Date.now()),text,done:false});saveTasks(tasks);$('taskInput').value='';renderTasks();});
+$('taskList').addEventListener('change',e=>{const id=e.target.dataset.taskToggle;if(!id)return;let tasks=[];try{tasks=JSON.parse(localStorage.getItem(taskStorageKey())||'[]');}catch{}saveTasks(tasks.map(t=>t.id===id?{...t,done:e.target.checked}:t));renderTasks();});
+$('taskList').addEventListener('click',e=>{const b=e.target.closest('[data-task-delete]');if(!b)return;let tasks=[];try{tasks=JSON.parse(localStorage.getItem(taskStorageKey())||'[]');}catch{}saveTasks(tasks.filter(t=>t.id!==b.dataset.taskDelete));renderTasks();});
+$('shareProfessionalProfile').addEventListener('click',shareProfessionalProfile);
 $('salonSearch').addEventListener('input',renderSalons);$('clearSearch').addEventListener('click',()=>{$('salonSearch').value='';renderSalons();});
 $('salonResults').addEventListener('click',e=>{const b=e.target.closest('[data-book-salon]');if(b)openBooking(b.dataset.bookSalon);});
 $('closeBooking').addEventListener('click',()=>$('bookingDialog').close());$('appBookingForm').addEventListener('submit',sendBooking);
