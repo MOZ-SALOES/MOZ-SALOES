@@ -60,3 +60,26 @@ test('MOZ Produtos validates required values and can export its records', async 
   const download = await downloadPromise;
   expect(download.suggestedFilename()).toBe('moz-produtos-cotacoes.csv');
 });
+
+test('MOZ Produtos keeps quotations separated between signed-in accounts', async ({ page }) => {
+  await page.goto('/moz-produtos.html');
+  const accountA = '11111111-1111-4111-8111-111111111111';
+  const accountB = '22222222-2222-4222-8222-222222222222';
+  const setAccount = id => page.evaluate(id => localStorage.setItem('sb-wxwbxvvjsgmsrukdfmzq-auth-token', JSON.stringify({ user: { id } })), id);
+  await setAccount(accountA);
+  await page.reload();
+  await page.locator('#product').fill('Produto privado A');
+  await page.locator('#category').selectOption('Champôs e cuidados capilares');
+  await page.locator('#supplier').fill('Fornecedor A');
+  await page.locator('#price').fill('200');
+  await page.locator('#quantity').fill('1');
+  await page.locator('#unit').selectOption('litro');
+  await page.locator('#date').fill('2026-12-06');
+  await page.locator('#saveBtn').click();
+  await setAccount(accountB);
+  await page.reload();
+  await expect(page.locator('#totalCount')).toHaveText('0');
+  await setAccount(accountA);
+  await page.reload();
+  await expect(page.locator('#quoteList')).toContainText('Produto privado A');
+});
