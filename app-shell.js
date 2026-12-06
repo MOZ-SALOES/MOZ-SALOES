@@ -88,7 +88,15 @@ async function loadBookings(){
  const serviceById=id=>state.services.find(s=>s.id===id)?.name||'Atendimento';
  state.bookings=[...(customer.data||[]).map(a=>({...a,_side:'customer',_salonName:salonById(a.salon_id),_serviceName:serviceById(a.service_id)})),...(owner.data||[]).map(a=>({...a,_side:'owner',_salonName:salonById(a.salon_id),_serviceName:serviceById(a.service_id)})).filter(a=>a.customer_id!==userId)];
  try{localStorage.setItem(cacheKey('bookings',userId),JSON.stringify(state.bookings));}catch{}
- renderBookings();
+ renderBookings();renderHome();
+}
+function renderHome(){
+ const bookings=state.bookings||[];
+ $('summaryBookings').textContent=String(bookings.length);
+ $('summaryPending').textContent=String(bookings.filter(a=>a.status==='pending'||a.status==='reschedule_proposed').length);
+ $('summaryNotifications').textContent=String(state.notifications.length);
+ const upcoming=bookings.filter(a=>a.appointment_date>=localDate()&&!['rejected','cancelled','completed'].includes(a.status)).sort((a,b)=>(a.appointment_date+a.appointment_time).localeCompare(b.appointment_date+b.appointment_time)).slice(0,3);
+ $('homeAppointments').innerHTML=upcoming.length?upcoming.map(a=>'<article class="booking-card"><div class="booking-card-head"><div><h3>'+safe(a._salonName||'Salão')+'</h3><p>'+safe(prettyDate(a.appointment_date,a.appointment_time))+'</p></div><span class="status '+safe(a.status)+'">'+safe(statusLabel(a.status))+'</span></div></article>').join(''):'<div class="empty-state">Ainda não tens próximas marcações.</div>';
 }
 function renderBookings(){
  const list=$('bookingLists');if(!list)return;
