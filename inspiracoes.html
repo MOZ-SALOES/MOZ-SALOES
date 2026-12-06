@@ -130,9 +130,9 @@ async function load(){
   populateFilters();
   const selectedSalon=new URLSearchParams(location.search).get('salao');
   if(selectedSalon){const salon=state.salons.find(item=>item.id===selectedSalon);if(salon)$('search').value=salon.name;}
-  if(state.sharedIds.size)$('status').textContent='Estás a ver uma selecção de inspirações partilhada. As fotografias continuam ligadas aos perfis públicos.';
   buildCards();
   $('status').textContent=state.images.length?'Explora, guarda e partilha. As tuas inspirações guardadas ficam neste dispositivo.':'A galeria está pronta; ainda não há fotografias públicas para mostrar.';
+  if(state.sharedIds.size)$('status').textContent='Estás a ver uma selecção de inspirações partilhada. As fotografias continuam ligadas aos perfis públicos.';
  }catch(error){
   console.error('Galeria de inspirações:',error);
   $('count').textContent='Não foi possível carregar';
