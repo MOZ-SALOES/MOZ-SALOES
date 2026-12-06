@@ -30,4 +30,10 @@ test('salon owners can propose another appointment time and customers can accept
   expect(sql).toContain('and owner_response is null');
   expect(sql).toContain('and proposed_appointment_date is null');
   expect(sql).toContain('and proposed_appointment_time is null');
+  const hardening = await page.request.get('/supabase/migrations/20261206105738_harden_appointments_customer_insert_scope.sql');
+  expect(hardening.ok()).toBeTruthy();
+  const hardeningSql = await hardening.text();
+  expect(hardeningSql).toContain('sv.salon_id = appointments.salon_id');
+  expect(hardeningSql).toContain('sv.id = appointments.service_id');
+  expect(hardeningSql).toContain('appointments.status = \'pending\'');
 });
