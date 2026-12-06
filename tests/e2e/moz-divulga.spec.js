@@ -76,7 +76,16 @@ test('publica o PNG na galeria do salão autenticado usando o bucket e RLS exist
         onAuthStateChange: () => ({ data: { subscription: { unsubscribe() {} } } })
       },
       from: table => ({
-        select: () => ({ eq() { return this; }, order: async () => ({ data: table === 'salons' ? [{ id: salonId, name: 'Salão Teste', status: 'active' }] : [], error: null }) }),
+        select: () => {
+          const query = {
+            eq() { return query; },
+            order() { return query; },
+            limit: async () => ({ data: table === 'salon_images' ? [{ sort_order: 4 }] : [], error: null }),
+            maybeSingle: async () => ({ data: window.__existingPost ? { id: 'existing-image-id' } : null, error: null })
+          };
+          if (table === 'salons') query.order = async () => ({ data: [{ id: salonId, name: 'Salão Teste', status: 'active' }], error: null });
+          return query;
+        },
         insert: async row => { window.__publishedRow = row; return { error: null }; }
       }),
       storage: { from: bucket => ({
@@ -155,4 +164,67 @@ test('prepara a imagem para Instagram e Estado sem afirmar publicação automát
   await expect(page.locator('#status')).toContainText('Confirma a publicação em Instagram');
   await page.getByRole('button', { name: 'Preparar para Estado do WhatsApp' }).click();
   await expect(page.locator('#status')).toContainText('Confirma a publicação em Estado do WhatsApp');
+});
+
+test('preserva a ordem da galeria e não substitui a fotografia de capa', async ({ page }) => {
+  const ownerId = '11111111-1111-4111-8111-111111111111';
+  const salonId = '22222222-2222-4222-8222-222222222222';
+  await page.addInitScript(({ ownerId, salonId }) => {
+    window.supabase = { createClient: () => ({
+      auth: { getSession: async () => ({ data: { session: { user: { id: ownerId } } }, error: null }), onAuthStateChange: () => ({ data: { subscription: { unsubscribe() {} } } }) },
+      from: table => ({ select: () => { const q={eq(){return q},order(){return q},limit:async()=>({data:table==='salon_images'?[{sort_order:4}]:[],error:null}),maybeSingle:async()=>({data:null,error:null})}; if(table==='salons')q.order=async()=>({data:[{id:salonId,name:'Salão Teste',status:'active'}],error:null}); return q; }, insert: async row => { window.__publishedRow=row; return {error:null}; } }),
+      storage: { from: bucket => ({ upload: async (path,blob) => { window.__uploaded={bucket,path,type:blob.type,size:blob.size}; return {data:{path},error:null}; }, remove: async()=>({data:[],error:null}) }) }
+    }) };
+    Object.defineProperty(window,'supabase',{configurable:false,writable:false,value:window.supabase});
+  },{ownerId,salonId});
+  await page.route('**/*supabase-js@2*',route=>route.abort());
+  await page.goto('/moz-divulga.html');
+  await page.locator('#business').fill('Salão Teste');
+  await page.locator('#service').fill('Tranças');
+  await page.locator('#url').fill('https://moz-saloes.github.io/MOZ-SALOES/');
+  await page.getByRole('button',{name:'Criar a minha divulgação'}).click();
+  await page.getByRole('button',{name:'Publicar cartaz no perfil'}).click();
+  await expect(page.locator('#publishStatus')).toContainText('fotografia de capa existente foi preservada');
+  expect(await page.evaluate(()=>window.__publishedRow.sort_order)).toBe(5);
+});
+
+test('detecta um cartaz já publicado e não cria uma cópia', async ({ page }) => {
+  const ownerId='11111111-1111-4111-8111-111111111111',salonId='22222222-2222-4222-8222-222222222222';
+  await page.addInitScript(({ownerId,salonId})=>{
+    window.__existingPost=true;
+    window.supabase={createClient:()=>({
+      auth:{getSession:async()=>({data:{session:{user:{id:ownerId}}},error:null}),onAuthStateChange:()=>({data:{subscription:{unsubscribe(){}}}})},
+      from:table=>({select:()=>{const q={eq(){return q},order(){return q},limit:async()=>({data:[],error:null}),maybeSingle:async()=>({data:window.__existingPost?{id:'existing-image-id'}:null,error:null})};if(table==='salons')q.order=async()=>({data:[{id:salonId,name:'Salão Teste',status:'active'}],error:null});return q;},insert:async()=>{window.__insertCalled=true;return{error:null}}}),
+      storage:{from:()=>({upload:async()=>{window.__uploadCalled=true;return{data:{path:'unexpected'},error:null}}})}
+    })};
+    Object.defineProperty(window,'supabase',{configurable:false,writable:false,value:window.supabase});
+  },{ownerId,salonId});
+  await page.route('**/*supabase-js@2*',route=>route.abort());
+  await page.goto('/moz-divulga.html');
+  await page.locator('#business').fill('Salão Teste');
+  await page.locator('#service').fill('Tranças');
+  await page.locator('#url').fill('https://moz-saloes.github.io/MOZ-SALOES/');
+  await page.getByRole('button',{name:'Criar a minha divulgação'}).click();
+  await page.getByRole('button',{name:'Publicar cartaz no perfil'}).click();
+  await expect(page.locator('#publishStatus')).toContainText('Não foi criada uma cópia');
+  await expect(page.locator('#publish')).toBeDisabled();
+  expect(await page.evaluate(()=>Boolean(window.__uploadCalled||window.__insertCalled))).toBe(false);
+});
+
+test('o endereço antigo do criador encaminha para o MOZ DIVULGA sem duplicar a ferramenta', async ({ page }) => {
+  await page.goto('/criador-cartazes.html');
+  await expect(page).toHaveURL(/moz-divulga\.html$/);
+  await expect(page).toHaveTitle(/MOZ DIVULGA/);
+});
+
+test('alterar a composição depois de criar exige nova pré-visualização', async ({ page }) => {
+  await page.goto('/moz-divulga.html');
+  await page.locator('#business').fill('Salão Teste');
+  await page.locator('#service').fill('Manicure');
+  await page.locator('#url').fill('https://moz-saloes.github.io/MOZ-SALOES/');
+  await page.getByRole('button',{name:'Criar a minha divulgação'}).click();
+  await expect(page.locator('#download')).toBeEnabled();
+  await page.locator('#layout').selectOption('minimal');
+  await expect(page.locator('#download')).toBeDisabled();
+  await expect(page.locator('#publish')).toBeDisabled();
 });
