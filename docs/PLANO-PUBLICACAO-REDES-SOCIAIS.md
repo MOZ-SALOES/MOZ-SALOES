@@ -211,9 +211,9 @@ O site e a aplicação são duas interfaces do mesmo ecossistema, não duas ferr
 ## Estado de implementação em 06/12/2026
 
 - **MOZ DIVULGA base:** PR #57 integrado em `main`.
-- **Notificações e propostas de horário:** PR #64 em validação. A migration foi validada no staging; o formulário de proposta permanece oculto até a sincronização versionada do esquema de produção.
-- **Aplicação dedicada:** PR #68 integra o mesmo MOZ DIVULGA na PWA e depende do PR #64. Não duplica o compositor. O contador/badge de avisos continua removido.
-- **Geração de fotografias IA:** PR #66 implementa a Edge Function e quotas no staging; permanece desactivada por defeito até configurar fornecedor, orçamento e flag explícita.
-- **Publicação Meta:** PR #67 implementa OAuth, cifragem, publicação Facebook/Instagram e histórico no staging; permanece desactivada até configurar Meta App, permissões e App Review.
+- **Notificações e propostas de horário:** PR #64 integrado. A migration foi validada no staging; o formulário de proposta permanece oculto até a sincronização versionada do esquema de produção.
+- **Aplicação dedicada:** PR #70 integra o mesmo MOZ DIVULGA na PWA a partir da main actual. Não duplica o compositor. O contador/badge de avisos continua removido.
+- **Geração de fotografias IA:** PR #71 implementa a Edge Function e quotas no staging; permanece desactivada por defeito até configurar fornecedor, orçamento e flag explícita.
+- **Publicação Meta:** PR #71 implementa OAuth, cifragem, publicação Facebook/Instagram e histórico no staging; permanece desactivada até configurar Meta App, permissões e App Review.
 
 As implementações não devem ser consideradas activas em produção só por existirem em branches ou no staging. Cada função só será anunciada como disponível depois de migration, segredos, testes e deploy verificados.
