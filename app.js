@@ -552,7 +552,7 @@ function refreshOwnerNotificationPermissionState(){
 }
 $('ownerEnableNotifications').addEventListener('click',async()=>{
  if(!('Notification' in window)){$('ownerNotificationState').textContent='Este navegador não suporta notificações do sistema.';return;}
- try{const permission=await Notification.requestPermission();refreshOwnerNotificationPermissionState();if(permission==='granted')$('ownerNotificationState').textContent=document.documentElement.lang==='en'?'Notifications are allowed on this device. Available alerts will appear while the app is active.':'Notificações autorizadas neste dispositivo. Os alertas disponíveis serão apresentados quando a aplicação estiver activa.';else $('ownerNotificationState').textContent=document.documentElement.lang==='en'?'Permission not granted. You can still check dashboard notices and enable notifications later.':'Permissão não concedida. Podes continuar a consultar os avisos dentro do painel e activar mais tarde.';}catch{$('ownerNotificationState').textContent='Não foi possível activar notificações neste dispositivo.';}
+ try{const permission=await Notification.requestPermission();refreshOwnerNotificationPermissionState();if(permission==='granted'){if(window.MOZPushNotifications)await window.MOZPushNotifications.enable();else $('ownerNotificationState').textContent='Permissão concedida. A preparar a ligação de notificações…';}else $('ownerNotificationState').textContent=document.documentElement.lang==='en'?'Permission not granted. You can still check dashboard notices and enable notifications later.':'Permissão não concedida. Podes continuar a consultar os avisos dentro do painel e activar mais tarde.';}catch(error){$('ownerNotificationState').textContent='Não foi possível activar notificações neste dispositivo: '+(error.message||'erro desconhecido');}
 });
 $('ownerOpenNotifications').addEventListener('click',()=>{
  $('ownerAppointmentsCard').scrollIntoView({behavior:'smooth',block:'start'});
@@ -947,7 +947,7 @@ $('bookingForm').addEventListener('submit',async event=>{
  finally{button.disabled=false;button.textContent='Enviar pedido de marcação';}
 });
 function appointmentReference(id){const code=String(id||'').replace(/[^a-f0-9]/gi,'').slice(0,10).toUpperCase();return code?'MZ-'+code:'MZ-PENDENTE';}
-function appointmentStatusLabel(status){return ({pending:'Pendente',accepted:'Aceite',rejected:'Recusada',cancelled:'Cancelada',completed:'Concluída'})[status]||status;}
+function appointmentStatusLabel(status){return ({pending:'Pendente',reschedule_proposed:'Novo horário proposto — aguarda cliente',accepted:'Aceite',rejected:'Recusada',cancelled:'Cancelada',completed:'Concluída'})[status]||status;}
 function stopAppointmentPolling(){if(appointmentPollTimer){clearInterval(appointmentPollTimer);appointmentPollTimer=null;}appointmentPollUserId=null;appointmentPollSalonIds=[];appointmentPollBusy=false;appointmentKnownPendingIds=new Set();appointmentHasLoaded=false;}
 function startAppointmentPolling(userId,salonIds){
  if(appointmentPollUserId!==userId){appointmentKnownPendingIds=new Set();appointmentHasLoaded=false;}
@@ -957,31 +957,38 @@ function startAppointmentPolling(userId,salonIds){
 }
 function updateOwnerNotificationCenter(pendingCount){
  const summary=$('ownerPendingSummary');if(!summary)return;
- const count=Math.max(0,Number(pendingCount)||0);
- summary.textContent=count?'Tens '+count+' pedido(s) de marcação à espera de resposta.':'Não tens marcações pendentes neste momento.';
+ summary.textContent=pendingCount?'Tens pedidos de marcação que precisam da tua atenção.':'Não tens pedidos de marcação pendentes neste momento.';
 }
 function renderUserNotifications(){
- const list=$('ownerNotificationList'),badge=$('ownerNotificationCount'),markAll=$('ownerMarkAllNotificationsRead');
- if(!list||!badge)return;
- const unread=userNotificationRows.filter(n=>!n.read_at).length;
- badge.textContent=unread+' '+(unread===1?'por ler':'por ler');badge.classList.toggle('has-alerts',unread>0);
- if(markAll)markAll.disabled=!unread;
+ const list=$('ownerNotificationList'),markAll=$('ownerMarkAllNotificationsRead');
+ if(!list)return;
+ if(markAll)markAll.disabled=!userNotificationRows.some(n=>!n.read_at);
  if(!userNotificationRows.length){list.innerHTML='<div class="user-notification-empty">Ainda não tens notificações. Quando houver novidades sobre as tuas marcações, aparecerão aqui.</div>';return;}
  list.innerHTML=userNotificationRows.map(n=>{
   const date=n.created_at?new Date(n.created_at).toLocaleString('pt-MZ',{dateStyle:'short',timeStyle:'short'}):'';
-  const icon=n.notification_type==='appointment_new'?'📅':n.notification_type==='appointment_accepted'?'✓':n.notification_type==='appointment_rejected'?'↩':'🔔';
-  return '<article class="user-notification-item'+(n.read_at?'':' unread')+'"><div class="user-notification-top"><strong>'+icon+' '+safe(n.title)+'</strong><time>'+safe(date)+'</time></div><p>'+safe(n.message)+'</p>'+(n.read_at?'':'<button type="button" data-notification-open="'+safe(n.id)+'">Ver detalhes e marcar como lida</button>')+'</article>';
+  const icon=n.notification_type==='appointment_new'?'📅':n.notification_type==='appointment_accepted'?'✓':n.notification_type==='appointment_rejected'?'↩':n.notification_type==='appointment_reschedule_proposed'?'🕒':'🔔';
+  return '<article class="user-notification-item'+(n.read_at?'':' unread')+'"><div class="user-notification-top"><strong>'+icon+' '+safe(n.title)+'</strong><time>'+safe(date)+'</time></div><p>'+safe(n.message)+'</p>'+(n.read_at?'':'<button type="button" data-notification-open="'+safe(n.id)+'">Abrir aviso</button>')+'</article>';
  }).join('');
 }
 async function loadUserNotifications(userId=userNotificationUserId){
- if(!userId||!navigator.onLine||userNotificationLoading)return;
+ if(!userId||userNotificationLoading)return;
+ const cacheKey='moz-saloes:notifications:v1:'+userId;
+ if(!navigator.onLine){
+  try{const cached=JSON.parse(localStorage.getItem(cacheKey)||'[]');if(ownerSession?.user?.id===userId&&Array.isArray(cached)){userNotificationRows=cached;renderUserNotifications();}}catch(error){console.warn('Não foi possível abrir o arquivo local de notificações:',error);}
+  return;
+ }
  userNotificationLoading=true;
  try{
   const {data,error}=await supabaseClient.from('user_notifications').select('id,notification_type,title,message,entity_type,entity_id,metadata,read_at,created_at').eq('recipient_id',userId).order('created_at',{ascending:false}).limit(30);
   if(error)throw error;
   if(ownerSession?.user?.id!==userId)return;
-  userNotificationRows=data||[];renderUserNotifications();
- }catch(error){console.warn('Não foi possível actualizar as notificações da conta:',error);}
+  userNotificationRows=data||[];
+  try{localStorage.setItem(cacheKey,JSON.stringify(userNotificationRows));}catch(storageError){console.warn('Não foi possível guardar notificações para consulta offline:',storageError);}
+  renderUserNotifications();
+ }catch(error){
+  console.warn('Não foi possível actualizar as notificações da conta:',error);
+  try{const cached=JSON.parse(localStorage.getItem(cacheKey)||'[]');if(ownerSession?.user?.id===userId&&Array.isArray(cached)){userNotificationRows=cached;renderUserNotifications();}}catch{}
+ }
  finally{userNotificationLoading=false;}
 }
 async function markUserNotificationRead(id){
@@ -999,7 +1006,8 @@ function showUserSystemNotification(n){
 function stopUserNotificationSync(){
  if(userNotificationPollTimer){clearInterval(userNotificationPollTimer);userNotificationPollTimer=null;}
  if(userNotificationChannel){supabaseClient.removeChannel(userNotificationChannel);userNotificationChannel=null;}
- userNotificationUserId=null;userNotificationRows=[];userNotificationLoading=false;
+ if(userNotificationUserId){try{localStorage.removeItem('moz-saloes:notifications:v1:'+userNotificationUserId);}catch{}}
+ userNotificationUserId=null;userNotificationRows=[];userNotificationLoading=false;renderUserNotifications();
 }
 function startUserNotificationSync(userId){
  if(!userId)return;
@@ -1045,8 +1053,8 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden){if(ownerS
 async function loadAppointments(userId,salonIds){
  const ownerBox=$('ownerAppointments'),customerBox=$('customerAppointments');
  const [own, mine]=await Promise.all([
-  salonIds.length?supabaseClient.from('appointments').select('id,salon_id,service_id,customer_phone,appointment_date,appointment_time,customer_note,status').in('salon_id',salonIds).order('appointment_date').order('appointment_time'):Promise.resolve({data:[],error:null}),
-  supabaseClient.from('appointments').select('id,salon_id,service_id,appointment_date,appointment_time,owner_response,status').eq('customer_id',userId).order('appointment_date',{ascending:false})
+  salonIds.length?supabaseClient.from('appointments').select('id,salon_id,service_id,customer_phone,appointment_date,appointment_time,customer_note,proposed_appointment_date,proposed_appointment_time,owner_response,status').in('salon_id',salonIds).order('appointment_date').order('appointment_time'):Promise.resolve({data:[],error:null}),
+  supabaseClient.from('appointments').select('id,salon_id,service_id,appointment_date,appointment_time,proposed_appointment_date,proposed_appointment_time,owner_response,status').eq('customer_id',userId).order('appointment_date',{ascending:false})
  ]);
  if(own.error)throw own.error;if(mine.error)throw mine.error;
  const statusCounts=(own.data||[]).reduce((acc,a)=>{acc[a.status]=(acc[a.status]||0)+1;return acc;},{});$('ownerAppointmentStats').innerHTML=[['Total',(own.data||[]).length],['Pendentes',statusCounts.pending||0],['Aceites',statusCounts.accepted||0],['Recusadas',statusCounts.rejected||0],['Canceladas',statusCounts.cancelled||0],['Concluídas',statusCounts.completed||0]].map(x=>'<div class="owner-stat"><small>'+x[0]+'</small><strong>'+x[1]+'</strong></div>').join('');
@@ -1060,15 +1068,36 @@ async function loadAppointments(userId,salonIds){
  if(!firstSnapshot&&fresh.length&&document.hidden)notifyOwnerAboutPendingAppointments(fresh.length);
  const salonName=id=>state.salons.find(x=>x.id===id)?.name||'Salão';
  const serviceName=id=>state.services.find(x=>x.id===id)?.name||'Serviço';
- ownerBox.innerHTML=(own.data||[]).length?own.data.map(a=>'<div class="owner-row"><div><strong>'+safe(salonName(a.salon_id))+' · '+safe(serviceName(a.service_id))+'</strong><div class="owner-muted">'+safe(a.appointment_date)+' às '+safe(String(a.appointment_time).slice(0,5))+' · '+safe(a.customer_phone)+'</div><div class="owner-muted">Referência: <strong>'+safe(appointmentReference(a.id))+'</strong></div><div class="owner-muted">'+safe(a.customer_note||'')+'</div></div><div><strong>'+safe(appointmentStatusLabel(a.status))+'</strong>'+(a.status==='pending'?'<div class="owner-actions"><button class="btn" data-appointment-action="accepted" data-appointment-id="'+safe(a.id)+'">Aceitar</button><button class="btn" style="background:#64748b" data-appointment-action="rejected" data-appointment-id="'+safe(a.id)+'">Recusar</button></div>':'')+'</div></div>').join(''):'<span class="owner-muted">Ainda não recebeste pedidos de marcação.</span>';
- customerBox.innerHTML=(mine.data||[]).length?mine.data.map(a=>'<div class="owner-row"><div><strong>'+safe(salonName(a.salon_id))+' · '+safe(serviceName(a.service_id))+'</strong><div class="owner-muted">'+safe(a.appointment_date)+' às '+safe(String(a.appointment_time).slice(0,5))+'</div><div class="owner-muted">Referência: <strong>'+safe(appointmentReference(a.id))+'</strong></div><div class="owner-muted">'+safe(a.owner_response||'')+'</div></div><strong>'+safe(appointmentStatusLabel(a.status))+'</strong></div>').join(''):'<span class="owner-muted">Ainda não enviaste marcações.</span>';
+ ownerBox.innerHTML=(own.data||[]).length?own.data.map(a=>'<div class="owner-row" data-owner-appointment="'+safe(a.id)+'"><div><strong>'+safe(salonName(a.salon_id))+' · '+safe(serviceName(a.service_id))+'</strong><div class="owner-muted">'+safe(a.appointment_date)+' às '+safe(String(a.appointment_time).slice(0,5))+' · '+safe(a.customer_phone)+'</div><div class="owner-muted">Referência: <strong>'+safe(appointmentReference(a.id))+'</strong></div><div class="owner-muted">'+safe(a.customer_note||'')+'</div>'+(a.status==='reschedule_proposed'?'<div class="owner-muted">Proposta enviada: '+safe(a.proposed_appointment_date||'')+' às '+safe(String(a.proposed_appointment_time||'').slice(0,5))+' · À espera da resposta do cliente.</div>':'')+'</div><div><strong>'+safe(appointmentStatusLabel(a.status))+'</strong>'+(a.status==='pending'?'<div class="owner-actions"><button class="btn" data-appointment-action="accepted" data-appointment-id="'+safe(a.id)+'">Aceitar horário</button><button class="btn" style="background:#64748b" data-appointment-action="rejected" data-appointment-id="'+safe(a.id)+'">Recusar</button></div><form class="appointment-proposal-form" data-appointment-proposal="'+safe(a.id)+'"><label>Propor outra data<input type="date" data-proposal-date min="'+new Date().toLocaleDateString('en-CA')+'" required></label><label>Hora alternativa<input type="time" data-proposal-time required></label><button class="btn" type="submit">Enviar proposta ao cliente</button></form>':'')+'</div></div>').join(''):'<span class="owner-muted">Ainda não recebeste pedidos de marcação.</span>';
+ customerBox.innerHTML=(mine.data||[]).length?mine.data.map(a=>'<div class="owner-row" data-customer-appointment="'+safe(a.id)+'"><div><strong>'+safe(salonName(a.salon_id))+' · '+safe(serviceName(a.service_id))+'</strong><div class="owner-muted">'+safe(a.appointment_date)+' às '+safe(String(a.appointment_time).slice(0,5))+'</div><div class="owner-muted">Referência: <strong>'+safe(appointmentReference(a.id))+'</strong></div><div class="owner-muted">'+safe(a.owner_response||'')+'</div>'+(a.status==='reschedule_proposed'?'<div class="appointment-proposal-highlight"><strong>O salão propõe outro horário:</strong><p>'+safe(a.proposed_appointment_date||'')+' às '+safe(String(a.proposed_appointment_time||'').slice(0,5))+'</p><div class="owner-actions"><button class="btn" data-customer-proposal-action="accept" data-appointment-id="'+safe(a.id)+'">Aceitar novo horário</button><button class="btn" style="background:#64748b" data-customer-proposal-action="reject" data-appointment-id="'+safe(a.id)+'">Não aceitar</button></div></div>':'')+'</div><strong>'+safe(appointmentStatusLabel(a.status))+'</strong></div>').join(''):'<span class="owner-muted">Ainda não enviaste marcações.</span>';
 }
 $('ownerAppointments').addEventListener('click',async event=>{
  const b=event.target.closest('[data-appointment-action]');if(!b)return;
  const id=b.getAttribute('data-appointment-id'),status=b.getAttribute('data-appointment-action');b.disabled=true;
- try{const {error}=await supabaseClient.from('appointments').update({status}).eq('id',id).eq('status','pending');if(error)throw error;
- ownerMessage(status==='accepted'?'Marcação aceite. O cliente já pode ver a confirmação.':'Pedido de marcação recusado.','success');await loadOwnerDashboard(ownerSession);
+ try{const {error}=await supabaseClient.from('appointments').update({status,owner_response:status==='accepted'?'O salão confirmou o horário solicitado.':'O salão não pode aceitar o horário solicitado.'}).eq('id',id).eq('status','pending');if(error)throw error;
+ ownerMessage(status==='accepted'?'Marcação aceite. O cliente receberá a confirmação.':'Pedido recusado. O cliente será informado.','success');await loadOwnerDashboard(ownerSession);
  }catch(error){ownerMessage('Não foi possível actualizar: '+(error.message||'erro desconhecido'),'error');b.disabled=false;}
+});
+$('ownerAppointments').addEventListener('submit',async event=>{
+ const form=event.target.closest('[data-appointment-proposal]');if(!form)return;event.preventDefault();
+ const id=form.dataset.appointmentProposal,date=form.querySelector('[data-proposal-date]')?.value,time=form.querySelector('[data-proposal-time]')?.value,button=form.querySelector('button[type="submit"]');
+ if(!date||!time){ownerMessage('Indica a data e a hora alternativas.','error');return;}
+ if(date<new Date().toLocaleDateString('en-CA')){ownerMessage('A data alternativa não pode estar no passado.','error');return;}
+ button.disabled=true;
+ try{const response='O salão propõe '+date+' às '+time+'. Aguarda a tua resposta.';const {error}=await supabaseClient.from('appointments').update({status:'reschedule_proposed',proposed_appointment_date:date,proposed_appointment_time:time,owner_response:response}).eq('id',id).eq('status','pending');if(error)throw error;
+ ownerMessage('Proposta enviada. O cliente poderá aceitar ou recusar o novo horário.','success');await loadOwnerDashboard(ownerSession);
+ }catch(error){ownerMessage('Não foi possível enviar a proposta: '+(error.message||'erro desconhecido'),'error');button.disabled=false;}
+});
+$('customerAppointments').addEventListener('click',async event=>{
+ const b=event.target.closest('[data-customer-proposal-action]');if(!b)return;
+ const id=b.dataset.appointmentId,action=b.dataset.customerProposalAction;
+ const row=(await supabaseClient.from('appointments').select('proposed_appointment_date,proposed_appointment_time').eq('id',id).eq('status','reschedule_proposed').maybeSingle()).data;
+ if(action==='accept'&&!row){ownerMessage('A proposta já não está disponível. Actualiza as marcações.','error');return;}
+ b.disabled=true;
+ const update=action==='accept'?{status:'accepted',appointment_date:row.proposed_appointment_date,appointment_time:row.proposed_appointment_time,proposed_appointment_date:null,proposed_appointment_time:null}:{status:'rejected',proposed_appointment_date:null,proposed_appointment_time:null};
+ try{const {error}=await supabaseClient.from('appointments').update(update).eq('id',id).eq('status','reschedule_proposed');if(error)throw error;
+ ownerMessage(action==='accept'?'Novo horário aceite. A marcação ficou confirmada.':'Proposta recusada. A marcação não foi confirmada.','success');await loadOwnerDashboard(ownerSession);
+ }catch(error){ownerMessage('Não foi possível responder à proposta: '+(error.message||'erro desconhecido'),'error');b.disabled=false;}
 });
 
 // O encerramento da sessão é tratado por um único listener acima, evitando chamadas signOut concorrentes.
