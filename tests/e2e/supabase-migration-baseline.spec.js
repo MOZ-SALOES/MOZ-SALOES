@@ -6,6 +6,7 @@ const historicalVersions = [
   '20261124040110_admin_notifications_and_registration_triggers.sql',
   '20261124093624_private_owner_workspace_directory_access.sql',
   '20261124095621_promote_salon_accounts_to_owner.sql',
+  '20261128092929_create_secure_push_subscriptions.sql',
 ];
 
 test('historical migration recovery placeholders contain no executable SQL', async ({ page }) => {
@@ -35,4 +36,16 @@ test('promotion redemption RPC is not executable by anonymous visitors', async (
   const sql = await response.text();
   expect(sql).toContain('from public, anon');
   expect(sql).toContain('to authenticated');
+});
+
+test('Web Push obtains only the public VAPID key from the authenticated server', async ({ page }) => {
+  const client = await (await page.request.get('/push-notifications.js')).text();
+  expect(client).toContain("action:'get-config'");
+  expect(client).toContain('vapidPublicKey');
+  expect(client).not.toContain('window.MOZ_PUSH_VAPID_PUBLIC_KEY');
+  const endpoint = await (await page.request.get('/supabase/functions/manage-push-subscription/index.ts')).text();
+  expect(endpoint).toContain('action === "get-config"');
+  expect(endpoint).toContain('Deno.env.get("MOZ_VAPID_PUBLIC_KEY")');
+  expect(endpoint).toContain('return json(200, { vapidPublicKey });');
+  expect(endpoint).not.toContain('MOZ_VAPID_PRIVATE_KEY');
 });
