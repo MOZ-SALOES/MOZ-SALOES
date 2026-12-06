@@ -48,6 +48,7 @@ Deno.serve(async(req:Request)=>{
   if(!pagesResponse.ok||!Array.isArray(pages.data)||!pages.data.length)return redirect("meta_error=no_pages_or_permissions");
   const expiresIn=longResult.ok&&longToken.expires_in?longToken.expires_in:shortToken.expires_in;
   const expiresAt=expiresIn?new Date(Date.now()+Number(expiresIn)*1000).toISOString():null;
+  let savedPages=0;
   for(const page of pages.data){
    if(!page.id||!page.access_token)continue;
    const tasks=Array.isArray(page.tasks)?page.tasks:[];
@@ -62,7 +63,9 @@ Deno.serve(async(req:Request)=>{
     status:"active",updated_at:new Date().toISOString()
    },{onConflict:"user_id,page_id"});
    if(saveError)throw new Error("connection_save_failed");
+   savedPages++;
   }
+  if(!savedPages)return redirect("meta_error=no_publishable_pages");
   return redirect("meta_connected=1");
  }catch(error){console.error("Meta OAuth callback failed",{name:error instanceof Error?error.name:"unknown"});return redirect("meta_error=connection_failed");}
 });
