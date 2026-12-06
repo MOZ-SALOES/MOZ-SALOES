@@ -1,0 +1,82 @@
+const { test, expect } = require('@playwright/test');
+
+test.describe('MOZ Mercado — segurança e experiência pública', () => {
+  test('apresenta catálogo, filtros, comparação e proximidade em mobile', async ({ page }) => {
+    await page.setViewportSize({ width: 360, height: 800 });
+    await page.goto('/moz-mercado.html');
+    await expect(page).toHaveTitle(/MOZ MERCADO/i);
+    await expect(page.locator('h1')).toContainText('Preços comparados');
+    await expect(page.locator('#search')).toBeVisible();
+    await expect(page.locator('#category')).toBeVisible();
+    await expect(page.locator('#province')).toBeVisible();
+    await expect(page.locator('#sort')).toBeVisible();
+    await expect(page.locator('#nearMe')).toBeVisible();
+    await expect(page.locator('#compareBox')).toBeHidden();
+    const overflow = await page.locator('body').evaluate(el => ({
+      client: document.documentElement.clientWidth,
+      scroll: document.documentElement.scrollWidth
+    }));
+    expect(overflow.scroll).toBeLessThanOrEqual(overflow.client + 1);
+  });
+
+  test('exige foto, preço, categoria e localização para anunciar', async ({ page }) => {
+    await page.goto('/moz-mercado.html');
+    await expect(page.locator('#productImage')).toHaveAttribute('required', '');
+    await expect(page.locator('#price')).toHaveAttribute('required', '');
+    await expect(page.locator('#listingCategory')).toHaveAttribute('required', '');
+    await expect(page.locator('#sellerProvince')).toHaveAttribute('required', '');
+    await expect(page.locator('#sellerDistrict')).toHaveAttribute('required', '');
+    await expect(page.locator('#sellerNeighborhood')).toHaveAttribute('required', '');
+    await expect(page.locator('#confirmBeauty')).toHaveAttribute('required', '');
+    await expect(page.locator('#productImage')).toHaveAttribute('accept', 'image/jpeg,image/png,image/webp');
+    await expect(page.locator('#productImage')).toHaveJSProperty('multiple', false);
+    await expect(page.locator('#description')).toHaveAttribute('maxlength', '1200');
+  });
+
+  test('apenas categorias profissionais de beleza são disponibilizadas', async ({ page }) => {
+    await page.goto('/moz-mercado.html');
+    const source = await page.request.get('/moz-mercado.html');
+    const html = await source.text();
+    for (const category of ['Cabelos e perucas','Tranças e extensões','Cosméticos e maquilhagem','Unhas e manicure','Barbearia','Equipamentos e mobiliário de salão','Utensílios e acessórios profissionais']) {
+      expect(html).toContain(category);
+    }
+    expect(html).toContain("status:'pending'");
+    expect(html).toContain(".eq('status','approved')");
+    expect(html).toContain("createSignedUrl(path,3600)");
+    expect(html).toContain("navigator.geolocation.getCurrentPosition");
+    expect(html).toContain("data-compare");
+    expect(html).toContain("beauty_marketplace_reports");
+  });
+
+  test('as políticas da base limitam anúncios públicos aos aprovados e vendedores aos seus salões', async ({ page }) => {
+    const response = await page.request.get('/supabase/migrations/20261206120000_salon_posts_and_beauty_marketplace.sql');
+    expect(response.ok()).toBeTruthy();
+    const sql = await response.text();
+    expect(sql).toContain('alter table public.beauty_marketplace_listings enable row level security');
+    expect(sql).toContain("status='approved'");
+    expect(sql).toContain("owner_id=(select auth.uid())");
+    expect(sql).toContain("s.owner_id=(select auth.uid()) and s.status='active'");
+    expect(sql).toContain('alter table public.beauty_marketplace_reports enable row level security');
+    expect(sql).toContain("file_size_limit=5242880");
+    expect(sql).toContain("array['image/jpeg','image/png','image/webp']");
+  });
+
+  test('publicações têm galeria separada e não substituem capa nem fotografia de perfil', async ({ page }) => {
+    const [home, app, generator] = await Promise.all([
+      page.request.get('/index.html'),
+      page.request.get('/app.js'),
+      page.request.get('/scripts/generate-salon-pages.mjs')
+    ]);
+    expect(home.ok() && app.ok() && generator.ok()).toBeTruthy();
+    const [html, js, gen] = await Promise.all([home.text(), app.text(), generator.text()]);
+    expect(html).toContain('id="ownerPostsSettings"');
+    expect(html).toContain('id="ownerPostsForm"');
+    expect(html).toContain('id="ownerPostsList"');
+    expect(js).toContain("from('salon_posts').insert");
+    expect(js).toContain("from('salon_posts').delete");
+    expect(gen).toContain('id="salonPostsSection"');
+    expect(gen).toContain('const cover = photos[0]');
+    expect(gen).toContain('gallery + postsSection');
+    expect(gen).toContain('salon_posts?select=id,image_path,caption,created_at');
+  });
+});
