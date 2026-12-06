@@ -38,6 +38,34 @@ test('app can show previously cached public profiles when the Supabase SDK is un
   await expect(page.locator('#networkState')).toBeVisible();
 });
 
+test('signed-in users can read their cached notifications and appointments offline', async ({ page }) => {
+  await page.addInitScript(() => {
+    const user = { id: 'offline-user', email: 'ana@example.com', user_metadata: { full_name: 'Ana Offline' } };
+    localStorage.setItem('sb-wxwbxvvjsgmsrukdfmzq-auth-token', JSON.stringify({ user }));
+    localStorage.setItem('moz-app:profile:v1:offline-user', JSON.stringify({ id: user.id, full_name: 'Ana Offline', email: user.email, role: 'customer' }));
+    localStorage.setItem('moz-app:owner-salons:v1:offline-user', '[]');
+    localStorage.setItem('moz-app:bookings:v1:offline-user', JSON.stringify([{
+      id: 'cached-booking', salon_id: 'cached-salon', service_id: null, customer_id: user.id,
+      appointment_date: '2027-01-20', appointment_time: '10:00', status: 'accepted',
+      _side: 'customer', _salonName: 'Salão Guardado', _serviceName: 'Atendimento'
+    }]));
+    localStorage.setItem('moz-app:notifications:v1:offline-user', JSON.stringify([{
+      id: 'cached-notice', title: 'Marcação aceite', message: 'O teu pedido foi aceite.',
+      created_at: '2026-12-06T08:00:00Z', read_at: null, notification_type: 'appointment_accepted'
+    }]));
+  });
+  await page.route('https://cdn.jsdelivr.net/**', route => route.abort());
+  await page.route('https://unpkg.com/**', route => route.abort());
+  await page.goto('/app.html');
+  await expect(page.locator('#signedInArea')).toBeVisible();
+  await expect(page.locator('#welcomeTitle')).toContainText('Ana');
+  await page.locator('[data-tab="notifications"]').click();
+  await expect(page.locator('#appNotifications')).toContainText('O teu pedido foi aceite.');
+  await expect(page.locator('#notificationSyncState')).toContainText('Offline');
+  await page.locator('[data-tab="bookings"]').click();
+  await expect(page.locator('#bookingLists')).toContainText('Salão Guardado');
+});
+
 test('PWA installation launches the dedicated app and offline cache includes its shell', async ({ page }) => {
   const manifestResponse = await page.request.get('/manifest.webmanifest');
   expect(manifestResponse.ok()).toBeTruthy();
