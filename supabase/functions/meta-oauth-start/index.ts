@@ -14,7 +14,8 @@ Deno.serve(async(req:Request)=>{
  try{publishable=JSON.parse(Deno.env.get("SUPABASE_PUBLISHABLE_KEYS")??"{}").default??"";secret=JSON.parse(Deno.env.get("SUPABASE_SECRET_KEYS")??"{}").default??"";}catch{return reply(503,{error:"server_configuration_invalid"});}
  const appId=Deno.env.get("META_APP_ID")??"",appSecret=Deno.env.get("META_APP_SECRET")??"",redirectUri=Deno.env.get("META_REDIRECT_URI")??"",encryptionKey=Deno.env.get("MOZ_META_TOKEN_ENCRYPTION_KEY")??"";
  const version=Deno.env.get("META_GRAPH_API_VERSION")??"v27.0";
- if(!url||!publishable||!secret||!appId||!appSecret||!redirectUri||!encryptionKey)return reply(503,{error:"meta_integration_not_configured"});
+ let encryptionBytes:Uint8Array;try{encryptionBytes=Uint8Array.from(atob(encryptionKey),c=>c.charCodeAt(0));}catch{return reply(503,{error:"meta_integration_not_configured"});}
+ if(!url||!publishable||!secret||!appId||!appSecret||!redirectUri||encryptionBytes.length!==32)return reply(503,{error:"meta_integration_not_configured"});
  const userClient=createClient(url,publishable,{global:{headers:{Authorization:"Bearer "+token}},auth:{autoRefreshToken:false,persistSession:false}});
  const {data:userData,error:userError}=await userClient.auth.getUser(token);
  if(userError||!userData.user)return reply(401,{error:"invalid_session"});
