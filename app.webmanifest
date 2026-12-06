@@ -1,0 +1,30 @@
+{
+  "id": "/MOZ-SALOES/app/",
+  "name": "MOZ SALÕES — Aplicação de beleza e trabalho",
+  "short_name": "MOZ SALÕES",
+  "description": "Aplicação MOZ SALÕES para marcações, notificações, ferramentas profissionais e divulgação.",
+  "lang": "pt-MZ",
+  "start_url": "./app.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#f5f7fb",
+  "theme_color": "#102b63",
+  "categories": [
+    "lifestyle",
+    "beauty",
+    "shopping"
+  ],
+  "icons": [
+    {
+      "src": "./favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ],
+  "display_override": [
+    "standalone",
+    "minimal-ui"
+  ]
+}
