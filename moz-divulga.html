@@ -181,13 +181,13 @@ async function publishMeta(){
  if(!pageId||!targets.length)return;
  $('metaPublish').disabled=true;$('metaStatus').textContent='A publicar. Cada rede terá o seu próprio resultado…';
  try{
-  const blob=await posterBlob();if(!blob)throw new Error('Não foi possível preparar a imagem.');
+  const blob=await new Promise(resolve=>canvas.toBlob(resolve,'image/jpeg',0.88));if(!blob)throw new Error('Não foi possível preparar a imagem.');
   const bytes=new Uint8Array(await blob.arrayBuffer());
   const captionBytes=new TextEncoder().encode(caption+'|'+pageId);
   const combined=new Uint8Array(bytes.length+captionBytes.length);combined.set(bytes);combined.set(captionBytes,bytes.length);
   const digest=await crypto.subtle.digest('SHA-256',combined);
   const idempotencyKey=Array.from(new Uint8Array(digest)).map(x=>x.toString(16).padStart(2,'0')).join('');
-  const {data,error}=await client.functions.invoke('meta-social',{body:{action:'publish',page_id:pageId,targets,caption,image_base64:bytesToBase64(bytes),mime_type:'image/png',idempotency_key:idempotencyKey}});
+  const {data,error}=await client.functions.invoke('meta-social',{body:{action:'publish',page_id:pageId,targets,caption,image_base64:bytesToBase64(bytes),mime_type:'image/jpeg',idempotency_key:idempotencyKey}});
   if(error||!Array.isArray(data?.results))throw new Error(data?.error||error?.message||'Publicação não concluída.');
   $('metaStatus').textContent=data.results.map(x=>x.destination+': '+x.status+(x.error?' ('+x.error+')':'')).join(' · ');
  }catch(error){$('metaStatus').textContent=error.message||'Falha ao publicar nas redes Meta.';}
@@ -195,7 +195,7 @@ async function publishMeta(){
 }
 $('metaConnect')?.addEventListener('click',connectMeta);
 $('metaRefresh')?.addEventListener('click',loadMetaConnections);
-$('metaDisconnect')?.addEventListener('click',async()=>{const pageId=$('metaPage').value;if(!pageId)return;$('metaDisconnect').disabled=true;const {data,error}=await client.functions.invoke('meta-social',{body:{action:'disconnect',page_id:pageId}});if(error||!data?.disconnected){$('metaStatus').textContent='Não foi possível desligar a Página.';$('metaDisconnect').disabled=false;return;}$('metaStatus').textContent='Página desligada. O histórico de publicações foi preservado.';await loadMetaConnections();});
+$('metaDisconnect')?.addEventListener('click',async()=>{const pageId=$('metaPage').value;if(!pageId)return;$('metaDisconnect').disabled=true;try{const {data,error}=await client.functions.invoke('meta-social',{body:{action:'disconnect',page_id:pageId}});if(error||!data?.disconnected)throw new Error('Não foi possível desligar a Página.');$('metaStatus').textContent='Página desligada. O histórico de publicações foi preservado.';await loadMetaConnections();}catch(error){$('metaStatus').textContent=error.message||'Não foi possível desligar a Página.';$('metaDisconnect').disabled=false;}});
 $('metaPage')?.addEventListener('change',updateMetaPublishButton);
 $('metaFacebook')?.addEventListener('change',updateMetaPublishButton);
 $('metaInstagram')?.addEventListener('change',updateMetaPublishButton);
