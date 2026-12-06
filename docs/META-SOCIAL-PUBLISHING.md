@@ -2,7 +2,7 @@
 
 ## Estado actual
 
-A base técnica está preparada e as três Edge Functions foram implantadas apenas no MOZ-SALOES-STAGING. O painel do MOZ DIVULGA permanece oculto até existirem todas as credenciais e a configuração explícita da aplicação Meta. A produção não foi alterada.
+A base técnica está preparada e as três Edge Functions foram implantadas apenas no MOZ-SALOES-STAGING. O painel do MOZ DIVULGA permanece oculto até a flag `window.MOZ_META_SOCIAL_ENABLED` ser activada e existirem todas as credenciais e a configuração explícita da aplicação Meta. A produção não foi alterada.
 
 ## Segredos do backend
 
