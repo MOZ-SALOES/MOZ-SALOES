@@ -100,7 +100,7 @@ async function loadPublishTargets(){
   const {data,error}=await client.from('salons').select('id,name,status').eq('owner_id',session.user.id).eq('status','active').order('name',{ascending:true});
   if(error)throw error;publishTargets=data||[];
   if(!publishTargets.length){$('publishSalon').innerHTML='<option value="">Nenhum salão activo encontrado</option>';$('publishSalon').disabled=true;$('publishStatus').textContent='Só podes publicar quando tiveres um salão aprovado e activo.';updatePublishButton();return;}
-  $('publishSalon').innerHTML=publishTargets.map(x=>'<option value="'+safe(x.id)+'">'+safe(x.name)+'</option>').join('');$('publishSalon').disabled=false;
+  const salonSelect=$('publishSalon');salonSelect.replaceChildren();publishTargets.forEach(x=>{const option=document.createElement('option');option.value=x.id;option.textContent=x.name;salonSelect.append(option);});salonSelect.disabled=false;
   $('publishStatus').textContent='A imagem ficará visível na galeria pública do perfil seleccionado.';updatePublishButton();
  }catch(error){$('publishSalon').innerHTML='<option value="">Não foi possível carregar os perfis</option>';$('publishSalon').disabled=true;$('publishStatus').textContent='Erro ao verificar os teus perfis: '+(error.message||'tenta novamente');updatePublishButton();}
 }
