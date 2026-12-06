@@ -14,6 +14,11 @@ test('installed app opens a dedicated interface rather than the public website',
   expect(app).toContain("data-proposal-form");
   expect(app).toContain("user_notifications");
   expect(app).toContain("moz-app:notifications");
+  await expect(page.locator('#professionalToolsLink')).toHaveAttribute('data-go', 'tools');
+  await expect(page.locator('#screen-tools')).toBeAttached();
+  expect(app).toContain('calculateCommission');
+  expect(app).toContain('calculateStock');
+  expect(app).toContain('taskStorageKey');
 });
 
 test('PWA installation launches the dedicated app and offline cache includes its shell', async ({ page }) => {
