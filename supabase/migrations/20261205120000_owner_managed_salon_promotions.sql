@@ -199,7 +199,7 @@ set search_path = ''
 as $function$
   select private.register_promotion_redemption(p_promotion_id);
 $function$;
-revoke all on function public.register_promotion_redemption(uuid) from public;
+revoke all on function public.register_promotion_redemption(uuid) from public, anon;
 grant execute on function public.register_promotion_redemption(uuid) to authenticated;
 
 comment on table public.promotion_events is
