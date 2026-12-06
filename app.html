@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="pt-MZ">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#102b63">
+<meta name="description" content="Aplicação MOZ SALÕES: marcações, notificações e gestão diária de serviços de beleza em Moçambique.">
+<meta name="application-name" content="MOZ SALÕES App">
+<meta name="robots" content="noindex,nofollow">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="MOZ SALÕES">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="manifest" href="./app.webmanifest">
+<link rel="icon" type="image/svg+xml" href="./favicon.svg">
+<link rel="apple-touch-icon" href="./favicon.svg">
+<link rel="stylesheet" href="./app-shell.css">
+<title>MOZ SALÕES — Aplicação</title>
+</head>
+<body class="moz-app">
+<header class="app-topbar">
+ <a class="app-brand" href="./app.html" aria-label="MOZ SALÕES início"><span class="brand-mark">M</span><span><strong>MOZ SALÕES</strong><small>O teu espaço de beleza</small></span></a>
+ <div class="app-top-actions"><span id="networkState" class="network-pill" role="status">A ligar…</span><button id="installApp" class="install-button" type="button" hidden>Instalar</button></div>
+</header>
+<main id="appMain">
+ <section id="authPanel" class="auth-panel">
+  <div class="auth-intro"><span class="eyebrow">BEM-VINDA(O) AO TEU ESPAÇO</span><h1>Beleza, trabalho e clientes num só lugar.</h1><p>Entra para acompanhar marcações, receber avisos e gerir a tua actividade. Também podes explorar salões sem iniciar sessão.</p></div>
+  <form id="authForm" class="auth-form">
+   <div class="auth-mode"><button type="button" id="loginMode" class="selected">Entrar</button><button type="button" id="registerMode">Criar conta</button></div>
+   <label id="fullNameWrap" hidden>Nome completo<input id="fullName" autocomplete="name" maxlength="120"></label>
+   <label>Email<input id="email" type="email" autocomplete="email" required></label>
+   <label>Palavra-passe<input id="password" type="password" autocomplete="current-password" minlength="8" required></label>
+   <button class="primary-button" id="authSubmit" type="submit">Entrar</button>
+   <button class="text-button" id="forgotPassword" type="button">Esqueci-me da palavra-passe</button>
+   <p id="authMessage" class="inline-message" role="status" aria-live="polite"></p>
+  </form>
+  <p class="auth-footnote">A pesquisa pública continua aberta. <a id="visitPublicSite" href="./">Visitar o site MOZ SALÕES</a></p>
+ </section>
+
+ <section id="signedInArea" hidden>
+  <section id="screen-home" class="app-screen">
+   <div class="welcome-panel"><div><span class="eyebrow">O TEU DIA</span><h1 id="welcomeTitle">Bem-vindo ao MOZ SALÕES</h1><p id="welcomeText">O teu espaço de trabalho e atendimento.</p></div><span class="welcome-symbol" aria-hidden="true">✦</span></div>
+   <div class="quick-grid">
+    <button type="button" data-go="explore"><span>⌕</span><strong>Encontrar salão</strong><small>Descobrir serviços</small></button>
+    <button type="button" data-go="bookings"><span>▦</span><strong>Marcações</strong><small>Acompanhar pedidos</small></button>
+    <button type="button" data-go="notifications"><span>♧</span><strong>Notificações</strong><small>Ver os teus avisos</small></button>
+    <button type="button" data-go="tools" id="professionalToolsLink"><span>✂</span><strong>Ferramentas profissionais</strong><small>Gerir o teu dia de trabalho</small></button>
+   </div>
+   <div class="section-heading"><div><span class="eyebrow">RESUMO</span><h2>O que precisa da tua atenção</h2></div><button class="text-button" id="refreshHome" type="button">Actualizar</button></div>
+   <div class="summary-grid"><article><strong id="summaryBookings">—</strong><span>Marcações</span></article><article><strong id="summaryPending">—</strong><span>A aguardar resposta</span></article><article><strong id="summaryNotifications">—</strong><span>Avisos recentes</span></article></div>
+   <section class="app-card"><div class="section-heading"><h2>Próximas marcações</h2><button class="text-button" type="button" data-go="bookings">Ver todas</button></div><div id="homeAppointments" class="empty-state">A carregar a tua actividade…</div></section>
+   <section class="app-card app-push-card"><div><span class="eyebrow">NÃO PERCAS NOVIDADES</span><h2>Recebe avisos no dispositivo</h2><p>Autoriza as notificações para saberes quando uma marcação é aceite, recusada ou recebe uma proposta de novo horário.</p></div><button class="primary-button" id="enableAppNotifications" type="button">Activar notificações</button><p id="ownerNotificationState" class="muted" role="status" aria-live="polite">As notificações ficam também guardadas nesta aplicação.</p></section>
+  </section>
+
+  <section id="screen-explore" class="app-screen" hidden>
+   <div class="screen-heading"><span class="eyebrow">DESCOBRIR</span><h1>Encontra o teu próximo serviço.</h1><p>Pesquisa salões e profissionais activos em Moçambique.</p></div>
+   <label class="search-field"><span aria-hidden="true">⌕</span><input id="salonSearch" type="search" placeholder="Nome, serviço, bairro ou província" autocomplete="off"><button id="clearSearch" type="button" aria-label="Limpar pesquisa">×</button></label>
+   <div id="salonResults" class="salon-results"><div class="empty-state">A carregar salões…</div></div>
+   <p class="muted offline-hint">Quando estiveres offline, podes consultar os perfis que já foram guardados neste dispositivo. Para enviar uma marcação é necessária ligação à Internet.</p>
+  </section>
+
+  <section id="screen-bookings" class="app-screen" hidden>
+   <div class="screen-heading"><span class="eyebrow">ATENDIMENTO</span><h1>As tuas marcações.</h1><p>Acompanha pedidos, confirmações e propostas de novos horários.</p></div>
+   <div id="bookingLists" class="booking-lists"><div class="empty-state">A carregar marcações…</div></div>
+  </section>
+
+  <section id="screen-notifications" class="app-screen" hidden>
+   <div class="screen-heading"><span class="eyebrow">CENTRO DE AVISOS</span><h1>Não percas o que importa.</h1><p>Confirmações, recusas, propostas de horário e novidades da tua actividade.</p></div>
+   <div class="notification-actions"><span id="notificationSyncState" class="muted">A sincronizar…</span><button id="markAllRead" class="text-button" type="button">Marcar todas como lidas</button></div>
+   <div id="appNotifications" class="notification-list"><div class="empty-state">A carregar notificações…</div></div>
+  </section>
+
+  <section id="screen-tools" class="app-screen" hidden>
+   <div class="screen-heading"><span class="eyebrow">KIT DE TRABALHO</span><h1>Ferramentas para o teu negócio.</h1><p>Pequenos utilitários dentro da aplicação, sem precisares de abrir páginas do site.</p></div>
+   <article class="app-card"><h2>Calculadora de comissão</h2><p>Calcula a parte do profissional e a parte do salão num atendimento.</p><div class="form-pair"><label>Valor do serviço (MT)<input id="toolRevenue" type="number" min="0" step="0.01" value="1000"></label><label>Comissão do profissional (%)<input id="toolCommission" type="number" min="0" max="100" step="1" value="50"></label></div><div class="summary-grid"><article><strong id="toolProfessionalShare">500 MT</strong><span>Profissional</span></article><article><strong id="toolSalonShare">500 MT</strong><span>Salão</span></article></div><button id="calculateCommission" class="secondary-button" type="button">Calcular divisão</button></article>
+   <article class="app-card"><h2>Alerta de reposição de stock</h2><p>Estima quando deves repor produtos para não interromper os atendimentos.</p><div class="form-pair"><label>Consumo diário<input id="stockDaily" type="number" min="0" step="0.1" value="2"></label><label>Dias de entrega<input id="stockLead" type="number" min="0" step="1" value="5"></label></div><label class="muted">Stock de segurança<input id="stockSafety" type="number" min="0" step="1" value="3"></label><p id="stockResult" class="role-pill">Ponto de reposição: 13 unidades</p><button id="calculateStock" class="secondary-button" type="button">Actualizar cálculo</button></article>
+   <article class="app-card"><h2>Plano de trabalho de hoje</h2><p>Lista de tarefas guardada neste dispositivo. Não introduzas dados pessoais de clientes.</p><form id="taskForm" class="form-pair"><label class="muted">Nova tarefa<input id="taskInput" maxlength="100" placeholder="Ex.: Confirmar produtos para amanhã" required></label><button class="primary-button" type="submit">Adicionar tarefa</button></form><div id="taskList" class="notification-list"><div class="empty-state">Ainda não adicionaste tarefas.</div></div></article>
+   <article class="app-card"><h2>Divulgar o teu perfil</h2><p>Partilha o teu salão ou perfil profissional com clientes e nas redes sociais.</p><button id="shareProfessionalProfile" class="primary-button" type="button">Partilhar perfil</button><p id="shareProfileStatus" class="muted" role="status" aria-live="polite"></p></article>
+   <article class="app-card"><h2>MOZ DIVULGA</h2><p>Cria cartazes profissionais, prepara textos e publica no perfil do teu salão ou partilha com os teus clientes.</p><a id="mozDivulgaLink" class="primary-button" href="./moz-divulga.html">Abrir estúdio de divulgação</a><p class="muted">Usa o mesmo estúdio do site; não é uma ferramenta duplicada.</p></article>
+  </section>
+
+  <section id="screen-account" class="app-screen" hidden>
+   <div class="screen-heading"><span class="eyebrow">A TUA CONTA</span><h1>O teu perfil.</h1><p>Controla a tua sessão e as preferências da aplicação.</p></div>
+   <article class="app-card account-card"><div class="avatar" id="accountAvatar">M</div><div><strong id="accountName">Utilizador</strong><p id="accountEmail" class="muted"></p><span id="accountRole" class="role-pill">Conta MOZ SALÕES</span></div></article>
+   <article class="app-card"><h2>Aplicação e privacidade</h2><p class="muted">As notificações e marcações sincronizam com a tua conta quando existe Internet. Os avisos já sincronizados podem ser consultados offline neste dispositivo.</p><button class="secondary-button" id="accountEnableNotifications" type="button">Configurar notificações</button><button class="secondary-button" id="openWebsite" type="button">Abrir site completo</button><button class="danger-button" id="signOut" type="button">Terminar sessão</button></article>
+  </section>
+ </section>
+</main>
+
+<nav id="appTabBar" class="app-tabbar" aria-label="Navegação da aplicação" hidden>
+ <button type="button" data-tab="home" class="active" aria-current="page"><span>⌂</span><small>Início</small></button>
+ <button type="button" data-tab="explore"><span>⌕</span><small>Descobrir</small></button>
+ <button type="button" data-tab="bookings"><span>▦</span><small>Marcações</small></button>
+ <button type="button" data-tab="notifications"><span>♧</span><small>Avisos</small><i id="notificationDot" hidden></i></button>
+ <button type="button" data-tab="account"><span>◉</span><small>Conta</small></button>
+</nav>
+
+<dialog id="bookingDialog" class="booking-dialog">
+ <form id="appBookingForm" method="dialog">
+  <div class="dialog-heading"><div><span class="eyebrow">NOVO PEDIDO</span><h2>Marcar atendimento</h2></div><button type="button" class="close-button" id="closeBooking" aria-label="Fechar">×</button></div>
+  <p id="bookingSalonName" class="muted"></p>
+  <label>Serviço<select id="bookingService"><option value="">Escolher serviço (opcional)</option></select></label>
+  <label>Telefone para contacto<input id="bookingPhone" type="tel" inputmode="tel" placeholder="82xxxxxxx" required></label>
+  <div class="form-pair"><label>Data<input id="bookingDate" type="date" required></label><label>Hora<input id="bookingTime" type="time" required></label></div>
+  <label>Nota para o salão<textarea id="bookingNote" rows="3" maxlength="300" placeholder="Informação adicional (opcional)"></textarea></label>
+  <p id="bookingMessage" class="inline-message" role="status" aria-live="polite"></p>
+  <button class="primary-button" id="sendBooking" type="submit">Enviar pedido</button>
+ </form>
+</dialog>
+<div id="appToast" class="app-toast" role="status" aria-live="polite"></div>
+<footer class="app-footer"><a href="./">MOZ SALÕES — Site público</a><span>Feito em Moçambique 🇲🇿</span></footer>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" onerror="this.onerror=null;this.src='https://unpkg.com/@supabase/supabase-js@2'"></script>
+<script src="./push-config.js"></script>
+<script src="./app-shell.js"></script>
+<script src="./push-notifications.js"></script>
+</body>
+</html>
