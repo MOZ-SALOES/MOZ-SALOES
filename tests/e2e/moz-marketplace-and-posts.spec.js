@@ -60,6 +60,8 @@ test.describe('MOZ Mercado — segurança e experiência pública', () => {
     expect(sql).toContain('alter table public.beauty_marketplace_reports enable row level security');
     expect(sql).toContain("file_size_limit=5242880");
     expect(sql).toContain("array['image/jpeg','image/png','image/webp']");
+    expect(sql).toContain("image_path like ((select auth.uid())::text || '/' || salon_id::text || '/posts/%')");
+    expect(sql).toContain("image_path like ((select auth.uid())::text || '/%')");
   });
 
   test('JavaScript do mercado, painel e gerador compila sem erros de sintaxe', async ({ page }) => {
