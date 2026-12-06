@@ -1,0 +1,171 @@
+(function(){
+'use strict';
+const SUPABASE_URL='https://wxwbxvvjsgmsrukdfmzq.supabase.co';
+const SUPABASE_PUBLISHABLE_KEY='sb_publishable_W7Kyr0OpmOnGqApgnK8Oyg_uyT7RiXB';
+const $=id=>document.getElementById(id);
+const state={client:null,session:null,profile:null,salons:[],services:[],ownerSalons:[],notifications:[],bookings:[],mode:'login',channel:null,poll:null,installPrompt:null,activeTab:'home'};
+const safe=value=>String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const cacheKey=(kind,id)=>'moz-app:'+kind+':v1:'+id;
+function toast(message){const node=$('appToast');node.textContent=message;node.classList.add('show');clearTimeout(toast.timer);toast.timer=setTimeout(()=>node.classList.remove('show'),3200);}
+function message(id,text,type=''){const node=$(id);if(node){node.textContent=text;node.className='inline-message'+(type?' '+type:'');}}
+function setNetwork(){const node=$('networkState');node.textContent=navigator.onLine?'Online':'Offline';node.className='network-pill '+(navigator.onLine?'online':'offline');}
+function switchTab(tab){state.activeTab=tab;document.querySelectorAll('.app-screen').forEach(n=>n.hidden=n.id!=='screen-'+tab);document.querySelectorAll('[data-tab]').forEach(b=>{const active=b.dataset.tab===tab;b.classList.toggle('active',active);if(active)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current');});if(tab==='notifications')loadNotifications();if(tab==='bookings')loadBookings();if(tab==='explore')renderSalons();if(tab==='home')renderHome();}
+function updateNotificationDot(){const unread=state.notifications.some(n=>!n.read_at);$('notificationDot').hidden=!unread;$('summaryNotifications').textContent=String(state.notifications.length);}
+function statusLabel(s){return ({pending:'A aguardar resposta',reschedule_proposed:'Novo horário proposto',accepted:'Confirmada',rejected:'Recusada',cancelled:'Cancelada',completed:'Concluída'})[s]||s;}
+function normalizePhone(value){let d=String(value||'').replace(/\D/g,'');if(d.startsWith('00'))d=d.slice(2);if(d.startsWith('258'))d=d.slice(3);if(d.length===10&&d.startsWith('0'))d=d.slice(1);if(d.length===9&&d.startsWith('8'))d='258'+d;return /^2588[2-7]\d{7}$/.test(d)?d:'';}
+function localDate(){const d=new Date();return [d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-');}
+function prettyDate(date,time){try{return new Date(date+'T'+String(time||'00:00').slice(0,5)).toLocaleString('pt-MZ',{dateStyle:'medium',timeStyle:'short'});}catch{return date+' '+time;}}
+function setAuthMode(mode){state.mode=mode;const reg=mode==='register';$('loginMode').classList.toggle('selected',!reg);$('registerMode').classList.toggle('selected',reg);$('fullNameWrap').hidden=!reg;$('fullName').required=reg;$('password').autocomplete=reg?'new-password':'current-password';$('authSubmit').textContent=reg?'Criar conta':'Entrar';$('forgotPassword').hidden=reg;message('authMessage','');}
+async function loadProfile(session){
+ const {data,error}=await state.client.from('profiles').select('id,full_name,email,role').eq('id',session.user.id).maybeSingle();
+ if(error)throw error;state.profile=data||{id:session.user.id,full_name:session.user.user_metadata?.full_name||'',email:session.user.email,role:'customer'};
+ const {data:salons,error:salonError}=await state.client.from('salons').select('id,owner_id,name,status,description,phone,whatsapp,province,district,city,neighborhood,address,provider_type').eq('owner_id',session.user.id).order('created_at',{ascending:false});
+ if(salonError)throw salonError;state.ownerSalons=salons||[];
+}
+function showSignedIn(session){
+ state.session=session;$('authPanel').hidden=true;$('signedInArea').hidden=false;$('appTabBar').hidden=false;
+ const name=state.profile?.full_name||session.user.user_metadata?.full_name||session.user.email?.split('@')[0]||'Utilizador';
+ $('welcomeTitle').textContent='Olá, '+name.split(' ')[0]+'.';$('accountName').textContent=name;$('accountEmail').textContent=session.user.email||'';$('accountAvatar').textContent=(name[0]||'M').toUpperCase();$('accountRole').textContent=state.ownerSalons.length?'Área profissional':'Conta de cliente';
+ $('welcomeText').textContent=state.ownerSalons.length?'Acompanha o teu salão, os clientes e os pedidos de atendimento.':'Descobre serviços, acompanha as tuas marcações e recebe novidades.';
+ $('professionalToolsLink').hidden=!state.ownerSalons.length;
+}
+async function refreshSession(session){
+ if(!session){state.session=null;state.profile=null;state.ownerSalons=[];state.notifications=[];state.bookings=[];$('authPanel').hidden=false;$('signedInArea').hidden=true;$('appTabBar').hidden=true;if(state.channel){state.client.removeChannel(state.channel);state.channel=null;}if(state.poll){clearInterval(state.poll);state.poll=null;}return;}
+ try{await loadProfile(session);showSignedIn(session);await Promise.all([loadDirectory(),loadBookings(),loadNotifications()]);startLiveSync(session.user.id);}catch(error){toast('Não foi possível sincronizar a conta: '+(error.message||'erro'));showSignedIn(session);loadNotifications();}
+}
+async function loadDirectory(){
+ if(!navigator.onLine){try{state.salons=JSON.parse(localStorage.getItem('moz-app:directory:v1')||'[]');}catch{state.salons=[];}renderSalons();return;}
+ const [{data:salons,error:salonError},{data:services,error:serviceError}]=await Promise.all([
+  state.client.from('salons').select('id,name,description,phone,whatsapp,province,district,city,neighborhood,address,provider_type,status').eq('status','active').order('name').limit(100),
+  state.client.from('services').select('id,salon_id,name,price,description,active').eq('active',true).limit(300)
+ ]);
+ if(salonError)throw salonError;if(serviceError)throw serviceError;state.salons=salons||[];state.services=services||[];
+ try{localStorage.setItem('moz-app:directory:v1',JSON.stringify(state.salons));}catch{}
+ renderSalons();
+}
+function renderSalons(){
+ const list=$('salonResults');if(!list)return;
+ if(!state.salons.length){list.innerHTML='<div class="empty-state">Ainda não há perfis guardados. Liga-te à Internet para actualizar a pesquisa.</div>';return;}
+ const q=String($('salonSearch')?.value||'').trim().toLocaleLowerCase('pt');
+ const matches=state.salons.filter(s=>[s.name,s.description,s.province,s.district,s.city,s.neighborhood,s.address,...state.services.filter(v=>v.salon_id===s.id).map(v=>v.name)].filter(Boolean).join(' ').toLocaleLowerCase('pt').includes(q));
+ list.innerHTML=matches.length?matches.map(s=>{const services=state.services.filter(v=>v.salon_id===s.id).slice(0,4);return '<article class="salon-card"><div class="salon-card-head"><div><h3>'+safe(s.name)+'</h3><p class="salon-location">⌖ '+safe([s.neighborhood,s.city,s.district,s.province].filter(Boolean).join(', ')||'Moçambique')+'</p></div><span class="role-pill">'+(s.provider_type==='independent'?'Profissional':'Salão')+'</span></div><p class="salon-description">'+safe(s.description||'Perfil de beleza no MOZ SALÕES.')+'</p><div class="service-chips">'+(services.map(v=>'<span class="service-chip">'+safe(v.name)+(v.price!==null&&v.price!==undefined?' · '+safe(v.price)+' MT':'')+'</span>').join('')||'<span class="service-chip">Serviços por consulta</span>')+'</div><button class="primary-button" type="button" data-book-salon="'+safe(s.id)+'">Pedir marcação</button></article>';}).join(''):'<div class="empty-state">Não encontrámos resultados para essa pesquisa.</div>';
+}
+function openBooking(salonId){
+ if(!state.session){toast('Entra na tua conta para pedir uma marcação.');$('authPanel').hidden=false;$('authPanel').scrollIntoView({behavior:'smooth'});return;}
+ const salon=state.salons.find(s=>s.id===salonId);if(!salon)return;
+ $('bookingSalonName').textContent=salon.name;$('bookingService').innerHTML='<option value="">Escolher serviço (opcional)</option>'+state.services.filter(v=>v.salon_id===salonId).map(v=>'<option value="'+safe(v.id)+'">'+safe(v.name)+(v.price!==null&&v.price!==undefined?' — '+safe(v.price)+' MT':'')+'</option>').join('');
+ $('bookingDate').min=localDate();$('bookingDate').value='';$('bookingTime').value='';$('bookingPhone').value='';$('bookingNote').value='';$('bookingDialog').dataset.salonId=salonId;message('bookingMessage','');
+ $('bookingDialog').showModal();
+}
+async function sendBooking(event){
+ event.preventDefault();if(!navigator.onLine){message('bookingMessage','Precisas de Internet para enviar o pedido.','error');return;}
+ const salonId=$('bookingDialog').dataset.salonId,phone=normalizePhone($('bookingPhone').value),date=$('bookingDate').value,time=$('bookingTime').value;
+ if(!phone){message('bookingMessage','Indica um número moçambicano válido, por exemplo 82xxxxxxx.','error');return;}
+ if(!date||date<localDate()||!time){message('bookingMessage','Escolhe uma data futura e uma hora.','error');return;}
+ const payload={salon_id:salonId,service_id:$('bookingService').value||null,customer_id:state.session.user.id,customer_phone:phone,appointment_date:date,appointment_time:time,customer_note:$('bookingNote').value.trim()||null,status:'pending'};
+ $('sendBooking').disabled=true;
+ try{const {data,error}=await state.client.from('appointments').insert(payload).select('id').single();if(error)throw error;$('bookingDialog').close();toast('Pedido enviado. Aguarda a resposta do salão.');await loadBookings();switchTab('bookings');}
+ catch(error){message('bookingMessage','Não foi possível enviar: '+(error.message||'erro desconhecido'),'error');}
+ finally{$('sendBooking').disabled=false;}
+}
+async function loadBookings(){
+ if(!state.session)return;
+ const userId=state.session.user.id;
+ if(!navigator.onLine){try{state.bookings=JSON.parse(localStorage.getItem(cacheKey('bookings',userId))||'[]');}catch{state.bookings=[];}renderBookings();return;}
+ const customerQuery=state.client.from('appointments').select('id,salon_id,service_id,customer_id,customer_phone,appointment_date,appointment_time,customer_note,status,owner_response,proposed_appointment_date,proposed_appointment_time').eq('customer_id',userId).order('appointment_date',{ascending:false}).limit(50);
+ const ownerQuery=state.ownerSalons.length?state.client.from('appointments').select('id,salon_id,service_id,customer_id,customer_phone,appointment_date,appointment_time,customer_note,status,owner_response,proposed_appointment_date,proposed_appointment_time').in('salon_id',state.ownerSalons.map(s=>s.id)).order('appointment_date').limit(100):Promise.resolve({data:[],error:null});
+ const [customer,owner]=await Promise.all([customerQuery,ownerQuery]);
+ if(customer.error)throw customer.error;if(owner.error)throw owner.error;
+ const salonById=id=>state.salons.find(s=>s.id===id)?.name||state.ownerSalons.find(s=>s.id===id)?.name||'Salão';
+ const serviceById=id=>state.services.find(s=>s.id===id)?.name||'Atendimento';
+ state.bookings=[...(customer.data||[]).map(a=>({...a,_side:'customer',_salonName:salonById(a.salon_id),_serviceName:serviceById(a.service_id)})),...(owner.data||[]).map(a=>({...a,_side:'owner',_salonName:salonById(a.salon_id),_serviceName:serviceById(a.service_id)})).filter(a=>a.customer_id!==userId)];
+ try{localStorage.setItem(cacheKey('bookings',userId),JSON.stringify(state.bookings));}catch{}
+ renderBookings();
+}
+function renderBookings(){
+ const list=$('bookingLists');if(!list)return;
+ if(!state.session){list.innerHTML='<div class="empty-state">Entra na tua conta para veres as marcações.</div>';return;}
+ if(!state.bookings.length){list.innerHTML='<div class="empty-state">Ainda não tens marcações. Descobre um salão e envia o teu primeiro pedido.</div>';return;}
+ const customer=state.bookings.filter(a=>a._side==='customer'),owner=state.bookings.filter(a=>a._side==='owner');
+ const card=a=>{
+  const owner=a._side==='owner',status=a.status;
+  const proposal=status==='reschedule_proposed'&&a.proposed_appointment_date&&a.proposed_appointment_time;
+  const actions=owner&&status==='pending'?'<div class="booking-actions"><button class="accept" data-owner-action="accepted" data-id="'+safe(a.id)+'">Aceitar</button><button class="reject" data-owner-action="rejected" data-id="'+safe(a.id)+'">Recusar</button></div><form class="proposal-form" data-proposal-form="'+safe(a.id)+'"><label>Nova data<input type="date" min="'+localDate()+'" name="date" required></label><label>Nova hora<input type="time" name="time" required></label><button type="submit">Propor novo horário</button></form>':proposal&&!owner?'<div class="proposal-form"><p>O salão propõe '+safe(prettyDate(a.proposed_appointment_date,a.proposed_appointment_time))+'.</p><div class="booking-actions"><button class="accept" data-customer-action="accept" data-id="'+safe(a.id)+'">Aceitar proposta</button><button class="reject" data-customer-action="reject" data-id="'+safe(a.id)+'">Recusar proposta</button></div></div>':'';
+  return '<article class="booking-card"><div class="booking-card-head"><div><h3>'+safe(a._salonName)+' · '+safe(a._serviceName)+'</h3><p>'+safe(prettyDate(a.appointment_date,a.appointment_time))+'</p></div><span class="status '+safe(status)+'">'+safe(statusLabel(status))+'</span></div><p>'+(owner?'Pedido recebido':'O teu pedido')+(a.owner_response?' · '+safe(a.owner_response):'')+'</p>'+actions+'</article>';
+ };
+ list.innerHTML=(owner?'<h2>Pedidos para os meus salões</h2>'+ (owner.length?owner.map(card).join(''):'<div class="empty-state">Não tens pedidos recebidos.</div>'):'')+(customer?'<h2>As minhas marcações</h2>'+(customer.length?customer.map(card).join(''):'<div class="empty-state">Ainda não enviaste pedidos.</div>'):'');
+}
+async function ownerDecision(id,status,extra={}){const {error}=await state.client.from('appointments').update({status,...extra}).eq('id',id).eq('status','pending');if(error)throw error;toast(status==='accepted'?'Marcação aceite.':'Resposta enviada ao cliente.');await loadBookings();}
+async function customerProposal(id,action){
+ const {data,error:lookup}=await state.client.from('appointments').select('proposed_appointment_date,proposed_appointment_time').eq('id',id).eq('status','reschedule_proposed').maybeSingle();
+ if(lookup)throw lookup;if(!data)throw new Error('Esta proposta já não está disponível.');
+ const update=action==='accept'?{status:'accepted',appointment_date:data.proposed_appointment_date,appointment_time:data.proposed_appointment_time,proposed_appointment_date:null,proposed_appointment_time:null}:{status:'rejected',proposed_appointment_date:null,proposed_appointment_time:null};
+ const {error}=await state.client.from('appointments').update(update).eq('id',id).eq('status','reschedule_proposed');if(error)throw error;toast(action==='accept'?'Novo horário aceite. Marcação confirmada.':'Proposta recusada.');await loadBookings();
+}
+async function loadNotifications(){
+ if(!state.session)return;
+ const uid=state.session.user.id,key=cacheKey('notifications',uid),queueKey=cacheKey('read-queue',uid);
+ if(!navigator.onLine){try{state.notifications=JSON.parse(localStorage.getItem(key)||'[]');}catch{state.notifications=[];}renderNotifications();$('notificationSyncState').textContent='Offline · a mostrar avisos guardados';return;}
+ try{
+  const queued=JSON.parse(localStorage.getItem(queueKey)||'[]');
+  if(Array.isArray(queued)&&queued.length){const {error}=await state.client.from('user_notifications').update({read_at:new Date().toISOString()}).eq('recipient_id',uid).in('id',queued).is('read_at',null);if(!error)localStorage.removeItem(queueKey);}
+  const {data,error}=await state.client.from('user_notifications').select('id,notification_type,title,message,metadata,read_at,created_at').eq('recipient_id',uid).order('created_at',{ascending:false}).limit(50);
+  if(error)throw error;state.notifications=data||[];localStorage.setItem(key,JSON.stringify(state.notifications));$('notificationSyncState').textContent='Actualizado agora';
+ }catch(error){try{state.notifications=JSON.parse(localStorage.getItem(key)||'[]');}catch{state.notifications=[];}$('notificationSyncState').textContent='A mostrar os avisos guardados';}
+ renderNotifications();
+}
+function renderNotifications(){
+ const list=$('appNotifications');if(!list)return;
+ if(!state.notifications.length){list.innerHTML='<div class="empty-state">Ainda não tens avisos. As novidades das tuas marcações aparecerão aqui.</div>';updateNotificationDot();return;}
+ list.innerHTML=state.notifications.map(n=>'<article class="notification-card '+(n.read_at?'':'unread')+'"><div class="notification-card-head"><h3>'+safe(n.title||'MOZ SALÕES')+'</h3><time>'+safe(n.created_at?new Date(n.created_at).toLocaleString('pt-MZ',{dateStyle:'short',timeStyle:'short'}):'')+'</time></div><p>'+safe(n.message)+'</p>'+(n.read_at?'':'<button type="button" data-read-notification="'+safe(n.id)+'">Marcar como lida</button>')+'</article>').join('');
+ updateNotificationDot();
+}
+async function markNotification(id){
+ const uid=state.session.user.id,now=new Date().toISOString();
+ state.notifications=state.notifications.map(n=>n.id===id?{...n,read_at:now}:n);
+ try{localStorage.setItem(cacheKey('notifications',uid),JSON.stringify(state.notifications));}catch{}
+ if(navigator.onLine){const {error}=await state.client.from('user_notifications').update({read_at:now}).eq('id',id).eq('recipient_id',uid).is('read_at',null);if(error)toast('A leitura ficará pendente de sincronização.');}
+ else{const key=cacheKey('read-queue',uid);let q=[];try{q=JSON.parse(localStorage.getItem(key)||'[]');}catch{}if(!q.includes(id))q.push(id);localStorage.setItem(key,JSON.stringify(q));}
+ renderNotifications();
+}
+function startLiveSync(uid){
+ if(state.channel)state.client.removeChannel(state.channel);
+ state.channel=state.client.channel('moz-app-notifications-'+uid).on('postgres_changes',{event:'*',schema:'public',table:'user_notifications',filter:'recipient_id=eq.'+uid},()=>{loadNotifications();loadBookings();}).subscribe();
+ if(state.poll)clearInterval(state.poll);state.poll=setInterval(()=>{if(navigator.onLine){loadNotifications();loadBookings();}},45000);
+}
+async function enableNotifications(){
+ if(!('Notification'in window)){toast('Este navegador não suporta notificações do sistema.');return;}
+ const permission=await Notification.requestPermission();
+ if(permission!=='granted'){toast('Permite as notificações nas definições do dispositivo.');return;}
+ if(window.MOZPushNotifications?.enable){await window.MOZPushNotifications.enable();return;}
+ $('ownerNotificationState').textContent='Permissão autorizada. A configuração push ainda não está disponível.';
+}
+async function init(){
+ setNetwork();window.addEventListener('online',()=>{setNetwork();if(state.session){loadDirectory();loadBookings();loadNotifications();}});window.addEventListener('offline',setNetwork);
+ if(!window.supabase?.createClient){toast('Não foi possível carregar o serviço de conta.');return;}
+ state.client=window.supabaseClient=window.supabase.createClient(SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
+ if('serviceWorker'in navigator){navigator.serviceWorker.register('./sw.js').catch(()=>{});}
+ const {data}=await state.client.auth.getSession();await refreshSession(data?.session||null);
+ state.client.auth.onAuthStateChange((event,session)=>{if(event==='SIGNED_IN'||event==='SIGNED_OUT'||event==='TOKEN_REFRESHED')setTimeout(()=>refreshSession(session),0);});
+}
+$('loginMode').addEventListener('click',()=>setAuthMode('login'));$('registerMode').addEventListener('click',()=>setAuthMode('register'));
+$('authForm').addEventListener('submit',async e=>{e.preventDefault();if(!navigator.onLine){message('authMessage','Precisas de Internet para entrar ou criar uma conta.','error');return;}const email=$('email').value.trim().toLowerCase(),password=$('password').value,fullName=$('fullName').value.trim();if(password.length<8){message('authMessage','A palavra-passe deve ter pelo menos 8 caracteres.','error');return;}if(state.mode==='register'&&!fullName){message('authMessage','Indica o teu nome completo.','error');return;}$('authSubmit').disabled=true;try{if(state.mode==='register'){const {data,error}=await state.client.auth.signUp({email,password,options:{data:{full_name:fullName},emailRedirectTo:location.origin+location.pathname}});if(error)throw error;if(!data.session){message('authMessage','Conta criada. Confirma o email e depois entra na aplicação.','success');return;}await refreshSession(data.session);}else{const {data,error}=await state.client.auth.signInWithPassword({email,password});if(error)throw error;await refreshSession(data.session);}}catch(error){message('authMessage',error.message||'Não foi possível autenticar.','error');}finally{$('authSubmit').disabled=false;}});
+$('forgotPassword').addEventListener('click',async()=>{const email=$('email').value.trim().toLowerCase();if(!email){message('authMessage','Introduz o teu email primeiro.','error');return;}const {error}=await state.client.auth.resetPasswordForEmail(email,{redirectTo:location.origin+location.pathname});message('authMessage',error?'Não foi possível enviar a recuperação: '+error.message:'Se a conta existir, receberás instruções para recuperar a palavra-passe.',error?'error':'success');});
+document.querySelectorAll('[data-tab]').forEach(b=>b.addEventListener('click',()=>switchTab(b.dataset.tab)));
+document.querySelectorAll('[data-go]').forEach(b=>b.addEventListener('click',()=>switchTab(b.dataset.go)));
+$('salonSearch').addEventListener('input',renderSalons);$('clearSearch').addEventListener('click',()=>{$('salonSearch').value='';renderSalons();});
+$('salonResults').addEventListener('click',e=>{const b=e.target.closest('[data-book-salon]');if(b)openBooking(b.dataset.bookSalon);});
+$('closeBooking').addEventListener('click',()=>$('bookingDialog').close());$('appBookingForm').addEventListener('submit',sendBooking);
+$('bookingLists').addEventListener('click',async e=>{const b=e.target.closest('[data-owner-action],[data-customer-action]');if(!b)return;b.disabled=true;try{if(b.dataset.ownerAction)await ownerDecision(b.dataset.id,b.dataset.ownerAction);else await customerProposal(b.dataset.id,b.dataset.customerAction);}catch(error){toast(error.message||'Não foi possível responder.');b.disabled=false;}});
+$('bookingLists').addEventListener('submit',async e=>{const form=e.target.closest('[data-proposal-form]');if(!form)return;e.preventDefault();const data=new FormData(form),date=data.get('date'),time=data.get('time');if(!date||date<localDate()||!time){toast('Indica uma data e hora válidas.');return;}const b=form.querySelector('button');b.disabled=true;try{const {error}=await state.client.from('appointments').update({status:'reschedule_proposed',proposed_appointment_date:date,proposed_appointment_time:time,owner_response:'O salão propôs outro horário.'}).eq('id',form.dataset.proposalForm).eq('status','pending');if(error)throw error;toast('Proposta enviada ao cliente.');await loadBookings();}catch(error){toast('Não foi possível enviar a proposta: '+error.message);b.disabled=false;}});
+$('appNotifications').addEventListener('click',e=>{const b=e.target.closest('[data-read-notification]');if(b)markNotification(b.dataset.readNotification);});
+$('markAllRead').addEventListener('click',async()=>{const unread=state.notifications.filter(n=>!n.read_at);for(const n of unread)await markNotification(n.id);});
+$('enableAppNotifications').addEventListener('click',enableNotifications);$('accountEnableNotifications').addEventListener('click',enableNotifications);
+$('refreshHome').addEventListener('click',async()=>{await Promise.all([loadDirectory(),loadBookings(),loadNotifications()]);toast('Informações actualizadas.');});
+$('openWebsite').addEventListener('click',()=>location.href='./');$('signOut').addEventListener('click',async()=>{const uid=state.session?.user?.id;const {error}=await state.client.auth.signOut();if(error){toast(error.message);return;}if(uid){localStorage.removeItem(cacheKey('notifications',uid));localStorage.removeItem(cacheKey('bookings',uid));localStorage.removeItem(cacheKey('read-queue',uid));}toast('Sessão terminada.');});
+window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();state.installPrompt=e;$('installApp').hidden=false;});
+$('installApp').addEventListener('click',async()=>{if(state.installPrompt){state.installPrompt.prompt();await state.installPrompt.userChoice;state.installPrompt=null;$('installApp').hidden=true;}else toast('No iPhone: Partilhar → Adicionar ao ecrã principal. No Android: menu do Chrome → Instalar aplicação.');});
+window.addEventListener('appinstalled',()=>{$('installApp').hidden=true;toast('MOZ SALÕES instalado neste dispositivo.');});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&state.session){loadNotifications();loadBookings();}});
+setAuthMode('login');init();
+})();
