@@ -85,13 +85,14 @@ test('public VAPID configuration never embeds a key or private material', async 
 });
 
 
-test('all five production migrations are present and versioned in order', async ({ page }) => {
+test('all six production migrations are present and versioned in order', async ({ page }) => {
   const files = [
     '20261206075616_booking_counterproposals_and_push_notifications.sql',
     '20261206105738_harden_appointments_customer_insert_scope.sql',
     '20261206112152_owner_managed_salon_promotions_validation.sql',
     '20261206112314_revoke_anon_promotion_redemption.sql',
     '20261206170624_revoke_anon_promotion_table_writes.sql',
+    '20261206191500_restrict_sensitive_table_privileges.sql',
   ];
   for (const file of files) {
     const response = await page.request.get('/supabase/migrations/' + file);
