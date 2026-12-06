@@ -28,3 +28,11 @@ test('salon promotion policies bind services to the same active salon', async ({
   expect(sql).toContain('max_redemptions >= redemption_count');
   expect(sql).not.toContain("event_type in ('view','interest','whatsapp','booking')");
 });
+
+test('promotion redemption RPC is not executable by anonymous visitors', async ({ page }) => {
+  const response = await page.request.get('/supabase/migrations/20261206112314_revoke_anon_promotion_redemption.sql');
+  expect(response.ok()).toBeTruthy();
+  const sql = await response.text();
+  expect(sql).toContain('from public, anon');
+  expect(sql).toContain('to authenticated');
+});
