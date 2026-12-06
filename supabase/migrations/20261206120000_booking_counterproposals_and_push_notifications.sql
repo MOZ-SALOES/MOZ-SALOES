@@ -182,8 +182,6 @@ create table if not exists public.push_subscriptions (
   constraint push_subscriptions_auth_length check (char_length(auth) between 8 and 128)
 );
 
-create unique index if not exists push_subscriptions_endpoint_unique_idx
-  on public.push_subscriptions(endpoint);
 create index if not exists push_subscriptions_active_user_idx
   on public.push_subscriptions(user_id,last_seen_at desc) where disabled_at is null;
 alter table public.push_subscriptions enable row level security;
