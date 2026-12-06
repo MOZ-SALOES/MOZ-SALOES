@@ -39,7 +39,7 @@ function showSignedIn(session){
 }
 async function refreshSession(session){
  if(!session){state.session=null;state.profile=null;state.ownerSalons=[];state.notifications=[];state.bookings=[];$('authPanel').hidden=false;$('signedInArea').hidden=true;$('appTabBar').hidden=true;if(state.channel){state.client.removeChannel(state.channel);state.channel=null;}if(state.poll){clearInterval(state.poll);state.poll=null;}return;}
- try{await loadProfile(session);showSignedIn(session);await Promise.all([loadDirectory(),loadBookings(),loadNotifications()]);startLiveSync(session.user.id);}catch(error){toast('Não foi possível sincronizar a conta: '+(error.message||'erro'));showSignedIn(session);loadNotifications();}
+ try{await loadProfile(session);showSignedIn(session);await Promise.all([loadDirectory(),loadBookings(),loadNotifications()]);startLiveSync(session.user.id);const requestedTab=location.hash.replace(/^#/,'');if(['home','explore','bookings','notifications','tools','account'].includes(requestedTab))switchTab(requestedTab);}catch(error){toast('Não foi possível sincronizar a conta: '+(error.message||'erro'));showSignedIn(session);loadNotifications();}
 }
 async function loadDirectory(){
  if(!navigator.onLine){try{state.salons=JSON.parse(localStorage.getItem('moz-app:directory:v1')||'[]');state.services=JSON.parse(localStorage.getItem('moz-app:services:v1')||'[]');}catch{state.salons=[];state.services=[];}renderSalons();return;}
