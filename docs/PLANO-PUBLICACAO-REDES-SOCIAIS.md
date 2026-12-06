@@ -92,3 +92,81 @@ A mesma publicação deve poder ser iniciada no site ou na aplicação e aparece
 - Domínios/callbacks autorizados e revisão de permissões Meta.
 - Decisão final sobre o primeiro conjunto de formatos (recomendação: imagem + legenda para Facebook Page e Instagram Feed).
 - Dispositivos Android/iPhone para validar a partilha assistida de Estados do WhatsApp.
+
+## Estúdio de imagens com inteligência artificial
+
+### Objectivo
+Integrar no MOZ DIVULGA um estúdio de criação de imagens originais para campanhas de beleza. O estúdio deve funcionar no site e na aplicação através do mesmo serviço e da mesma biblioteca de conteúdos.
+
+### Experiência
+- O profissional descreve a imagem pretendida e escolhe categoria (cabelo/tranças, barbearia, unhas, maquilhagem, estética, cuidados, promoção ou imagem institucional).
+- Escolhe formato e destino: cartaz vertical, publicação quadrada, feed vertical, story ou imagem de capa.
+- Pode definir ambiente, paleta, iluminação, enquadramento, estilo fotográfico e texto a reservar na composição.
+- A imagem gerada aparece numa pré-visualização; o utilizador pode gerar variações, seleccionar, recortar, adicionar texto/identidade visual e só depois guardar ou publicar.
+- O sistema deve distinguir claramente fotografia gerada por IA de fotografia real de um salão, cliente ou profissional. Não apresentar modelos gerados como clientes reais, resultados reais ou testemunhos.
+- Não inserir automaticamente logótipos de marcas, rostos de pessoas reais ou elementos que sugiram certificações e resultados não comprovados.
+- Guardar prompt, modelo/provedor, data, utilizador, salão associado e origem da imagem para rastreabilidade; não guardar dados pessoais desnecessários.
+
+### Arquitectura do serviço
+- Criar uma interface de provedor independente (adapter) no backend, para permitir trocar ou adicionar fornecedores sem alterar o compositor MOZ DIVULGA.
+- O browser envia apenas pedido validado e preferências; a chamada ao fornecedor é feita numa Edge Function/backend, nunca com chave de API no HTML/JavaScript.
+- Guardar os ficheiros no bucket apropriado com caminhos por utilizador/salão, políticas de acesso e limites de tamanho/formato; gerar URLs temporárias assinadas quando um destino externo precisar de obter a imagem.
+- Estados por tarefa: queued, generating, ready, failed, cancelled. Guardar erro normalizado sem segredos nem prompt sensível nos logs.
+- Implementar limites de utilização configuráveis por conta e protecção contra abuso, repetição acidental, custos inesperados e pedidos simultâneos excessivos.
+- Permitir apagar imagens e tarefas; apagar a imagem interna não apaga publicações já feitas em plataformas externas.
+- Validar conteúdos de entrada/saída, direitos de utilização, segurança de menores, conteúdo sexual, imagens enganosas e pedidos que imitem pessoas reais sem autorização.
+- A geração depende de um fornecedor/API com preço, limites e termos próprios. Não prometer geração ilimitada ou gratuita enquanto não existir um fornecedor e financiamento que o suportem. Manter o estúdio funcional para edição e upload manual se o serviço de IA estiver indisponível.
+
+### Critérios de aceitação da IA
+- Nenhuma chave do fornecedor aparece no cliente, bundle, repositório, logs ou respostas.
+- O utilizador sabe quando uma imagem é gerada por IA.
+- A imagem só é publicada depois de confirmação explícita e pré-visualização.
+- Repetir uma acção não cria cobranças/tarefas duplicadas quando existir uma chave de idempotência.
+- Falhas, limites atingidos e indisponibilidade do fornecedor apresentam mensagens claras e não bloqueiam o restante MOZ DIVULGA.
+- Testes cobrem validação, autorização, isolamento entre utilizadores, limites, cancelamento, falhas do fornecedor, upload, remoção e exportação.
+
+## Sincronização do site com a aplicação dedicada
+
+### Princípio
+O site e a aplicação são duas interfaces do mesmo ecossistema, não duas ferramentas independentes. Ambos devem consumir os mesmos serviços e dados autorizados no backend. A aplicação mantém navegação e experiência próprias para telemóvel.
+
+### Conteúdo e estado partilhados
+- Um único registo de conteúdo por publicação, com autor, salão, texto, anexos, metadados de formato e datas.
+- A mesma biblioteca de imagens geradas/enviadas deve estar acessível nas duas interfaces segundo as permissões do utilizador.
+- O histórico de publicação, ligações Meta, tarefas de geração e resultados por destino devem ser idênticos no site e na aplicação.
+- Alterações a rascunhos devem ser sincronizadas com controlo de versão/updated_at para evitar que uma edição antiga sobrescreva uma mais recente.
+- A fila offline da aplicação pode guardar rascunhos e acções pendentes, mas não deve afirmar que uma publicação externa foi concluída sem confirmação do servidor.
+- Ao recuperar ligação, reconciliar operações por idempotency key; nunca repetir uma publicação que já tenha sucesso confirmado.
+
+### Experiência na aplicação
+- Adicionar entrada MOZ DIVULGA na área de ferramentas profissionais e um fluxo mobile-first para criar, gerar, editar, pré-visualizar e publicar.
+- Utilizar os mesmos componentes de domínio/contratos da web sempre que possível, mas manter navegação, acessibilidade, safe areas, teclado, partilha nativa e tratamento offline próprios.
+- Permitir iniciar no telemóvel e continuar no site, e vice-versa, com rascunhos e histórico comuns.
+- A aplicação continua a funcionar para marcações, directório e notificações quando Meta ou o fornecedor de IA estiverem indisponíveis.
+
+### Critérios de aceitação de sincronização
+- Criar/editar um rascunho no site e encontrá-lo na aplicação, e vice-versa.
+- Ver a mesma biblioteca, estado das tarefas de IA e histórico de publicação em ambos.
+- Testar duas sessões/dispositivos, perda e recuperação de rede, conflito de edição, repetição de pedidos e logout.
+- RLS e validações no backend impedem acesso cruzado entre proprietários.
+- A aplicação não depende de abrir a página web dentro de iframe e não expõe segredos.
+
+## Sequência de implementação recomendada
+
+1. Fechar e validar a base MOZ DIVULGA na PR #57.
+2. Criar contratos comuns de conteúdo, media, geração, ligações sociais, destinos e histórico; rever o modelo de dados/RLS antes de qualquer migration.
+3. Implementar o estúdio de IA com adapter de fornecedor e modo manual de fallback, inicialmente em ambiente de testes.
+4. Implementar OAuth Meta e publicação de imagem + legenda para Facebook Pages e Instagram Feed, com contas de teste e estados independentes.
+5. Integrar os mesmos serviços na aplicação dedicada, depois de reconciliar a PR #62 com a base validada.
+6. Testar ponta a ponta no Android e iPhone, com contas de proprietário diferentes, tokens expirados, falhas parciais e modo offline.
+7. Só depois de revisão, aprovação explícita e configuração segura, preparar migrações e activação em produção.
+
+## Dependências e decisões em aberto
+
+- Ainda não foi confirmada uma Meta App própria do MOZ SALÕES. É necessário criar/configurar uma aplicação em Meta for Developers, definir os produtos e permissões, configurar callbacks e concluir revisão/Advanced Access quando exigidos.
+- O App ID pode ser usado na configuração pública do fluxo OAuth; App Secret e tokens ficam exclusivamente nos secrets do backend. Não enviar App Secret, tokens ou códigos de autenticação pelo chat.
+- Ainda não foi seleccionado um fornecedor de geração de imagens nem aprovado um orçamento/limite de utilização. A arquitectura deve aceitar mais de um fornecedor, mas a activação real exige credenciais e uma política de custos.
+- A publicação automática não pode ser prometida para perfis pessoais do Facebook nem para contas pessoais do Instagram; respeitar os tipos de conta e capacidades efectivamente suportados pela Meta.
+- O Estado do WhatsApp continua a ser partilha assistida, não publicação automática oficial.
+- Nenhuma migration, secret, configuração de produção ou publicação no domínio oficial será alterada sem revisão e autorização explícita.
+
