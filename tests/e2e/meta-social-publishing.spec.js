@@ -11,6 +11,7 @@ test('Meta credentials and access tokens are not embedded in the public studio',
   const html = await response.text();
   expect(html).toContain('meta-oauth-start');
   expect(html).toContain('meta-social');
+  expect(html).toContain('MOZ_META_SOCIAL_ENABLED=false');
   expect(html).not.toContain('META_APP_SECRET');
   expect(html).not.toContain('MOZ_META_TOKEN_ENCRYPTION_KEY');
   expect(html).not.toContain('token_ciphertext');
