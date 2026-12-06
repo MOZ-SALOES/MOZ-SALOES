@@ -77,7 +77,7 @@ create policy appointments_customer_answer_proposal on public.appointments for u
   using (customer_id=(select auth.uid()) and status='reschedule_proposed')
   with check (customer_id=(select auth.uid()) and status in ('accepted','rejected'));
 
-revoke update on public.appointments from authenticated;
+revoke update on public.appointments from anon, public, authenticated;
 grant select, insert on public.appointments to authenticated;
 grant update (status, owner_response, appointment_date, appointment_time, proposed_appointment_date, proposed_appointment_time)
   on public.appointments to authenticated;
