@@ -27,7 +27,7 @@ function toast(message){const node=$('appToast');node.textContent=message;node.c
 function message(id,text,type=''){const node=$(id);if(node){node.textContent=text;node.className='inline-message'+(type?' '+type:'');}}
 function setNetwork(){const node=$('networkState');node.textContent=navigator.onLine?'Online':'Offline';node.className='network-pill '+(navigator.onLine?'online':'offline');}
 function switchTab(tab){state.activeTab=tab;document.querySelectorAll('.app-screen').forEach(n=>n.hidden=n.id!=='screen-'+tab);document.querySelectorAll('[data-tab]').forEach(b=>{const active=b.dataset.tab===tab;b.classList.toggle('active',active);if(active)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current');});if(tab==='notifications')loadNotifications();if(tab==='bookings')loadBookings();if(tab==='explore')renderSalons();if(tab==='home')renderHome();if(tab==='tools')renderTasks();}
-function updateNotificationDot(){const unread=state.notifications.some(n=>!n.read_at);$('notificationDot').hidden=!unread;$('summaryNotifications').textContent=String(state.notifications.length);}
+function updateNotificationDot(){const dot=$('notificationDot');if(dot)dot.hidden=true;const summary=$('summaryNotifications');if(summary){summary.hidden=true;summary.textContent='';}}
 function statusLabel(s){return ({pending:'A aguardar resposta',reschedule_proposed:'Novo horário proposto',accepted:'Confirmada',rejected:'Recusada',cancelled:'Cancelada',completed:'Concluída'})[s]||s;}
 function normalizePhone(value){let d=String(value||'').replace(/\D/g,'');if(d.startsWith('00'))d=d.slice(2);if(d.startsWith('258'))d=d.slice(3);if(d.length===10&&d.startsWith('0'))d=d.slice(1);if(d.length===9&&d.startsWith('8'))d='258'+d;return /^2588[2-7]\d{7}$/.test(d)?d:'';}
 function localDate(){const d=new Date();return [d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-');}
@@ -97,8 +97,8 @@ async function loadBookings(){
  if(!state.session)return;
  const userId=state.session.user.id;
  if(!navigator.onLine||!state.client){try{state.bookings=JSON.parse(localStorage.getItem(cacheKey('bookings',userId))||'[]');}catch{state.bookings=[];}renderBookings();renderHome();return;}
- const customerQuery=state.client.from('appointments').select('id,salon_id,service_id,customer_id,customer_phone,appointment_date,appointment_time,customer_note,status,owner_response,proposed_appointment_date,proposed_appointment_time').eq('customer_id',userId).order('appointment_date',{ascending:false}).limit(50);
- const ownerQuery=state.ownerSalons.length?state.client.from('appointments').select('id,salon_id,service_id,customer_id,customer_phone,appointment_date,appointment_time,customer_note,status,owner_response,proposed_appointment_date,proposed_appointment_time').in('salon_id',state.ownerSalons.map(s=>s.id)).order('appointment_date').limit(100):Promise.resolve({data:[],error:null});
+ const customerQuery=state.client.from('appointments').select('*').eq('customer_id',userId).order('appointment_date',{ascending:false}).limit(50);
+ const ownerQuery=state.ownerSalons.length?state.client.from('appointments').select('*').in('salon_id',state.ownerSalons.map(s=>s.id)).order('appointment_date').limit(100):Promise.resolve({data:[],error:null});
  const [customer,owner]=await Promise.all([customerQuery,ownerQuery]);
  if(customer.error)throw customer.error;if(owner.error)throw owner.error;
  const salonById=id=>state.salons.find(s=>s.id===id)?.name||state.ownerSalons.find(s=>s.id===id)?.name||'Salão';
@@ -122,9 +122,8 @@ function renderBookings(){
  const customer=state.bookings.filter(a=>a._side==='customer'),owner=state.bookings.filter(a=>a._side==='owner');
  const card=a=>{
   const owner=a._side==='owner',status=a.status;
-  const proposal=status==='reschedule_proposed'&&a.proposed_appointment_date&&a.proposed_appointment_time;
   const canWrite=navigator.onLine&&!!state.client&&!state.offlineOnly;
-  const actions=owner&&status==='pending'&&canWrite?'<div class="booking-actions"><button class="accept" data-owner-action="accepted" data-id="'+safe(a.id)+'">Aceitar</button><button class="reject" data-owner-action="rejected" data-id="'+safe(a.id)+'">Recusar</button></div><form class="proposal-form" data-proposal-form="'+safe(a.id)+'"><label>Nova data<input type="date" min="'+localDate()+'" name="date" required></label><label>Nova hora<input type="time" name="time" required></label><button type="submit">Propor novo horário</button></form>':proposal&&!owner&&canWrite?'<div class="proposal-form"><p>O salão propõe '+safe(prettyDate(a.proposed_appointment_date,a.proposed_appointment_time))+'.</p><div class="booking-actions"><button class="accept" data-customer-action="accept" data-id="'+safe(a.id)+'">Aceitar proposta</button><button class="reject" data-customer-action="reject" data-id="'+safe(a.id)+'">Recusar proposta</button></div></div>':'';
+  const actions=owner&&status==='pending'&&canWrite?'<div class="booking-actions"><button class="accept" data-owner-action="accepted" data-id="'+safe(a.id)+'">Aceitar</button><button class="reject" data-owner-action="rejected" data-id="'+safe(a.id)+'">Recusar</button></div>':'';
   return '<article class="booking-card"><div class="booking-card-head"><div><h3>'+safe(a._salonName)+' · '+safe(a._serviceName)+'</h3><p>'+safe(prettyDate(a.appointment_date,a.appointment_time))+'</p></div><span class="status '+safe(status)+'">'+safe(statusLabel(status))+'</span></div><p>'+(owner?'Pedido recebido':'O teu pedido')+(a.owner_response?' · '+safe(a.owner_response):'')+'</p>'+actions+'</article>';
  };
  list.innerHTML=(owner?'<h2>Pedidos para os meus salões</h2>'+ (owner.length?owner.map(card).join(''):'<div class="empty-state">Não tens pedidos recebidos.</div>'):'')+(customer?'<h2>As minhas marcações</h2>'+(customer.length?customer.map(card).join(''):'<div class="empty-state">Ainda não enviaste pedidos.</div>'):'');
