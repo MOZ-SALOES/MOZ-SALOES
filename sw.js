@@ -1,6 +1,6 @@
-const CACHE_NAME='moz-saloes-shell-v27';
+const CACHE_NAME='moz-saloes-shell-v28';
 const OFFLINE_URL='./offline.html';
-const CORE_FILES=['./','./index.html','./app.js','./push-config.js','./push-notifications.js','./comparador.js','./manifest.webmanifest','./favicon.svg','./criador-cartazes.html','./calculadora-precos.html','./ecossistema.html','./desenvolvedores.html','./saloes-parceiros.html','./agora.html','./parcerias.html','./oportunidades.html','./moz-parceiros.html','./meu-plano.html','./inspiracoes.html','./caderno-inspiracoes.html','./gerador-qr.html','./gestao-salao.html','./fidelizacao.html','./academia.html','./campanhas.html','./ofertas.html','./qrcode.js',OFFLINE_URL];
+const CORE_FILES=['./','./index.html','./app.js','./push-config.js','./push-notifications.js','./app.html','./app-shell.css','./app-shell.js','./comparador.js','./manifest.webmanifest','./favicon.svg','./criador-cartazes.html','./calculadora-precos.html','./ecossistema.html','./desenvolvedores.html','./saloes-parceiros.html','./agora.html','./parcerias.html','./oportunidades.html','./moz-parceiros.html','./meu-plano.html','./inspiracoes.html','./caderno-inspiracoes.html','./gerador-qr.html','./gestao-salao.html','./fidelizacao.html','./academia.html','./campanhas.html','./ofertas.html','./qrcode.js',OFFLINE_URL];
 
 self.addEventListener('install',event=>{
  event.waitUntil(
@@ -76,7 +76,7 @@ self.addEventListener('fetch',event=>{
 
 self.addEventListener('notificationclick',event=>{
  event.notification.close();
- const target=new URL(event.notification.data?.url||'./#owner',self.registration.scope).href;
+ const target=new URL(event.notification.data?.url||'./app.html#notifications',self.registration.scope).href;
  event.waitUntil((async()=>{
   const windows=await self.clients.matchAll({type:'window',includeUncontrolled:true});
   for(const client of windows){
@@ -94,8 +94,8 @@ self.addEventListener('push',event=>{
  try{payload=event.data?event.data.json():{};}catch{payload={};}
  const title=String(payload.title||'MOZ SALÕES').slice(0,100);
  const body=String(payload.body||'Tens uma nova notificação. Abre o MOZ SALÕES para consultar.').slice(0,180);
- const rawUrl=typeof payload.url==='string'?payload.url:'./#owner';
- let target='./#owner';
+ const rawUrl=typeof payload.url==='string'?payload.url:'./app.html#notifications';
+ let target='./app.html#notifications';
  try{const parsed=new URL(rawUrl,self.registration.scope);if(parsed.origin===self.location.origin&&parsed.pathname.startsWith(new URL('./',self.registration.scope).pathname))target=parsed.href;}catch{}
  const options={body,icon:'./favicon.svg',badge:'./favicon.svg',tag:String(payload.tag||'moz-saloes-notification').slice(0,100),data:{url:target}};
  event.waitUntil(self.registration.showNotification(title,options));
