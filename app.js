@@ -1009,9 +1009,9 @@ async function markUserNotificationRead(id){
 }
 function showUserSystemNotification(n){
  if(!n||!('Notification' in window)||Notification.permission!=='granted'||!document.hidden)return;
- const options={body:n.message||'Tens uma nova notificação no MOZ SALÕES.',icon:'./favicon.svg',badge:'./favicon.svg',tag:'moz-saloes-'+n.id,data:{url:'./#owner'}};
- if('serviceWorker' in navigator){navigator.serviceWorker.ready.then(reg=>reg.showNotification(n.title||'MOZ SALÕES',options)).catch(()=>{});}
- else{try{new Notification(n.title||'MOZ SALÕES',options);}catch{}}
+ const options={body:'Tens uma nova mensagem. Abre o MOZ SALÕES para consultar.',icon:'./favicon.svg',badge:'./favicon.svg',tag:'moz-saloes-message-'+n.id,data:{url:'./#owner'}};
+ if('serviceWorker' in navigator){navigator.serviceWorker.ready.then(reg=>reg.showNotification('MOZ SALÕES',options)).catch(()=>{});}
+ else{try{new Notification('MOZ SALÕES',options);}catch{}}
 }
 function stopUserNotificationSync(){
  if(userNotificationPollTimer){clearInterval(userNotificationPollTimer);userNotificationPollTimer=null;}
@@ -1080,7 +1080,7 @@ async function loadAppointments(userId,salonIds){
  appointmentKnownPendingIds=new Set(pending.map(a=>a.id));appointmentHasLoaded=true;
  const notice=$('ownerAppointmentNotice');notice.hidden=false;notice.className='appointment-notice'+(pending.length?'':' empty');
  notice.textContent=pending.length?'Tens '+pending.length+' pedido(s) de marcação pendente(s). '+(firstSnapshot?'Consulta os detalhes e aceita ou recusa cada pedido.':fresh.length?'Chegou um novo pedido de marcação. Consulta os detalhes abaixo.':'Os pedidos continuam à tua espera.'):'Não tens pedidos de marcação pendentes neste momento. O MOZ SALÕES verifica novas marcações automaticamente enquanto esta página estiver aberta.';
- if(!firstSnapshot&&fresh.length&&document.hidden)notifyOwnerAboutPendingAppointments(fresh.length);
+ // O Web Push do servidor trata os avisos em segundo plano; evita duplicar notificações locais.
  const salonName=id=>state.salons.find(x=>x.id===id)?.name||'Salão';
  const serviceName=id=>state.services.find(x=>x.id===id)?.name||'Serviço';
  ownerBox.innerHTML=(own.data||[]).length?own.data.map(a=>'<div class="owner-row" data-owner-appointment="'+safe(a.id)+'"><div><strong>'+safe(salonName(a.salon_id))+' · '+safe(serviceName(a.service_id))+'</strong><div class="owner-muted">'+safe(a.appointment_date)+' às '+safe(String(a.appointment_time).slice(0,5))+' · '+safe(a.customer_phone)+'</div><div class="owner-muted">Referência: <strong>'+safe(appointmentReference(a.id))+'</strong></div><div class="owner-muted">'+safe(a.customer_note||'')+'</div>'+(a.status==='reschedule_proposed'?'<div class="owner-muted">Proposta enviada: '+safe(a.proposed_appointment_date||'')+' às '+safe(String(a.proposed_appointment_time||'').slice(0,5))+' · À espera da resposta do cliente.</div>':'')+'</div><div><strong>'+safe(appointmentStatusLabel(a.status))+'</strong>'+(a.status==='pending'?'<div class="owner-actions"><button class="btn" data-appointment-action="accepted" data-appointment-id="'+safe(a.id)+'">Aceitar horário</button><button class="btn" style="background:#64748b" data-appointment-action="rejected" data-appointment-id="'+safe(a.id)+'">Recusar</button></div><form class="appointment-proposal-form" data-appointment-proposal="'+safe(a.id)+'"><label>Propor outra data<input type="date" data-proposal-date min="'+new Date().toLocaleDateString('en-CA')+'" required></label><label>Hora alternativa<input type="time" data-proposal-time required></label><button class="btn" type="submit">Enviar proposta ao cliente</button></form>':'')+'</div></div>').join(''):'<span class="owner-muted">Ainda não recebeste pedidos de marcação.</span>';
