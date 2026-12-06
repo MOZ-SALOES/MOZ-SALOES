@@ -42,12 +42,13 @@ main{max-width:1120px;margin:25px auto;padding:0 17px}.hero{border-radius:22px;p
 <div class="cards" id="list"><div class="empty">Ainda não guardaste contactos. Adiciona o primeiro fornecedor que conheces.</div></div>
 </section>
 </div>
-<p class="foot">Os contactos são pessoais e permanecem no armazenamento local deste navegador. Não uses esta agenda como prova de certificação comercial. Ao exportar, guarda o ficheiro num local seguro. Se mudares de telemóvel ou limpares os dados do navegador, os registos podem perder-se.</p>
+<p class="foot">Os contactos ficam guardados apenas neste navegador e não são enviados ao MOZ SALÕES. Com sessão iniciada, cada conta tem a sua própria agenda neste dispositivo; sem sessão, os registos ficam na área local de visitante e podem ser vistos por quem usar este perfil do navegador. Não uses esta agenda como prova de certificação comercial. Ao exportar, guarda o ficheiro num local seguro. Se mudares de telemóvel ou limpares os dados do navegador, os registos podem perder-se.</p>
 </main>
 <script>
 (function(){
 'use strict';
-const KEY='moz-saloes-fornecedores-v1', $=id=>document.getElementById(id);
+function accountScope(){try{const raw=localStorage.getItem('sb-wxwbxvvjsgmsrukdfmzq-auth-token');const session=raw?JSON.parse(raw):null;const id=session?.user?.id;return typeof id==='string'&&/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(id)?id:'guest';}catch{return 'guest';}}
+const KEY='moz-saloes-fornecedores-v1:'+accountScope(), $=id=>document.getElementById(id);
 const fields=['name','categories','province','district','phone','address','products','notes'];
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const csvCell=value=>{let s=String(value??'');if(/^[\s]*[=+\-@]/.test(s))s="'"+s;return '"'+s.replace(/"/g,'""')+'"';};
