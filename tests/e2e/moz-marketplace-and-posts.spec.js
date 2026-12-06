@@ -97,14 +97,15 @@ test.describe('MOZ Mercado — segurança e experiência pública', () => {
   });
 
   test('publicações têm galeria separada e não substituem capa nem fotografia de perfil', async ({ page }) => {
-    const [home, app, generator, dedicatedApp] = await Promise.all([
+    const [home, app, generator, dedicatedApp, appShell] = await Promise.all([
       page.request.get('/index.html'),
       page.request.get('/app.js'),
       page.request.get('/scripts/generate-salon-pages.mjs'),
-      page.request.get('/app.html')
+      page.request.get('/app.html'),
+      page.request.get('/app-shell.js')
     ]);
-    expect(home.ok() && app.ok() && generator.ok() && dedicatedApp.ok()).toBeTruthy();
-    const [html, js, gen, appHtml] = await Promise.all([home.text(), app.text(), generator.text(), dedicatedApp.text()]);
+    expect(home.ok() && app.ok() && generator.ok() && dedicatedApp.ok() && appShell.ok()).toBeTruthy();
+    const [html, js, gen, appHtml, shellJs] = await Promise.all([home.text(), app.text(), generator.text(), dedicatedApp.text(), appShell.text()]);
     expect(html).toContain('id="ownerPostsSettings"');
     expect(html).toContain('id="ownerPostsForm"');
     expect(html).toContain('id="ownerPostsList"');
@@ -116,6 +117,8 @@ test.describe('MOZ Mercado — segurança e experiência pública', () => {
     expect(gen).toContain('salon_posts?select=id,image_path,caption,created_at');
     expect(appHtml).toContain('Explorar MOZ MERCADO');
     expect(appHtml).toContain('Publicações do teu salão');
+    expect(shellJs).toContain('Ver perfil e publicações');
+    expect(shellJs).toContain('salonPublicProfilePath');
     const appToolsCards = await page.evaluate(source => { const doc = new DOMParser().parseFromString(source, 'text/html'); return [...doc.querySelectorAll('#screen-tools > article.app-card')].map(card => card.textContent); }, appHtml);
     expect(appToolsCards.some(text => text.includes('MOZ MERCADO'))).toBeTruthy();
     expect(appToolsCards.some(text => text.includes('Publicações do teu salão'))).toBeTruthy();
