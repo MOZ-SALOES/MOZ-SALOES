@@ -54,3 +54,32 @@ test('Web Push obtains only the public VAPID key from the authenticated server',
   expect(endpoint).toContain('return json(200, { vapidPublicKey });');
   expect(endpoint).not.toContain('MOZ_VAPID_PRIVATE_KEY');
 });
+
+
+test('production migration workflow refuses to apply placeholders without the full baseline', async () => {
+  const { readFile } = await import('node:fs/promises');
+  const workflow = await readFile('.github/workflows/supabase-migrations.yml', 'utf8');
+  const requiredBaseline = [
+    '20261122141630',
+    '20261123164401',
+    '20261124040110',
+    '20261124093624',
+    '20261124095621',
+    '20261128092929',
+  ];
+  const baselineStart = workflow.indexOf('name: Verify historical baseline is already applied to production');
+  const applyStart = workflow.indexOf('run: supabase db push');
+  expect(baselineStart).toBeGreaterThan(-1);
+  expect(applyStart).toBeGreaterThan(baselineStart);
+  const baselineStep = workflow.slice(baselineStart, applyStart);
+  for (const version of requiredBaseline) expect(baselineStep).toContain(version);
+  expect(baselineStep).toContain('Refusing to run no-op recovery placeholders');
+  expect(workflow).toContain("steps.baseline.outputs.ready == 'true'");
+});
+
+test('public VAPID configuration never embeds a key or private material', async () => {
+  const { readFile } = await import('node:fs/promises');
+  const config = await readFile('push-config.js', 'utf8');
+  expect(config).toContain("window.MOZ_PUSH_VAPID_PUBLIC_KEY = ''");
+  expect(config).not.toMatch(/BEGIN (EC )?PRIVATE KEY|MOZ_VAPID_PRIVATE_KEY|[A-Za-z0-9_-]{80,}/);
+});
