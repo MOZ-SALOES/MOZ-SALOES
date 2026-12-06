@@ -7,7 +7,7 @@ create policy beauty_marketplace_images_visible_read
   and exists (
    select 1 from public.beauty_marketplace_listings l
    join public.salons s on s.id=l.salon_id
-   where l.image_path=name and l.status='approved' and s.status='active'
+   where l.image_path=storage.objects.name and l.status='approved' and s.status='active'
   )
  );
 
@@ -22,7 +22,7 @@ create policy beauty_marketplace_images_authenticated_read
    or exists (
     select 1 from public.beauty_marketplace_listings l
     join public.salons s on s.id=l.salon_id
-    where l.image_path=name and l.status='approved' and s.status='active'
+    where l.image_path=storage.objects.name and l.status='approved' and s.status='active'
    )
   )
  );
