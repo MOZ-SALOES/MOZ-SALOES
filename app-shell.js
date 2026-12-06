@@ -183,8 +183,9 @@ async function enableNotifications(){
  if(window.MOZPushNotifications?.enable){await window.MOZPushNotifications.enable();return;}
  $('ownerNotificationState').textContent='Permissão autorizada. A configuração push ainda não está disponível.';
 }
+function isInstalledApp(){return window.matchMedia('(display-mode: standalone)').matches||window.matchMedia('(display-mode: fullscreen)').matches||navigator.standalone===true;}
 async function init(){
- setNetwork();window.addEventListener('online',()=>{setNetwork();if(state.session){loadDirectory();loadBookings();loadNotifications();}});window.addEventListener('offline',setNetwork);
+ setNetwork();$('installApp').hidden=isInstalledApp();window.addEventListener('online',()=>{setNetwork();if(state.session){loadDirectory();loadBookings();loadNotifications();}});window.addEventListener('offline',setNetwork);
  if(!window.supabase?.createClient){toast('Não foi possível carregar o serviço de conta.');return;}
  state.client=window.supabaseClient=window.supabase.createClient(SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
  if('serviceWorker'in navigator){navigator.serviceWorker.register('./sw.js').catch(()=>{});}
