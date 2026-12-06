@@ -47,7 +47,7 @@
 <section class="panel" id="metaSocialPanel" hidden style="margin-top:16px">
  <h2>Publicação automática no Facebook e Instagram</h2>
  <p class="hint">Liga uma Página Facebook e uma conta profissional Instagram. A ligação não publica nada por si só; escolhes sempre os destinos antes de publicar.</p>
- <div class="actions"><button class="btn secondary" id="metaConnect" type="button">Ligar Facebook / Instagram</button><button class="btn secondary" id="metaRefresh" type="button">Actualizar contas ligadas</button></div>
+ <div class="actions"><button class="btn secondary" id="metaConnect" type="button">Ligar Facebook / Instagram</button><button class="btn secondary" id="metaRefresh" type="button">Actualizar contas ligadas</button><button class="btn secondary" id="metaDisconnect" type="button">Desligar Página seleccionada</button></div>
  <div class="field"><label for="metaPage">Página Facebook</label><select id="metaPage" disabled><option value="">A verificar ligação…</option></select></div>
  <div class="actions"><label><input type="checkbox" id="metaFacebook" checked> Facebook</label><label><input type="checkbox" id="metaInstagram" disabled> Instagram profissional</label></div>
  <button class="btn" id="metaPublish" type="button" disabled>Publicar cartaz automaticamente</button>
@@ -156,6 +156,7 @@ async function loadMetaConnections(){
  data.connections.forEach(connection=>{const option=document.createElement('option');option.value=connection.page_id;option.textContent=connection.page_name+(connection.instagram_username?' · @'+connection.instagram_username:'');option.dataset.instagram=connection.instagram_user_id||'';select.append(option);});
  select.disabled=!data.connections.length;
  if(!data.connections.length){const option=document.createElement('option');option.value='';option.textContent='Ainda não ligaste uma Página Facebook';select.append(option);$('metaStatus').textContent='Liga uma Página Facebook para começar.';}
+ if($('metaDisconnect'))$('metaDisconnect').disabled=!data.connections.length;
  updateMetaPublishButton();
 }
 function updateMetaPublishButton(){
@@ -194,6 +195,7 @@ async function publishMeta(){
 }
 $('metaConnect')?.addEventListener('click',connectMeta);
 $('metaRefresh')?.addEventListener('click',loadMetaConnections);
+$('metaDisconnect')?.addEventListener('click',async()=>{const pageId=$('metaPage').value;if(!pageId)return;$('metaDisconnect').disabled=true;const {data,error}=await client.functions.invoke('meta-social',{body:{action:'disconnect',page_id:pageId}});if(error||!data?.disconnected){$('metaStatus').textContent='Não foi possível desligar a Página.';$('metaDisconnect').disabled=false;return;}$('metaStatus').textContent='Página desligada. O histórico de publicações foi preservado.';await loadMetaConnections();});
 $('metaPage')?.addEventListener('change',updateMetaPublishButton);
 $('metaFacebook')?.addEventListener('change',updateMetaPublishButton);
 $('metaInstagram')?.addEventListener('change',updateMetaPublishButton);
