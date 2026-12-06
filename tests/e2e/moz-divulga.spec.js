@@ -69,19 +69,26 @@ test('partilha o próprio ficheiro PNG quando o dispositivo suporta Web Share', 
 test('publica o PNG na galeria do salão autenticado usando o bucket e RLS existentes', async ({ page }) => {
   const ownerId = '11111111-1111-4111-8111-111111111111';
   const salonId = '22222222-2222-4222-8222-222222222222';
-  await page.route('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2', route => route.fulfill({
-    contentType: 'application/javascript',
-    body: `window.supabase={createClient:()=>({
-      auth:{getSession:async()=>({data:{session:{user:{id:'${ownerId}'}}},error:null}),onAuthStateChange:()=>({data:{subscription:{unsubscribe(){}}}})},
-      from:(table)=>({
-        select:()=>({eq(){return this;},order:async()=>({data:[{id:'${salonId}',name:'Salão Teste',status:'active'}],error:null})}),
-        insert:async row=>{window.__publishedRow=row;return {error:null};}
+  await page.addInitScript(({ ownerId, salonId }) => {
+    window.supabase = { createClient: () => ({
+      auth: {
+        getSession: async () => ({ data: { session: { user: { id: ownerId } } }, error: null }),
+        onAuthStateChange: () => ({ data: { subscription: { unsubscribe() {} } } })
+      },
+      from: table => ({
+        select: () => ({ eq() { return this; }, order: async () => ({ data: table === 'salons' ? [{ id: salonId, name: 'Salão Teste', status: 'active' }] : [], error: null }) }),
+        insert: async row => { window.__publishedRow = row; return { error: null }; }
       }),
-      storage:{from:bucket=>({upload:async(path,blob,options)=>{window.__uploaded={bucket,path,type:blob.type,size:blob.size,options};return {data:{path},error:null};},remove:async()=>({data:[],error:null})})}
-    })};`
-  }));
+      storage: { from: bucket => ({
+        upload: async (path, blob, options) => { window.__uploaded = { bucket, path, type: blob.type, size: blob.size, options }; return { data: { path }, error: null }; },
+        remove: async () => ({ data: [], error: null })
+      }) }
+    }) };
+  }, { ownerId, salonId });
+  await page.route('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2', route => route.abort());
   await page.goto('/moz-divulga.html');
   await expect(page.locator('#publish')).toBeDisabled();
+  await expect(page.locator('#publishStatus')).toContainText('A imagem ficará visível');
   await page.locator('#business').fill('Salão Teste');
   await page.locator('#service').fill('Tranças');
   await page.locator('#url').fill('https://moz-saloes.github.io/MOZ-SALOES/');
