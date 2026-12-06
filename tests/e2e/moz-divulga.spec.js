@@ -62,7 +62,7 @@ test('partilha o próprio ficheiro PNG quando o dispositivo suporta Web Share', 
   await page.locator('#service').fill('Manicure');
   await page.locator('#url').fill('https://moz-saloes.github.io/MOZ-SALOES/');
   await page.getByRole('button', { name: 'Criar a minha divulgação' }).click();
-  await page.getByRole('button', { name: 'Partilhar cartaz' }).click();
+  await page.getByRole('button', { name: 'Partilhar nas redes sociais' }).click();
   await expect.poll(() => page.evaluate(() => window.__sharedPosterType)).toBe('image/png');
 });
 
@@ -119,4 +119,22 @@ test('exige regenerar o cartaz depois de alterar os dados', async ({ page }) => 
   await expect(page.locator('#download')).toBeDisabled();
   await expect(page.locator('#share')).toBeDisabled();
   await expect(page.locator('#status')).toContainText('Cria novamente o cartaz');
+});
+
+test('cria sugestões publicitárias editáveis e permite escolher composição visual', async ({ page }) => {
+  await page.goto('/moz-divulga.html');
+  await page.locator('#business').fill('Studio Beleza');
+  await page.locator('#service').fill('Tranças africanas');
+  await page.locator('#price').fill('desde 1.500 MT');
+  await page.locator('#url').fill('https://moz-saloes.github.io/MOZ-SALOES/');
+  await page.getByRole('button', { name: 'Sugerir texto publicitário' }).click();
+  await expect(page.locator('#headline')).toHaveValue('Realça a tua beleza');
+  await expect(page.locator('#cta')).toHaveValue('Reserva o teu horário hoje');
+  await expect(page.locator('#message')).toContainText('Tranças africanas');
+  await expect(page.locator('#download')).toBeDisabled();
+  await page.locator('#layout').selectOption('bold');
+  await page.getByRole('button', { name: 'Criar a minha divulgação' }).click();
+  await expect(page.locator('#download')).toBeEnabled();
+  await expect(page.locator('#poster')).toHaveAttribute('width', '1080');
+  await expect(page.locator('#poster')).toHaveAttribute('height', '1350');
 });
