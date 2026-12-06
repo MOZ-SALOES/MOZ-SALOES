@@ -400,18 +400,19 @@ function loadOwnerHoursOnce(id){
  const task=loadOwnerHours(id).then(()=>ownerSettingsHoursLoaded.add(id)).finally(()=>ownerSettingsHoursPending.delete(id));
  ownerSettingsHoursPending.set(id,task);return task;
 }function populateOwnerSettingsSelectors(salons){
- ['ownerAdvancedSalon','ownerPortfolioSalon','ownerHoursSalon','ownerCoverageSalon'].forEach(id=>{const el=$(id);if(!el)return;const old=el.value;el.innerHTML='';salons.forEach(s=>{const o=document.createElement('option');o.value=s.id;o.textContent=s.name;el.appendChild(o);});if(salons.some(s=>s.id===old))el.value=old;});
+ ['ownerAdvancedSalon','ownerPortfolioSalon','ownerPostsSalon','ownerHoursSalon','ownerCoverageSalon'].forEach(id=>{const el=$(id);if(!el)return;const old=el.value;el.innerHTML='';salons.forEach(s=>{const o=document.createElement('option');o.value=s.id;o.textContent=s.name;el.appendChild(o);});if(salons.some(s=>s.id===old))el.value=old;});
  if(salons.length){fillAdvancedOwnerProfile(salons[0]);fillOwnerCoverage(salons[0]);}
 }
 function fillAdvancedOwnerProfile(s){if(!s)return;$('ownerAdvancedSalon').value=s.id;$('ownerExperienceYears').value=s.experience_years??'';$('ownerSpecialties').value=(s.specialties||[]).join(', ');$('ownerCertificates').value=s.certificates||'';$('ownerLanguages').value=(s.languages||[]).join(', ');}
 function fillOwnerCoverage(s){if(!s)return;$('ownerCoverageSalon').value=s.id;$('ownerCoverageMode').value=s.service_mode||'at_location';$('ownerCoverageAddress').value=s.service_address||s.address||'';$('ownerCoverageAreas').value=s.service_areas||'';}
 function ownerListValues(v){return String(v||'').split(',').map(x=>x.trim()).filter(Boolean).slice(0,20);}
 $('ownerSettingsToggle').addEventListener('click',()=>{const p=$('ownerSettingsHub');p.hidden=!p.hidden;if(!p.hidden)p.scrollIntoView({behavior:'smooth',block:'nearest'});});
-$('ownerSettingsHub').addEventListener('click',e=>{const b=e.target.closest('[data-settings-target]');if(!b)return;document.querySelectorAll('.owner-settings-section').forEach(x=>x.hidden=true);const target=$(b.dataset.settingsTarget);if(target){target.hidden=false;target.scrollIntoView({behavior:'smooth',block:'start'});const id=target.id==='ownerPortfolioSettings'?$('ownerPortfolioSalon').value:target.id==='ownerHoursSettings'?$('ownerHoursSalon').value:null;if(id&&target.id==='ownerPortfolioSettings')loadOwnerSettingsPhotosOnce(id).catch(err=>ownerMessage('Não foi possível carregar o portefólio: '+err.message,'error'));if(id&&target.id==='ownerHoursSettings')loadOwnerHoursOnce(id).catch(err=>ownerMessage('Não foi possível carregar os horários: '+err.message,'error'));}});
+$('ownerSettingsHub').addEventListener('click',e=>{const b=e.target.closest('[data-settings-target]');if(!b)return;document.querySelectorAll('.owner-settings-section').forEach(x=>x.hidden=true);const target=$(b.dataset.settingsTarget);if(target){target.hidden=false;target.scrollIntoView({behavior:'smooth',block:'start'});const id=target.id==='ownerPortfolioSettings'?$('ownerPortfolioSalon').value:target.id==='ownerHoursSettings'?$('ownerHoursSalon').value:null;if(id&&target.id==='ownerPortfolioSettings')loadOwnerSettingsPhotosOnce(id).catch(err=>ownerMessage('Não foi possível carregar o portefólio: '+err.message,'error'));if(id&&target.id==='ownerPostsSettings')loadOwnerPosts(id).catch(err=>ownerMessage('Não foi possível carregar publicações: '+err.message,'error'));if(id&&target.id==='ownerHoursSettings')loadOwnerHoursOnce(id).catch(err=>ownerMessage('Não foi possível carregar os horários: '+err.message,'error'));}});
 $('ownerGoServices').addEventListener('click',()=>{$('ownerSalonManager').scrollIntoView({behavior:'smooth',block:'start'});$('ownerServiceForm').scrollIntoView({behavior:'smooth',block:'center'});});
 $('ownerAdvancedSalon').addEventListener('change',()=>{const s=ownerProfilesCache.find(x=>x.id===$('ownerAdvancedSalon').value);if(s)fillAdvancedOwnerProfile(s);});
 $('ownerCoverageSalon').addEventListener('change',()=>{const s=ownerProfilesCache.find(x=>x.id===$('ownerCoverageSalon').value);if(s)fillOwnerCoverage(s);});
 $('ownerPortfolioSalon').addEventListener('change',()=>{const id=$('ownerPortfolioSalon').value;if(!$('ownerPortfolioSettings').hidden)loadOwnerSettingsPhotosOnce(id).catch(e=>ownerMessage(e.message,'error'));});
+$('ownerPostsSalon').addEventListener('change',()=>loadOwnerPosts($('ownerPostsSalon').value).catch(e=>ownerMessage(e.message,'error')));
 $('ownerHoursSalon').addEventListener('change',()=>{const id=$('ownerHoursSalon').value;if(!$('ownerHoursSettings').hidden)loadOwnerHoursOnce(id).catch(e=>ownerMessage(e.message,'error'));});
 $('ownerAdvancedProfileForm').addEventListener('submit',async e=>{e.preventDefault();if(!ownerSession?.user)return;const id=$('ownerAdvancedSalon').value,s=ownerProfilesCache.find(x=>x.id===id);if(!s||s.owner_id!==ownerSession.user.id){ownerMessage('Perfil não pertence à tua conta.','error');return;}const b=$('ownerAdvancedSave');b.disabled=true;try{const y=$('ownerExperienceYears').value.trim(),payload={experience_years:y===''?null:Number(y),specialties:ownerListValues($('ownerSpecialties').value),certificates:$('ownerCertificates').value.trim()||null,languages:ownerListValues($('ownerLanguages').value)};if(payload.experience_years!==null&&(!Number.isInteger(payload.experience_years)||payload.experience_years<0||payload.experience_years>80))throw new Error('Indica anos de experiência entre 0 e 80.');const {error}=await supabaseClient.from('salons').update(payload).eq('id',id).eq('owner_id',ownerSession.user.id);if(error)throw error;await loadOwnerDashboard(ownerSession);ownerMessage('Perfil profissional actualizado.','success');}catch(err){ownerMessage('Não foi possível guardar o perfil: '+err.message,'error');}finally{b.disabled=false;}});
 async function removeSalonImageStorageObject(path){
@@ -492,6 +493,67 @@ $('ownerSettingsPhotoList').addEventListener('click',async e=>{
    ownerMessage(storageError?'Fotografia removida do perfil, mas o ficheiro não pôde ser eliminado do armazenamento: '+storageError.message:'Fotografia removida.','success');
   }catch(err){ownerMessage('Não foi possível actualizar a fotografia: '+err.message,'error');}
  });
+
+let ownerPostPreviewUrl=null;
+$('ownerPostFile').addEventListener('change',()=>{
+ if(ownerPostPreviewUrl)URL.revokeObjectURL(ownerPostPreviewUrl);
+ ownerPostPreviewUrl=null;
+ const file=$('ownerPostFile').files?.[0],box=$('ownerPostPreview'),status=$('ownerPostStatus');
+ box.innerHTML='';
+ if(!file){status.textContent='';return;}
+ if(!['image/jpeg','image/png','image/webp'].includes(file.type)||file.size>5*1024*1024){status.textContent='Escolhe uma imagem JPG, PNG ou WEBP até 5 MB.';$('ownerPostFile').value='';return;}
+ ownerPostPreviewUrl=URL.createObjectURL(file);
+ const img=document.createElement('img');img.src=ownerPostPreviewUrl;img.alt='Pré-visualização da publicação';img.loading='lazy';box.appendChild(img);
+ status.textContent='Imagem pronta para publicar.';
+});
+async function loadOwnerPosts(id){
+ const box=$('ownerPostsList');if(!id){box.innerHTML='<span class="owner-muted">Selecciona um salão.</span>';return;}
+ box.innerHTML='<span class="owner-muted">A carregar publicações…</span>';
+ const {data,error}=await supabaseClient.from('salon_posts').select('id,image_path,caption,created_at').eq('salon_id',id).order('created_at',{ascending:false}).limit(60);
+ if(error)throw error;
+ box.innerHTML=(data||[]).map(row=>{
+  const src=supabaseClient.storage.from('salon-images').getPublicUrl(row.image_path).data.publicUrl;
+  return '<div class="owner-row"><div class="owner-photo-row"><img src="'+safe(src)+'" alt="Publicação do salão" loading="lazy"><span>'+safe(row.caption||'Publicação')+'<br><small class="owner-muted">'+safe(new Date(row.created_at).toLocaleString('pt-MZ'))+'</small></span></div><div class="owner-photo-controls"><button class="btn" type="button" data-owner-post-delete="'+safe(row.id)+'" data-path="'+safe(row.image_path)+'" style="background:#64748b">Eliminar publicação</button></div></div>';
+ }).join('')||'<span class="owner-muted">Ainda não existem publicações neste salão.</span>';
+}
+$('ownerPostsForm').addEventListener('submit',async e=>{
+ e.preventDefault();if(!ownerSession?.user)return;
+ const id=$('ownerPostsSalon').value,s=ownerProfilesCache.find(x=>x.id===id),file=$('ownerPostFile').files?.[0],caption=$('ownerPostCaption').value.trim(),status=$('ownerPostStatus');
+ if(!s||s.owner_id!==ownerSession.user.id){status.textContent='Este salão não pertence à tua conta.';return;}
+ if(s.status!=='active'){status.textContent='O salão precisa de estar publicado e activo para publicar novidades.';return;}
+ if(!file||!caption||!['image/jpeg','image/png','image/webp'].includes(file.type)||file.size>5*1024*1024){status.textContent='Adiciona uma imagem válida até 5 MB e uma legenda.';return;}
+ const button=$('ownerPostSave');button.disabled=true;let uploadedPath=null;
+ try{
+  status.textContent='A optimizar e a publicar…';
+  const prepared=await optimisePortfolioImage(file);
+  if(prepared.size>5*1024*1024)throw new Error('A imagem continua acima de 5 MB após optimização.');
+  const ext=prepared.type==='image/webp'?'webp':prepared.type==='image/png'?'png':'jpg';
+  const path=ownerSession.user.id+'/'+id+'/posts/'+crypto.randomUUID()+'.'+ext;
+  const {data:upload,error:uploadError}=await supabaseClient.storage.from('salon-images').upload(path,prepared,{contentType:prepared.type,upsert:false});
+  if(uploadError)throw uploadError;uploadedPath=upload.path;
+  const {error}=await supabaseClient.from('salon_posts').insert({salon_id:id,image_path:uploadedPath,caption});
+  if(error)throw error;
+  $('ownerPostsForm').reset();$('ownerPostsSalon').value=id;
+  if(ownerPostPreviewUrl)URL.revokeObjectURL(ownerPostPreviewUrl);ownerPostPreviewUrl=null;$('ownerPostPreview').innerHTML='';
+  await loadOwnerPosts(id);status.textContent='Publicação adicionada à galeria do salão. A fotografia de perfil e a capa não foram alteradas.';
+  ownerMessage('Publicação partilhada no perfil público.','success');
+ }catch(error){
+  if(uploadedPath)await supabaseClient.storage.from('salon-images').remove([uploadedPath]).catch(()=>{});
+  status.textContent='Não foi possível publicar: '+error.message;
+ }finally{button.disabled=false;}
+});
+$('ownerPostsList').addEventListener('click',async e=>{
+ const button=e.target.closest('[data-owner-post-delete]');if(!button||!ownerSession?.user)return;
+ if(!confirm('Eliminar esta publicação? A fotografia de perfil e a capa não serão afectadas.'))return;
+ const id=$('ownerPostsSalon').value;
+ try{
+  const {data:row,error}=await supabaseClient.from('salon_posts').delete().eq('id',button.dataset.ownerPostDelete).eq('salon_id',id).select('id').maybeSingle();
+  if(error)throw error;if(!row)throw new Error('Não foi possível confirmar a remoção.');
+  const {error:storageError}=await supabaseClient.storage.from('salon-images').remove([button.dataset.path]);
+  await loadOwnerPosts(id);ownerMessage(storageError?'Publicação removida; o ficheiro antigo precisa de limpeza administrativa.':'Publicação eliminada.','success');
+ }catch(error){ownerMessage('Não foi possível eliminar a publicação: '+error.message,'error');}
+});
+
  const ownerWeekdays=['Domingo','Segunda-feira','Terça-feira','Quarta-feira','Quinta-feira','Sexta-feira','Sábado'];
 async function loadOwnerHours(id){const box=$('ownerHoursList');box.innerHTML='<span class="owner-muted">A carregar horários…</span>';const {data,error}=await supabaseClient.from('salon_hours').select('id,weekday,opens_at,closes_at,closed').eq('salon_id',id).order('weekday');if(error)throw error;box.innerHTML=(data||[]).map(h=>'<div class="owner-row"><div><strong>'+ownerWeekdays[h.weekday]+'</strong><div class="owner-muted">'+(h.closed?'Folga':String(h.opens_at).slice(0,5)+' — '+String(h.closes_at).slice(0,5))+'</div></div><button class="btn" type="button" data-hours-edit="'+h.weekday+'">Editar</button></div>').join('')||'<span class="owner-muted">Ainda não definiste horários.</span>';}
 $('ownerHoursList').addEventListener('click',async e=>{const b=e.target.closest('[data-hours-edit]');if(!b)return;$('ownerHoursWeekday').value=b.dataset.hoursEdit;const {data}=await supabaseClient.from('salon_hours').select('opens_at,closes_at,closed').eq('salon_id',$('ownerHoursSalon').value).eq('weekday',Number(b.dataset.hoursEdit)).maybeSingle();if(data){$('ownerHoursOpen').value=String(data.opens_at||'08:00').slice(0,5);$('ownerHoursClose').value=String(data.closes_at||'17:00').slice(0,5);$('ownerHoursClosed').checked=!!data.closed;}});
