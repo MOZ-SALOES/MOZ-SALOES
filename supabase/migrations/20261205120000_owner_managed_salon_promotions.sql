@@ -134,7 +134,8 @@ create policy promotion_events_owner_read
     )
   );
 
-grant select on public.promotions to anon, authenticated;
+revoke all on table public.promotions from public, anon;
+grant select on table public.promotions to anon, authenticated;
 grant insert, update, delete on public.promotions to authenticated;
 grant select, insert on public.promotion_events to anon, authenticated;
 
