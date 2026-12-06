@@ -11,6 +11,7 @@ test('AI generation stays server-side and the browser does not contain provider 
   expect(response.ok()).toBeTruthy();
   const html = await response.text();
   expect(html).toContain("generate-divulga-image");
+  expect(html).toContain('MOZ_AI_IMAGE_ENABLED=false');
   expect(html).not.toContain("OPENAI_API_KEY");
   expect(html).not.toContain("gpt-image-2.6-flare");
 });
