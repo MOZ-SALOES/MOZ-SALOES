@@ -84,8 +84,10 @@ test('publica o PNG na galeria do salão autenticado usando o bucket e RLS exist
         remove: async () => ({ data: [], error: null })
       }) }
     }) };
+    // Keep the deterministic mock in place even if the external UMD bundle is requested.
+    Object.defineProperty(window, 'supabase', { configurable: false, writable: false, value: window.supabase });
   }, { ownerId, salonId });
-  await page.route('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2', route => route.abort());
+  await page.route('**/npm/@supabase/supabase-js@2*', route => route.abort());
   await page.goto('/moz-divulga.html');
   await expect(page.locator('#publish')).toBeDisabled();
   await expect(page.locator('#publishStatus')).toContainText('A imagem ficará visível');
