@@ -34,13 +34,13 @@ async function refreshSession(session){
  try{await loadProfile(session);showSignedIn(session);await Promise.all([loadDirectory(),loadBookings(),loadNotifications()]);startLiveSync(session.user.id);}catch(error){toast('Não foi possível sincronizar a conta: '+(error.message||'erro'));showSignedIn(session);loadNotifications();}
 }
 async function loadDirectory(){
- if(!navigator.onLine){try{state.salons=JSON.parse(localStorage.getItem('moz-app:directory:v1')||'[]');}catch{state.salons=[];}renderSalons();return;}
+ if(!navigator.onLine){try{state.salons=JSON.parse(localStorage.getItem('moz-app:directory:v1')||'[]');state.services=JSON.parse(localStorage.getItem('moz-app:services:v1')||'[]');}catch{state.salons=[];state.services=[];}renderSalons();return;}
  const [{data:salons,error:salonError},{data:services,error:serviceError}]=await Promise.all([
   state.client.from('salons').select('id,name,description,phone,whatsapp,province,district,city,neighborhood,address,provider_type,status').eq('status','active').order('name').limit(100),
   state.client.from('services').select('id,salon_id,name,price,description,active').eq('active',true).limit(300)
  ]);
  if(salonError)throw salonError;if(serviceError)throw serviceError;state.salons=salons||[];state.services=services||[];
- try{localStorage.setItem('moz-app:directory:v1',JSON.stringify(state.salons));}catch{}
+ try{localStorage.setItem('moz-app:directory:v1',JSON.stringify(state.salons));localStorage.setItem('moz-app:services:v1',JSON.stringify(state.services));}catch{}
  renderSalons();
 }
 function renderSalons(){
