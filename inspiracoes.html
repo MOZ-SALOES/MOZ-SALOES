@@ -26,7 +26,7 @@
 <section class="hero"><div class="eyebrow">GALERIA DE TRABALHOS · MOÇAMBIQUE</div><h1>Vê um estilo. Guarda a ideia. Encontra quem o faz.</h1><p>Explora fotografias publicadas nos perfis de salões e profissionais. Descobre novas técnicas, inspira-te para o próximo visual e contacta directamente quem realizou o trabalho.</p><div class="hero-actions"><a href="#gallery">Explorar trabalhos ↓</a><a class="alt" href="./caderno-inspiracoes.html">Abrir o meu caderno</a></div></section>
 <section aria-label="Filtros da galeria">
  <div class="tools"><input id="search" type="search" placeholder="Pesquisar estilo, serviço, profissional ou zona…" aria-label="Pesquisar inspirações"><select id="province" aria-label="Filtrar por província"><option value="">Todas as províncias</option></select><select id="category" aria-label="Filtrar por serviço"><option value="">Todos os serviços</option></select></div>
- <div class="tabs"><button class="tab" id="allTab" type="button" aria-pressed="true">Todas as inspirações</button><button class="tab" id="savedTab" type="button" aria-pressed="false">♡ Guardadas</button><span class="count" id="count">A carregar fotografias…</span></div>
+ <div class="tabs"><button class="tab" id="allTab" type="button" aria-pressed="true">Todas as inspirações</button><button class="tab" id="savedTab" type="button" aria-pressed="false">♡ Guardadas</button><button class="tab" id="shareSaved" type="button">Partilhar guardadas</button><span class="count" id="count">A carregar fotografias…</span></div>
 </section>
 <div id="gallery" class="gallery" aria-live="polite"><div class="empty">A preparar a galeria de inspirações…</div></div>
 <p id="status" class="status" role="status"></p>
@@ -40,7 +40,7 @@ const SUPABASE_URL='https://wxwbxvvjsgmsrukdfmzq.supabase.co';
 const SUPABASE_PUBLISHABLE_KEY='sb_publishable_W7Kyr0OpmOnGqApgnK8Oyg_uyT7RiXB';
 const STORAGE_KEY='moz-saloes-saved-inspirations-v1';
 const $=id=>document.getElementById(id);
-const state={salons:[],images:[],services:[],categories:[],saved:new Set(),savedOnly:false};
+const state={salons:[],images:[],services:[],categories:[],saved:new Set(),savedOnly:false,sharedIds:new Set()};
 let client=null;
 const escapeHTML=value=>String(value??'').replace(/[&<>"']/g,char=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]));
 function readSaved(){try{const value=JSON.parse(localStorage.getItem(STORAGE_KEY)||'[]');return new Set(Array.isArray(value)?value.map(String):[]);}catch{return new Set();}}
@@ -59,6 +59,7 @@ function buildCards(){
   const names=services.map(item=>item.name).join(' ');
   const text=[row.caption,salon.name,salon.province,salon.district,salon.neighborhood,salon.description,names].join(' ').toLocaleLowerCase('pt');
   if(q&&!text.includes(q))return false;
+  if(state.sharedIds.size&&!state.sharedIds.has(imageKey(row)))return false;
   if(state.savedOnly&&!state.saved.has(imageKey(row)))return false;
   return true;
  });
@@ -93,7 +94,21 @@ $('gallery').addEventListener('click',event=>{
  const share=event.target.closest('[data-share]');if(share)shareSalon(share.dataset.share,share.dataset.title||'Inspiração');
 });
 $('search').addEventListener('input',buildCards);$('province').addEventListener('change',buildCards);$('category').addEventListener('change',buildCards);
-$('allTab').addEventListener('click',()=>setTab(false));$('savedTab').addEventListener('click',()=>setTab(true));
+$('allTab').addEventListener('click',()=>setTab(false));$('savedTab').addEventListener('click',()=>setTab(true));$('shareSaved').addEventListener('click',shareSavedCollection);
+
+async function shareSavedCollection(){
+ const ids=[...state.saved].filter(id=>state.images.some(row=>imageKey(row)===id)).slice(0,30);
+ if(!ids.length){$('status').textContent='Ainda não guardaste fotografias para partilhar.';return;}
+ const url=new URL('./inspiracoes.html',location.href);url.searchParams.set('seleccao',ids.join(','));
+ const title='As minhas inspirações | MOZ SALÕES';
+ const text='Vê esta selecção de trabalhos de beleza que guardei no MOZ SALÕES.';
+ try{
+  if(navigator.share){await navigator.share({title,text,url:url.href});}
+  else if(navigator.clipboard?.writeText){await navigator.clipboard.writeText(url.href);$('status').textContent='Link da tua selecção copiado. Partilha-o com quem quiseres.';}
+  else{$('status').textContent=url.href;}
+ }catch(error){if(error?.name!=='AbortError')$('status').textContent='Não foi possível partilhar a selecção neste dispositivo.';}
+}
+
 async function load(){
  if(!window.supabase?.createClient){$('count').textContent='Ligação indisponível';$('gallery').innerHTML='<div class="empty">Não foi possível iniciar a galeria. Verifica a Internet e tenta novamente.</div>';return;}
  $('count').textContent='A carregar fotografias…';
@@ -109,12 +124,15 @@ async function load(){
   for(const result of [salons,images,services,categories])if(result.error)throw result.error;
   state.salons=salons.data||[];state.images=images.data||[];state.services=services.data||[];state.categories=categories.data||[];
   state.saved=readSaved();
+  const shared=new URLSearchParams(location.search).get('seleccao');
+  if(shared)state.sharedIds=new Set(shared.split(',').filter(id=>/^[a-zA-Z0-9_-]{1,100}$/.test(id)).slice(0,30));
   const ids=new Set(state.salons.map(s=>s.id));state.images=state.images.filter(row=>ids.has(row.salon_id)&&row.image_path);
   populateFilters();
   const selectedSalon=new URLSearchParams(location.search).get('salao');
   if(selectedSalon){const salon=state.salons.find(item=>item.id===selectedSalon);if(salon)$('search').value=salon.name;}
   buildCards();
   $('status').textContent=state.images.length?'Explora, guarda e partilha. As tuas inspirações guardadas ficam neste dispositivo.':'A galeria está pronta; ainda não há fotografias públicas para mostrar.';
+  if(state.sharedIds.size)$('status').textContent='Estás a ver uma selecção de inspirações partilhada. As fotografias continuam ligadas aos perfis públicos.';
  }catch(error){
   console.error('Galeria de inspirações:',error);
   $('count').textContent='Não foi possível carregar';
