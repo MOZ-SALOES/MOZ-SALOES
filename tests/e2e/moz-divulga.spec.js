@@ -98,3 +98,16 @@ test('publica o PNG na galeria do salão autenticado usando o bucket e RLS exist
   expect(inserted.salon_id).toBe(salonId);
   expect(inserted.image_path).toBe(uploaded.path);
 });
+
+test('exige regenerar o cartaz depois de alterar os dados', async ({ page }) => {
+  await page.goto('/moz-divulga.html');
+  await page.locator('#business').fill('Salão Teste');
+  await page.locator('#service').fill('Manicure');
+  await page.locator('#url').fill('https://moz-saloes.github.io/MOZ-SALOES/');
+  await page.getByRole('button', { name: 'Criar a minha divulgação' }).click();
+  await expect(page.locator('#download')).toBeEnabled();
+  await page.locator('#price').fill('500 MT');
+  await expect(page.locator('#download')).toBeDisabled();
+  await expect(page.locator('#share')).toBeDisabled();
+  await expect(page.locator('#status')).toContainText('Cria novamente o cartaz');
+});
