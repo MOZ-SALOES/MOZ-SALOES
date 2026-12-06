@@ -43,7 +43,7 @@ O histórico remoto contém 25 migrações históricas já aplicadas antes desta
 | 20261127183742 | admin_appointment_notifications |
 | 20261127183810 | extend_admin_notification_types |
 | 20261128092929 | create_secure_push_subscriptions |
-| 20261205120000 | owner_managed_salon_promotions |
+| 20261206112152 | owner_managed_salon_promotions_validation |
 | 20261206075616 | booking_counterproposals_and_push_notifications |
 | 20261206105738 | harden_appointments_customer_insert_scope |
 | 20261206112314 | revoke_anon_promotion_redemption |
