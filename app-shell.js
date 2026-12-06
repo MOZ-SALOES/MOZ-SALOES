@@ -69,7 +69,7 @@ async function loadDirectory(){
  renderSalons();
 }
 function salonPublicProfilePath(salon){
- const slug=String(salon?.name||'salao').normalize('NFD').replace(/[\\u0300-\\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-+|-+$/g,'').slice(0,70)||'salao';
+ const slug=String(salon?.name||'salao').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-+|-+$/g,'').slice(0,70)||'salao';
  return './saloes/'+slug+'-'+String(salon?.id||'')+'/';
 }
 function renderSalons(){
