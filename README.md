@@ -14,7 +14,7 @@ Directório digital de salões de beleza em Moçambique. A interface pública pe
 
 ## Base de dados
 
-O histórico remoto contém 24 migrações históricas já aplicadas antes desta nova proposta. A tabela abaixo documenta essas versões; 20 ficheiros SQL de origem estão presentes no repositório, incluindo a migração de promoções ainda pendente. As fontes originais destas cinco migrações históricas ainda não foram recuperadas: `20261122141630`, `20261123164401`, `20261124040110`, `20261124093624` e `20261124095621`. Por segurança, o workflow automático bloqueia `db push` enquanto estas fontes estiverem ausentes. Não substituir os originais por ficheiros vazios nem mover documentação reconstruída de `supabase/recovery/` para `supabase/migrations/`.
+O histórico remoto contém 25 migrações históricas já aplicadas antes desta nova proposta. A tabela abaixo documenta essas versões; 20 ficheiros SQL de origem estão presentes no repositório, incluindo a migração de promoções ainda pendente. As fontes originais destas cinco migrações históricas ainda não foram recuperadas: `20261122141630`, `20261123164401`, `20261124040110`, `20261124093624` e `20261124095621`. Por segurança, o workflow automático bloqueia `db push` enquanto estas fontes estiverem ausentes. Não substituir os originais por ficheiros vazios nem mover documentação reconstruída de `supabase/recovery/` para `supabase/migrations/`.
 
 | Versão | Migração |
 |---|---|
@@ -36,6 +36,7 @@ O histórico remoto contém 24 migrações históricas já aplicadas antes desta
 | 20261124040110 | admin_notifications_and_registration_triggers |
 | 20261124093624 | private_owner_workspace_directory_access |
 | 20261124095621 | promote_salon_accounts_to_owner |
+| 20261128092929 | create_secure_push_subscriptions |
 | 20261127182024 | add_query_performance_indexes |
 | 20261127182047 | remove_duplicate_inquiry_index |
 | 20261127182951 | persistent_user_notifications |
