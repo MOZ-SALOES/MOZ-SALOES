@@ -21,7 +21,7 @@ test('salon owners can propose another appointment time and customers can accept
   expect(app).toContain('proposed_appointment_date');
   expect(app).toContain('data-customer-proposal-action="accept"');
   expect(app).toContain('data-customer-proposal-action="reject"');
-  const migration = await page.request.get('/supabase/migrations/20261206120000_booking_counterproposals_and_push_notifications.sql');
+  const migration = await page.request.get('/supabase/migrations/20261206075616_booking_counterproposals_and_push_notifications.sql');
   expect(migration.ok()).toBeTruthy();
   const sql = await migration.text();
   expect(sql).toContain("'reschedule_proposed'");
