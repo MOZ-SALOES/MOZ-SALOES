@@ -33,6 +33,7 @@ Deno.serve(async (req: Request) => {
   const publishableKeysRaw = Deno.env.get("SUPABASE_PUBLISHABLE_KEYS") ?? "";
   const secretKeysRaw = Deno.env.get("SUPABASE_SECRET_KEYS") ?? "";
   const openAiKey = Deno.env.get("OPENAI_API_KEY") ?? "";
+  const aiEnabled = Deno.env.get("MOZ_AI_IMAGE_ENABLED") === "true" && Boolean(openAiKey);
   const model = Deno.env.get("MOZ_IMAGE_MODEL") ?? "gpt-image-2.6-flare";
 
   let publishableKey = "";
@@ -60,9 +61,9 @@ Deno.serve(async (req: Request) => {
   if (body.action !== "status" && body.action !== "generate") return json(400, { error: "unsupported_action" });
   const { data: salon, error: salonError } = await userClient
     .from("salons").select("id").eq("owner_id", userId).eq("status", "active").limit(1).maybeSingle();
-  if (body.action === "status") return json(200, { enabled: Boolean(openAiKey && salon && !salonError) });
+  if (body.action === "status") return json(200, { enabled: Boolean(aiEnabled && salon && !salonError) });
   if (salonError || !salon) return json(403, { error: "active_salon_required" });
-  if (!openAiKey) return json(503, { error: "ai_generation_not_configured" });
+  if (!aiEnabled) return json(503, { error: "ai_generation_not_configured" });
 
   const admin = createClient(supabaseUrl, serviceKey, {
     auth: { autoRefreshToken: false, persistSession: false },
