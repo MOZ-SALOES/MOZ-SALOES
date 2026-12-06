@@ -17,10 +17,18 @@ function localDate(){const d=new Date();return [d.getFullYear(),String(d.getMont
 function prettyDate(date,time){try{return new Date(date+'T'+String(time||'00:00').slice(0,5)).toLocaleString('pt-MZ',{dateStyle:'medium',timeStyle:'short'});}catch{return date+' '+time;}}
 function setAuthMode(mode){state.mode=mode;const reg=mode==='register';$('loginMode').classList.toggle('selected',!reg);$('registerMode').classList.toggle('selected',reg);$('fullNameWrap').hidden=!reg;$('fullName').required=reg;$('password').autocomplete=reg?'new-password':'current-password';$('authSubmit').textContent=reg?'Criar conta':'Entrar';$('forgotPassword').hidden=reg;message('authMessage','');}
 async function loadProfile(session){
- const {data,error}=await state.client.from('profiles').select('id,full_name,email,role').eq('id',session.user.id).maybeSingle();
- if(error)throw error;state.profile=data||{id:session.user.id,full_name:session.user.user_metadata?.full_name||'',email:session.user.email,role:'customer'};
- const {data:salons,error:salonError}=await state.client.from('salons').select('id,owner_id,name,status,description,phone,whatsapp,province,district,city,neighborhood,address,provider_type').eq('owner_id',session.user.id).order('created_at',{ascending:false});
+ const uid=session.user.id;
+ if(!navigator.onLine){
+  state.profile=JSON.parse(localStorage.getItem(cacheKey('profile',uid))||'null');
+  state.ownerSalons=JSON.parse(localStorage.getItem(cacheKey('owner-salons',uid))||'[]');
+  if(!state.profile)state.profile={id:uid,full_name:session.user.user_metadata?.full_name||'',email:session.user.email,role:'customer'};
+  return;
+ }
+ const {data,error}=await state.client.from('profiles').select('id,full_name,email,role').eq('id',uid).maybeSingle();
+ if(error)throw error;state.profile=data||{id:uid,full_name:session.user.user_metadata?.full_name||'',email:session.user.email,role:'customer'};
+ const {data:salons,error:salonError}=await state.client.from('salons').select('id,owner_id,name,status,description,phone,whatsapp,province,district,city,neighborhood,address,provider_type').eq('owner_id',uid).order('created_at',{ascending:false});
  if(salonError)throw salonError;state.ownerSalons=salons||[];
+ try{localStorage.setItem(cacheKey('profile',uid),JSON.stringify(state.profile));localStorage.setItem(cacheKey('owner-salons',uid),JSON.stringify(state.ownerSalons));}catch{}
 }
 function showSignedIn(session){
  state.session=session;$('authPanel').hidden=true;$('signedInArea').hidden=false;$('appTabBar').hidden=false;
