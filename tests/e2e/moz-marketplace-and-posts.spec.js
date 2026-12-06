@@ -50,9 +50,13 @@ test.describe('MOZ Mercado — segurança e experiência pública', () => {
   });
 
   test('as políticas da base limitam anúncios públicos aos aprovados e vendedores aos seus salões', async ({ page }) => {
-    const response = await page.request.get('/supabase/migrations/20261206120000_salon_posts_and_beauty_marketplace.sql');
-    expect(response.ok()).toBeTruthy();
-    const sql = await response.text();
+    const [response, policies, storage] = await Promise.all([
+      page.request.get('/supabase/migrations/20261206120000_salon_posts_and_beauty_marketplace.sql'),
+      page.request.get('/supabase/migrations/20261206114000_consolidate_marketplace_rls_and_indexes.sql'),
+      page.request.get('/supabase/migrations/20261206115000_fix_marketplace_storage_path_policy.sql')
+    ]);
+    expect(response.ok() && policies.ok() && storage.ok()).toBeTruthy();
+    const [sql, policySql, storageSql] = await Promise.all([response.text(), policies.text(), storage.text()]);
     expect(sql).toContain('alter table public.beauty_marketplace_listings enable row level security');
     expect(sql).toContain("status='approved'");
     expect(sql).toContain("owner_id=(select auth.uid())");
@@ -62,6 +66,11 @@ test.describe('MOZ Mercado — segurança e experiência pública', () => {
     expect(sql).toContain("array['image/jpeg','image/png','image/webp']");
     expect(sql).toContain("image_path like ((select auth.uid())::text || '/' || salon_id::text || '/posts/%')");
     expect(sql).toContain("image_path like ((select auth.uid())::text || '/%')");
+    expect(policySql).toContain('create policy beauty_marketplace_authenticated_read');
+    expect(policySql).toContain('create policy beauty_marketplace_update');
+    expect(policySql).toContain('beauty_marketplace_reports_reporter_id_idx');
+    expect(storageSql).toContain('l.image_path=storage.objects.name');
+    expect(storageSql).toContain('for select to anon');
   });
 
   test('JavaScript do mercado, painel e gerador compila sem erros de sintaxe', async ({ page }) => {
