@@ -29,7 +29,7 @@ create index if not exists appointments_customer_date_idx
   on public.appointments(customer_id, appointment_date desc, appointment_time);
 create index if not exists appointments_salon_date_idx
   on public.appointments(salon_id, appointment_date, appointment_time);
-create index if not exists appointments_salon_pending_date_idx
+create index if not exists appointments_salon_actionable_date_idx
   on public.appointments(salon_id, appointment_date, appointment_time)
   where status in ('pending','reschedule_proposed');
 
@@ -154,16 +154,17 @@ create trigger appointments_guard_reschedule
   before update on public.appointments
   for each row execute function private.guard_appointment_reschedule();
 
-create or replace function public.appointments_touch_updated_at()
+create or replace function private.appointments_touch_updated_at()
 returns trigger language plpgsql set search_path = '' as $function$
 begin
   new.updated_at = now();
   return new;
 end;
 $function$;
+revoke all on function private.appointments_touch_updated_at() from public, anon, authenticated;
 drop trigger if exists appointments_touch_updated_at on public.appointments;
 create trigger appointments_touch_updated_at before update on public.appointments
-  for each row execute function public.appointments_touch_updated_at();
+  for each row execute function private.appointments_touch_updated_at();
 
 create table if not exists public.push_subscriptions (
   id uuid primary key default gen_random_uuid(),
