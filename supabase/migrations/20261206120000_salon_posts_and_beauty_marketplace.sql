@@ -173,10 +173,15 @@ create policy beauty_marketplace_images_visible_read on storage.objects
    exists (select 1 from public.beauty_marketplace_listings l
      where l.image_path=name and l.status='approved'
        and exists (select 1 from public.salons s where s.id=l.salon_id and s.status='active'))
-   or (select private.is_admin())
    or (select auth.uid())::text=(storage.foldername(name))[1]
   )
  );
+drop policy if exists beauty_marketplace_images_admin_read on storage.objects;
+create policy beauty_marketplace_images_admin_read on storage.objects
+ for select to authenticated
+ using (bucket_id='beauty-marketplace-images' and (select private.is_admin()));
+grant select on storage.objects to anon;
+
 drop policy if exists beauty_marketplace_images_owner_delete on storage.objects;
 create policy beauty_marketplace_images_owner_delete on storage.objects
  for delete to authenticated
