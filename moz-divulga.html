@@ -1,0 +1,187 @@
+<!doctype html>
+<html lang="pt-MZ">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#102b63">
+<meta name="description" content="Cria gratuitamente uma apresentação profissional do teu salão: cartaz partilhável, texto para WhatsApp e código QR do teu perfil.">
+<link rel="canonical" href="https://moz-saloes.github.io/MOZ-SALOES/moz-divulga.html"><link rel="manifest" href="./manifest.webmanifest"><link rel="icon" href="./favicon.svg" type="image/svg+xml">
+<title>MOZ DIVULGA — Dá visibilidade ao teu salão</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="./qrcode.js"></script>
+<style>
+:root{font-family:Inter,system-ui,-apple-system,"Segoe UI",sans-serif;color:#17233b;background:#f3f6fb}*{box-sizing:border-box}body{margin:0}button,input,textarea,select{font:inherit}header{background:#102b63;color:#fff;padding:14px max(18px,calc((100% - 1080px)/2));display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}header a{color:#fff;text-decoration:none;font-weight:800}.back{border:1px solid #ffffff70;border-radius:9px;padding:9px 12px;font-size:.85rem}main{max-width:1080px;margin:26px auto;padding:0 18px}.hero{padding:clamp(24px,4vw,40px);border-radius:20px;background:linear-gradient(125deg,#102b63,#1761b1);color:#fff}.kicker{font-size:.72rem;letter-spacing:.14em;text-transform:uppercase;font-weight:850;color:#b9d9ff}.hero h1{font-size:clamp(2rem,5vw,3rem);line-height:1.08;margin:10px 0}.hero p{max-width:740px;line-height:1.65;color:#e0edff;margin:0}.trust{display:flex;gap:8px;flex-wrap:wrap;margin-top:18px}.trust span{font-size:.76rem;border:1px solid #ffffff55;border-radius:99px;padding:7px 10px;color:#fff}.layout{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:18px;margin-top:18px;align-items:start}.panel{background:#fff;border:1px solid #dfe7f1;border-radius:16px;padding:20px;box-shadow:0 9px 26px #102b6309}.panel h2{font-size:1.08rem;color:#102b63;margin:0 0 14px}.field{margin-bottom:13px}.field label{display:block;font-size:.82rem;font-weight:750;color:#34445f;margin-bottom:6px}.field input,.field textarea,.field select{width:100%;padding:11px 12px;border:1px solid #d4deeb;border-radius:10px;color:#17233b;background:#fff}.field input:focus,.field textarea:focus{outline:3px solid #c5ddfa;border-color:#1761b1}.field textarea{min-height:82px;resize:vertical}.hint{font-size:.76rem;color:#718096;line-height:1.5}.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}.btn{border:0;border-radius:10px;padding:11px 14px;background:#1761b1;color:#fff;font-weight:800;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;justify-content:center}.btn.secondary{background:#edf4ff;color:#17477d;border:1px solid #d4e1f1}.btn:disabled{opacity:.5;cursor:not-allowed}.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}.actions .btn{flex:1}.preview-wrap{background:#f8faff;border:1px dashed #cbd7e6;border-radius:14px;padding:14px}.canvas-holder{display:flex;justify-content:center}.canvas-holder canvas{width:100%;max-width:430px;height:auto;border-radius:12px;box-shadow:0 8px 28px #102b6318;background:#fff}.qrrow{display:flex;gap:14px;align-items:center;border-top:1px solid #e5ebf3;margin-top:16px;padding-top:14px}.qrrow img{width:104px;height:104px;image-rendering:pixelated;background:#fff;border:1px solid #e3eaf3;border-radius:8px}.qrrow p{font-size:.78rem;color:#687991;line-height:1.5}.status{min-height:1.4em;color:#53647d;font-size:.82rem;margin:12px 0 0}.benefits{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:18px}.benefit{background:#fff;border:1px solid #e1e8f1;border-radius:13px;padding:15px}.benefit strong{display:block;color:#163d70;font-size:.88rem}.benefit span{display:block;color:#718096;font-size:.78rem;line-height:1.5;margin-top:5px}.notice{background:#fff8e8;border:1px solid #f1dfb4;border-radius:12px;padding:13px;color:#70551b;font-size:.8rem;line-height:1.5;margin-top:16px}footer{max-width:1080px;margin:24px auto 38px;padding:0 18px;color:#7a879a;font-size:.8rem}footer a{color:#345c8c}@media(max-width:760px){.layout{grid-template-columns:1fr}.panel{padding:16px}.benefits{grid-template-columns:1fr}.grid2{grid-template-columns:1fr 1fr}}@media(max-width:420px){.grid2{grid-template-columns:1fr}.qrrow{align-items:flex-start}}
+</style>
+</head>
+<body>
+<header><a href="./index.html">MOZ SALÕES 🇲🇿</a><a class="back" href="./index.html">← Voltar ao directório</a></header>
+<main>
+<section class="hero"><div class="kicker">Ferramenta gratuita para profissionais</div><h1>O teu trabalho merece ser visto.</h1><p>Cria cartazes e mensagens no teu dispositivo, prepara a divulgação e publica no perfil do salão quando quiseres. A imagem só é enviada ao MOZ SALÕES quando confirmares a publicação.</p><div class="trust"><span>✓ Feito para telemóvel</span><span>✓ Ferramenta gratuita</span><span>✓ Só envia quando publicas</span></div></section>
+<div class="layout">
+<section class="panel">
+<h2>1. Prepara a tua divulgação</h2>
+<div class="field"><label for="business">Nome do salão ou profissional *</label><input id="business" maxlength="70" placeholder="Ex.: Bella Beauty"></div>
+<div class="field"><label for="service">Serviço ou especialidade *</label><input id="service" maxlength="90" placeholder="Ex.: Tranças, manicure, barbearia"></div>
+<div class="field"><label for="headline">Título principal do cartaz</label><input id="headline" maxlength="70" placeholder="Ex.: Realça a tua beleza"></div>
+<div class="field"><label for="cta">Chamada para acção</label><input id="cta" maxlength="70" value="Marca já o teu atendimento" placeholder="Ex.: Reserva hoje"></div>
+<div class="grid2"><div class="field"><label for="price">Preço (MT, opcional)</label><input id="price" maxlength="24" placeholder="Ex.: desde 350 MT"></div><div class="field"><label for="place">Localização</label><input id="place" maxlength="70" placeholder="Ex.: Matola, Maputo"></div></div>
+<div class="field"><label for="phone">WhatsApp (opcional)</label><input id="phone" inputmode="tel" maxlength="24" placeholder="Ex.: 258 84 000 0000"><p class="hint">Se preencheres, o número ficará visível no cartaz e na mensagem publicitária.</p></div>
+<div class="field"><label for="url">Link público do teu perfil ou contacto *</label><input id="url" type="url" maxlength="500" placeholder="https://moz-saloes.github.io/MOZ-SALOES/"><p class="hint">Cola o endereço público do teu salão no MOZ SALÕES. Se ainda não tens perfil, podes usar temporariamente o link do directório.</p></div>
+<div class="field"><label for="photo">Fotografia do salão ou trabalho (opcional)</label><input id="photo" type="file" accept="image/jpeg,image/png,image/webp"><p class="hint">PNG, JPEG ou WebP até 5 MB. A fotografia é processada apenas neste dispositivo.</p></div><div class="grid2"><div class="field"><label for="style">Paleta visual</label><select id="style"><option value="blue">Azul profissional</option><option value="rose">Rosa elegante</option><option value="gold">Dourado premium</option></select></div><div class="field"><label for="layout">Composição</label><select id="layout"><option value="editorial">Editorial elegante</option><option value="bold">Impacto promocional</option><option value="minimal">Minimalista</option><option value="photo">Fotografia em destaque</option></select></div></div>
+<div class="field"><button class="btn secondary" id="suggestCopy" type="button">Sugerir texto publicitário</button><p class="hint">Sugestões locais editáveis, sem enviar os teus dados para serviços externos.</p></div><div class="field"><label for="message">Mensagem curta (opcional)</label><textarea id="message" maxlength="180" placeholder="Marca o teu atendimento. Será um prazer receber-te!"></textarea></div>
+<button class="btn" id="build" type="button">Criar a minha divulgação</button>
+<p class="status" id="status" role="status" aria-live="polite">Preenche os campos obrigatórios para criar o teu material.</p>
+</section>
+<section class="panel">
+<h2>2. Pré-visualiza e partilha</h2>
+<div class="preview-wrap"><div class="canvas-holder"><canvas id="poster" width="1080" height="1350" aria-label="Pré-visualização do cartaz promocional"></canvas></div><div class="qrrow"><img id="qr" alt="Código QR do perfil" hidden><p id="qrhelp">O código QR do teu perfil aparecerá aqui. Os clientes poderão apontar a câmara para abrir o link.</p></div></div>
+<div class="actions"><button class="btn" id="download" type="button" disabled>Guardar cartaz PNG</button><button class="btn secondary" id="copy" type="button" disabled>Copiar texto</button></div>
+<div class="actions"><button class="btn secondary" id="whatsapp" type="button" disabled>Enviar texto no WhatsApp</button><button class="btn secondary" id="share" type="button" disabled>Partilhar nas redes sociais</button></div>
+<div class="actions"><button class="btn secondary" id="facebook" type="button" disabled>Partilhar link no Facebook</button><button class="btn secondary" id="instagram" type="button" disabled>Preparar imagem para Instagram</button><button class="btn secondary" id="waStatus" type="button" disabled>Preparar para Estado do WhatsApp</button></div>
+<p class="hint">A partilha nativa permite escolher as aplicações disponíveis no teu telemóvel. O Facebook recebe o link do perfil; para Instagram e Estado do WhatsApp, o ficheiro é enviado ao menu de partilha quando suportado. Confirma sempre a publicação na aplicação de destino.</p>
+<section class="panel" style="margin-top:16px">
+ <h2>Publicar no perfil do salão</h2>
+ <p class="hint">O cartaz será guardado na galeria pública do perfil seleccionado. Só aparecem salões activos de que és proprietário. A publicação exige ligação à Internet e sessão iniciada.</p>
+ <div class="field"><label for="publishSalon">Perfil do salão</label><select id="publishSalon" disabled><option value="">A verificar a tua conta…</option></select></div>
+ <button class="btn" id="publish" type="button" disabled>Publicar cartaz no perfil</button>
+ <p class="hint" id="publishStatus" role="status" aria-live="polite">A verificar se tens um perfil profissional activo.</p>
+</section>
+<p class="hint">Antes de divulgar, confirma o link, o preço, a localização e se tens autorização para usar todas as fotografias e marcas que acrescentares noutros materiais.</p>
+</section>
+</div>
+<section class="benefits"><div class="benefit"><strong>📲 Mais fácil de partilhar</strong><span>Prepara uma mensagem para WhatsApp, Facebook e outras redes sociais.</span></div><div class="benefit"><strong>🔎 Mais fácil de encontrar</strong><span>O QR Code encaminha directamente para o endereço que forneceste.</span></div><div class="benefit"><strong>🤝 Mais confiança</strong><span>Apresenta serviços e localização com clareza. Não usamos selos de verificação falsos nem avaliações inventadas.</span></div></section>
+<div class="notice"><strong>Transparência:</strong> esta ferramenta cria materiais de divulgação, mas não garante clientes, reservas ou vendas. O cartaz e a mensagem são gerados neste dispositivo. Só partilhas quando tocares num dos botões.</div>
+</main>
+<footer>MOZ SALÕES 🇲🇿 · Ferramenta de divulgação profissional · <a href="./desenvolvedores.html">Portal de desenvolvedores</a></footer>
+<script>
+(()=>{'use strict';
+const $=id=>document.getElementById(id);let ready=false,caption='',shareUrl='',publishTargets=[],currentPosterKey='',publishedPosterKeys=new Set();
+const SUPABASE_URL='https://wxwbxvvjsgmsrukdfmzq.supabase.co',SUPABASE_PUBLISHABLE_KEY='sb_publishable_W7Kyr0OpmOnGqApgnK8Oyg_uyT7RiXB';
+const client=window.supabase?.createClient?window.supabase.createClient(SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}}):null;
+const canvas=$('poster'),ctx=canvas.getContext('2d');let photo=null,qrImage=null;const themes={blue:{a:'#102b63',b:'#1761b1',accent:'#b9d9ff'},rose:{a:'#682d52',b:'#d45b87',accent:'#ffe0ed'},gold:{a:'#4b3417',b:'#b88a3b',accent:'#f8e2a7'}};const rgba=(hex,alpha)=>{const n=parseInt(hex.slice(1),16);return 'rgba('+((n>>16)&255)+','+((n>>8)&255)+','+(n&255)+','+alpha+')';};
+function roundedRect(x,y,w,h,r){ctx.beginPath();if(typeof ctx.roundRect==='function'){ctx.roundRect(x,y,w,h,r);return;}const radius=Math.min(r,w/2,h/2);ctx.moveTo(x+radius,y);ctx.arcTo(x+w,y,x+w,y+h,radius);ctx.arcTo(x+w,y+h,x,y+h,radius);ctx.arcTo(x,y+h,x,y,radius);ctx.arcTo(x,y,x+w,y,radius);ctx.closePath();}
+function wrap(text,maxWidth,maxLines){const words=String(text||'').split(/\s+/);const lines=[];let line='';for(const word of words){const test=line?line+' '+word:word;if(ctx.measureText(test).width>maxWidth&&line){lines.push(line);line=word;if(lines.length===maxLines-1)break;}else line=test;}if(line&&lines.length<maxLines)lines.push(line);return lines;}
+function draw(){
+ const name=$('business').value.trim(),service=$('service').value.trim(),price=$('price').value.trim(),place=$('place').value.trim(),message=$('message').value.trim(),headline=$('headline').value.trim(),cta=$('cta').value.trim(),layout=$('layout').value;
+ const theme=themes[$('style').value]||themes.blue;ctx.clearRect(0,0,1080,1350);ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';
+ if(photo){const scale=Math.max(1080/photo.naturalWidth,1350/photo.naturalHeight),sw=1080/scale,sh=1350/scale,sx=(photo.naturalWidth-sw)/2,sy=(photo.naturalHeight-sh)/2;ctx.drawImage(photo,sx,sy,sw,sh,0,0,1080,1350);const overlay=ctx.createLinearGradient(0,0,0,1350);overlay.addColorStop(0,rgba(theme.a,.62));overlay.addColorStop(.48,rgba(theme.a,.76));overlay.addColorStop(1,rgba(theme.a,.96));ctx.fillStyle=overlay;ctx.fillRect(0,0,1080,1350);}else{const gradient=ctx.createLinearGradient(0,0,1080,1350);gradient.addColorStop(0,theme.a);gradient.addColorStop(1,theme.b);ctx.fillStyle=gradient;ctx.fillRect(0,0,1080,1350);}
+ const compact=layout==='minimal',bold=layout==='bold',photoFocus=layout==='photo';
+ const title=headline||name;
+ ctx.fillStyle=theme.accent;ctx.font='800 27px system-ui';ctx.fillText('MOZ SALÕES  •  MOÇAMBIQUE',82,94);
+ if(!compact){ctx.strokeStyle=rgba(theme.accent,.7);ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(82,128);ctx.lineTo(998,128);ctx.stroke();}
+ ctx.fillStyle='#ffffff';ctx.font=(bold?'900 86px ':'800 72px ')+'system-ui';const titleLines=wrap(title,900,2);titleLines.forEach((line,i)=>ctx.fillText(line,82,260+i*90));
+ ctx.fillStyle=theme.accent;ctx.font='700 39px system-ui';wrap(service,900,3).forEach((line,i)=>ctx.fillText(line,82,490+i*55));
+ if(bold){ctx.fillStyle=theme.b;roundedRect(82,680,430,92,22);ctx.fill();ctx.fillStyle='#fff';ctx.font='900 32px system-ui';ctx.fillText('OFERTA ESPECIAL',112,738);}
+ else if(photoFocus){ctx.fillStyle=rgba(theme.a,.8);roundedRect(82,670,916,100,18);ctx.fill();ctx.fillStyle='#fff';ctx.font='800 32px system-ui';ctx.fillText('BELEZA • CUIDADO • CONFIANÇA',112,732);}
+ ctx.fillStyle='#ffffff';roundedRect(82,790,916,205,compact?8:28);ctx.fill();
+ ctx.fillStyle=theme.a;ctx.font='800 29px system-ui';ctx.fillText('INFORMAÇÕES DO SERVIÇO',122,850);
+ ctx.fillStyle='#1b355c';ctx.font='800 42px system-ui';let y=916;
+ if(price){ctx.fillText(price.slice(0,34),122,y);y+=55;}
+ if(place){ctx.font='600 29px system-ui';ctx.fillText(place.slice(0,48),122,y);}
+ ctx.fillStyle='#ffffff';ctx.font='800 35px system-ui';wrap(cta||'Marca já o teu atendimento',900,1).forEach((line,i)=>ctx.fillText(line,82,1080+i*44));
+ ctx.fillStyle='#dcecff';ctx.font='500 27px system-ui';wrap(message||'Consulta o nosso perfil e entra em contacto.',qrImage?700:900,2).forEach((line,i)=>ctx.fillText(line,82,1150+i*42));
+ if(qrImage){ctx.fillStyle='#ffffff';roundedRect(835,1088,165,165,14);ctx.fill();ctx.drawImage(qrImage,850,1103,135,135);}
+ const phone=$('phone').value.trim().replace(/[^\d+ ()-]/g,'');
+ if(phone){ctx.fillStyle='#ffffff';ctx.font='600 24px system-ui';ctx.fillText('WhatsApp: '+phone.slice(0,30),82,1260);}
+ ctx.fillStyle=theme.accent;ctx.font='800 25px system-ui';ctx.fillText(name.slice(0,48),82,1300);
+ ctx.fillStyle='#ffffff';ctx.font='500 18px system-ui';ctx.fillText('Confirma disponibilidade e condições directamente com o profissional.',82,1332);
+}
+async function build(){
+ const button=$('build');if(button.disabled)return;button.disabled=true;
+ try{
+  const name=$('business').value.trim(),service=$('service').value.trim(),raw=$('url').value.trim();
+  if(!name||!service||!raw){$('status').textContent='Preenche o nome, a especialidade e o link público.';return;}
+  let parsed;try{parsed=new URL(raw);if(parsed.protocol!=='https:')throw new Error('https');}catch{$('status').textContent='Introduz um link válido iniciado por https://';return;}
+  shareUrl=parsed.href;
+  const place=$('place').value.trim(),price=$('price').value.trim(),phone=$('phone').value.replace(/\D/g,'');
+  caption='✨ '+name+'\n'+($('headline').value.trim()||service)+'\n'+service+(price?'\nPreço: '+price:'')+(place?'\n📍 '+place:'')+'\n'+($('cta').value.trim()||'Marca já o teu atendimento')+'\n'+($('message').value.trim()||'Entra em contacto e consulta a disponibilidade.')+'\nVê o perfil: '+shareUrl;
+  if(phone.length>=9){const normalized=phone.startsWith('258')?phone:'258'+phone.replace(/^0/,'');caption+='\nWhatsApp: https://wa.me/'+normalized;}
+  qrImage=null;
+  try{
+   const qr=qrcode(0,'M');qr.addData(shareUrl,'Byte');qr.make();const qrData=qr.createDataURL(5,3);
+   $('qr').src=qrData;$('qr').hidden=false;
+   qrImage=await new Promise(resolve=>{const image=new Image();image.onload=()=>resolve(image);image.onerror=()=>resolve(null);image.src=qrData;});
+   if(qrImage){$('qrhelp').textContent='QR Code incluído no cartaz. Testa-o com outro telemóvel antes de imprimir.';}else{$('qr').hidden=true;$('qrhelp').textContent='O QR Code não pôde ser incorporado nesta imagem. O link continua disponível na legenda.';}
+  }catch{$('qr').hidden=true;$('qrhelp').textContent='Não foi possível gerar o QR. Podes continuar a usar o cartaz e o link.';}
+  draw();
+  currentPosterKey=caption+'|'+canvas.toDataURL('image/png');
+  ready=true;['download','copy','whatsapp','share','facebook','instagram','waStatus'].forEach(id=>$(id).disabled=false);updatePublishButton();$('status').textContent='Material preparado neste dispositivo. Revê os dados antes de partilhar.';
+ }finally{button.disabled=false;}
+}
+function invalidatePoster(message='Os dados foram alterados. Cria novamente o cartaz antes de partilhar ou publicar.'){
+ if(!ready)return;ready=false;currentPosterKey='';['download','copy','whatsapp','share','facebook','instagram','waStatus'].forEach(buttonId=>$(buttonId).disabled=true);updatePublishButton();$('status').textContent=message;
+}
+$('photo').addEventListener('change',event=>{const file=event.target.files?.[0];if(!file){photo=null;invalidatePoster('Fotografia removida. Cria novamente o cartaz.');$('status').textContent='Fotografia removida. Cria novamente o cartaz para aplicar a alteração.';return;}if(!['image/jpeg','image/png','image/webp'].includes(file.type)||file.size>5*1024*1024){event.target.value='';photo=null;invalidatePoster('Escolhe uma imagem PNG, JPEG ou WebP até 5 MB.');$('status').textContent='Escolhe uma imagem PNG, JPEG ou WebP até 5 MB.';return;}const image=new Image(),objectUrl=URL.createObjectURL(file);image.onload=()=>{photo=image;URL.revokeObjectURL(objectUrl);invalidatePoster('Fotografia carregada. Cria novamente o cartaz para aplicar o novo fundo.');$('status').textContent='Fotografia carregada. Cria novamente o cartaz para aplicar o novo fundo.';};image.onerror=()=>{URL.revokeObjectURL(objectUrl);photo=null;invalidatePoster('Não foi possível abrir essa fotografia. Escolhe outra imagem.');$('status').textContent='Não foi possível abrir essa fotografia. Escolhe outra imagem.';};image.src=objectUrl;});
+$('style').addEventListener('change',()=>invalidatePoster('A paleta foi alterada. Cria novamente o cartaz para aplicar a mudança.'));$('layout').addEventListener('change',()=>invalidatePoster('A composição foi alterada. Cria novamente o cartaz para aplicar a mudança.'));
+$('suggestCopy').addEventListener('click',()=>{const service=$('service').value.trim()||'os nossos serviços',name=$('business').value.trim()||'o nosso salão',price=$('price').value.trim();$('headline').value='Realça a tua beleza';$('cta').value='Reserva o teu horário hoje';$('message').value='Descobre '+service+' em '+name+'. '+(price?'Opções a partir de '+price+'. ':'')+'Entra em contacto e marca o teu atendimento. Cada detalhe merece cuidado!';ready=false;['download','copy','whatsapp','share','facebook','instagram','waStatus'].forEach(buttonId=>$(buttonId).disabled=true);updatePublishButton();$('status').textContent='Texto sugerido. Revê e cria novamente o cartaz para aplicar as alterações.';});
+$('build').addEventListener('click',build);
+function posterBlob(){return new Promise(resolve=>canvas.toBlob(resolve,'image/png'));}
+function downloadBlob(blob){const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='divulgacao-moz-saloes.png';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);}
+$('download').addEventListener('click',async()=>{if(!ready)return;const blob=await posterBlob();if(!blob){$('status').textContent='Não foi possível criar o PNG.';return;}downloadBlob(blob);$('status').textContent='Cartaz PNG guardado no dispositivo, em 1080 × 1350.';});
+$('copy').addEventListener('click',async()=>{if(!ready)return;try{await navigator.clipboard.writeText(caption);$('status').textContent='Texto copiado. Já podes colá-lo onde quiseres.';}catch{$('status').textContent='Não foi possível copiar automaticamente neste navegador.';}});
+$('whatsapp').addEventListener('click',()=>{if(ready)window.open('https://wa.me/?text='+encodeURIComponent(caption),'_blank','noopener,noreferrer');});
+async function sharePosterFile(destination){if(!ready)return;try{const blob=await posterBlob();if(!blob)throw new Error('PNG');const file=new File([blob],'divulgacao-moz-saloes.png',{type:'image/png'});if(navigator.share&&navigator.canShare?.({files:[file]})){await navigator.share({title:$('business').value.trim()+' | MOZ SALÕES',text:caption,files:[file]});$('status').textContent='Ficheiro enviado ao menu de partilha. Confirma a publicação em '+destination+'.';}else{downloadBlob(blob);$('status').textContent='O teu navegador não permite enviar a imagem directamente. O PNG foi guardado; anexa-o manualmente em '+destination+'.';}}catch(error){if(error?.name!=='AbortError')$('status').textContent='Não foi possível preparar a imagem para '+destination+'.';}}
+$('share').addEventListener('click',async()=>{if(!ready)return;try{const blob=await posterBlob();if(!blob)throw new Error('PNG');const file=new File([blob],'divulgacao-moz-saloes.png',{type:'image/png'});if(navigator.share&&navigator.canShare?.({files:[file]})){await navigator.share({title:$('business').value.trim()+' | MOZ SALÕES',text:caption,files:[file]});$('status').textContent='Menu de partilha concluído. Confirma a publicação na aplicação escolhida.';}else if(navigator.share){await navigator.share({title:$('business').value.trim()+' | MOZ SALÕES',text:caption,url:shareUrl});$('status').textContent='Texto e link partilhados. Guarda o PNG para anexar a imagem.';}else{downloadBlob(blob);$('status').textContent='Este navegador não suporta partilha de ficheiros. O cartaz PNG foi guardado para anexares manualmente.';}}catch(error){if(error?.name!=='AbortError')$('status').textContent='Não foi possível partilhar o cartaz.';}});
+$('facebook').addEventListener('click',()=>{if(ready){window.open('https://www.facebook.com/sharer/sharer.php?u='+encodeURIComponent(shareUrl),'_blank','noopener,noreferrer');$('status').textContent='Abriu a partilha do link do perfil no Facebook. Para publicar também o cartaz, guarda o PNG e anexa-o.';}});
+$('instagram').addEventListener('click',()=>sharePosterFile('Instagram'));
+$('waStatus').addEventListener('click',()=>sharePosterFile('Estado do WhatsApp'));
+function updatePublishButton(){const key=currentPosterKey+'|'+$('publishSalon').value;$('publish').disabled=!ready||!client||!$('publishSalon').value||publishedPosterKeys.has(key);}
+async function loadPublishTargets(){
+ if(!client){$('publishStatus').textContent='Não foi possível iniciar o módulo de publicação. Podes continuar a criar e guardar o cartaz.';return;}
+ try{
+  const {data:{session},error:sessionError}=await client.auth.getSession();if(sessionError)throw sessionError;
+  if(!session){publishTargets=[];$('publishSalon').innerHTML='<option value="">Inicia sessão no MOZ SALÕES</option>';$('publishSalon').disabled=true;$('publishStatus').textContent='Entra na tua conta de proprietário para publicar no perfil.';updatePublishButton();return;}
+  const {data,error}=await client.from('salons').select('id,name,status').eq('owner_id',session.user.id).eq('status','active').order('name',{ascending:true});
+  if(error)throw error;publishTargets=data||[];
+  if(!publishTargets.length){$('publishSalon').innerHTML='<option value="">Nenhum salão activo encontrado</option>';$('publishSalon').disabled=true;$('publishStatus').textContent='Só podes publicar quando tiveres um salão aprovado e activo.';updatePublishButton();return;}
+  const salonSelect=$('publishSalon');salonSelect.replaceChildren();publishTargets.forEach(x=>{const option=document.createElement('option');option.value=x.id;option.textContent=x.name;salonSelect.append(option);});salonSelect.disabled=false;
+  $('publishStatus').textContent='A imagem ficará visível na galeria pública do perfil seleccionado.';updatePublishButton();
+ }catch(error){$('publishSalon').innerHTML='<option value="">Não foi possível carregar os perfis</option>';$('publishSalon').disabled=true;$('publishStatus').textContent='Erro ao verificar os teus perfis: '+(error.message||'tenta novamente');updatePublishButton();}
+}
+async function makeUploadBlob(){
+ let blob=await posterBlob(),type='image/png',extension='png';
+ if(!blob)throw new Error('Não foi possível gerar o cartaz.');
+ if(blob.size>5*1024*1024){
+  const webp=await new Promise(resolve=>canvas.toBlob(resolve,'image/webp',.92));
+  if(webp&&webp.size<blob.size){blob=webp;type='image/webp';extension='webp';}
+ }
+ if(blob.size>5*1024*1024){
+  const jpeg=await new Promise(resolve=>canvas.toBlob(resolve,'image/jpeg',.88));
+  if(jpeg&&jpeg.size<blob.size){blob=jpeg;type='image/jpeg';extension='jpg';}
+ }
+ if(blob.size>5*1024*1024)throw new Error('O cartaz continua acima do limite de 5 MB. Reduz a fotografia e tenta novamente.');
+ return {blob,type,extension};
+}
+async function publishPoster(){
+ if(!ready){$('publishStatus').textContent='Cria primeiro o cartaz.';return;}
+ const salonId=$('publishSalon').value,salon=publishTargets.find(x=>x.id===salonId);if(!salon){$('publishStatus').textContent='Selecciona um salão activo.';return;}
+ const button=$('publish');button.disabled=true;$('publishStatus').textContent='A publicar o cartaz…';
+ let path='';
+ try{
+  const {data:{session},error:sessionError}=await client.auth.getSession();if(sessionError)throw sessionError;if(!session)throw new Error('A sessão terminou. Entra novamente.');
+  const duplicateKey=currentPosterKey+'|'+salonId;if(publishedPosterKeys.has(duplicateKey))throw new Error('Esta versão já foi publicada neste perfil.');
+  const {data:existingImages,error:existingImagesError}=await client.from('salon_images').select('sort_order').eq('salon_id',salonId).order('sort_order',{ascending:false}).limit(1);
+  if(existingImagesError)throw existingImagesError;
+  const nextSortOrder=Number(existingImages?.[0]?.sort_order??-1)+1;
+  const {blob,type,extension}=await makeUploadBlob(),uid=session.user.id;
+  if(!crypto.subtle?.digest)throw new Error('Este navegador não suporta a verificação segura de duplicados. Actualiza o navegador e tenta novamente.');
+  const digest=await crypto.subtle.digest('SHA-256',await blob.arrayBuffer());
+  const fingerprint=Array.from(new Uint8Array(digest),byte=>byte.toString(16).padStart(2,'0')).join('');
+  path=uid+'/'+salonId+'/'+fingerprint+'.'+extension;
+  const {data:existingPost,error:existingPostError}=await client.from('salon_images').select('id').eq('salon_id',salonId).eq('image_path',path).maybeSingle();
+  if(existingPostError)throw existingPostError;
+  if(existingPost){publishedPosterKeys.add(currentPosterKey+'|'+salonId);$('publishStatus').textContent='Este cartaz já existe na galeria deste perfil. Não foi criada uma cópia.';return;}
+  const {error:uploadError}=await client.storage.from('salon-images').upload(path,blob,{contentType:type,upsert:false,cacheControl:'3600'});
+  if(uploadError)throw uploadError;
+  const {error:insertError}=await client.from('salon_images').insert({salon_id:salonId,image_path:path,caption:caption.slice(0,1000),sort_order:nextSortOrder});
+  if(insertError){await client.storage.from('salon-images').remove([path]).catch(()=>{});path='';throw insertError;}
+  publishedPosterKeys.add(currentPosterKey+'|'+salonId);$('publishStatus').textContent='Cartaz publicado na galeria pública de '+salon.name+'. A fotografia de capa existente foi preservada.';$('status').textContent='O teu cartaz já está no perfil público de '+salon.name+'.';
+ }catch(error){$('publishStatus').textContent='Não foi possível publicar: '+(error.message||'verifica a ligação e as permissões do perfil.');}
+ finally{updatePublishButton();}
+}
+const posterFields=['business','service','price','place','phone','url','message','headline','cta'];posterFields.forEach(id=>$(id).addEventListener('input',()=>invalidatePoster()));
+$('publishSalon').addEventListener('change',()=>{updatePublishButton();const key=currentPosterKey+'|'+$('publishSalon').value;if(ready&&publishedPosterKeys.has(key))$('publishStatus').textContent='Esta versão já foi publicada neste perfil. Não será criada uma cópia.';});$('publish').addEventListener('click',publishPoster);
+if(client){client.auth.onAuthStateChange(()=>{Promise.resolve().then(loadPublishTargets);});}
+loadPublishTargets();
+if('serviceWorker'in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
+})();
+</script>
+</body></html>

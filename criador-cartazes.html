@@ -1,57 +1,14 @@
 <!doctype html>
 <html lang="pt-MZ">
 <head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#102b63">
-<meta name="description" content="Cria cartazes gratuitos para divulgar serviços, preços e promoções de beleza.">
-<title>Criador de Cartazes MOZ — MOZ SALÕES</title><link rel="icon" href="./favicon.svg">
-<style>
-:root{font-family:Inter,system-ui,-apple-system,"Segoe UI",sans-serif;color:#17233b;background:#f4f7fb}*{box-sizing:border-box}body{margin:0}button,input,textarea,select{font:inherit}header{background:#102b63;color:#fff;padding:15px max(18px,calc((100% - 1120px)/2));display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}header a{color:white;text-decoration:none;border:1px solid #ffffff70;border-radius:9px;padding:9px 12px}main{max-width:1120px;margin:28px auto;padding:0 18px}.hero{padding:clamp(22px,4vw,36px);border-radius:20px;background:linear-gradient(125deg,#102b63,#1761b1);color:white}.hero h1{font-size:clamp(1.8rem,5vw,2.7rem);margin:8px 0}.hero p{color:#e0edff;line-height:1.6;max-width:700px}.layout{display:grid;grid-template-columns:minmax(280px,.85fr) minmax(0,1.15fr);gap:18px;margin-top:18px;align-items:start}.panel{background:#fff;border:1px solid #dfe7f1;border-radius:16px;padding:18px;box-shadow:0 8px 24px #102b6308}.fields{display:grid;gap:12px}.fields label{display:grid;gap:6px;font-size:.85rem;font-weight:750}.fields input,.fields textarea,.fields select{width:100%;padding:11px;border:1px solid #cbd7e6;border-radius:9px;background:white;color:#17233b}.fields textarea{min-height:68px;resize:vertical}.colors{display:flex;gap:9px;flex-wrap:wrap}.colors label{display:flex;align-items:center;gap:5px;font-size:.78rem}.colors input{width:auto}.preview{display:grid;gap:12px;justify-items:center}.canvas-wrap{width:100%;max-width:540px;background:#e9eef5;border-radius:12px;padding:8px}.canvas-wrap canvas{display:block;width:100%;height:auto;border-radius:8px;background:white}.actions{display:flex;gap:9px;flex-wrap:wrap}.btn{border:0;border-radius:10px;padding:12px 16px;background:#1761b1;color:white;font-weight:800;cursor:pointer}.btn.secondary{background:#edf4ff;color:#16477d;border:1px solid #d2e1f3}.btn:disabled{opacity:.55;cursor:not-allowed}.note{padding:11px;border-radius:9px;background:#f0f6ff;color:#31547f;font-size:.82rem;line-height:1.5}.status{font-size:.82rem;color:#64748b;min-height:1.2em}footer{max-width:1120px;margin:26px auto;padding:0 18px 30px;color:#718096;font-size:.8rem}@media(max-width:780px){.layout{grid-template-columns:1fr}.preview{order:-1}}@media print{header,.hero,.form-panel,.actions,.status,footer{display:none!important}main{margin:0;padding:0}.layout{display:block}.preview-panel{border:0;box-shadow:none;padding:0}.canvas-wrap{max-width:none;padding:0;background:white}}
-</style></head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,follow">
+<link rel="canonical" href="https://moz-saloes.github.io/MOZ-SALOES/moz-divulga.html">
+<title>Criador de Cartazes — MOZ DIVULGA</title>
+<script>window.location.replace('./moz-divulga.html');</script>
+</head>
 <body>
-<header><div><strong>MOZ SALÕES 🇲🇿</strong><div style="font-size:.78rem;color:#d5e5ff">Ferramentas gratuitas para profissionais</div></div><a href="./index.html">Voltar ao directório</a></header>
-<main><section class="hero"><div style="font-size:.72rem;letter-spacing:.14em;font-weight:850;color:#b9d9ff">ESTÚDIO DE DIVULGAÇÃO</div><h1>Cria o teu próximo cartaz.</h1><p>Prepara publicações para serviços, preços, vagas e promoções. Adiciona uma fotografia do teu trabalho e exporta a imagem para partilhar nas redes sociais ou no WhatsApp.</p></section>
-<div class="layout">
-<section class="panel form-panel"><h2 style="margin-top:0;color:#102b63">Conteúdo do cartaz</h2><form id="posterForm" class="fields">
-<label>Nome do salão ou profissional *<input id="brand" maxlength="55" required value="O teu salão"></label>
-<label>Título principal *<input id="headline" maxlength="65" required value="Realça a tua beleza"></label>
-<label>Serviço ou promoção<input id="offer" maxlength="75" value="Tranças · Manicure · Pedicure"></label>
-<label>Preço ou chamada à acção<input id="price" maxlength="45" value="Marca já o teu atendimento"></label>
-<label>Contacto público<input id="contact" maxlength="40" placeholder="Telefone ou WhatsApp"></label>
-<label>Localização<input id="place" maxlength="55" placeholder="Bairro · Cidade"></label>
-<label>Fotografia do teu trabalho (opcional)<input id="photo" type="file" accept="image/jpeg,image/png,image/webp"></label>
-<label>Estilo do cartaz<select id="theme"><option value="blue">Azul MOZ</option><option value="light">Claro e elegante</option><option value="dark">Preto premium</option></select></label>
-<label>Enquadramento da fotografia<select id="fit"><option value="contain">Mostrar fotografia completa</option><option value="cover">Preencher espaço (pode cortar)</option></select></label>
-<div class="note">A fotografia e os textos são processados apenas no teu dispositivo. Nada é enviado ao MOZ SALÕES. Usa imagens que tens autorização para publicar e evita incluir dados pessoais de clientes sem consentimento.</div>
-<div class="actions"><button class="btn" type="submit">Actualizar pré-visualização</button><button class="btn secondary" type="reset">Repor exemplo</button></div><p class="status" id="status" role="status" aria-live="polite">O cartaz é criado no teu dispositivo.</p>
-</form></section>
-<section class="panel preview-panel"><h2 style="margin-top:0;color:#102b63">Pré-visualização</h2><div class="preview"><div class="canvas-wrap"><canvas id="poster" width="1080" height="1350" aria-label="Pré-visualização do cartaz promocional"></canvas></div><div class="actions"><button class="btn" id="download" type="button">Guardar cartaz PNG</button><button class="btn secondary" id="share" type="button">Partilhar</button></div><p class="status">Formato vertical 1080 × 1350, adequado para publicações em redes sociais.</p></div></section>
-</div></main>
-<footer>MOZ SALÕES 🇲🇿 · Criador gratuito de cartazes · Conteúdo promocional deve ser verdadeiro e identificável.</footer>
-<script>
-(()=>{'use strict';const $=id=>document.getElementById(id),canvas=$('poster'),ctx=canvas.getContext('2d');let photo=null,photoUrl=null;
-const themes={blue:{a:'#102b63',b:'#1761b1',accent:'#b9d9ff',text:'#ffffff',muted:'#e0edff'},light:{a:'#f7f9fd',b:'#dce9f8',accent:'#1761b1',text:'#102b63',muted:'#31547f'},dark:{a:'#10131a',b:'#343b49',accent:'#d7b978',text:'#ffffff',muted:'#e8e1d2'}};
-function fitImage(img,x,y,w,h,mode){const ratio=mode==='cover'?Math.max(w/img.width,h/img.height):Math.min(w/img.width,h/img.height),dw=img.width*ratio,dh=img.height*ratio;ctx.drawImage(img,x+(w-dw)/2,y+(h-dh)/2,dw,dh)}
-function wrap(text,maxWidth,font){ctx.font=font;const words=String(text||'').split(/\s+/);let lines=[],line='';for(const word of words){const candidate=line?line+' '+word:word;if(ctx.measureText(candidate).width>maxWidth&&line){lines.push(line);line=word}else line=candidate}if(line)lines.push(line);return lines}
-function draw(){const t=themes[$('theme').value],w=canvas.width,h=canvas.height;ctx.clearRect(0,0,w,h);const grad=ctx.createLinearGradient(0,0,w,h);grad.addColorStop(0,t.a);grad.addColorStop(1,t.b);ctx.fillStyle=grad;ctx.fillRect(0,0,w,h);
-ctx.fillStyle=t.accent;ctx.font='bold 25px Arial';ctx.fillText('MOZ SALÕES  ·  MOÇAMBIQUE',70,76);
-ctx.fillStyle=t.text;const brand=wrap($('brand').value||'O teu salão',900,'bold 42px Arial');brand.slice(0,2).forEach((line,i)=>ctx.fillText(line,70,145+i*50));
-let y=275;ctx.font='bold 68px Arial';ctx.fillStyle=t.text;const heads=wrap($('headline').value||'Realça a tua beleza',930,'bold 68px Arial');heads.slice(0,3).forEach(line=>{ctx.fillText(line,70,y);y+=78});
-ctx.fillStyle=t.accent;ctx.fillRect(70,y+5,170,8);y+=45;
-const imageTop=Math.min(Math.max(y,430),600),imageHeight=photo?Math.min(570,1100-imageTop):360;
-if(photo){ctx.fillStyle='#ffffff22';ctx.fillRect(55,imageTop-10,970,imageHeight+20);fitImage(photo,70,imageTop,940,imageHeight,$('fit').value)}else{ctx.fillStyle='#ffffff18';ctx.fillRect(70,imageTop,940,imageHeight);ctx.fillStyle=t.muted;ctx.font='bold 36px Arial';ctx.fillText('O TEU TRABALHO EM DESTAQUE',115,imageTop+imageHeight/2)}
-let infoY=Math.min(imageTop+imageHeight+65,1160);ctx.fillStyle=t.text;ctx.font='bold 39px Arial';wrap($('offer').value,920,'bold 39px Arial').slice(0,2).forEach((line,i)=>ctx.fillText(line,70,infoY+i*48));infoY+=Math.min(wrap($('offer').value,920,'bold 39px Arial').length,2)*48+15;
-ctx.fillStyle=t.accent;ctx.font='bold 42px Arial';wrap($('price').value,920,'bold 42px Arial').slice(0,2).forEach((line,i)=>ctx.fillText(line,70,infoY+i*50));
-ctx.fillStyle=t.muted;ctx.font='28px Arial';const contact=[$('contact').value,$('place').value].filter(Boolean).join('  ·  ');if(contact)ctx.fillText(contact.slice(0,65),70,1275);
-ctx.fillStyle=t.accent;ctx.font='bold 22px Arial';ctx.fillText('DIVULGAÇÃO PROFISSIONAL · MOZ SALÕES',70,1320);
-}
-function render(){draw();$('status').textContent='Pré-visualização actualizada.'}
-$('posterForm').addEventListener('submit',e=>{e.preventDefault();render()});
-$('posterForm').addEventListener('input',render);
-$('posterForm').addEventListener('reset',()=>{if(photoUrl)URL.revokeObjectURL(photoUrl);photo=null;photoUrl=null;setTimeout(render,0)});
-$('photo').addEventListener('change',e=>{const file=e.target.files?.[0];if(!file)return;if(!['image/jpeg','image/png','image/webp'].includes(file.type)){e.target.value='';$('status').textContent='Escolhe uma imagem JPG, PNG ou WebP.';return}if(file.size>8*1024*1024){e.target.value='';$('status').textContent='A imagem deve ter no máximo 8 MB.';return}const reader=new FileReader();reader.onload=()=>{const img=new Image();img.onload=()=>{if(photoUrl)URL.revokeObjectURL(photoUrl);photo=img;photoUrl=reader.result;render()};img.onerror=()=>$('status').textContent='Não foi possível abrir a imagem.';img.src=reader.result};reader.readAsDataURL(file)});
-$('download').addEventListener('click',()=>{canvas.toBlob(blob=>{if(!blob){$('status').textContent='Não foi possível exportar a imagem.';return}const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='cartaz-moz-saloes.png';a.click();URL.revokeObjectURL(url);$('status').textContent='Cartaz PNG preparado para guardar.'},'image/png')});
-$('share').addEventListener('click',async()=>{try{const blob=await new Promise(resolve=>canvas.toBlob(resolve,'image/png'));if(!blob)throw new Error('export');const file=new File([blob],'cartaz-moz-saloes.png',{type:'image/png'});if(navigator.canShare?.({files:[file]})&&navigator.share)await navigator.share({title:'Cartaz MOZ SALÕES',files:[file]});else{$('status').textContent='O teu dispositivo não permite partilhar a imagem directamente. Usa Guardar cartaz PNG.'}}catch(error){if(error.name!=='AbortError')$('status').textContent='Não foi possível partilhar. Guarda o PNG e partilha manualmente.'}});
-render();
-})();
-</script></body></html>
+<p>O Criador de Cartazes foi integrado no MOZ DIVULGA para evitar ferramentas duplicadas. Se não fores redireccionado, <a href="./moz-divulga.html">abre o MOZ DIVULGA</a>.</p>
+</body>
+</html>
