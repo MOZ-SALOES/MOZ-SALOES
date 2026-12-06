@@ -11,7 +11,7 @@ test('MOZ Produtos is linked from the professional tools menu', async ({ page })
 test('MOZ Produtos saves quotations locally and compares unit prices', async ({ page }) => {
   await page.goto('/moz-produtos.html');
   await expect(page).toHaveTitle(/MOZ PRODUTOS/i);
-  await expect(page.locator('body')).toContainText('não são enviadas para o MOZ SALÕES');
+  await expect(page.locator('body')).toContainText(/não são enviadas para o MOZ SALÕES/i);
   await expect(page.locator('#quoteList .empty')).toBeVisible();
 
   const addQuote = async (supplier, price, date) => {
