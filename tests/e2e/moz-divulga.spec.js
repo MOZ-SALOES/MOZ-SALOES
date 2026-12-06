@@ -228,3 +228,17 @@ test('alterar a composição depois de criar exige nova pré-visualização', as
   await expect(page.locator('#download')).toBeDisabled();
   await expect(page.locator('#publish')).toBeDisabled();
 });
+
+test('alterar a fotografia invalida a versão anterior antes de partilhar', async ({ page }) => {
+  await page.goto('/moz-divulga.html');
+  await page.locator('#business').fill('Salão Teste');
+  await page.locator('#service').fill('Tranças');
+  await page.locator('#url').fill('https://moz-saloes.github.io/MOZ-SALOES/');
+  await page.getByRole('button',{name:'Criar a minha divulgação'}).click();
+  await expect(page.locator('#download')).toBeEnabled();
+  const png=Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+/3ioAAAAASUVORK5CYII=','base64');
+  await page.locator('#photo').setInputFiles({name:'nova-fotografia.png',mimeType:'image/png',buffer:png});
+  await expect(page.locator('#status')).toContainText('Fotografia carregada');
+  await expect(page.locator('#download')).toBeDisabled();
+  await expect(page.locator('#publish')).toBeDisabled();
+});
