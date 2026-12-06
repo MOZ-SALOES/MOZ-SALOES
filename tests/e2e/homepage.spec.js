@@ -133,7 +133,7 @@ test('navigating to another page never overwrites the cached homepage', async ({
   await page.waitForFunction(() => Boolean(navigator.serviceWorker.controller));
   await page.goto('/ecossistema.html');
   const cachedHomepage = await page.evaluate(async () => {
-    const cache = await caches.open('moz-saloes-shell-v28');
+    const cache = await caches.open('moz-saloes-shell-v29');
     const response = await cache.match('./index.html');
     return response ? response.text() : '';
   });
