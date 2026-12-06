@@ -130,11 +130,29 @@ test('cria sugestões publicitárias editáveis e permite escolher composição 
   await page.getByRole('button', { name: 'Sugerir texto publicitário' }).click();
   await expect(page.locator('#headline')).toHaveValue('Realça a tua beleza');
   await expect(page.locator('#cta')).toHaveValue('Reserva o teu horário hoje');
-  await expect(page.locator('#message')).toContainText('Tranças africanas');
+  await expect(page.locator('#message')).toHaveValue(/Tranças africanas/);
   await expect(page.locator('#download')).toBeDisabled();
   await page.locator('#layout').selectOption('bold');
   await page.getByRole('button', { name: 'Criar a minha divulgação' }).click();
   await expect(page.locator('#download')).toBeEnabled();
   await expect(page.locator('#poster')).toHaveAttribute('width', '1080');
   await expect(page.locator('#poster')).toHaveAttribute('height', '1350');
+});
+
+test('prepara a imagem para Instagram e Estado sem afirmar publicação automática', async ({ page }) => {
+  await page.addInitScript(() => {
+    Object.defineProperty(navigator, 'canShare', { configurable: true, value: data => Boolean(data?.files?.length) });
+    Object.defineProperty(navigator, 'share', { configurable: true, value: async data => { window.__socialShare = { type: data.files?.[0]?.type || '', name: data.files?.[0]?.name || '' }; } });
+  });
+  await page.goto('/moz-divulga.html');
+  await page.locator('#business').fill('Salão Teste');
+  await page.locator('#service').fill('Manicure');
+  await page.locator('#url').fill('https://moz-saloes.github.io/MOZ-SALOES/');
+  await expect(page.locator('#instagram')).toBeDisabled();
+  await page.getByRole('button', { name: 'Criar a minha divulgação' }).click();
+  await page.getByRole('button', { name: 'Preparar imagem para Instagram' }).click();
+  await expect.poll(() => page.evaluate(() => window.__socialShare?.type)).toBe('image/png');
+  await expect(page.locator('#status')).toContainText('Confirma a publicação em Instagram');
+  await page.getByRole('button', { name: 'Preparar para Estado do WhatsApp' }).click();
+  await expect(page.locator('#status')).toContainText('Confirma a publicação em Estado do WhatsApp');
 });
