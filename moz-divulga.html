@@ -56,7 +56,7 @@
 const $=id=>document.getElementById(id);let ready=false,caption='',shareUrl='',publishTargets=[],currentPosterKey='',publishedPosterKeys=new Set();
 const SUPABASE_URL='https://wxwbxvvjsgmsrukdfmzq.supabase.co',SUPABASE_PUBLISHABLE_KEY='sb_publishable_W7Kyr0OpmOnGqApgnK8Oyg_uyT7RiXB';
 const client=window.supabase?.createClient?window.supabase.createClient(SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}}):null;
-const canvas=$('poster'),ctx=canvas.getContext('2d');let photo=null;const themes={blue:{a:'#102b63',b:'#1761b1',accent:'#b9d9ff'},rose:{a:'#682d52',b:'#d45b87',accent:'#ffe0ed'},gold:{a:'#4b3417',b:'#b88a3b',accent:'#f8e2a7'}};const rgba=(hex,alpha)=>{const n=parseInt(hex.slice(1),16);return 'rgba('+((n>>16)&255)+','+((n>>8)&255)+','+(n&255)+','+alpha+')';};
+const canvas=$('poster'),ctx=canvas.getContext('2d');let photo=null,qrImage=null;const themes={blue:{a:'#102b63',b:'#1761b1',accent:'#b9d9ff'},rose:{a:'#682d52',b:'#d45b87',accent:'#ffe0ed'},gold:{a:'#4b3417',b:'#b88a3b',accent:'#f8e2a7'}};const rgba=(hex,alpha)=>{const n=parseInt(hex.slice(1),16);return 'rgba('+((n>>16)&255)+','+((n>>8)&255)+','+(n&255)+','+alpha+')';};
 function roundedRect(x,y,w,h,r){ctx.beginPath();if(typeof ctx.roundRect==='function'){ctx.roundRect(x,y,w,h,r);return;}const radius=Math.min(r,w/2,h/2);ctx.moveTo(x+radius,y);ctx.arcTo(x+w,y,x+w,y+h,radius);ctx.arcTo(x+w,y+h,x,y+h,radius);ctx.arcTo(x,y+h,x,y,radius);ctx.arcTo(x,y,x+w,y,radius);ctx.closePath();}
 function wrap(text,maxWidth,maxLines){const words=String(text||'').split(/\s+/);const lines=[];let line='';for(const word of words){const test=line?line+' '+word:word;if(ctx.measureText(test).width>maxWidth&&line){lines.push(line);line=word;if(lines.length===maxLines-1)break;}else line=test;}if(line&&lines.length<maxLines)lines.push(line);return lines;}
 function draw(){
@@ -77,22 +77,33 @@ function draw(){
  if(price){ctx.fillText(price.slice(0,34),122,y);y+=55;}
  if(place){ctx.font='600 29px system-ui';ctx.fillText(place.slice(0,48),122,y);}
  ctx.fillStyle='#ffffff';ctx.font='800 35px system-ui';wrap(cta||'Marca já o teu atendimento',900,1).forEach((line,i)=>ctx.fillText(line,82,1080+i*44));
- ctx.fillStyle='#dcecff';ctx.font='500 27px system-ui';wrap(message||'Consulta o nosso perfil e entra em contacto.',900,2).forEach((line,i)=>ctx.fillText(line,82,1150+i*42));
- ctx.fillStyle=theme.accent;ctx.font='800 25px system-ui';ctx.fillText(name.slice(0,48),82,1280);
- ctx.fillStyle='#ffffff';ctx.font='500 19px system-ui';ctx.fillText('Confirma disponibilidade e condições directamente com o profissional.',82,1318);
+ ctx.fillStyle='#dcecff';ctx.font='500 27px system-ui';wrap(message||'Consulta o nosso perfil e entra em contacto.',qrImage?700:900,2).forEach((line,i)=>ctx.fillText(line,82,1150+i*42));
+ if(qrImage){ctx.fillStyle='#ffffff';roundedRect(835,1088,165,165,14);ctx.fill();ctx.drawImage(qrImage,850,1103,135,135);}
+ const phone=$('phone').value.trim().replace(/[^\\d+ ()-]/g,'');
+ if(phone){ctx.fillStyle='#ffffff';ctx.font='600 24px system-ui';ctx.fillText('WhatsApp: '+phone.slice(0,30),82,1260);}
+ ctx.fillStyle=theme.accent;ctx.font='800 25px system-ui';ctx.fillText(name.slice(0,48),82,1300);
+ ctx.fillStyle='#ffffff';ctx.font='500 18px system-ui';ctx.fillText('Confirma disponibilidade e condições directamente com o profissional.',82,1332);
 }
-function build(){
- const name=$('business').value.trim(),service=$('service').value.trim(),raw=$('url').value.trim();
- if(!name||!service||!raw){$('status').textContent='Preenche o nome, a especialidade e o link público.';return;}
- let parsed;try{parsed=new URL(raw);if(parsed.protocol!=='https:')throw new Error('https');}catch{$('status').textContent='Introduz um link válido iniciado por https://';return;}
- shareUrl=parsed.href;
- const place=$('place').value.trim(),price=$('price').value.trim(),phone=$('phone').value.replace(/\D/g,'');
- caption='✨ '+name+'\n'+($('headline').value.trim()||service)+'\n'+service+(price?'\nPreço: '+price:'')+(place?'\n📍 '+place:'')+'\n'+($('cta').value.trim()||'Marca já o teu atendimento')+'\n'+($('message').value.trim()||'Entra em contacto e consulta a disponibilidade.')+'\nVê o perfil: '+shareUrl;
- if(phone.length>=9){const normalized=phone.startsWith('258')?phone:'258'+phone.replace(/^0/,'');caption+='\nWhatsApp: https://wa.me/'+normalized;}
- draw();
- currentPosterKey=caption+'|'+canvas.toDataURL('image/png');
- try{const qr=qrcode(0,'M');qr.addData(shareUrl,'Byte');qr.make();$('qr').src=qr.createDataURL(5,3);$('qr').hidden=false;$('qrhelp').textContent='QR Code criado para o link que forneceste. Testa-o com outro telemóvel antes de imprimir.';}catch{$('qr').hidden=true;$('qrhelp').textContent='Não foi possível gerar o QR. Podes continuar a usar o cartaz e o link.';}
- ready=true;['download','copy','whatsapp','share','facebook','instagram','waStatus'].forEach(id=>$(id).disabled=false);updatePublishButton();$('status').textContent='Material preparado neste dispositivo. Revê os dados antes de partilhar.';
+async function build(){
+ const button=$('build');if(button.disabled)return;button.disabled=true;
+ try{
+  const name=$('business').value.trim(),service=$('service').value.trim(),raw=$('url').value.trim();
+  if(!name||!service||!raw){$('status').textContent='Preenche o nome, a especialidade e o link público.';return;}
+  let parsed;try{parsed=new URL(raw);if(parsed.protocol!=='https:')throw new Error('https');}catch{$('status').textContent='Introduz um link válido iniciado por https://';return;}
+  shareUrl=parsed.href;
+  const place=$('place').value.trim(),price=$('price').value.trim(),phone=$('phone').value.replace(/\\D/g,'');
+  caption='✨ '+name+'\\n'+($('headline').value.trim()||service)+'\\n'+service+(price?'\\nPreço: '+price:'')+(place?'\\n📍 '+place:'')+'\\n'+($('cta').value.trim()||'Marca já o teu atendimento')+'\\n'+($('message').value.trim()||'Entra em contacto e consulta a disponibilidade.')+'\\nVê o perfil: '+shareUrl;
+  if(phone.length>=9){const normalized=phone.startsWith('258')?phone:'258'+phone.replace(/^0/,'');caption+='\\nWhatsApp: https://wa.me/'+normalized;}
+  qrImage=null;
+  try{
+   const qr=qrcode(0,'M');qr.addData(shareUrl,'Byte');qr.make();const qrData=qr.createDataURL(5,3);
+   $('qr').src=qrData;$('qr').hidden=false;$('qrhelp').textContent='QR Code incluído no cartaz. Testa-o com outro telemóvel antes de imprimir.';
+   qrImage=await new Promise(resolve=>{const image=new Image();image.onload=()=>resolve(image);image.onerror=()=>resolve(null);image.src=qrData;});
+  }catch{$('qr').hidden=true;$('qrhelp').textContent='Não foi possível gerar o QR. Podes continuar a usar o cartaz e o link.';}
+  draw();
+  currentPosterKey=caption+'|'+canvas.toDataURL('image/png');
+  ready=true;['download','copy','whatsapp','share','facebook','instagram','waStatus'].forEach(id=>$(id).disabled=false);updatePublishButton();$('status').textContent='Material preparado neste dispositivo. Revê os dados antes de partilhar.';
+ }finally{button.disabled=false;}
 }
 function invalidatePoster(message='Os dados foram alterados. Cria novamente o cartaz antes de partilhar ou publicar.'){
  if(!ready)return;ready=false;currentPosterKey='';['download','copy','whatsapp','share','facebook','instagram','waStatus'].forEach(buttonId=>$(buttonId).disabled=true);updatePublishButton();$('status').textContent=message;
