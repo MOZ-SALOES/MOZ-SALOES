@@ -81,13 +81,14 @@ test.describe('MOZ Mercado — segurança e experiência pública', () => {
   });
 
   test('publicações têm galeria separada e não substituem capa nem fotografia de perfil', async ({ page }) => {
-    const [home, app, generator] = await Promise.all([
+    const [home, app, generator, dedicatedApp] = await Promise.all([
       page.request.get('/index.html'),
       page.request.get('/app.js'),
-      page.request.get('/scripts/generate-salon-pages.mjs')
+      page.request.get('/scripts/generate-salon-pages.mjs'),
+      page.request.get('/app.html')
     ]);
-    expect(home.ok() && app.ok() && generator.ok()).toBeTruthy();
-    const [html, js, gen] = await Promise.all([home.text(), app.text(), generator.text()]);
+    expect(home.ok() && app.ok() && generator.ok() && dedicatedApp.ok()).toBeTruthy();
+    const [html, js, gen, appHtml] = await Promise.all([home.text(), app.text(), generator.text(), dedicatedApp.text()]);
     expect(html).toContain('id="ownerPostsSettings"');
     expect(html).toContain('id="ownerPostsForm"');
     expect(html).toContain('id="ownerPostsList"');
@@ -97,5 +98,7 @@ test.describe('MOZ Mercado — segurança e experiência pública', () => {
     expect(gen).toContain('const cover = photos[0]');
     expect(gen).toContain('gallery + postsSection');
     expect(gen).toContain('salon_posts?select=id,image_path,caption,created_at');
+    expect(appHtml).toContain('Explorar MOZ MERCADO');
+    expect(appHtml).toContain('Publicações do teu salão');
   });
 });
