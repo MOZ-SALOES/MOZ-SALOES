@@ -48,34 +48,31 @@ create policy appointments_customer_create on public.appointments for insert to 
   );
 
 drop policy if exists appointments_customer_read on public.appointments;
-create policy appointments_customer_read on public.appointments for select to authenticated
-  using (customer_id=(select auth.uid()));
-
 drop policy if exists appointments_owner_read on public.appointments;
-create policy appointments_owner_read on public.appointments for select to authenticated
-  using (exists(select 1 from public.salons s where s.id=salon_id and s.owner_id=(select auth.uid())));
-
 drop policy if exists appointments_admin_read on public.appointments;
-create policy appointments_admin_read on public.appointments for select to authenticated
-  using ((select private.is_admin()));
-
-drop policy if exists appointments_owner_decide on public.appointments;
-create policy appointments_owner_decide on public.appointments for update to authenticated
+create policy appointments_participant_read on public.appointments for select to authenticated
   using (
-    status='pending' and exists(
-      select 1 from public.salons s where s.id=salon_id and s.owner_id=(select auth.uid())
-    )
-  )
-  with check (
-    status in ('accepted','rejected','reschedule_proposed') and exists(
-      select 1 from public.salons s where s.id=salon_id and s.owner_id=(select auth.uid())
-    )
+    customer_id=(select auth.uid())
+    or exists(select 1 from public.salons s where s.id=salon_id and s.owner_id=(select auth.uid()))
+    or (select private.is_admin())
   );
 
+drop policy if exists appointments_owner_decide on public.appointments;
 drop policy if exists appointments_customer_answer_proposal on public.appointments;
-create policy appointments_customer_answer_proposal on public.appointments for update to authenticated
-  using (customer_id=(select auth.uid()) and status='reschedule_proposed')
-  with check (customer_id=(select auth.uid()) and status in ('accepted','rejected'));
+create policy appointments_participant_update on public.appointments for update to authenticated
+  using (
+    (status='pending' and exists(
+      select 1 from public.salons s where s.id=salon_id and s.owner_id=(select auth.uid())
+    ))
+    or (customer_id=(select auth.uid()) and status='reschedule_proposed')
+  )
+  with check (
+    (
+      status in ('accepted','rejected','reschedule_proposed')
+      and exists(select 1 from public.salons s where s.id=salon_id and s.owner_id=(select auth.uid()))
+    )
+    or (customer_id=(select auth.uid()) and status in ('accepted','rejected'))
+  );
 
 revoke update on public.appointments from anon, public, authenticated;
 grant select, insert on public.appointments to authenticated;
