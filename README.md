@@ -14,7 +14,7 @@ Directório digital de salões de beleza em Moçambique. A interface pública pe
 
 ## Base de dados
 
-O histórico remoto contém 25 migrações históricas já aplicadas antes desta nova proposta. A tabela abaixo documenta essas versões; 20 ficheiros SQL de origem estão presentes no repositório, incluindo a migração de promoções ainda pendente. As fontes originais destas cinco migrações históricas ainda não foram recuperadas: `20261122141630`, `20261123164401`, `20261124040110`, `20261124093624` e `20261124095621`. Por segurança, o workflow automático bloqueia `db push` enquanto estas fontes estiverem ausentes. Não substituir os originais por ficheiros vazios nem mover documentação reconstruída de `supabase/recovery/` para `supabase/migrations/`.
+O histórico remoto contém 25 migrações históricas já aplicadas antes desta nova proposta. A tabela abaixo documenta essas versões; 20 ficheiros SQL de origem estão presentes no repositório, incluindo a migração de promoções ainda pendente. As fontes originais de seis migrações históricas ainda não foram recuperadas: `20261122141630`, `20261123164401`, `20261124040110`, `20261124093624`, `20261124095621` e `20261128092929`. Os ficheiros correspondentes em `supabase/migrations/` são placeholders documentais sem SQL executável. O workflow só permite `db push` depois de confirmar no banco de produção que as seis versões já estão aplicadas. Estes placeholders não servem para criar uma base nova; não inventar SQL histórico.
 
 | Versão | Migração |
 |---|---|
@@ -43,6 +43,12 @@ O histórico remoto contém 25 migrações históricas já aplicadas antes desta
 | 20261127183605 | least_privilege_user_notifications |
 | 20261127183742 | admin_appointment_notifications |
 | 20261127183810 | extend_admin_notification_types |
+| 20261128092929 | create_secure_push_subscriptions |
+| 20261205120000 | owner_managed_salon_promotions |
+| 20261206075616 | booking_counterproposals_and_push_notifications |
+| 20261206105738 | harden_appointments_customer_insert_scope |
+| 20261206112314 | revoke_anon_promotion_redemption |
+| 20261206170624 | revoke_anon_promotion_table_writes |
 
 O sistema de notificações cria a tabela privada por utilizador `user_notifications`, com RLS, índices para histórico/avisos por ler e actualização em tempo real. Os proprietários recebem avisos de novas marcações; os clientes recebem avisos quando o pedido é aceite ou recusado; a administração recebe os eventos de entrada e decisão no painel administrativo.
 
