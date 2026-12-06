@@ -12,6 +12,8 @@ alter table public.promotions
   add column if not exists redemption_count integer not null default 0,
   add column if not exists updated_at timestamptz not null default now();
 
+alter table public.promotions enable row level security;
+
 alter table public.promotions
   drop constraint if exists promotions_max_redemptions_check,
   add constraint promotions_max_redemptions_check
@@ -78,7 +80,7 @@ create policy promotions_owner_update
       and salon_id is not null
       and exists (
         select 1 from public.salons s
-        where s.id = promotions.salon_id and s.owner_id = (select auth.uid())
+        where s.id = promotions.salon_id and s.owner_id = (select auth.uid()) and s.status = 'active'
       )
       and (service_id is null or exists (
         select 1 from public.services sv
