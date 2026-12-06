@@ -1,4 +1,5 @@
 const { test, expect } = require('@playwright/test');
+const vm = require('node:vm');
 
 test.describe('MOZ Mercado — segurança e experiência pública', () => {
   test('apresenta catálogo, filtros, comparação e proximidade em mobile', async ({ page }) => {
@@ -59,6 +60,23 @@ test.describe('MOZ Mercado — segurança e experiência pública', () => {
     expect(sql).toContain('alter table public.beauty_marketplace_reports enable row level security');
     expect(sql).toContain("file_size_limit=5242880");
     expect(sql).toContain("array['image/jpeg','image/png','image/webp']");
+  });
+
+  test('JavaScript do mercado, painel e gerador compila sem erros de sintaxe', async ({ page }) => {
+    const paths = ['/moz-mercado.html','/app.js','/scripts/generate-salon-pages.mjs'];
+    for (const path of paths) {
+      const response = await page.request.get(path);
+      expect(response.ok(), path).toBeTruthy();
+      const source = await response.text();
+      if (path.endsWith('.html')) {
+        const scripts = [...source.matchAll(/<script(?:\\s[^>]*)?>([\\s\\S]*?)<\\/script>/gi)]
+          .map(match => match[1]).filter(code => code.trim());
+        expect(scripts.length, 'mercado deve conter JavaScript inline').toBeGreaterThan(0);
+        for (const code of scripts) expect(() => new vm.Script(code)).not.toThrow();
+      } else {
+        expect(() => new vm.Script(source, { filename: path })).not.toThrow();
+      }
+    }
   });
 
   test('publicações têm galeria separada e não substituem capa nem fotografia de perfil', async ({ page }) => {
