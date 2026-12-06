@@ -23,7 +23,7 @@
 <div class="field"><label for="headline">Título principal do cartaz</label><input id="headline" maxlength="70" placeholder="Ex.: Realça a tua beleza"></div>
 <div class="field"><label for="cta">Chamada para acção</label><input id="cta" maxlength="70" value="Marca já o teu atendimento" placeholder="Ex.: Reserva hoje"></div>
 <div class="grid2"><div class="field"><label for="price">Preço (MT, opcional)</label><input id="price" maxlength="24" placeholder="Ex.: desde 350 MT"></div><div class="field"><label for="place">Localização</label><input id="place" maxlength="70" placeholder="Ex.: Matola, Maputo"></div></div>
-<div class="field"><label for="phone">WhatsApp (opcional)</label><input id="phone" inputmode="tel" maxlength="24" placeholder="Ex.: 258 84 000 0000"></div>
+<div class="field"><label for="phone">WhatsApp (opcional)</label><input id="phone" inputmode="tel" maxlength="24" placeholder="Ex.: 258 84 000 0000"><p class="hint">Se preencheres, o número ficará visível no cartaz e na mensagem publicitária.</p></div>
 <div class="field"><label for="url">Link público do teu perfil ou contacto *</label><input id="url" type="url" maxlength="500" placeholder="https://moz-saloes.github.io/MOZ-SALOES/"><p class="hint">Cola o endereço público do teu salão no MOZ SALÕES. Se ainda não tens perfil, podes usar temporariamente o link do directório.</p></div>
 <div class="field"><label for="photo">Fotografia do salão ou trabalho (opcional)</label><input id="photo" type="file" accept="image/jpeg,image/png,image/webp"><p class="hint">PNG, JPEG ou WebP até 5 MB. A fotografia é processada apenas neste dispositivo.</p></div><div class="grid2"><div class="field"><label for="style">Paleta visual</label><select id="style"><option value="blue">Azul profissional</option><option value="rose">Rosa elegante</option><option value="gold">Dourado premium</option></select></div><div class="field"><label for="layout">Composição</label><select id="layout"><option value="editorial">Editorial elegante</option><option value="bold">Impacto promocional</option><option value="minimal">Minimalista</option><option value="photo">Fotografia em destaque</option></select></div></div>
 <div class="field"><button class="btn secondary" id="suggestCopy" type="button">Sugerir texto publicitário</button><p class="hint">Sugestões locais editáveis, sem enviar os teus dados para serviços externos.</p></div><div class="field"><label for="message">Mensagem curta (opcional)</label><textarea id="message" maxlength="180" placeholder="Marca o teu atendimento. Será um prazer receber-te!"></textarea></div>
@@ -97,8 +97,9 @@ async function build(){
   qrImage=null;
   try{
    const qr=qrcode(0,'M');qr.addData(shareUrl,'Byte');qr.make();const qrData=qr.createDataURL(5,3);
-   $('qr').src=qrData;$('qr').hidden=false;$('qrhelp').textContent='QR Code incluído no cartaz. Testa-o com outro telemóvel antes de imprimir.';
+   $('qr').src=qrData;$('qr').hidden=false;
    qrImage=await new Promise(resolve=>{const image=new Image();image.onload=()=>resolve(image);image.onerror=()=>resolve(null);image.src=qrData;});
+   if(qrImage){$('qrhelp').textContent='QR Code incluído no cartaz. Testa-o com outro telemóvel antes de imprimir.';}else{$('qr').hidden=true;$('qrhelp').textContent='O QR Code não pôde ser incorporado nesta imagem. O link continua disponível na legenda.';}
   }catch{$('qr').hidden=true;$('qrhelp').textContent='Não foi possível gerar o QR. Podes continuar a usar o cartaz e o link.';}
   draw();
   currentPosterKey=caption+'|'+canvas.toDataURL('image/png');
