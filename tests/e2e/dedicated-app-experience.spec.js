@@ -6,6 +6,8 @@ test('installed app opens a dedicated interface rather than the public website',
   await expect(page.locator('.app-topbar')).toBeVisible();
   await expect(page.locator('#authPanel')).toBeVisible();
   await expect(page.locator('.app-tabbar')).toBeAttached();
+  await expect(page.locator('#notificationDot')).toBeHidden();
+  await expect(page.locator('#summaryNotifications')).toBeHidden();
   await expect(page.locator('header .main-nav')).toHaveCount(0);
   await expect(page.locator('#visitPublicSite')).toContainText('Visitar o site MOZ SALÕES');
   const app = await (await page.request.get('/app-shell.js')).text();
@@ -14,6 +16,8 @@ test('installed app opens a dedicated interface rather than the public website',
   expect(app).toContain("data-proposal-form");
   expect(app).toContain("user_notifications");
   expect(app).toContain("cacheKey('notifications'");
+  expect(app).toContain("summary.hidden=true");
+  expect(app).not.toContain("summaryNotifications').textContent=String(state.notifications.length)");
   expect(app).toContain("cacheKey('bookings'");
   expect(app).toContain("location.hash.replace");
   await expect(page.locator('#professionalToolsLink')).toHaveAttribute('data-go', 'tools');
