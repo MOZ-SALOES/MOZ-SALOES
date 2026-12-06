@@ -209,6 +209,7 @@ function renderSitemap(urls, lastmod) {
     '<url><loc>' + SITE + '</loc><lastmod>' + lastmod + '</lastmod><changefreq>daily</changefreq><priority>1.0</priority></url>',
     '<url><loc>' + SITE + 'inspiracoes.html</loc><lastmod>' + lastmod + '</lastmod><changefreq>weekly</changefreq><priority>0.8</priority></url>',
     '<url><loc>' + SITE + 'saloes-parceiros.html</loc><lastmod>' + lastmod + '</lastmod><changefreq>monthly</changefreq><priority>0.7</priority></url>',
+    '<url><loc>' + SITE + 'moz-mercado.html</loc><lastmod>' + lastmod + '</lastmod><changefreq>daily</changefreq><priority>0.8</priority></url>',
     '<url><loc>' + SITE + 'gestao-salao.html</loc><lastmod>' + lastmod + '</lastmod><changefreq>monthly</changefreq><priority>0.7</priority></url>',
     '<url><loc>' + SITE + 'fidelizacao.html</loc><lastmod>' + lastmod + '</lastmod><changefreq>monthly</changefreq><priority>0.7</priority></url>',
     '<url><loc>' + SITE + 'academia.html</loc><lastmod>' + lastmod + '</lastmod><changefreq>monthly</changefreq><priority>0.7</priority></url>',
