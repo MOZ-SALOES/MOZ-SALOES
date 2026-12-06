@@ -12,10 +12,12 @@ alter table public.promotions
   add column if not exists redemption_count integer not null default 0,
   add column if not exists updated_at timestamptz not null default now();
 
+alter table public.promotions enable row level security;
+
 alter table public.promotions
   drop constraint if exists promotions_max_redemptions_check,
   add constraint promotions_max_redemptions_check
-    check (max_redemptions is null or max_redemptions > 0),
+    check (max_redemptions is null or (max_redemptions > 0 and max_redemptions >= redemption_count)),
   drop constraint if exists promotions_redemption_count_check,
   add constraint promotions_redemption_count_check
     check (redemption_count >= 0),
@@ -40,7 +42,7 @@ create policy promotions_public_read_active
     and (starts_at is null or starts_at <= now())
     and (ends_at is null or ends_at > now())
     and (max_redemptions is null or redemption_count < max_redemptions)
-    and (salon_id is null or exists (select 1 from public.salons s where s.id = salon_id and s.status = 'active'))
+    and (salon_id is null or exists (select 1 from public.salons s where s.id = promotions.salon_id and s.status = 'active'))
   );
 
 drop policy if exists promotions_owner_read on public.promotions;
@@ -58,11 +60,11 @@ create policy promotions_owner_insert
     and salon_id is not null
     and exists (
       select 1 from public.salons s
-      where s.id = salon_id and s.owner_id = (select auth.uid())
+      where s.id = promotions.salon_id and s.owner_id = (select auth.uid()) and s.status = 'active'
     )
     and (service_id is null or exists (
       select 1 from public.services sv
-      where sv.id = service_id and sv.salon_id = salon_id
+      where sv.id = promotions.service_id and sv.salon_id = promotions.salon_id and sv.active = true
     ))
   );
 
@@ -78,11 +80,11 @@ create policy promotions_owner_update
       and salon_id is not null
       and exists (
         select 1 from public.salons s
-        where s.id = salon_id and s.owner_id = (select auth.uid())
+        where s.id = promotions.salon_id and s.owner_id = (select auth.uid()) and s.status = 'active'
       )
       and (service_id is null or exists (
         select 1 from public.services sv
-        where sv.id = service_id and sv.salon_id = salon_id
+        where sv.id = promotions.service_id and sv.salon_id = promotions.salon_id and sv.active = true
       ))
     )
   );
@@ -108,11 +110,11 @@ drop policy if exists promotion_events_public_insert on public.promotion_events;
 create policy promotion_events_public_insert
   on public.promotion_events for insert to anon, authenticated
   with check (
-    event_type in ('view','interest','whatsapp','booking')
+    event_type in ('view','interest','whatsapp')
     and exists (
       select 1 from public.promotions p
       join public.salons s on s.id = p.salon_id
-      where p.id = promotion_id
+      where p.id = promotion_events.promotion_id
         and p.active = true
         and p.starts_at <= now()
         and p.ends_at > now()
@@ -127,7 +129,7 @@ create policy promotion_events_owner_read
   using (
     exists (
       select 1 from public.promotions p
-      where p.id = promotion_id
+      where p.id = promotion_events.promotion_id
         and (p.owner_id = (select auth.uid()) or (select private.is_admin()))
     )
   );
@@ -197,7 +199,7 @@ set search_path = ''
 as $function$
   select private.register_promotion_redemption(p_promotion_id);
 $function$;
-revoke all on function public.register_promotion_redemption(uuid) from public;
+revoke all on function public.register_promotion_redemption(uuid) from public, anon;
 grant execute on function public.register_promotion_redemption(uuid) to authenticated;
 
 comment on table public.promotion_events is

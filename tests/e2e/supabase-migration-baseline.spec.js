@@ -1,0 +1,57 @@
+import { test, expect } from '@playwright/test';
+
+const historicalVersions = [
+  '20261122141630_add_independent_beauty_providers.sql',
+  '20261123164401_add_optional_owner_profile_settings.sql',
+  '20261124040110_admin_notifications_and_registration_triggers.sql',
+  '20261124093624_private_owner_workspace_directory_access.sql',
+  '20261124095621_promote_salon_accounts_to_owner.sql',
+  '20261128092929_create_secure_push_subscriptions.sql',
+];
+
+test('historical migration recovery placeholders contain no executable SQL', async ({ page }) => {
+  for (const file of historicalVersions) {
+    const response = await page.request.get('/supabase/migrations/' + file);
+    expect(response.ok(), file).toBeTruthy();
+    const sql = await response.text();
+    const executable = sql.replace(/\/\*[\s\S]*?\*\//g, '').replace(/--.*$/gm, '').trim();
+    expect(executable, file).toBe('');
+  }
+});
+
+test('salon promotion policies bind services to the same active salon', async ({ page }) => {
+  const response = await page.request.get('/supabase/migrations/20261206112152_owner_managed_salon_promotions_validation.sql');
+  expect(response.ok()).toBeTruthy();
+  const sql = await response.text();
+  expect(sql).toContain('alter table public.promotions enable row level security');
+  expect(sql).toContain('sv.salon_id = promotions.salon_id');
+  expect(sql).toContain("s.status = 'active'");
+  expect(sql).toContain('max_redemptions >= redemption_count');
+  expect(sql).not.toContain("event_type in ('view','interest','whatsapp','booking')");
+  expect(sql).toContain('revoke all on table public.promotions from public, anon');
+});
+
+test('promotion redemption RPC is not executable by anonymous visitors', async ({ page }) => {
+  const response = await page.request.get('/supabase/migrations/20261206112314_revoke_anon_promotion_redemption.sql');
+  expect(response.ok()).toBeTruthy();
+  const sql = await response.text();
+  expect(sql).toContain('from public, anon');
+  expect(sql).toContain('to authenticated');
+  const privilegeFix = await page.request.get('/supabase/migrations/20261206170624_revoke_anon_promotion_table_writes.sql');
+  expect(privilegeFix.ok()).toBeTruthy();
+  const privilegeSql = await privilegeFix.text();
+  expect(privilegeSql).toContain('revoke all on table public.promotions from public, anon');
+  expect(privilegeSql).toContain('grant select on table public.promotions to anon, authenticated');
+});
+
+test('Web Push obtains only the public VAPID key from the authenticated server', async ({ page }) => {
+  const client = await (await page.request.get('/push-notifications.js')).text();
+  expect(client).toContain("action:'get-config'");
+  expect(client).toContain('vapidPublicKey');
+  expect(client).not.toContain('window.MOZ_PUSH_VAPID_PUBLIC_KEY');
+  const endpoint = await (await page.request.get('/supabase/functions/manage-push-subscription/index.ts')).text();
+  expect(endpoint).toContain('action === "get-config"');
+  expect(endpoint).toContain('Deno.env.get("MOZ_VAPID_PUBLIC_KEY")');
+  expect(endpoint).toContain('return json(200, { vapidPublicKey });');
+  expect(endpoint).not.toContain('MOZ_VAPID_PRIVATE_KEY');
+});
