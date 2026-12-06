@@ -111,7 +111,7 @@ $('share').addEventListener('click',async()=>{if(!ready)return;try{const blob=aw
 $('facebook').addEventListener('click',()=>{if(ready){window.open('https://www.facebook.com/sharer/sharer.php?u='+encodeURIComponent(shareUrl),'_blank','noopener,noreferrer');$('status').textContent='Abriu a partilha do link do perfil no Facebook. Para publicar também o cartaz, guarda o PNG e anexa-o.';}});
 $('instagram').addEventListener('click',()=>sharePosterFile('Instagram'));
 $('waStatus').addEventListener('click',()=>sharePosterFile('Estado do WhatsApp'));
-function updatePublishButton(){const key=currentPosterKey+'|'+$('publishSalon').value;$('publish').disabled=!ready||!client||!$('publishSalon').value||publishedPosterKeys.has(key);if(ready&&$('publishSalon').value&&publishedPosterKeys.has(key))$('publishStatus').textContent='Esta versão já foi publicada neste perfil. Altera o cartaz para criar uma nova versão ou escolhe outro perfil.';}
+function updatePublishButton(){const key=currentPosterKey+'|'+$('publishSalon').value;$('publish').disabled=!ready||!client||!$('publishSalon').value||publishedPosterKeys.has(key);}
 async function loadPublishTargets(){
  if(!client){$('publishStatus').textContent='Não foi possível iniciar o módulo de publicação. Podes continuar a criar e guardar o cartaz.';return;}
  try{
@@ -150,8 +150,13 @@ async function publishPoster(){
   if(existingImagesError)throw existingImagesError;
   const nextSortOrder=Number(existingImages?.[0]?.sort_order??-1)+1;
   const {blob,type,extension}=await makeUploadBlob(),uid=session.user.id;
-  const fileId=crypto.randomUUID?crypto.randomUUID():Date.now()+'-'+Math.random().toString(36).slice(2);
-  path=uid+'/'+salonId+'/'+fileId+'.'+extension;
+  if(!crypto.subtle?.digest)throw new Error('Este navegador não suporta a verificação segura de duplicados. Actualiza o navegador e tenta novamente.');
+  const digest=await crypto.subtle.digest('SHA-256',await blob.arrayBuffer());
+  const fingerprint=Array.from(new Uint8Array(digest),byte=>byte.toString(16).padStart(2,'0')).join('');
+  path=uid+'/'+salonId+'/'+fingerprint+'.'+extension;
+  const {data:existingPost,error:existingPostError}=await client.from('salon_images').select('id').eq('salon_id',salonId).eq('image_path',path).maybeSingle();
+  if(existingPostError)throw existingPostError;
+  if(existingPost){publishedPosterKeys.add(currentPosterKey+'|'+salonId);$('publishStatus').textContent='Este cartaz já existe na galeria deste perfil. Não foi criada uma cópia.';return;}
   const {error:uploadError}=await client.storage.from('salon-images').upload(path,blob,{contentType:type,upsert:false,cacheControl:'3600'});
   if(uploadError)throw uploadError;
   const {error:insertError}=await client.from('salon_images').insert({salon_id:salonId,image_path:path,caption:caption.slice(0,1000),sort_order:nextSortOrder});
@@ -161,7 +166,7 @@ async function publishPoster(){
  finally{updatePublishButton();}
 }
 const posterFields=['business','service','price','place','phone','url','message','headline','cta'];posterFields.forEach(id=>$(id).addEventListener('input',()=>invalidatePoster()));
-$('publishSalon').addEventListener('change',updatePublishButton);$('publish').addEventListener('click',publishPoster);
+$('publishSalon').addEventListener('change',()=>{updatePublishButton();const key=currentPosterKey+'|'+$('publishSalon').value;if(ready&&publishedPosterKeys.has(key))$('publishStatus').textContent='Esta versão já foi publicada neste perfil. Não será criada uma cópia.';});$('publish').addEventListener('click',publishPoster);
 if(client){client.auth.onAuthStateChange(()=>loadPublishTargets());}
 loadPublishTargets();
 if('serviceWorker'in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
