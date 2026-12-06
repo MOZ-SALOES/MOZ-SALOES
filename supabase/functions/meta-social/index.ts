@@ -81,7 +81,7 @@ Deno.serve(async(req:Request)=>{
   return reply(200,{connections:connections??[],publications:publications??[]});
  }
  if(body.action!=="publish")return reply(400,{error:"unsupported_action"});
- const pageId=clean(body.page_id,80),caption=clean(body.caption,2200),idempotencyKey=clean(body.idempotency_key,64);
+ const pageId=clean(body.page_id,80),rawCaption=typeof body.caption==="string"?body.caption:"",caption=clean(rawCaption,2200),idempotencyKey=clean(body.idempotency_key,64);
  const targets=Array.isArray(body.targets)?body.targets.filter((x):x is string=>x==="facebook"||x==="instagram"):[];
  const mime=clean(body.mime_type,40);
  const imageBase64=typeof body.image_base64==="string"?body.image_base64:"";
@@ -117,6 +117,11 @@ Deno.serve(async(req:Request)=>{
  if(!claimed.length)return reply(200,{results});
  let bytes:Uint8Array;try{bytes=decode(imageBase64);}catch{return reply(400,{error:"invalid_image_data"});}
  if(bytes.length>5*1024*1024)return reply(413,{error:"image_too_large"});
+ const captionBytes=new TextEncoder().encode(rawCaption+"|"+pageId);
+ const keyMaterial=new Uint8Array(bytes.length+captionBytes.length);keyMaterial.set(bytes);keyMaterial.set(captionBytes,bytes.length);
+ const digest=new Uint8Array(await crypto.subtle.digest("SHA-256",keyMaterial));
+ const expectedKey=Array.from(digest).map(x=>x.toString(16).padStart(2,"0")).join("");
+ if(expectedKey!==idempotencyKey)return reply(400,{error:"idempotency_key_mismatch"});
  const extension=mime==="image/png"?"png":mime==="image/jpeg"?"jpg":"webp";
  const mediaPath=userId+"/"+new Date().toISOString().slice(0,10)+"/"+crypto.randomUUID()+"."+extension;
  const {error:uploadError}=await admin.storage.from("meta-social-media").upload(mediaPath,bytes,{contentType:mime,upsert:false});
