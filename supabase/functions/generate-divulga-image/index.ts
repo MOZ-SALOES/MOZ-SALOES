@@ -57,28 +57,30 @@ Deno.serve(async (req: Request) => {
 
   let body: Record<string, unknown>;
   try { body = await req.json(); } catch { return json(400, { error: "invalid_json" }); }
-  if (body.action === "status") return json(200, { enabled: Boolean(openAiKey) });
-  if (body.action !== "generate") return json(400, { error: "unsupported_action" });
-  if (!openAiKey) return json(503, { error: "ai_generation_not_configured" });
-
+  if (body.action !== "status" && body.action !== "generate") return json(400, { error: "unsupported_action" });
   const { data: salon, error: salonError } = await userClient
     .from("salons").select("id").eq("owner_id", userId).eq("status", "active").limit(1).maybeSingle();
+  if (body.action === "status") return json(200, { enabled: Boolean(openAiKey && salon && !salonError) });
   if (salonError || !salon) return json(403, { error: "active_salon_required" });
+  if (!openAiKey) return json(503, { error: "ai_generation_not_configured" });
 
   const admin = createClient(supabaseUrl, serviceKey, {
     auth: { autoRefreshToken: false, persistSession: false },
   });
+  const userPrompt = cleanText(body.prompt, 600);
+  if (userPrompt.length < 8) return json(400, { error: "prompt_too_short" });
+  const usageDate = new Date().toISOString().slice(0, 10);
   const userLimit = positiveLimit(Deno.env.get("MOZ_AI_USER_DAILY_LIMIT"), 3, 20);
   const globalLimit = positiveLimit(Deno.env.get("MOZ_AI_GLOBAL_DAILY_LIMIT"), 50, 500);
   const { data: reserved, error: quotaError } = await admin.rpc("reserve_ai_image_generation", {
     p_user_id: userId,
+    p_usage_date: usageDate,
     p_user_limit: userLimit,
     p_global_limit: globalLimit,
   });
   if (quotaError) return json(503, { error: "ai_quota_unavailable" });
   if (reserved !== true) return json(429, { error: "daily_generation_limit_reached" });
 
-  const userPrompt = cleanText(body.prompt, 600);
   const service = cleanText(body.service, 90);
   const place = cleanText(body.place, 70);
   const prompt = [
@@ -107,19 +109,19 @@ Deno.serve(async (req: Request) => {
       signal: AbortSignal.timeout(90000),
     });
     if (!response.ok) {
-      await admin.rpc("release_ai_image_generation", { p_user_id: userId });
+      await admin.rpc("release_ai_image_generation", { p_user_id: userId, p_usage_date: usageDate });
       console.error("Image provider failed", { status: response.status });
       return json(502, { error: "image_provider_failed" });
     }
     const result = await response.json();
     const imageBase64 = result?.data?.[0]?.b64_json;
     if (typeof imageBase64 !== "string" || imageBase64.length < 1000 || imageBase64.length > 24000000) {
-      await admin.rpc("release_ai_image_generation", { p_user_id: userId });
+      await admin.rpc("release_ai_image_generation", { p_user_id: userId, p_usage_date: usageDate });
       return json(502, { error: "invalid_image_provider_response" });
     }
     return json(200, { image_base64: imageBase64, mime_type: "image/webp", model });
   } catch (error) {
-    await admin.rpc("release_ai_image_generation", { p_user_id: userId });
+    await admin.rpc("release_ai_image_generation", { p_user_id: userId, p_usage_date: usageDate });
     console.error("Image generation request failed", { name: error instanceof Error ? error.name : "unknown" });
     return json(502, { error: "image_generation_unavailable" });
   }
