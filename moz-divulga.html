@@ -133,8 +133,10 @@ $('share').addEventListener('click',async()=>{if(!ready)return;try{const blob=aw
 $('facebook').addEventListener('click',()=>{if(ready){window.open('https://www.facebook.com/sharer/sharer.php?u='+encodeURIComponent(shareUrl),'_blank','noopener,noreferrer');$('status').textContent='Abriu a partilha do link do perfil no Facebook. Para publicar também o cartaz, guarda o PNG e anexa-o.';}});
 $('instagram').addEventListener('click',()=>sharePosterFile('Instagram'));
 $('waStatus').addEventListener('click',()=>sharePosterFile('Estado do WhatsApp'));
+window.MOZ_META_SOCIAL_ENABLED=false;
 async function metaStatus(){
  const panel=$('metaSocialPanel');panel.hidden=true;
+ if(window.MOZ_META_SOCIAL_ENABLED!==true)return;
  if(!client)return;
  try{
   const {data:{session},error:sessionError}=await client.auth.getSession();
