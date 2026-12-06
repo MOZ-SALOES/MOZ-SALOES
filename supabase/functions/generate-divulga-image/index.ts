@@ -36,7 +36,7 @@ Deno.serve(async (req: Request) => {
   const secretKeysRaw = Deno.env.get("SUPABASE_SECRET_KEYS") ?? "";
   const openAiKey = Deno.env.get("OPENAI_API_KEY") ?? "";
   const aiEnabled = Deno.env.get("MOZ_AI_IMAGE_ENABLED") === "true" && Boolean(openAiKey);
-  const model = Deno.env.get("MOZ_IMAGE_MODEL") ?? "gpt-image-2.6-flare";
+  const model = Deno.env.get("MOZ_IMAGE_MODEL") ?? "gpt-image-2";
 
   let publishableKey = "";
   let serviceKey = "";
@@ -91,7 +91,7 @@ Deno.serve(async (req: Request) => {
     service ? "Beauty service: " + service + "." : "",
     place ? "Location context: " + place + "." : "",
     "Creative direction: " + (userPrompt || "elegant professional beauty salon photography") + ".",
-    "Portrait 2:3 composition, realistic African hair textures and natural skin tones where people appear, professional studio lighting, tasteful editorial composition, clear visual subject and enough clean negative space for text to be added later.",
+    "Portrait 4:5 composition, realistic African hair textures and natural skin tones where people appear, professional studio lighting, tasteful editorial composition, clear visual subject and enough clean negative space for text to be added later.",
     "Do not include text, letters, typography, logos, brand marks, watermarks, QR codes, borders, poster layouts, screenshots or interface elements. Do not imitate a real identifiable person."
   ].filter(Boolean).join(" ");
 
@@ -102,9 +102,10 @@ Deno.serve(async (req: Request) => {
       body: JSON.stringify({
         model,
         prompt,
-        size: "1024x1536",
+        size: "1088x1360",
         quality: "high",
         output_format: "webp",
+        output_compression: 80,
         background: "opaque",
         n: 1,
         user: userId,
