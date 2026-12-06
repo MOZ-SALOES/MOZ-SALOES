@@ -47,16 +47,18 @@ test.describe('MOZ Mercado — segurança e experiência pública', () => {
     expect(html).toContain("navigator.geolocation.getCurrentPosition");
     expect(html).toContain("data-compare");
     expect(html).toContain("beauty_marketplace_reports");
+    expect(html).toContain(".in('salon_id',salons.map(s=>s.id))");
   });
 
   test('as políticas da base limitam anúncios públicos aos aprovados e vendedores aos seus salões', async ({ page }) => {
     const [response, policies, storage] = await Promise.all([
       page.request.get('/supabase/migrations/20261206120000_salon_posts_and_beauty_marketplace.sql'),
       page.request.get('/supabase/migrations/20261206114000_consolidate_marketplace_rls_and_indexes.sql'),
-      page.request.get('/supabase/migrations/20261206115000_fix_marketplace_storage_path_policy.sql')
+      page.request.get('/supabase/migrations/20261206115000_fix_marketplace_storage_path_policy.sql'),
+      page.request.get('/supabase/migrations/20261206120500_marketplace_column_privileges.sql')
     ]);
-    expect(response.ok() && policies.ok() && storage.ok()).toBeTruthy();
-    const [sql, policySql, storageSql] = await Promise.all([response.text(), policies.text(), storage.text()]);
+    expect(response.ok() && policies.ok() && storage.ok() && privileges.ok()).toBeTruthy();
+    const [sql, policySql, storageSql, privilegeSql] = await Promise.all([response.text(), policies.text(), storage.text(), privileges.text()]);
     expect(sql).toContain('alter table public.beauty_marketplace_listings enable row level security');
     expect(sql).toContain("status='approved'");
     expect(sql).toContain("owner_id=(select auth.uid())");
@@ -71,6 +73,9 @@ test.describe('MOZ Mercado — segurança e experiência pública', () => {
     expect(policySql).toContain('beauty_marketplace_reports_reporter_id_idx');
     expect(storageSql).toContain('l.image_path=storage.objects.name');
     expect(storageSql).toContain('for select to anon');
+    expect(privilegeSql).toContain('revoke select on public.beauty_marketplace_listings from anon, authenticated, public');
+    expect(privilegeSql).toContain('grant select (');
+    expect(privilegeSql).not.toContain('owner_id,');
   });
 
   test('JavaScript do mercado, painel e gerador compila sem erros de sintaxe', async ({ page }) => {
