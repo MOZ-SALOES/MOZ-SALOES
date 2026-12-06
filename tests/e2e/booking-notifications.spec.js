@@ -27,4 +27,7 @@ test('salon owners can propose another appointment time and customers can accept
   expect(sql).toContain("'reschedule_proposed'");
   expect(sql).toContain('appointments_participant_update');
   expect(sql).toContain('guard_appointment_reschedule');
+  expect(sql).toContain('and owner_response is null');
+  expect(sql).toContain('and proposed_appointment_date is null');
+  expect(sql).toContain('and proposed_appointment_time is null');
 });
