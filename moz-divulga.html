@@ -9,6 +9,7 @@
 <script src="./qrcode.js"></script>
 <style>
 :root{font-family:Inter,system-ui,-apple-system,"Segoe UI",sans-serif;color:#17233b;background:#f3f6fb}*{box-sizing:border-box}body{margin:0}button,input,textarea,select{font:inherit}header{background:#102b63;color:#fff;padding:14px max(18px,calc((100% - 1080px)/2));display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}header a{color:#fff;text-decoration:none;font-weight:800}.back{border:1px solid #ffffff70;border-radius:9px;padding:9px 12px;font-size:.85rem}main{max-width:1080px;margin:26px auto;padding:0 18px}.hero{padding:clamp(24px,4vw,40px);border-radius:20px;background:linear-gradient(125deg,#102b63,#1761b1);color:#fff}.kicker{font-size:.72rem;letter-spacing:.14em;text-transform:uppercase;font-weight:850;color:#b9d9ff}.hero h1{font-size:clamp(2rem,5vw,3rem);line-height:1.08;margin:10px 0}.hero p{max-width:740px;line-height:1.65;color:#e0edff;margin:0}.trust{display:flex;gap:8px;flex-wrap:wrap;margin-top:18px}.trust span{font-size:.76rem;border:1px solid #ffffff55;border-radius:99px;padding:7px 10px;color:#fff}.layout{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:18px;margin-top:18px;align-items:start}.panel{background:#fff;border:1px solid #dfe7f1;border-radius:16px;padding:20px;box-shadow:0 9px 26px #102b6309}.panel h2{font-size:1.08rem;color:#102b63;margin:0 0 14px}.field{margin-bottom:13px}.field label{display:block;font-size:.82rem;font-weight:750;color:#34445f;margin-bottom:6px}.field input,.field textarea,.field select{width:100%;padding:11px 12px;border:1px solid #d4deeb;border-radius:10px;color:#17233b;background:#fff}.field input:focus,.field textarea:focus{outline:3px solid #c5ddfa;border-color:#1761b1}.field textarea{min-height:82px;resize:vertical}.hint{font-size:.76rem;color:#718096;line-height:1.5}.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}.btn{border:0;border-radius:10px;padding:11px 14px;background:#1761b1;color:#fff;font-weight:800;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;justify-content:center}.btn.secondary{background:#edf4ff;color:#17477d;border:1px solid #d4e1f1}.btn:disabled{opacity:.5;cursor:not-allowed}.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}.actions .btn{flex:1}.preview-wrap{background:#f8faff;border:1px dashed #cbd7e6;border-radius:14px;padding:14px}.canvas-holder{display:flex;justify-content:center}.canvas-holder canvas{width:100%;max-width:430px;height:auto;border-radius:12px;box-shadow:0 8px 28px #102b6318;background:#fff}.qrrow{display:flex;gap:14px;align-items:center;border-top:1px solid #e5ebf3;margin-top:16px;padding-top:14px}.qrrow img{width:104px;height:104px;image-rendering:pixelated;background:#fff;border:1px solid #e3eaf3;border-radius:8px}.qrrow p{font-size:.78rem;color:#687991;line-height:1.5}.status{min-height:1.4em;color:#53647d;font-size:.82rem;margin:12px 0 0}.benefits{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:18px}.benefit{background:#fff;border:1px solid #e1e8f1;border-radius:13px;padding:15px}.benefit strong{display:block;color:#163d70;font-size:.88rem}.benefit span{display:block;color:#718096;font-size:.78rem;line-height:1.5;margin-top:5px}.notice{background:#fff8e8;border:1px solid #f1dfb4;border-radius:12px;padding:13px;color:#70551b;font-size:.8rem;line-height:1.5;margin-top:16px}footer{max-width:1080px;margin:24px auto 38px;padding:0 18px;color:#7a879a;font-size:.8rem}footer a{color:#345c8c}@media(max-width:760px){.layout{grid-template-columns:1fr}.panel{padding:16px}.benefits{grid-template-columns:1fr}.grid2{grid-template-columns:1fr 1fr}}@media(max-width:420px){.grid2{grid-template-columns:1fr}.qrrow{align-items:flex-start}}
+.meta-social-panel label{display:flex;align-items:center;gap:7px}.meta-social-panel select{width:100%}
 </style>
 </head>
 <body>
@@ -43,6 +44,15 @@
  <div class="field"><label for="publishSalon">Perfil do salão</label><select id="publishSalon" disabled><option value="">A verificar a tua conta…</option></select></div>
  <button class="btn" id="publish" type="button" disabled>Publicar cartaz no perfil</button>
  <p class="hint" id="publishStatus" role="status" aria-live="polite">A verificar se tens um perfil profissional activo.</p>
+<section class="panel" id="metaSocialPanel" hidden style="margin-top:16px">
+ <h2>Publicação automática no Facebook e Instagram</h2>
+ <p class="hint">Liga uma Página Facebook e uma conta profissional Instagram. A ligação não publica nada por si só; escolhes sempre os destinos antes de publicar.</p>
+ <div class="actions"><button class="btn secondary" id="metaConnect" type="button">Ligar Facebook / Instagram</button><button class="btn secondary" id="metaRefresh" type="button">Actualizar contas ligadas</button></div>
+ <div class="field"><label for="metaPage">Página Facebook</label><select id="metaPage" disabled><option value="">A verificar ligação…</option></select></div>
+ <div class="actions"><label><input type="checkbox" id="metaFacebook" checked> Facebook</label><label><input type="checkbox" id="metaInstagram" disabled> Instagram profissional</label></div>
+ <button class="btn" id="metaPublish" type="button" disabled>Publicar cartaz automaticamente</button>
+ <p class="hint" id="metaStatus" role="status" aria-live="polite">A verificar se a integração está configurada.</p>
+</section>
 </section>
 <p class="hint">Antes de divulgar, confirma o link, o preço, a localização e se tens autorização para usar todas as fotografias e marcas que acrescentares noutros materiais.</p>
 </section>
@@ -112,7 +122,7 @@ function invalidatePoster(message='Os dados foram alterados. Cria novamente o ca
 $('photo').addEventListener('change',event=>{const file=event.target.files?.[0];if(!file){photo=null;invalidatePoster('Fotografia removida. Cria novamente o cartaz.');$('status').textContent='Fotografia removida. Cria novamente o cartaz para aplicar a alteração.';return;}if(!['image/jpeg','image/png','image/webp'].includes(file.type)||file.size>5*1024*1024){event.target.value='';photo=null;invalidatePoster('Escolhe uma imagem PNG, JPEG ou WebP até 5 MB.');$('status').textContent='Escolhe uma imagem PNG, JPEG ou WebP até 5 MB.';return;}const image=new Image(),objectUrl=URL.createObjectURL(file);image.onload=()=>{photo=image;URL.revokeObjectURL(objectUrl);invalidatePoster('Fotografia carregada. Cria novamente o cartaz para aplicar o novo fundo.');$('status').textContent='Fotografia carregada. Cria novamente o cartaz para aplicar o novo fundo.';};image.onerror=()=>{URL.revokeObjectURL(objectUrl);photo=null;invalidatePoster('Não foi possível abrir essa fotografia. Escolhe outra imagem.');$('status').textContent='Não foi possível abrir essa fotografia. Escolhe outra imagem.';};image.src=objectUrl;});
 $('style').addEventListener('change',()=>invalidatePoster('A paleta foi alterada. Cria novamente o cartaz para aplicar a mudança.'));$('layout').addEventListener('change',()=>invalidatePoster('A composição foi alterada. Cria novamente o cartaz para aplicar a mudança.'));
 $('suggestCopy').addEventListener('click',()=>{const service=$('service').value.trim()||'os nossos serviços',name=$('business').value.trim()||'o nosso salão',price=$('price').value.trim();$('headline').value='Realça a tua beleza';$('cta').value='Reserva o teu horário hoje';$('message').value='Descobre '+service+' em '+name+'. '+(price?'Opções a partir de '+price+'. ':'')+'Entra em contacto e marca o teu atendimento. Cada detalhe merece cuidado!';ready=false;['download','copy','whatsapp','share','facebook','instagram','waStatus'].forEach(buttonId=>$(buttonId).disabled=true);updatePublishButton();$('status').textContent='Texto sugerido. Revê e cria novamente o cartaz para aplicar as alterações.';});
-$('build').addEventListener('click',build);
+$('build').addEventListener('click',()=>{build();setTimeout(updateMetaPublishButton,0);});
 function posterBlob(){return new Promise(resolve=>canvas.toBlob(resolve,'image/png'));}
 function downloadBlob(blob){const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='divulgacao-moz-saloes.png';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);}
 $('download').addEventListener('click',async()=>{if(!ready)return;const blob=await posterBlob();if(!blob){$('status').textContent='Não foi possível criar o PNG.';return;}downloadBlob(blob);$('status').textContent='Cartaz PNG guardado no dispositivo, em 1080 × 1350.';});
@@ -123,6 +133,71 @@ $('share').addEventListener('click',async()=>{if(!ready)return;try{const blob=aw
 $('facebook').addEventListener('click',()=>{if(ready){window.open('https://www.facebook.com/sharer/sharer.php?u='+encodeURIComponent(shareUrl),'_blank','noopener,noreferrer');$('status').textContent='Abriu a partilha do link do perfil no Facebook. Para publicar também o cartaz, guarda o PNG e anexa-o.';}});
 $('instagram').addEventListener('click',()=>sharePosterFile('Instagram'));
 $('waStatus').addEventListener('click',()=>sharePosterFile('Estado do WhatsApp'));
+async function metaStatus(){
+ const panel=$('metaSocialPanel');panel.hidden=true;
+ if(!client)return;
+ try{
+  const {data:{session},error:sessionError}=await client.auth.getSession();
+  if(sessionError||!session)return;
+  const {data,error}=await client.functions.invoke('meta-social',{body:{action:'status'}});
+  if(error||!data?.enabled)return;
+  panel.hidden=false;
+  await loadMetaConnections();
+  const params=new URLSearchParams(location.search);
+  if(params.get('meta_connected')==='1'){$('metaStatus').textContent='Conta Meta ligada. Escolhe os destinos e confirma a publicação.';history.replaceState({},'',location.pathname);}
+  if(params.has('meta_error')){$('metaStatus').textContent='Não foi possível ligar a Meta: '+params.get('meta_error');history.replaceState({},'',location.pathname);}
+ }catch{$('metaStatus').textContent='A integração Meta ainda não está disponível.';}
+}
+async function loadMetaConnections(){
+ const {data,error}=await client.functions.invoke('meta-social',{body:{action:'list'}});
+ if(error||!Array.isArray(data?.connections)){$('metaStatus').textContent='Não foi possível carregar as contas Meta ligadas.';return;}
+ const select=$('metaPage');select.replaceChildren();
+ data.connections.forEach(connection=>{const option=document.createElement('option');option.value=connection.page_id;option.textContent=connection.page_name+(connection.instagram_username?' · @'+connection.instagram_username:'');option.dataset.instagram=connection.instagram_user_id||'';select.append(option);});
+ select.disabled=!data.connections.length;
+ if(!data.connections.length){const option=document.createElement('option');option.value='';option.textContent='Ainda não ligaste uma Página Facebook';select.append(option);$('metaStatus').textContent='Liga uma Página Facebook para começar.';}
+ updateMetaPublishButton();
+}
+function updateMetaPublishButton(){
+ const page=$('metaPage')?.selectedOptions?.[0];
+ const hasTarget=$('metaFacebook')?.checked||$('metaInstagram')?.checked;
+ if($('metaPublish'))$('metaPublish').disabled=!ready||!page?.value||!hasTarget;
+ if($('metaInstagram')&&page)$('metaInstagram').disabled=!Boolean(page.dataset.instagram);
+}
+async function connectMeta(){
+ $('metaConnect').disabled=true;$('metaStatus').textContent='A preparar ligação segura à Meta…';
+ try{const {data,error}=await client.functions.invoke('meta-oauth-start',{body:{}});
+ if(error||!data?.authorization_url)throw new Error('Não foi possível iniciar a ligação.');
+ location.assign(data.authorization_url);
+ }catch(error){$('metaStatus').textContent=error.message||'Falha ao iniciar ligação Meta.';$('metaConnect').disabled=false;}
+}
+function bytesToBase64(bytes){let binary='';for(let i=0;i<bytes.length;i+=0x8000)binary+=String.fromCharCode(...bytes.subarray(i,i+0x8000));return btoa(binary);}
+async function publishMeta(){
+ if(!ready||!client)return;
+ const pageId=$('metaPage').value,targets=[];
+ if($('metaFacebook').checked)targets.push('facebook');
+ if($('metaInstagram').checked)targets.push('instagram');
+ if(!pageId||!targets.length)return;
+ $('metaPublish').disabled=true;$('metaStatus').textContent='A publicar. Cada rede terá o seu próprio resultado…';
+ try{
+  const blob=await posterBlob();if(!blob)throw new Error('Não foi possível preparar a imagem.');
+  const bytes=new Uint8Array(await blob.arrayBuffer());
+  const captionBytes=new TextEncoder().encode(caption+'|'+pageId);
+  const combined=new Uint8Array(bytes.length+captionBytes.length);combined.set(bytes);combined.set(captionBytes,bytes.length);
+  const digest=await crypto.subtle.digest('SHA-256',combined);
+  const idempotencyKey=Array.from(new Uint8Array(digest)).map(x=>x.toString(16).padStart(2,'0')).join('');
+  const {data,error}=await client.functions.invoke('meta-social',{body:{action:'publish',page_id:pageId,targets,caption,image_base64:bytesToBase64(bytes),mime_type:'image/png',idempotency_key:idempotencyKey}});
+  if(error||!Array.isArray(data?.results))throw new Error(data?.error||error?.message||'Publicação não concluída.');
+  $('metaStatus').textContent=data.results.map(x=>x.destination+': '+x.status+(x.error?' ('+x.error+')':'')).join(' · ');
+ }catch(error){$('metaStatus').textContent=error.message||'Falha ao publicar nas redes Meta.';}
+ finally{updateMetaPublishButton();}
+}
+$('metaConnect')?.addEventListener('click',connectMeta);
+$('metaRefresh')?.addEventListener('click',loadMetaConnections);
+$('metaPage')?.addEventListener('change',updateMetaPublishButton);
+$('metaFacebook')?.addEventListener('change',updateMetaPublishButton);
+$('metaInstagram')?.addEventListener('change',updateMetaPublishButton);
+$('metaPublish')?.addEventListener('click',publishMeta);
+
 function updatePublishButton(){const key=currentPosterKey+'|'+$('publishSalon').value;$('publish').disabled=!ready||!client||!$('publishSalon').value||publishedPosterKeys.has(key);}
 async function loadPublishTargets(){
  if(!client){$('publishStatus').textContent='Não foi possível iniciar o módulo de publicação. Podes continuar a criar e guardar o cartaz.';return;}
