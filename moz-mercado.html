@@ -130,7 +130,7 @@ async function loadSeller(){
  $('sellerSalon').innerHTML=salons.map(s=>'<option value="'+esc(s.id)+'">'+esc(s.name)+'</option>').join('');
  fillSalonLocation();$('sellerSalon').addEventListener('change',fillSalonLocation);
  $('listingForm').hidden=false;$('sellerAccess').textContent='Sessão activa: '+(session.user.email||'proprietário')+'. Os teus anúncios passam por revisão antes de aparecerem ao público.';
- const {data:mine}=await client.from('beauty_marketplace_listings').select('id,title,status,moderation_note,created_at').eq('owner_id',session.user.id).order('created_at',{ascending:false}).limit(20);
+ const {data:mine}=await client.from('beauty_marketplace_listings').select('id,title,status,moderation_note,created_at').in('salon_id',salons.map(s=>s.id)).order('created_at',{ascending:false}).limit(20);
  $('myListings').innerHTML='<h3>Os teus anúncios</h3>'+((mine||[]).map(x=>'<p>'+esc(x.title)+' — <strong>'+({pending:'Em revisão',approved:'Publicado',rejected:'Rejeitado',removed:'Removido'}[x.status]||x.status)+'</strong>'+(x.moderation_note?' · '+esc(x.moderation_note):'')+'</p>').join('')||'<p>Ainda não enviaste anúncios.</p>');
 }
 function fillSalonLocation(){const s=salons.find(x=>x.id===$('sellerSalon').value);if(!s)return;$('sellerProvince').value=s.province||'';$('sellerDistrict').value=s.district||'';$('sellerNeighborhood').value=s.neighborhood||s.address||'';$('sellerAddress').value=s.address||'';if(s.latitude!=null&&s.longitude!=null){$('latitude').value=s.latitude;$('longitude').value=s.longitude;$('sellerCoordinates').textContent='Coordenadas do salão disponíveis.';}else{$('latitude').value='';$('longitude').value='';$('sellerCoordinates').textContent='Sem coordenadas registadas.';}}
