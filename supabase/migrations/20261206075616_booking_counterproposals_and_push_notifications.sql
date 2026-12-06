@@ -45,6 +45,9 @@ create policy appointments_customer_create on public.appointments for insert to 
       where sv.id=service_id and sv.salon_id=salon_id and sv.active=true
     ))
     and status='pending'
+    and owner_response is null
+    and proposed_appointment_date is null
+    and proposed_appointment_time is null
   );
 
 drop policy if exists appointments_customer_read on public.appointments;
