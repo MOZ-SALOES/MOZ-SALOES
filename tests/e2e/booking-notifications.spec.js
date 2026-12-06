@@ -25,6 +25,6 @@ test('salon owners can propose another appointment time and customers can accept
   expect(migration.ok()).toBeTruthy();
   const sql = await migration.text();
   expect(sql).toContain("'reschedule_proposed'");
-  expect(sql).toContain('appointments_customer_answer_proposal');
+  expect(sql).toContain('appointments_participant_update');
   expect(sql).toContain('guard_appointment_reschedule');
 });
