@@ -83,3 +83,27 @@ test('public VAPID configuration never embeds a key or private material', async 
   expect(config).toContain("window.MOZ_PUSH_VAPID_PUBLIC_KEY = ''");
   expect(config).not.toMatch(/BEGIN (EC )?PRIVATE KEY|MOZ_VAPID_PRIVATE_KEY|[A-Za-z0-9_-]{80,}/);
 });
+
+
+test('all five production migrations are present and versioned in order', async ({ page }) => {
+  const files = [
+    '20261206075616_booking_counterproposals_and_push_notifications.sql',
+    '20261206105738_harden_appointments_customer_insert_scope.sql',
+    '20261206112152_owner_managed_salon_promotions_validation.sql',
+    '20261206112314_revoke_anon_promotion_redemption.sql',
+    '20261206170624_revoke_anon_promotion_table_writes.sql',
+  ];
+  for (const file of files) {
+    const response = await page.request.get('/supabase/migrations/' + file);
+    expect(response.ok(), file).toBeTruthy();
+    expect((await response.text()).trim(), file).not.toBe('');
+  }
+});
+
+test('production migration workflow fails instead of silently skipping without credentials', async () => {
+  const { readFile } = await import('node:fs/promises');
+  const workflow = await readFile('.github/workflows/supabase-migrations.yml', 'utf8');
+  expect(workflow).toContain('SUPABASE_DB_URL is required');
+  expect(workflow).toContain('Production migrations were not attempted');
+  expect(workflow).toContain('exit 1');
+});
