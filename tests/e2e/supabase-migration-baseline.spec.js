@@ -28,6 +28,7 @@ test('salon promotion policies bind services to the same active salon', async ({
   expect(sql).toContain("s.status = 'active'");
   expect(sql).toContain('max_redemptions >= redemption_count');
   expect(sql).not.toContain("event_type in ('view','interest','whatsapp','booking')");
+  expect(sql).toContain('revoke all on table public.promotions from public, anon');
 });
 
 test('promotion redemption RPC is not executable by anonymous visitors', async ({ page }) => {
@@ -36,6 +37,11 @@ test('promotion redemption RPC is not executable by anonymous visitors', async (
   const sql = await response.text();
   expect(sql).toContain('from public, anon');
   expect(sql).toContain('to authenticated');
+  const privilegeFix = await page.request.get('/supabase/migrations/20261206170624_revoke_anon_promotion_table_writes.sql');
+  expect(privilegeFix.ok()).toBeTruthy();
+  const privilegeSql = await privilegeFix.text();
+  expect(privilegeSql).toContain('revoke all on table public.promotions from public, anon');
+  expect(privilegeSql).toContain('grant select on table public.promotions to anon, authenticated');
 });
 
 test('Web Push obtains only the public VAPID key from the authenticated server', async ({ page }) => {
