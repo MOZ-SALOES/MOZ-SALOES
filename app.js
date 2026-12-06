@@ -1090,13 +1090,14 @@ $('ownerAppointments').addEventListener('submit',async event=>{
 });
 $('customerAppointments').addEventListener('click',async event=>{
  const b=event.target.closest('[data-customer-proposal-action]');if(!b)return;
- const id=b.dataset.appointmentId,action=b.dataset.customerProposalAction;
- const row=(await supabaseClient.from('appointments').select('proposed_appointment_date,proposed_appointment_time').eq('id',id).eq('status','reschedule_proposed').maybeSingle()).data;
- if(action==='accept'&&!row){ownerMessage('A proposta já não está disponível. Actualiza as marcações.','error');return;}
- b.disabled=true;
- const update=action==='accept'?{status:'accepted',appointment_date:row.proposed_appointment_date,appointment_time:row.proposed_appointment_time,proposed_appointment_date:null,proposed_appointment_time:null}:{status:'rejected',proposed_appointment_date:null,proposed_appointment_time:null};
- try{const {error}=await supabaseClient.from('appointments').update(update).eq('id',id).eq('status','reschedule_proposed');if(error)throw error;
- ownerMessage(action==='accept'?'Novo horário aceite. A marcação ficou confirmada.':'Proposta recusada. A marcação não foi confirmada.','success');await loadOwnerDashboard(ownerSession);
+ const id=b.dataset.appointmentId,action=b.dataset.customerProposalAction;b.disabled=true;
+ try{
+  const {data:proposal,error:lookupError}=await supabaseClient.from('appointments').select('proposed_appointment_date,proposed_appointment_time').eq('id',id).eq('status','reschedule_proposed').maybeSingle();
+  if(lookupError)throw lookupError;
+  if(action==='accept'&&!proposal)throw new Error('A proposta já não está disponível. Actualiza as marcações.');
+  const update=action==='accept'?{status:'accepted',appointment_date:proposal.proposed_appointment_date,appointment_time:proposal.proposed_appointment_time,proposed_appointment_date:null,proposed_appointment_time:null}:{status:'rejected',proposed_appointment_date:null,proposed_appointment_time:null};
+  const {error}=await supabaseClient.from('appointments').update(update).eq('id',id).eq('status','reschedule_proposed');if(error)throw error;
+  ownerMessage(action==='accept'?'Novo horário aceite. A marcação ficou confirmada.':'Proposta recusada. A marcação não foi confirmada.','success');await loadOwnerDashboard(ownerSession);
  }catch(error){ownerMessage('Não foi possível responder à proposta: '+(error.message||'erro desconhecido'),'error');b.disabled=false;}
 });
 
