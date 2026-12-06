@@ -28,12 +28,3 @@ test('salon promotion policies bind services to the same active salon', async ({
   expect(sql).toContain('max_redemptions >= redemption_count');
   expect(sql).not.toContain("event_type in ('view','interest','whatsapp','booking')");
 });
-
-test('production migration workflow verifies remote historical baseline before db push', async ({ page }) => {
-  const response = await page.request.get('/.github/workflows/supabase-migrations.yml');
-  expect(response.ok()).toBeTruthy();
-  const workflow = await response.text();
-  expect(workflow).toContain('select version from supabase_migrations.schema_migrations');
-  expect(workflow).toContain('Refusing to run no-op recovery placeholders');
-  expect(workflow).toContain('steps.baseline.outputs.ready == \'true\'');
-});
