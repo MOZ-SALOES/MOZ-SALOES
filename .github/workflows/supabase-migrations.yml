@@ -42,6 +42,8 @@ jobs:
         shell: bash
         run: |
           missing=0
+          # Five 20261122-24 entries are non-executable recovery placeholders.
+          # The production baseline step below must confirm these versions are already applied.
           versions=(
             20261116142902 20261116142926 20261116143053 20261116143243
             20261116145347 20261116145917 20261116150303 20261116150701
