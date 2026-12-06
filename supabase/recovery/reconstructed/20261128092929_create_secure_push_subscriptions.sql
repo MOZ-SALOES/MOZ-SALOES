@@ -1,5 +1,6 @@
 /*
 RECUPERACAO DOCUMENTAL — A FONTE ORIGINAL FOI RECUPERADA.
+NAO E O SQL ORIGINAL EXECUTADO EM PRODUCAO COMPROVADO BYTE A BYTE; o ficheiro foi recuperado de uma branch historica e o estado actual apenas confirma compatibilidade.
 
 Versao registada em producao: 20261128092929
 Nome: create_secure_push_subscriptions
