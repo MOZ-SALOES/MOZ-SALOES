@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="pt-MZ">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#102b63">
+<meta name="description" content="Descobre profissionais independentes, salões e equipas de beleza em Moçambique. Pesquisa por especialidade e província e encontra quem pode realizar o teu próximo visual.">
+<meta name="robots" content="index,follow,max-image-preview:large">
+<link rel="canonical" href="https://moz-saloes.github.io/MOZ-SALOES/moz-talentos.html">
+<link rel="icon" href="./favicon.svg" type="image/svg+xml">
+<link rel="manifest" href="./manifest.webmanifest">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="MOZ SALÕES">
+<meta property="og:title" content="MOZ TALENTOS — Descobre profissionais de beleza">
+<meta property="og:description" content="Encontra profissionais, salões e equipas de beleza em Moçambique.">
+<meta property="og:url" content="https://moz-saloes.github.io/MOZ-SALOES/moz-talentos.html">
+<title>MOZ TALENTOS — Profissionais de beleza em Moçambique</title>
+<style>
+:root{font-family:Inter,system-ui,-apple-system,"Segoe UI",sans-serif;color:#17233b;background:#f4f7fb;--navy:#102b63;--blue:#1761b1;--muted:#65748b;--line:#dfe7f1}
+*{box-sizing:border-box}body{margin:0}a{color:var(--blue)}button,input,select{font:inherit}
+header{background:var(--navy);color:#fff;padding:15px max(18px,calc((100% - 1160px)/2));display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.brand{color:#fff;text-decoration:none;font-weight:950;letter-spacing:.04em}.brand span{color:#9acbff}.back{color:#fff;text-decoration:none;border:1px solid #ffffff70;border-radius:9px;padding:9px 12px;font-size:.84rem}
+main{max-width:1160px;margin:27px auto;padding:0 18px}.hero{position:relative;overflow:hidden;border-radius:22px;padding:clamp(25px,5vw,48px);background:linear-gradient(125deg,#0c2250,#174b91 70%,#1761b1);color:#fff}.eyebrow{font-size:.7rem;font-weight:900;letter-spacing:.16em;color:#c6e1ff}.hero h1{max-width:820px;font-size:clamp(2.1rem,5.4vw,3.65rem);line-height:1.04;letter-spacing:-.04em;margin:12px 0}.hero p{max-width:760px;color:#e1edff;line-height:1.65;margin:0}.hero-actions{display:flex;flex-wrap:wrap;gap:9px;margin-top:20px}.hero-actions a{display:inline-flex;padding:11px 15px;border-radius:10px;background:#fff;color:#123d78;text-decoration:none;font-size:.85rem;font-weight:850}.hero-actions a.alt{background:#ffffff12;color:#fff;border:1px solid #ffffff70}
+.filters{display:grid;grid-template-columns:2fr 1fr 1fr auto;gap:10px;margin:18px 0 12px;padding:16px;background:#fff;border:1px solid var(--line);border-radius:16px;box-shadow:0 9px 28px #102b6309}.filters input,.filters select{width:100%;min-width:0;padding:12px;border:1px solid #d6e0ed;border-radius:10px;background:#fff;color:#17233b}.btn{border:0;border-radius:10px;padding:12px 17px;background:var(--blue);color:#fff;font-weight:850;cursor:pointer;text-decoration:none;display:inline-flex;justify-content:center;align-items:center}.btn.secondary{background:#eef4fb;color:#174b80;border:1px solid #d5e1ef}
+.meta-row{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin:12px 2px 16px}.count{font-size:.85rem;color:#52647d}.hint{font-size:.78rem;color:#7b8798}
+.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}.talent{min-width:0;overflow:hidden;display:flex;flex-direction:column;background:#fff;border:1px solid var(--line);border-radius:16px;box-shadow:0 9px 25px #102b6309}.visual{aspect-ratio:4/3;background:linear-gradient(135deg,#e8eff8,#f7f9fc);display:grid;place-items:center;overflow:hidden}.visual img{width:100%;height:100%;object-fit:cover;display:block}.placeholder{color:#718096;font-size:.82rem;padding:18px;text-align:center}.body{padding:15px;display:flex;flex-direction:column;gap:8px;flex:1}.kind{align-self:flex-start;background:#eaf2fc;color:#174b82;border-radius:99px;padding:5px 9px;font-size:.68rem;font-weight:900}.body h2{font-size:1.05rem;color:var(--navy);margin:0;line-height:1.3;overflow-wrap:anywhere}.location{font-size:.8rem;color:#68778e;line-height:1.5}.description{font-size:.84rem;line-height:1.55;color:#52637b;margin:0;overflow-wrap:anywhere}.tags{display:flex;flex-wrap:wrap;gap:6px}.tag{background:#f0f4f9;color:#4b5d75;padding:5px 8px;border-radius:99px;font-size:.7rem;font-weight:750}.services{font-size:.78rem;color:#465a75;line-height:1.5}.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:auto;padding-top:5px}.actions a{font-size:.78rem;padding:9px 11px}.empty{grid-column:1/-1;padding:28px;text-align:center;background:#fff;border:1px dashed #cbd7e6;border-radius:15px;color:#63748a;line-height:1.6}.notice{margin:18px 0;padding:14px 16px;border:1px solid #d8e4f2;background:#fff;border-radius:13px;color:#5b6d83;font-size:.82rem;line-height:1.6}.join{margin:28px 0;border-radius:18px;padding:clamp(20px,4vw,30px);background:#eaf2fc;border:1px solid #cddff2;display:flex;align-items:center;justify-content:space-between;gap:20px}.join h2{margin:0 0 7px;color:var(--navy);font-size:1.35rem}.join p{margin:0;color:#5c6e85;line-height:1.55;font-size:.88rem;max-width:700px}footer{max-width:1160px;margin:0 auto;padding:0 18px 30px;color:#7b8798;font-size:.78rem}
+@media(max-width:800px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.filters{grid-template-columns:1fr 1fr}.filters input{grid-column:1/-1}.filters .btn{grid-column:1/-1}}
+@media(max-width:540px){header{align-items:flex-start}.grid{grid-template-columns:1fr}.filters{grid-template-columns:1fr}.filters input{grid-column:auto}.filters .btn{grid-column:auto}.join{align-items:flex-start;flex-direction:column}.join .btn{width:100%}}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important}}
+</style>
+</head>
+<body>
+<header><a class="brand" href="./index.html">MOZ <span>SALÕES</span> 🇲🇿</a><a class="back" href="./index.html#saloes">← Voltar ao directório</a></header>
+<main>
+<section class="hero"><div class="eyebrow">MOZ TALENTOS · DESCOBERTA PROFISSIONAL</div><h1>O talento da beleza merece ser descoberto.</h1><p>Encontra profissionais independentes, salões e equipas de beleza em Moçambique. Pesquisa por especialidade e província, conhece o trabalho publicado e contacta directamente quem pode ajudar.</p><div class="hero-actions"><a href="#talentos">Descobrir profissionais ↓</a><a class="alt" href="./index.html#owner">Divulgar o meu trabalho</a></div></section>
+<form class="filters" id="filters" role="search">
+<label><span class="hint">Pesquisar talento ou serviço</span><input id="search" type="search" placeholder="Ex.: tranças, manicure, maquilhagem…" autocomplete="off"></label>
+<label><span class="hint">Província</span><select id="province"><option value="">Todas as províncias</option></select></label>
+<label><span class="hint">Tipo de profissional</span><select id="kind"><option value="">Todos os perfis</option><option value="independent">Profissional independente</option><option value="salon">Salão ou equipa</option></select></label>
+<button class="btn" type="submit">Pesquisar</button>
+</form>
+<div class="meta-row" id="talentos"><span class="count" id="count" role="status" aria-live="polite">A carregar profissionais…</span><span class="hint">Apenas perfis activos publicados no directório</span></div>
+<section class="grid" id="results" aria-label="Profissionais e salões"></section>
+<div class="notice">Os perfis e serviços apresentados provêm do directório público do MOZ SALÕES. A presença nesta página não representa certificação, avaliação ou recomendação paga. Confirma directamente com o profissional os serviços, preços e disponibilidade.</div>
+<section class="join"><div><h2>Trabalhas na área da beleza?</h2><p>Cria o teu perfil no MOZ SALÕES, apresenta as tuas especialidades e permite que novos clientes descubram o teu trabalho. A consulta do directório continua gratuita.</p></div><a class="btn" href="./index.html#owner">Criar ou gerir perfil →</a></section>
+</main>
+<footer>MOZ SALÕES · Descoberta de profissionais e serviços de beleza em Moçambique.</footer>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+(function(){
+'use strict';
+const SUPABASE_URL='https://wxwbxvvjsgmsrukdfmzq.supabase.co';
+const SUPABASE_PUBLISHABLE_KEY='sb_publishable_W7Kyr0OpmOnGqApgnK8Oyg_uyT7RiXB';
+const $=id=>document.getElementById(id);
+const state={salons:[],services:[],images:[]};
+const esc=value=>String(value??'').replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
+const norm=value=>String(value||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLocaleLowerCase('pt').trim();
+function profilePath(salon){
+ const slug=String(salon.name||'salao').replace(/\s+/g,' ').trim().normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-+|-+$/g,'').slice(0,70)||'salao';
+ return 'saloes/'+slug+'-'+String(salon.id)+'/';
+}
+function imageUrl(path){
+ if(!path||!window.mozTalentosClient)return '';
+ return window.mozTalentosClient.storage.from('salon-images').getPublicUrl(path).data.publicUrl;
+}
+function render(){
+ const q=norm($('search').value),province=$('province').value,kind=$('kind').value;
+ const filtered=state.salons.filter(s=>{
+  if(province&&s.province!==province)return false;
+  if(kind==='independent'&&s.provider_type!=='independent')return false;
+  if(kind==='salon'&&s.provider_type==='independent')return false;
+  const services=state.services.filter(item=>item.salon_id===s.id).map(item=>item.name);
+  const haystack=norm([s.name,s.description,s.province,s.district,s.neighborhood,...(s.specialties||[]),...services].join(' '));
+  return !q||haystack.includes(q);
+ });
+ $('count').textContent=filtered.length+' perfil'+(filtered.length===1?'':'s')+' encontrado'+(filtered.length===1?'':'s');
+ if(!filtered.length){
+  $('results').innerHTML='<div class="empty">'+(state.salons.length?'Não encontrámos perfis com estes filtros. Experimenta outra especialidade ou província.':'Ainda não existem perfis activos publicados. Podes ser dos primeiros profissionais a divulgar o teu trabalho.')+'</div>';return;
+ }
+ $('results').innerHTML=filtered.map(s=>{
+  const services=state.services.filter(item=>item.salon_id===s.id);
+  const photos=state.images.filter(item=>item.salon_id===s.id);
+  const photo=photos[0]?imageUrl(photos[0].image_path):'';
+  const isIndependent=s.provider_type==='independent';
+  const place=[s.neighborhood,s.district,s.province].filter(Boolean).join(', ')||'Localização não indicada';
+  const specialties=Array.isArray(s.specialties)?s.specialties:[];
+  const serviceNames=[...new Set(services.map(item=>String(item.name||'').trim()).filter(Boolean))].slice(0,4);
+  return '<article class="talent"><div class="visual">'+(photo?'<img src="'+esc(photo)+'" alt="Trabalho publicado por '+esc(s.name)+'" loading="lazy">':'<span class="placeholder">Fotografias ainda não publicadas</span>')+'</div><div class="body"><span class="kind">'+(isIndependent?'Profissional independente':'Salão ou equipa')+'</span><h2>'+esc(s.name)+'</h2><div class="location">⌖ '+esc(place)+'</div>'+(s.description?'<p class="description">'+esc(s.description.slice(0,190))+'</p>':'')+(specialties.length?'<div class="tags">'+specialties.slice(0,4).map(tag=>'<span class="tag">'+esc(tag)+'</span>').join('')+'</div>':'')+(serviceNames.length?'<div class="services"><strong>Serviços:</strong> '+esc(serviceNames.join(' · '))+'</div>':'')+'<div class="actions"><a class="btn" href="'+esc(profilePath(s))+'">Ver perfil</a></div></div></article>';
+ }).join('');
+}
+function fillProvinces(){
+ [...new Set(state.salons.map(s=>String(s.province||'').trim()).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'pt')).forEach(value=>{
+  const option=document.createElement('option');option.value=value;option.textContent=value;$('province').append(option);
+ });
+}
+async function load(){
+ if(!window.supabase?.createClient){$('count').textContent='Ligação indisponível';$('results').innerHTML='<div class="empty">Não foi possível iniciar a pesquisa. Verifica a Internet e tenta novamente.</div>';return;}
+ try{
+  const client=window.supabase.createClient(SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY,{auth:{persistSession:false,autoRefreshToken:false}});
+  window.mozTalentosClient=client;
+  const [salons,services,images]=await Promise.all([
+   client.from('salons').select('id,name,description,province,district,neighborhood,provider_type,specialties,status').eq('status','active').order('name',{ascending:true}).limit(500),
+   client.from('services').select('salon_id,name,active').eq('active',true).limit(1500),
+   client.from('salon_images').select('salon_id,image_path,sort_order').order('sort_order',{ascending:true}).limit(1000)
+  ]);
+  for(const result of [salons,services,images])if(result.error)throw result.error;
+  state.salons=salons.data||[];state.services=services.data||[];state.images=images.data||[];
+  const activeIds=new Set(state.salons.map(s=>s.id));state.images=state.images.filter(row=>activeIds.has(row.salon_id)&&row.image_path);
+  fillProvinces();render();
+ }catch(error){
+  console.error('MOZ TALENTOS:',error);
+  $('count').textContent='Não foi possível carregar os perfis';
+  $('results').innerHTML='<div class="empty">Ocorreu uma falha ao carregar os perfis. O directório principal continua disponível. Tenta novamente mais tarde.</div>';
+ }
+}
+$('filters').addEventListener('submit',event=>{event.preventDefault();render();});
+$('search').addEventListener('input',render);$('province').addEventListener('change',render);$('kind').addEventListener('change',render);
+load();
+if('serviceWorker'in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
+})();
+</script>
+</body>
+</html>
