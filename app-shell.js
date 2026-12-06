@@ -1,5 +1,6 @@
 (function(){
 'use strict';
+// Proposal actions are enabled only with the matching server-side migration and RLS guard.
 const SUPABASE_URL='https://wxwbxvvjsgmsrukdfmzq.supabase.co';
 const SUPABASE_PUBLISHABLE_KEY='sb_publishable_W7Kyr0OpmOnGqApgnK8Oyg_uyT7RiXB';
 const $=id=>document.getElementById(id);
