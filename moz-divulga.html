@@ -51,7 +51,7 @@
  <div class="field"><label for="metaPage">Página Facebook</label><select id="metaPage" disabled><option value="">A verificar ligação…</option></select></div>
  <div class="actions"><label><input type="checkbox" id="metaFacebook" checked> Facebook</label><label><input type="checkbox" id="metaInstagram" disabled> Instagram profissional</label></div>
  <button class="btn" id="metaPublish" type="button" disabled>Publicar cartaz automaticamente</button>
- <p class="hint" id="metaStatus" role="status" aria-live="polite">A verificar se a integração está configurada.</p>
+ <p class="hint" id="metaStatus" role="status" aria-live="polite">A verificar se a integração está configurada.</p><div id="metaHistory" class="hint" aria-live="polite"></div>
 </section>
 </section>
 <p class="hint">Antes de divulgar, confirma o link, o preço, a localização e se tens autorização para usar todas as fotografias e marcas que acrescentares noutros materiais.</p>
@@ -151,6 +151,7 @@ async function metaStatus(){
 async function loadMetaConnections(){
  const {data,error}=await client.functions.invoke('meta-social',{body:{action:'list'}});
  if(error||!Array.isArray(data?.connections)){$('metaStatus').textContent='Não foi possível carregar as contas Meta ligadas.';return;}
+ const history=$('metaHistory');history.replaceChildren();(data.publications||[]).forEach(item=>{const row=document.createElement('p');row.textContent=(item.destination||'Rede')+' · '+(item.status||'')+' · '+(item.created_at||'');history.append(row);});
  const select=$('metaPage');select.replaceChildren();
  data.connections.forEach(connection=>{const option=document.createElement('option');option.value=connection.page_id;option.textContent=connection.page_name+(connection.instagram_username?' · @'+connection.instagram_username:'');option.dataset.instagram=connection.instagram_user_id||'';select.append(option);});
  select.disabled=!data.connections.length;
