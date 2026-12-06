@@ -11,7 +11,7 @@ test('notification centre is highlighted without unread counters and includes pu
   expect(app).toContain("moz-saloes:notifications:v1:");
   expect(app).toContain("localStorage.setItem(cacheKey");
   const worker = await (await page.request.get('/sw.js')).text();
-  expect(worker).toContain('moz-saloes-shell-v27');
+  expect(worker).toContain('moz-saloes-shell-v28');
   expect(worker).toContain("self.addEventListener('push'");
 });
 
