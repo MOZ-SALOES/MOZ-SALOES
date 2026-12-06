@@ -153,13 +153,21 @@ O site e a aplicação são duas interfaces do mesmo ecossistema, não duas ferr
 
 ## Sequência de implementação recomendada
 
-1. Fechar e validar a base MOZ DIVULGA na PR #57.
+1. Base MOZ DIVULGA: PR #57 integrada na `main` no commit `243110b`; os controlos de segurança, CodeQL, Playwright e geração de páginas SEO passaram após a integração.
 2. Criar contratos comuns de conteúdo, media, geração, ligações sociais, destinos e histórico; rever o modelo de dados/RLS antes de qualquer migration.
 3. Implementar o estúdio de IA com adapter de fornecedor e modo manual de fallback, inicialmente em ambiente de testes.
 4. Implementar OAuth Meta e publicação de imagem + legenda para Facebook Pages e Instagram Feed, com contas de teste e estados independentes.
 5. Integrar os mesmos serviços na aplicação dedicada, depois de reconciliar a PR #62 com a base validada.
 6. Testar ponta a ponta no Android e iPhone, com contas de proprietário diferentes, tokens expirados, falhas parciais e modo offline.
 7. Só depois de revisão, aprovação explícita e configuração segura, preparar migrações e activação em produção.
+
+## Estado de implementação (06/12/2026)
+
+- MOZ DIVULGA: integrado na `main`; o estúdio actual permite criação/edição e partilha assistida, mas não inclui ainda geração de imagens por IA nem publicação automática Meta.
+- Publicação Facebook/Instagram: arquitectura documentada; fluxo OAuth, armazenamento de tokens e chamadas de publicação ainda não estão implementados nem aprovados pela Meta.
+- Aplicação dedicada: a integração com os mesmos dados e histórico está planeada; a PR #62 continua dependente da reconciliação da PR #61 e não deve ser integrada enquanto estiver divergente da `main`.
+- Notificações push: a implementação continua em revisão. A chave pública VAPID não está configurada no cliente de produção e a migration/Edge Functions ainda não foram activadas em produção.
+- Nenhuma publicação externa ou geração paga é simulada como concluída. Cada destino terá estado próprio e a publicação exige confirmação explícita do utilizador.
 
 ## Dependências e decisões em aberto
 
