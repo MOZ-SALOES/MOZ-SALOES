@@ -9,6 +9,7 @@ O código está preparado, mas a geração fica invisível até a Edge Function 
 Adicionar como segredo no projecto Supabase (nunca no GitHub):
 
 - `OPENAI_API_KEY`: chave de API da conta que vai pagar as gerações.
+- `MOZ_AI_IMAGE_ENABLED=true`: activação explícita da funcionalidade; sem esta variável, a interface permanece oculta mesmo que a chave exista.
 - `MOZ_IMAGE_MODEL`: opcional; por omissão `gpt-image-2.6-flare`.
 - `MOZ_AI_USER_DAILY_LIMIT`: opcional; por omissão 3 gerações por utilizador/dia.
 - `MOZ_AI_GLOBAL_DAILY_LIMIT`: opcional; por omissão 50 gerações globais/dia.
