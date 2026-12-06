@@ -29,6 +29,7 @@ create policy salon_posts_owner_insert on public.salon_posts
  for insert to authenticated
  with check (
   exists (select 1 from public.salons s where s.id=salon_id and s.owner_id=(select auth.uid()) and s.status='active')
+  and image_path like ((select auth.uid())::text || '/' || salon_id::text || '/posts/%')
  );
 drop policy if exists salon_posts_owner_delete on public.salon_posts;
 create policy salon_posts_owner_delete on public.salon_posts
@@ -92,6 +93,7 @@ create policy beauty_marketplace_owner_insert on public.beauty_marketplace_listi
  for insert to authenticated
  with check (
   owner_id=(select auth.uid())
+  and image_path like ((select auth.uid())::text || '/%')
   and status='pending'
   and reviewed_by is null
   and reviewed_at is null
@@ -104,6 +106,7 @@ create policy beauty_marketplace_owner_update on public.beauty_marketplace_listi
  using (owner_id=(select auth.uid()) and status in ('pending','rejected'))
  with check (
   owner_id=(select auth.uid()) and status='pending'
+  and image_path like ((select auth.uid())::text || '/%')
   and reviewed_by is null and reviewed_at is null and moderation_note is null
   and exists (select 1 from public.salons s where s.id=salon_id and s.owner_id=(select auth.uid()) and s.status='active')
  );
