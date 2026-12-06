@@ -178,3 +178,32 @@ O site e a aplicação são duas interfaces do mesmo ecossistema, não duas ferr
 - O Estado do WhatsApp continua a ser partilha assistida, não publicação automática oficial.
 - Nenhuma migration, secret, configuração de produção ou publicação no domínio oficial será alterada sem revisão e autorização explícita.
 
+
+## Contrato técnico Meta e geração de imagens (actualizado em 06/12/2026)
+
+### Facebook e Instagram
+- Versão de referência consultada: Graph API v27.0. A versão deve ser configurável por variável de ambiente e revista antes de cada actualização.
+- Facebook Pages: publicar com Page Access Token em `POST /{page-id}/feed` ou `/{page-id}/photos`; requer tarefa `CREATE_CONTENT` na Página e permissões `pages_manage_posts`, `pages_read_engagement` e `pages_show_list`.
+- Instagram via Facebook Login: apenas contas profissionais Business/Creator ligadas a uma Página; permissões `instagram_basic` e `instagram_content_publish`, além das permissões de Página necessárias.
+- Instagram Login é uma alternativa sem Página ligada, com permissões próprias `instagram_business_basic` e `instagram_business_content_publishing`; não misturar tokens, hosts ou scopes dos dois fluxos.
+- Publicação de imagem no Instagram segue duas etapas: criar content container em `/{ig-user-id}/media`, depois publicar em `/{ig-user-id}/media_publish`. A Meta precisa de conseguir obter a imagem por HTTPS durante o processamento.
+- O utilizador escolhe explicitamente Página e conta Instagram; ligação OAuth não autoriza publicação automática.
+- OAuth usa `state` aleatório, hash guardado no servidor, validade curta e utilização única. Tokens de utilizador e Página são cifrados no backend; o browser nunca recebe tokens.
+- A publicação é idempotente por campanha/destino. Um erro no Instagram não apaga uma publicação bem-sucedida no Facebook.
+- Requer Meta App ID/Secret, redirect URI, permissões aprovadas e, para uso por clientes externos, App Review/Advanced Access. Sem estes elementos, a ligação deve mostrar estado “não configurada”, nunca fingir sucesso.
+- Estado do WhatsApp continua assistido: não declarar publicação automática no Estado sem endpoint oficial suportado.
+
+### Fotografias originais por IA
+- O estúdio usará um adaptador server-side de fornecedor; o browser envia apenas o prompt e recebe a imagem final ou uma referência temporária.
+- A documentação actual da OpenAI lista modelos GPT Image recentes, incluindo `gpt-image-2.5-flare` e `gpt-image-2.6-flare`; a chave API fica exclusivamente como segredo de Edge Function.
+- A geração por API não é ilimitada nem garantidamente gratuita. O sistema deve aplicar quota por conta, limite global, registo de consumo e mensagem clara antes de activar qualquer fornecedor pago.
+- O modo manual de cartazes e fotografias carregadas continua disponível sem IA. A função IA fica desactivada de forma segura enquanto não houver fornecedor e chave configurados.
+- Imagens geradas só entram na galeria pública ou redes sociais após confirmação explícita do proprietário; não usar imagens de clientes reais sem consentimento.
+
+### Referências oficiais
+- Meta Page Feed: https://developers.facebook.com/docs/graph-api/reference/page/feed/
+- Meta Page Photos: https://developers.facebook.com/docs/graph-api/reference/page/photos/
+- Meta Instagram Login changelog: https://developers.facebook.com/docs/instagram/platform/instagram-api/changelog/
+- Meta Instagram Media Publish: https://developers.facebook.com/docs/graph-api/reference/ig-user/media_publish/
+- OpenAI Images API: https://developers.openai.com/api/reference/resources/images/methods/generate
+- OpenAI image generation guide: https://developers.openai.com/api/docs/guides/tools-image-generation
