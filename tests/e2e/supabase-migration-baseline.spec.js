@@ -92,7 +92,7 @@ test('all six production migrations are present and versioned in order', async (
     '20261206112152_owner_managed_salon_promotions_validation.sql',
     '20261206112314_revoke_anon_promotion_redemption.sql',
     '20261206170624_revoke_anon_promotion_table_writes.sql',
-    '20261206191500_restrict_sensitive_table_privileges.sql',
+    '20261206190643_restrict_sensitive_table_privileges.sql',
   ];
   for (const file of files) {
     const response = await page.request.get('/supabase/migrations/' + file);
@@ -111,7 +111,7 @@ test('production migration workflow fails instead of silently skipping without c
 
 
 test('sensitive booking and push tables do not grant administrative table privileges', async ({ page }) => {
-  const response = await page.request.get('/supabase/migrations/20261206191500_restrict_sensitive_table_privileges.sql');
+  const response = await page.request.get('/supabase/migrations/20261206190643_restrict_sensitive_table_privileges.sql');
   expect(response.ok()).toBeTruthy();
   const sql = await response.text();
   expect(sql).toContain('revoke all privileges on table public.appointments from public, anon, authenticated');
