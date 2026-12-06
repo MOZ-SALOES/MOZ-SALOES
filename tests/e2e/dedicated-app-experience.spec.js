@@ -7,7 +7,7 @@ test('installed app opens a dedicated interface rather than the public website',
   await expect(page.locator('#authPanel')).toBeVisible();
   await expect(page.locator('.app-tabbar')).toBeAttached();
   await expect(page.locator('header .main-nav')).toHaveCount(0);
-  await expect(page.locator('a[href="./"]')).toContainText('Visitar o site MOZ SALÕES');
+  await expect(page.locator('#visitPublicSite')).toContainText('Visitar o site MOZ SALÕES');
   const app = await (await page.request.get('/app-shell.js')).text();
   expect(app).toContain("data-owner-action");
   expect(app).toContain("data-customer-action");
