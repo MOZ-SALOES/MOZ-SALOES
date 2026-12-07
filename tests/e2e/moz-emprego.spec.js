@@ -10,8 +10,9 @@ test('MOZ EMPREGO page presents search and all employment workflows', async ({ p
  await expect(page.locator('.share-job')).toBeVisible();
  await expect(page.locator('.job')).toHaveClass(/shared-job/);
  await expect(page.locator('#category option')).toContainText(['Trancista','Barbeiro/a','Manicure']);
- await page.getByRole('button',{name:'Publicar vaga'}).click();
+ await page.getByRole('link',{name:'Publicar uma vaga'}).click();
  await expect(page.locator('#jobForm')).toBeVisible();
+ await page.getByRole('button',{name:'Encontrar vagas'}).click();
  await page.getByRole('button',{name:'As minhas candidaturas'}).click();
  await expect(page.locator('#myApplications')).toContainText(/Inicia sessão/);
  await page.getByRole('button',{name:'Candidaturas recebidas'}).click();
