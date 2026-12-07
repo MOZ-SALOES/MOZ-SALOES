@@ -79,6 +79,7 @@ No momento da auditoria não existia ainda utilizador autenticado nem perfil adm
 ## Ecossistema e colaboração
 
 - [Hub do Ecossistema MOZ SALÕES](./ecossistema.html): formatos de activação para marcas, programas de formação, tecnologia, integração, investimento e avaliação estratégica.
+- [MOZ MERCADO](./moz-mercado.html): consulta de anúncios aprovados e contacto directo entre compradores e vendedores, sem pagamentos dentro da plataforma.
 - [Portal de desenvolvedores](./desenvolvedores.html): arquitectura de alto nível, oportunidades técnicas, regras de contribuição e estado real das APIs.
 - [Estratégia de ecossistema, parcerias e desenvolvimento](./docs/ecossistema-parcerias-desenvolvedores.md): princípios, entregáveis, indicadores, due diligence e sequência de implementação.
 
