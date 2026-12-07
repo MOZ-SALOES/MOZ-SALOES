@@ -16,7 +16,7 @@ test('local salon presentation assistant generates editable copy without externa
   await page.locator('#businessName').fill('Salão Teste');
   await page.locator('#businessArea').fill('Matola');
   await page.locator('#businessServices').fill('Tranças e manicure');
-  await page.locator('#businessStrength').selectOption({label:'atendimento próximo e cuidado'});
+  await page.locator('#businessStrength').selectOption({value:'atendimento próximo e cuidado'});
   await page.getByRole('button', {name:'Criar a minha apresentação'}).click();
   await expect(page.locator('#profileOutput')).toContainText('Salão Teste — Matola');
   await expect(page.locator('#profileOutput')).toContainText('Tranças e manicure');
