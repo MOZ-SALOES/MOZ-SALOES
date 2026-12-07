@@ -122,8 +122,9 @@ function renderPage(config, salon, services, images) {
     if (!transformationGroups.has(key)) transformationGroups.set(key, []);
     transformationGroups.get(key).push(photo);
   }
-  const transformationGallery = [...transformationGroups.entries()].map(([title, steps]) => {
+  const transformationGallery = [...transformationGroups.entries()].map(([, steps]) => {
     steps.sort((a,b) => a.transformation.step - b.transformation.step);
+    const title = steps[0].transformation.title;
     if (steps.length < 2) return '';
     return '<article class="transformation-case"><h3>' + esc(title) + '</h3><ol class="transformation-steps">' +
       steps.map((photo,index) => '<li><span class="transformation-step-number">Etapa ' + (index+1) + '</span><figure><img src="' + esc(photo.url) + '" alt="' + esc(title + ' — ' + photo.caption) + '" loading="lazy"><figcaption>' + esc(photo.caption) + '</figcaption></figure></li>').join('') +
