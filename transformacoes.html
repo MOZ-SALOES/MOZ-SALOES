@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="pt-MZ">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#102b63">
+<meta name="description" content="Descobre transformações e trabalhos reais publicados por salões e profissionais de beleza em Moçambique.">
+<meta name="robots" content="index,follow,max-image-preview:large">
+<link rel="canonical" href="https://moz-saloes.github.io/MOZ-SALOES/transformacoes.html">
+<link rel="icon" href="./favicon.svg" type="image/svg+xml">
+<link rel="manifest" href="./manifest.webmanifest">
+<title>MOZ Transformação — Trabalhos reais de beleza</title>
+<style>
+:root{font-family:Inter,system-ui,-apple-system,"Segoe UI",sans-serif;color:#17233b;background:#f4f7fb}*{box-sizing:border-box}body{margin:0}a{color:#145ca8}header{background:#102b63;color:#fff;padding:16px max(18px,calc((100% - 1120px)/2));display:flex;justify-content:space-between;gap:12px;align-items:center}header a{color:#fff;text-decoration:none;font-weight:850}.brand span{color:#8fc5ff}main{max-width:1120px;margin:28px auto;padding:0 18px}.hero{background:linear-gradient(125deg,#102b63,#174b91);color:#fff;border-radius:22px;padding:clamp(24px,5vw,46px)}.eyebrow{font-size:.72rem;letter-spacing:.14em;font-weight:850;color:#b9d9ff}.hero h1{font-size:clamp(2rem,5vw,3.2rem);line-height:1.05;margin:12px 0}.hero p{max-width:720px;color:#e0edff;line-height:1.65}.hero-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:20px}.hero-actions a{padding:11px 15px;border-radius:10px;background:#fff;color:#123d78;text-decoration:none;font-weight:850}.hero-actions a.alt{background:#ffffff16;color:#fff;border:1px solid #ffffff70}.filters{display:grid;grid-template-columns:2fr 1fr;gap:10px;background:#fff;padding:16px;border:1px solid #dfe7f1;border-radius:16px;margin:18px 0}.filters label{display:grid;gap:6px;font-size:.8rem;font-weight:800;color:#42536b}.filters input,.filters select{width:100%;min-width:0;padding:12px;border:1px solid #d6dfeb;border-radius:10px;background:#fff;font:inherit;color:#17233b}.meta{display:flex;justify-content:space-between;gap:10px;align-items:center;flex-wrap:wrap;margin:18px 0 12px;color:#66768c;font-size:.86rem}.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,290px),1fr));gap:16px}.card{overflow:hidden;background:#fff;border:1px solid #dfe7f1;border-radius:16px;box-shadow:0 8px 24px #102b6309}.visual{height:280px;background:#edf2f8;display:grid;place-items:center}.visual img{width:100%;height:100%;object-fit:contain;display:block}.fallback{color:#68788e;padding:20px;text-align:center;font-size:.85rem}.body{padding:16px}.body h2{margin:6px 0;color:#102b63;font-size:1.12rem}.caption{color:#52647c;line-height:1.5;font-size:.9rem;overflow-wrap:anywhere}.place{font-size:.78rem;color:#78869a;margin:10px 0}.btn{display:inline-flex;background:#1761b1;color:#fff;text-decoration:none;padding:10px 13px;border-radius:9px;font-size:.82rem;font-weight:850}.empty,.notice{background:#fff;border:1px solid #dfe7f1;border-radius:14px;padding:20px;color:#617087;line-height:1.6}.empty{grid-column:1/-1;text-align:center}.notice{margin:20px 0;font-size:.82rem;background:#f8fbff}footer{max-width:1120px;margin:22px auto;padding:0 18px 32px;color:#78869a;font-size:.8rem}@media(max-width:600px){header{align-items:flex-start;flex-direction:column}.filters{grid-template-columns:1fr}.visual{height:245px}.hero-actions a{flex:1;text-align:center}}
+</style>
+</head>
+<body>
+<header><a class="brand" href="./index.html">MOZ <span>SALÕES</span> 🇲🇿</a><a href="./index.html#saloes">← Voltar ao directório</a></header>
+<main>
+<section class="hero"><div class="eyebrow">MOZ TRANSFORMAÇÃO · GALERIA PÚBLICA</div><h1>Trabalhos reais. Talento que merece ser visto.</h1><p>Descobre penteados, tranças, unhas, barbearia, maquilhagem e outras criações publicadas por salões e profissionais activos no MOZ SALÕES. Contacta o perfil responsável para confirmar disponibilidade e preços.</p><div class="hero-actions"><a href="./moz-divulga.html">Publicar o meu trabalho</a><a class="alt" href="./moz-talentos.html">Descobrir profissionais</a></div></section>
+<form class="filters" id="filters" role="search">
+<label for="search">Pesquisar trabalho, salão ou localização<input id="search" type="search" maxlength="100" placeholder="Ex.: tranças, manicure, Matola…" autocomplete="off"></label>
+<label for="province">Província<select id="province"><option value="">Todas as províncias</option></select></label>
+</form>
+<div class="meta"><strong id="count" role="status" aria-live="polite">A carregar trabalhos…</strong><span>Fotografias publicadas no directório</span></div>
+<section id="gallery" class="grid" aria-label="Galeria de transformações"></section>
+<p class="notice">As imagens são publicadas pelos respectivos salões ou profissionais. A presença nesta galeria não representa certificação ou recomendação paga. As publicações devem ter autorização de imagem e respeitar a privacidade das pessoas fotografadas. Confirma sempre os detalhes directamente com o profissional.</p>
+</main>
+<footer>MOZ SALÕES · Dar visibilidade ao talento da beleza em Moçambique.</footer>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+(()=>{'use strict';
+const SUPABASE_URL='https://wxwbxvvjsgmsrukdfmzq.supabase.co';
+const SUPABASE_PUBLISHABLE_KEY='sb_publishable_W7Kyr0OpmOnGqApgnK8Oyg_uyT7RiXB';
+const $=id=>document.getElementById(id);
+const state={salons:[],images:[],client:null};
+const esc=value=>String(value??'').replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
+const norm=value=>String(value||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLocaleLowerCase('pt').trim();
+function profilePath(salon){const slug=String(salon.name||'salao').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-+|-+$/g,'').slice(0,70)||'salao';return 'saloes/'+slug+'-'+salon.id+'/';}
+function imageUrl(path){return state.client.storage.from('salon-images').getPublicUrl(path).data.publicUrl;}
+function render(){
+ const q=norm($('search').value),province=$('province').value;
+ const rows=state.images.filter(row=>{const salon=state.salons.find(item=>item.id===row.salon_id);if(!salon)return false;if(province&&salon.province!==province)return false;return !q||norm([row.caption,salon.name,salon.province,salon.district,salon.neighborhood].join(' ')).includes(q);});
+ $('count').textContent=rows.length+' trabalho'+(rows.length===1?'':'s')+' encontrado'+(rows.length===1?'':'s');
+ if(!rows.length){$('gallery').innerHTML='<div class="empty">'+(state.images.length?'Não encontrámos trabalhos com estes filtros. Experimenta outra pesquisa ou província.':'Ainda não existem fotografias publicadas. Os profissionais podem divulgar os seus trabalhos através do MOZ DIVULGA.')+'</div>';return;}
+ $('gallery').innerHTML=rows.map(row=>{const salon=state.salons.find(item=>item.id===row.salon_id);const place=[salon.neighborhood,salon.district,salon.province].filter(Boolean).join(', ')||'Localização não indicada';return '<article class="card"><div class="visual"><img src="'+esc(imageUrl(row.image_path))+'" alt="'+esc(row.caption||('Trabalho de '+salon.name))+'" loading="lazy"></div><div class="body"><h2>'+esc(salon.name)+'</h2><p class="caption">'+esc(row.caption||'Trabalho publicado pelo profissional')+'</p><p class="place">'+esc(place)+'</p><a class="btn" href="'+esc(profilePath(salon))+'">Ver perfil e serviços</a></div></article>';}).join('');
+ $('gallery').querySelectorAll('img').forEach(img=>img.addEventListener('error',()=>{const fallback=document.createElement('div');fallback.className='fallback';fallback.textContent='Fotografia temporariamente indisponível';img.replaceWith(fallback);},{once:true}));
+}
+async function load(){
+ if(!window.supabase?.createClient){$('count').textContent='Ligação indisponível';$('gallery').innerHTML='<div class="empty">Não foi possível iniciar a galeria. O directório principal continua disponível.</div>';return;}
+ try{
+  state.client=window.supabase.createClient(SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY,{auth:{persistSession:false,autoRefreshToken:false}});
+  const [salons,images]=await Promise.all([
+   state.client.from('salons').select('id,name,province,district,neighborhood,status').eq('status','active').order('name',{ascending:true}).limit(500),
+   state.client.from('salon_images').select('id,salon_id,image_path,caption,created_at,sort_order').order('created_at',{ascending:false}).limit(300)
+  ]);
+  for(const result of [salons,images])if(result.error)throw result.error;
+  state.salons=salons.data||[];const activeIds=new Set(state.salons.map(s=>s.id));
+  state.images=(images.data||[]).filter(row=>activeIds.has(row.salon_id)&&row.image_path);
+  [...new Set(state.salons.map(s=>String(s.province||'').trim()).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'pt')).forEach(value=>{const option=document.createElement('option');option.value=value;option.textContent=value;$('province').append(option);});
+  render();
+ }catch(error){console.error('MOZ TRANSFORMAÇÃO:',error);$('count').textContent='Não foi possível carregar os trabalhos';$('gallery').innerHTML='<div class="empty">Ocorreu uma falha ao carregar a galeria. Tenta novamente mais tarde.</div>';}
+}
+$('filters').addEventListener('submit',event=>{event.preventDefault();render();});
+$('search').addEventListener('input',render);$('province').addEventListener('change',render);
+load();
+if('serviceWorker'in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
+})();
+</script>
+</body>
+</html>
