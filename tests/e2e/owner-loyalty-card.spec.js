@@ -8,7 +8,7 @@ test('owner customer panel includes a loyalty card based only on completed appoi
   const source = await response.text();
   expect(source).toContain("if(a.status==='completed')item.completedVisits++");
   expect(source).toContain('x.completedVisits>=5');
-  expect(source).toContain('Faltam '+remaining+' atendimento(s) concluído(s)');
+  expect(source).toContain("'Faltam '+remaining+");
   expect(source).toContain('Preparar mensagem do benefício');
   expect(source).toContain('encodeURIComponent(reminder)');
 });
@@ -16,7 +16,7 @@ test('owner customer panel includes a loyalty card based only on completed appoi
 test('loyalty benefit message is prepared for owner review and is not sent automatically', async ({ page }) => {
   const response = await page.request.get('/app.js');
   const source = await response.text();
-  expect(source).toContain('desbloqueaste '+reward);
+  expect(source).toContain("'desbloqueaste '+reward");
   expect(source).toContain('target="_blank" rel="noopener noreferrer"');
   expect(source).not.toContain('from(\'loyalty_rewards\')');
   expect(source).not.toContain('from(\'customer_loyalty\')');
