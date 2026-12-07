@@ -2,13 +2,13 @@ const { test, expect } = require('@playwright/test');
 
 test('MOZ EMPREGO page presents search and all employment workflows', async ({ page }) => {
  await page.route('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2', route => route.fulfill({contentType:'application/javascript',body:`window.supabase={createClient:()=>({auth:{getUser:()=>Promise.resolve({data:{user:null}}),onAuthStateChange:()=>{}},from:(table)=>({select(){return this},eq(){return this},order(){return this},limit(){return this},then(resolve){resolve({data:table==='beauty_job_listings'?[{id:'job-123',title:'Trancista',description:'Oportunidade para profissional com experiência em tranças.',category:'Trancista',work_type:'Tempo inteiro',province:'Maputo Cidade',district:'Maputo',neighborhood:'Polana',salary_mzn:12000,vacancies:1,application_deadline:null,created_at:'2026-12-07',salons:{name:'Salão Teste'}}]:[],error:null})}})})}`}));
- await page.goto('/moz-emprego.html');
+ await page.goto('/moz-emprego.html?vaga=job-123');
  await expect(page).toHaveTitle(/MOZ EMPREGO/i);
  await expect(page.getByRole('heading',{name:/próximo passo da tua carreira/i})).toBeVisible();
  await expect(page.locator('#filters')).toBeVisible();
  await expect(page.locator('.job')).toContainText('Trancista');
  await expect(page.locator('.share-job')).toBeVisible();
- await expect(page.locator('.job')).toHaveClass(/shared-job/).catch(()=>{});
+ await expect(page.locator('.job')).toHaveClass(/shared-job/);
  await expect(page.locator('#category option')).toContainText(['Trancista','Barbeiro/a','Manicure']);
  await page.getByRole('button',{name:'Publicar vaga'}).click();
  await expect(page.locator('#jobForm')).toBeVisible();
