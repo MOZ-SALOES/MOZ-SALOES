@@ -11,7 +11,7 @@ create table if not exists public.salon_inventory_items (
   unit text not null default 'unidade'
     check (unit in ('unidade','pacote','frasco','caixa','kg','g','litro','ml','par','rolo')),
   minimum_quantity numeric(12,3) not null default 0
-    check (minimum_quantity >= 0 and minimum_quantity <= quantity),
+    check (minimum_quantity >= 0),
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now()
 );
