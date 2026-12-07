@@ -76,13 +76,13 @@ jobs:
         run: supabase migration list --db-url="$SUPABASE_DB_URL"
 
       - name: Apply pending Supabase migrations
-        if: steps.credentials.outputs.ready == 'true' && steps.history.outputs.ready == 'true' && steps.baseline.outputs.ready == 'true'
+        if: steps.credentials.outputs.ready == 'true' && steps.history.outputs.ready == 'true'
         env:
           SUPABASE_DB_URL: ${{ secrets.SUPABASE_DB_URL }}
         run: supabase db push --db-url="$SUPABASE_DB_URL" --include-all --yes
 
       - name: Verify migration history after deployment
-        if: steps.credentials.outputs.ready == 'true' && steps.history.outputs.ready == 'true' && steps.baseline.outputs.ready == 'true'
+        if: steps.credentials.outputs.ready == 'true' && steps.history.outputs.ready == 'true'
         env:
           SUPABASE_DB_URL: ${{ secrets.SUPABASE_DB_URL }}
         run: supabase migration list --db-url="$SUPABASE_DB_URL"
