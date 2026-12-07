@@ -421,6 +421,13 @@ async function removeSalonImageStorageObject(path){
  return error||null;
 }
 async function loadOwnerSettingsPhotos(id){const box=$('ownerSettingsPhotoList');box.innerHTML='<span class="owner-muted">A carregar fotografias…</span>';const {data,error}=await supabaseClient.from('salon_images').select('id,image_path,caption,sort_order').eq('salon_id',id).order('sort_order',{ascending:true});if(error)throw error;const rows=data||[];box.innerHTML=rows.map((r,index)=>{const src=/^https?:\/\//i.test(r.image_path)?r.image_path:supabaseClient.storage.from('salon-images').getPublicUrl(r.image_path).data.publicUrl;return '<div class="owner-row"><div class="owner-photo-row"><img src="'+safe(src)+'" alt="Trabalho publicado" loading="lazy"><span>'+safe(r.caption||'Trabalho de beleza')+(index===0?'<br><strong class="owner-muted">Fotografia de capa</strong>':'')+'</span></div><div class="owner-photo-controls">'+(index===0?'<span class="pill owner-photo-cover">Capa actual</span>':'<button class="btn" type="button" data-settings-photo-cover="'+safe(r.id)+'">Definir como capa</button>')+'<button class="btn" type="button" data-settings-photo-delete="'+safe(r.id)+'" data-path="'+safe(r.image_path)+'" style="background:#64748b">Remover</button></div></div>';}).join('')||'<span class="owner-muted">Ainda não publicaste fotografias de trabalhos.</span>';}
+$('ownerPortfolioTransformation').addEventListener('change',()=>{
+ const enabled=$('ownerPortfolioTransformation').checked;
+ $('ownerTransformationFields').hidden=!enabled;
+ $('ownerTransformationTitle').required=enabled;
+ $('ownerTransformationStages').required=enabled;
+ $('ownerTransformationConsent').required=enabled;
+});
 let portfolioPreviewUrls=[];
 function clearPortfolioPreview(){portfolioPreviewUrls.forEach(url=>URL.revokeObjectURL(url));portfolioPreviewUrls=[];$('ownerPortfolioPreview').innerHTML='';}
 $('ownerPortfolioFile').addEventListener('change',()=>{
@@ -447,6 +454,13 @@ $('ownerPortfolioForm').addEventListener('submit',async e=>{
  const id=$('ownerPortfolioSalon').value,s=ownerProfilesCache.find(x=>x.id===id),files=[...($('ownerPortfolioFile').files||[])],status=$('ownerPortfolioStatus');
  if(!s||s.owner_id!==ownerSession.user.id){ownerMessage('Perfil não pertence à tua conta.','error');return;}
  if(!files.length||files.length>8||files.some(file=>!['image/jpeg','image/png','image/webp'].includes(file.type)||file.size>5*1024*1024)){status.textContent='Selecciona até 8 fotografias JPG, PNG ou WEBP, cada uma até 5 MB.';return;}
+ const transform=$('ownerPortfolioTransformation').checked;
+ const transformTitle=$('ownerTransformationTitle').value.trim();
+ const stageCaptions=$('ownerTransformationStages').value.split(/\r?\n/).map(value=>value.trim()).filter(Boolean);
+ const consent=$('ownerTransformationConsent').checked;
+ if(transform&&(!transformTitle||files.length<2||stageCaptions.length!==files.length||!consent)){
+  status.textContent='Para publicar uma transformação: indica o título, selecciona pelo menos 2 imagens, escreve uma legenda por imagem e confirma que tens autorização para publicar as fotografias.';return;
+ }
  const b=$('ownerPortfolioSave'),caption=$('ownerPortfolioCaption').value.trim()||'Trabalho de beleza';b.disabled=true;let uploadedCount=0;
  try{
   const {data:existing,error:existingError}=await supabaseClient.from('salon_images').select('sort_order').eq('salon_id',id).order('sort_order',{ascending:false}).limit(1);
@@ -456,12 +470,15 @@ $('ownerPortfolioForm').addEventListener('submit',async e=>{
    const prepared=await optimisePortfolioImage(file);if(prepared.size>5*1024*1024)throw new Error('Uma fotografia continua acima de 5 MB depois da optimização.');
    const ext=prepared.type==='image/webp'?'webp':prepared.type==='image/png'?'png':'jpg',path=ownerSession.user.id+'/'+id+'/'+crypto.randomUUID()+'.'+ext;
    const {data:up,error:upErr}=await supabaseClient.storage.from('salon-images').upload(path,prepared,{contentType:prepared.type,upsert:false});if(upErr)throw upErr;
-   const {error}=await supabaseClient.from('salon_images').insert({salon_id:id,image_path:up.path,caption,sort_order:nextOrder++});
+   const imageCaption=transform
+    ? '[[MOZ_TRANSFORM_V1|'+encodeURIComponent(transformTitle).replace(/\|/g,'%7C')+'|'+(index+1)+'|'+encodeURIComponent(stageCaptions[index]).replace(/\|/g,'%7C')+']]'
+    : caption;
+   const {error}=await supabaseClient.from('salon_images').insert({salon_id:id,image_path:up.path,caption:imageCaption,sort_order:nextOrder++});
    if(error){await supabaseClient.storage.from('salon-images').remove([up.path]);throw error;}uploadedCount++;
   }
-  $('ownerPortfolioForm').reset();$('ownerPortfolioSalon').value=id;clearPortfolioPreview();await loadOwnerSettingsPhotos(id);await init(true);
-  status.textContent=uploadedCount+' fotografia(s) publicadas. A primeira fotografia do portefólio continua a ser a capa.';
-  ownerMessage(uploadedCount+' fotografia(s) publicadas no portefólio.','success');
+  $('ownerPortfolioForm').reset();$('ownerPortfolioSalon').value=id;$('ownerTransformationFields').hidden=true;clearPortfolioPreview();await loadOwnerSettingsPhotos(id);await init(true);
+  status.textContent=transform?'Sequência de transformação publicada com '+uploadedCount+' etapas.':'Fotografias publicadas. A primeira fotografia do portefólio continua a ser a capa.';
+  ownerMessage(transform?'Transformação publicada no perfil.':'Fotografias publicadas no portefólio.','success');
  }catch(err){status.textContent=uploadedCount+' fotografia(s) publicadas antes de ocorrer um erro.';ownerMessage('Não foi possível concluir o envio: '+err.message,'error');if(uploadedCount)await loadOwnerSettingsPhotos(id).catch(()=>{});}
  finally{b.disabled=false;}
 });
