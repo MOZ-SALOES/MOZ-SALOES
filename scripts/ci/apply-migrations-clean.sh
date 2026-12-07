@@ -67,6 +67,12 @@ begin
   if to_regprocedure('public.verify_moz_push_webhook_secret(text)') is null then
     raise exception 'Fresh install is missing push webhook verification';
   end if;
+  if not exists (select 1 from pg_indexes where schemaname='public' and indexname='appointments_service_id_idx') then
+    raise exception 'Fresh install is missing appointments_service_id_idx';
+  end if;
+  if not exists (select 1 from pg_indexes where schemaname='public' and indexname='appointments_salon_pending_date_idx') then
+    raise exception 'Fresh install is missing appointments_salon_pending_date_idx';
+  end if;
 end
 $$;
 SQL
