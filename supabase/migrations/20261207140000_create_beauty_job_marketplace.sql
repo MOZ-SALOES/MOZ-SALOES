@@ -30,7 +30,7 @@ grant update on public.beauty_job_listings to authenticated;
 -- Column-level safeguards: owners may manage their vacancy but cannot self-approve it.
 create or replace function private.guard_beauty_job_listing_update()
 returns trigger language plpgsql security invoker set search_path = ''
-as $
+as $guard$
 begin
  if not (select private.is_admin()) and exists (
    select 1 from public.salons s where s.id=old.salon_id and s.owner_id=(select auth.uid())
@@ -50,7 +50,7 @@ begin
  end if;
  return new;
 end;
-$;
+$guard$;
 revoke all on function private.guard_beauty_job_listing_update() from public,anon,authenticated;
 drop trigger if exists guard_beauty_job_listing_update on public.beauty_job_listings;
 create trigger guard_beauty_job_listing_update before update on public.beauty_job_listings
