@@ -479,7 +479,7 @@ $('ownerPortfolioForm').addEventListener('submit',async e=>{
    if(transform)transformationPaths.push(up.path);
    uploadedCount++;
   }
-  $('ownerPortfolioForm').reset();$('ownerPortfolioSalon').value=id;$('ownerTransformationFields').hidden=true;clearPortfolioPreview();await loadOwnerSettingsPhotos(id);await init(true);
+  $('ownerPortfolioForm').reset();$('ownerPortfolioSalon').value=id;$('ownerPortfolioTransformation').dispatchEvent(new Event('change'));clearPortfolioPreview();await loadOwnerSettingsPhotos(id);await init(true);
   status.textContent=transform?'Sequência de transformação publicada com '+uploadedCount+' etapas.':'Fotografias publicadas. A primeira fotografia do portefólio continua a ser a capa.';
   ownerMessage(transform?'Transformação publicada no perfil.':'Fotografias publicadas no portefólio.','success');
  }catch(err){
