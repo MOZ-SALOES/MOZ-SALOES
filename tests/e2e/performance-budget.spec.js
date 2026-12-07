@@ -73,7 +73,7 @@ test('service worker versions static cache and excludes cross-origin APIs', asyn
   const response = await page.request.get('/sw.js');
   expect(response.ok()).toBeTruthy();
   const source = await response.text();
-  expect(source).toContain("const CACHE_NAME='moz-saloes-shell-v28'");
+  expect(source).toContain("const CACHE_NAME='moz-saloes-shell-v29'");
   expect(source).toContain('if(url.origin!==self.location.origin)return');
   expect(source).toContain("request.mode==='navigate'");
   expect(source).toContain('const isStaticAsset=');
@@ -96,4 +96,18 @@ test('homepage keeps a bounded document and inline-script budget', async ({ page
 
   await page.goto('/');
   await expect(page.locator('#results')).toBeAttached();
+});
+
+test('offline fallback announces connectivity changes accessibly', async ({ page, context }) => {
+  await page.goto('/offline.html');
+  const status = page.locator('#connectionStatus');
+  const retry = page.locator('#retryConnection');
+  await expect(status).toHaveAttribute('aria-live', 'polite');
+  await expect(status).toHaveAttribute('role', 'status');
+  await context.setOffline(true);
+  await expect(status).toContainText('Sem ligação à Internet');
+  await expect(retry).toHaveText('Tentar novamente');
+  await context.setOffline(false);
+  await expect(status).toContainText('a ligação voltou');
+  await expect(retry).toHaveText('Voltar ao MOZ SALÕES');
 });
