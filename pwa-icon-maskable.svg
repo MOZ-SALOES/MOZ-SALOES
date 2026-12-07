@@ -1,9 +1,10 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
-  <title>MOZ SALÕES</title>
+  <title>MOZ SALÕES — MS</title>
   <rect width="512" height="512" fill="#102b63"/>
   <circle cx="256" cy="256" r="214" fill="#174b91"/>
   <circle cx="256" cy="256" r="184" fill="#102b63" stroke="#e7ae39" stroke-width="8"/>
-  <path d="M340 166C312 137 267 126 222 139C165 155 146 203 171 235C188 257 220 267 269 284C326 304 355 326 343 358C329 397 273 413 222 398C192 390 169 374 153 354"
-        fill="none" stroke="#f5f7fb" stroke-width="43" stroke-linecap="round" stroke-linejoin="round"/>
-  <text x="256" y="449" text-anchor="middle" fill="#e7ae39" font-family="Arial, sans-serif" font-size="27" font-weight="700" letter-spacing="5">SALÕES</text>
+  <text x="256" y="309" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="174" font-weight="800" letter-spacing="-16">
+    <tspan fill="#f5f7fb">M</tspan><tspan fill="#e7ae39">S</tspan>
+  </text>
+  <text x="256" y="390" text-anchor="middle" fill="#f5f7fb" font-family="Arial, Helvetica, sans-serif" font-size="25" font-weight="700" letter-spacing="5">MOZ SALÕES</text>
 </svg>
