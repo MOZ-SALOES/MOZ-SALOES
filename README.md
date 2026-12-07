@@ -98,7 +98,7 @@ A base de dados de produção foi actualizada e verificada. O histórico remoto 
 
 O site está publicado no GitHub Pages em https://moz-saloes.github.io/MOZ-SALOES/. As funcionalidades que dependem de autenticação e Internet continuam a exigir ligação activa; as notificações do painel são persistentes e actualizadas em tempo real enquanto a conta está ligada.
 
-Pagamentos e levantamentos estão actualmente desactivados na configuração da plataforma. Não activar até a integração e os testes de M-Pesa/e-Mola estarem concluídos.
+O produto não disponibiliza nem prevê processar pagamentos ou levantamentos dentro do site. Tabelas técnicas antigas relacionadas com pagamentos/carteiras não constituem funcionalidades activas e não devem ser ligadas ao frontend. Compradores, vendedores e parceiros tratam de todos os pagamentos directamente fora do MOZ SALÕES.
 
 ## Notas de recuperação
 
