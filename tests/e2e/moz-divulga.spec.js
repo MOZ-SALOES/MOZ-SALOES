@@ -37,7 +37,7 @@ test.describe('MOZ DIVULGA — kit de divulgação', () => {
   });
 });
 
-test('aceita fotografia local, estilos visuais e mantém exportação 1080 × 1350', async ({ page }) => {
+test('aceita fotografia local, estilos visuais e mantém exportação 2160 × 2700', async ({ page }) => {
   await page.goto('/moz-divulga.html');
   await page.locator('#business').fill('Salão com Fotografia');
   await page.locator('#service').fill('Tranças');
