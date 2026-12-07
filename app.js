@@ -341,6 +341,7 @@ async function loadOwnerDashboardInternal(session){
   try{await refreshOwnerServiceList();}catch(err){sectionErrors.push('serviços: '+err.message);}
   const salonIds=ownerProfilesCache.map(x=>x.id);
   try{await loadOwnerPromotions(salonIds);}catch(err){console.warn('Promoções do proprietário indisponíveis:',err);}
+  try{await loadOwnerInventory(salonIds);}catch(err){sectionErrors.push('stock: '+err.message);}
   try{
    await loadAppointments(session.user.id,salonIds);
    startAppointmentPolling(session.user.id,salonIds);
@@ -1073,6 +1074,7 @@ async function refreshAppointmentFeed(){
 window.addEventListener('online',()=>{if(ownerSession?.user){refreshAppointmentFeed();loadUserNotifications(ownerSession.user.id);}});
 document.addEventListener('visibilitychange',()=>{if(!document.hidden){if(ownerSession?.user){refreshOwnerLiveData();refreshAppointmentFeed();loadUserNotifications(ownerSession.user.id);}else if(!directoryLoaded)init();}});
 let ownerInventoryRows=[];
+let ownerInventorySalonIds=[];
 let ownerInventoryHandlersBound=false;
 function ownerInventoryStatus(message,type='info'){
  const el=$('ownerInventoryStatus');if(!el)return;
@@ -1093,7 +1095,7 @@ function resetOwnerInventoryForm(){
 }
 async function loadOwnerInventory(salonIds){
  const card=$('ownerInventoryCard');if(!card)return;
- card.hidden=!salonIds.length;
+ ownerInventorySalonIds=salonIds.slice();card.hidden=!salonIds.length;
  if(!salonIds.length){ownerInventoryRows=[];return;}
  const select=$('ownerInventorySalon'),previous=select.value;
  select.innerHTML='';
@@ -1109,7 +1111,7 @@ async function loadOwnerInventory(salonIds){
   $('ownerInventoryForm').addEventListener('submit',async event=>{
    event.preventDefault();
    const salonId=select.value,name=$('ownerInventoryName').value.trim(),quantity=Number($('ownerInventoryQuantity').value),minimum=Number($('ownerInventoryMinimum').value),id=$('ownerInventoryItemId').value;
-   if(!salonIds.includes(salonId)||name.length<2||!Number.isFinite(quantity)||quantity<0||!Number.isFinite(minimum)||minimum<0){ownerInventoryStatus('Confirma o perfil, o nome e as quantidades indicadas.','error');return;}
+   if(!ownerInventorySalonIds.includes(salonId)||name.length<2||!Number.isFinite(quantity)||quantity<0||!Number.isFinite(minimum)||minimum<0){ownerInventoryStatus('Confirma o perfil, o nome e as quantidades indicadas.','error');return;}
    const payload={salon_id:salonId,name,category:$('ownerInventoryCategory').value,quantity,unit:$('ownerInventoryUnit').value,minimum_quantity:minimum};
    const button=$('ownerInventorySave');button.disabled=true;button.textContent='A guardar…';
    try{
