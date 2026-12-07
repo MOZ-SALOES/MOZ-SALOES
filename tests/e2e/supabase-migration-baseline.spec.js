@@ -130,3 +130,10 @@ test('sensitive booking and push tables do not grant administrative table privil
   expect(sql).toContain('grant select on table public.push_subscriptions to authenticated');
   expect(sql).toContain('revoke truncate, references, trigger on table public.promotions from public, anon, authenticated');
 });
+
+
+test('production migration deployment includes older pending versions when newer remote migrations already exist', async () => {
+  const { readFile } = await import('node:fs/promises');
+  const workflow = await readFile('.github/workflows/supabase-migrations.yml', 'utf8');
+  expect(workflow).toContain('supabase db push --db-url="$SUPABASE_DB_URL" --include-all --yes');
+});
