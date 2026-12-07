@@ -502,6 +502,23 @@ input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):not([type="r
     <div class="owner-management-shortcuts"><strong>Atalhos de gestão</strong><div class="owner-management-shortcut-grid"><button type="button" data-owner-shortcut="agenda">Agenda e pedidos</button><button type="button" data-owner-shortcut="clients">Relação com clientes</button><button type="button" data-owner-shortcut="services">Serviços e preços</button><button type="button" data-owner-shortcut="hours">Horários</button><button type="button" data-owner-shortcut="portfolio">Portefólio</button><button type="button" data-owner-shortcut="profile">Perfil profissional</button><button type="button" data-owner-shortcut="promotion">Divulgação</button></div></div>
     <p class="owner-management-footnote">Os indicadores não incluem marcações recusadas ou canceladas. Não são estimativas de receitas nem substituem os teus registos comerciais.</p>
    </section>
+   <section class="owner-card" id="ownerInventoryCard" aria-labelledby="ownerInventoryTitle">
+    <span class="owner-notification-kicker">GESTÃO GRATUITA DO SALÃO</span><h3 id="ownerInventoryTitle">Stock e materiais</h3>
+    <p class="owner-muted">Controla produtos e materiais, acompanha quantidades e recebe alertas quando o stock chega ao mínimo definido. Informação privada do proprietário.</p>
+    <div class="owner-stat-grid" id="ownerInventoryStats" aria-live="polite"><div class="owner-stat"><small>Artigos</small><strong>0</strong></div><div class="owner-stat"><small>Stock baixo</small><strong>0</strong></div></div>
+    <form id="ownerInventoryForm" class="owner-form">
+     <label class="wide">Salão / perfil<select id="ownerInventorySalon" required></select></label>
+     <label class="wide">Nome do artigo<input id="ownerInventoryName" maxlength="100" required placeholder="Ex.: Champô, luvas, gel"></label>
+     <label>Categoria<select id="ownerInventoryCategory"><option>Produtos</option><option>Materiais</option><option>Higiene</option><option>Descartáveis</option><option>Outros</option></select></label>
+     <label>Quantidade actual<input id="ownerInventoryQuantity" type="number" min="0" step="0.001" value="0" required></label>
+     <label>Unidade<select id="ownerInventoryUnit"><option value="unidade">Unidade</option><option value="pacote">Pacote</option><option value="frasco">Frasco</option><option value="caixa">Caixa</option><option value="kg">Kg</option><option value="g">Grama</option><option value="litro">Litro</option><option value="ml">Ml</option><option value="par">Par</option><option value="rolo">Rolo</option></select></label>
+     <label>Alerta quando chegar a<input id="ownerInventoryMinimum" type="number" min="0" step="0.001" value="1" required></label>
+     <input id="ownerInventoryItemId" type="hidden">
+     <div class="owner-actions wide"><button class="btn" id="ownerInventorySave" type="submit">Adicionar ao stock</button><button class="btn" id="ownerInventoryCancel" type="button" style="background:#64748b" hidden>Cancelar edição</button><button class="btn" id="ownerInventoryExport" type="button" style="background:#1761b1">Exportar stock CSV</button></div>
+     <p class="owner-muted wide" id="ownerInventoryStatus" role="status" aria-live="polite">Os dados ficam guardados na tua conta e só são visíveis a quem gere o salão.</p>
+    </form>
+    <div id="ownerInventoryList" class="owner-list"><span class="owner-muted">A carregar stock…</span></div>
+   </section>
    <div id="ownerStartCard" class="owner-card" hidden>
     <h3>A tua conta está pronta</h3>
     <p>Escolhe o tipo de registo: cria a ficha de um estabelecimento ou divulga os teus serviços como profissional independente, sem precisares de ter um salão.</p>
