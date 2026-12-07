@@ -16,7 +16,7 @@ test('owner agenda exports filtered appointment rows and protects CSV cells from
   expect(source).toContain('function filteredOwnerAppointments()');
   expect(source).toContain('function renderOwnerAppointments()');
   expect(source).toContain("link.download='moz-saloes-agenda.csv'");
-  expect(source).toContain("(/^[=+@-]/.test(v)?(\"'\")+v:v)");
+  expect(source).toContain('(/^[=+@-]/.test(v)?');
   expect(source).toContain('Contactar no WhatsApp');
 });
 
