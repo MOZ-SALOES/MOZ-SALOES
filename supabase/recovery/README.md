@@ -21,6 +21,10 @@ A migração original `20261127182024_add_query_performance_indexes.sql` foi arq
 
 A versão operacional da migração agora verifica se `public.appointments` já existe antes de criar os dois índices dessa tabela. Isto evita falha numa instalação limpa, porque a tabela só é criada na migração `20261206075616`. A nova migração `20261207064500_add_appointments_query_indexes_after_table_creation.sql` cria os dois índices depois da criação da tabela. Em produção, onde os índices já existiam, a nova migração é idempotente.
 
+## Compatibilidade de instalação limpa: notificações de marcações
+
+A fonte original de `20261127182951_persistent_user_notifications.sql` foi arquivada em `supabase/recovery/20261127182951_original_persistent_user_notifications.sql`. A versão operacional verifica se `public.appointments` já existe antes de criar o trigger de marcações. Numa instalação limpa, o trigger é criado pela migração posterior `20261206075616`, que também actualiza a função de notificações. Isto evita referenciar uma tabela ainda não criada.
+
 ## Histórico do MOZ MERCADO
 
 As cinco fontes de marketplace `20261206115001`, `20261206115007`, `20261206115012`, `20261206115017` e `20261206115023` foram restauradas da branch histórica `feat/salon-posts-beauty-marketplace-clean` na PR #74. Também já constam no histórico de produção.
