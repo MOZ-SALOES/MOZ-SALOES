@@ -16,7 +16,7 @@ test('owner customer panel includes a loyalty card based only on completed appoi
 test('loyalty benefit message is prepared for owner review and is not sent automatically', async ({ page }) => {
   const response = await page.request.get('/app.js');
   const source = await response.text();
-  expect(source).toContain("'desbloqueaste '+reward");
+  expect(source).toContain("'Obrigado por escolheres o nosso salão. Já completaste 5 atendimentos connosco e desbloqueaste '+reward");
   expect(source).toContain('target="_blank" rel="noopener noreferrer"');
   expect(source).not.toContain('from(\'loyalty_rewards\')');
   expect(source).not.toContain('from(\'customer_loyalty\')');
