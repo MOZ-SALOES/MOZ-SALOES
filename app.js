@@ -510,10 +510,28 @@ async function loadOwnerPosts(id){
  box.innerHTML='<span class="owner-muted">A carregar publicações…</span>';
  const {data,error}=await supabaseClient.from('salon_posts').select('id,image_path,caption,created_at').eq('salon_id',id).order('created_at',{ascending:false}).limit(60);
  if(error)throw error;
- box.innerHTML=(data||[]).map(row=>{
+ box.replaceChildren();
+ const rows=data||[];
+ if(!rows.length){
+  const empty=document.createElement('span');
+  empty.className='owner-muted';
+  empty.textContent='Ainda não existem publicações neste salão.';
+  box.appendChild(empty);
+  return;
+ }
+ rows.forEach(row=>{
   const src=supabaseClient.storage.from('salon-images').getPublicUrl(row.image_path).data.publicUrl;
-  return '<div class="owner-row"><div class="owner-photo-row"><img src="'+safe(src)+'" alt="Publicação do salão" loading="lazy"><span>'+safe(row.caption||'Publicação')+'<br><small class="owner-muted">'+safe(new Date(row.created_at).toLocaleString('pt-MZ'))+'</small></span></div><div class="owner-photo-controls"><button class="btn" type="button" data-owner-post-delete="'+safe(row.id)+'" data-path="'+safe(row.image_path)+'" style="background:#64748b">Eliminar publicação</button></div></div>';
- }).join('')||'<span class="owner-muted">Ainda não existem publicações neste salão.</span>';
+  const item=document.createElement('div');item.className='owner-row';
+  const photoRow=document.createElement('div');photoRow.className='owner-photo-row';
+  const image=document.createElement('img');image.src=src;image.alt='Publicação do salão';image.loading='lazy';
+  const copy=document.createElement('span');copy.textContent=row.caption||'Publicação';
+  const date=document.createElement('small');date.className='owner-muted';date.textContent=new Date(row.created_at).toLocaleString('pt-MZ');
+  copy.appendChild(document.createElement('br'));copy.appendChild(date);
+  photoRow.append(image,copy);
+  const controls=document.createElement('div');controls.className='owner-photo-controls';
+  const remove=document.createElement('button');remove.className='btn';remove.type='button';remove.textContent='Eliminar publicação';remove.dataset.ownerPostDelete=String(row.id);remove.dataset.path=String(row.image_path);remove.style.background='#64748b';
+  controls.appendChild(remove);item.append(photoRow,controls);box.appendChild(item);
+ });
 }
 $('ownerPostsForm').addEventListener('submit',async e=>{
  e.preventDefault();if(!ownerSession?.user)return;
