@@ -51,3 +51,18 @@ test('MOZ DIVULGA derives the public salon permalink from the selected owner sal
   expect(html).toContain('applySelectedSalonLink()');
   expect(html).toContain('O link directo foi associado automaticamente ao cartaz');
 });
+
+test('MOZ DIVULGA keeps poster creation free and unlimited without paid AI dependencies', async ({ page }) => {
+  await page.goto('/moz-divulga.html');
+  await expect(page.locator('#build')).toBeVisible();
+  await expect(page.locator('#photo')).toBeVisible();
+  await expect(page.locator('#download')).toBeVisible();
+  const response = await page.request.get('/moz-divulga.html');
+  const html = await response.text();
+  expect(html).toContain('sem limite de quantidade ou créditos');
+  expect(html).not.toContain('generate-divulga-image');
+  expect(html).not.toContain('OPENAI_API_KEY');
+  const configResponse = await page.request.get('/supabase/config.toml');
+  const config = await configResponse.text();
+  expect(config).not.toContain('[functions.generate-divulga-image]');
+});
