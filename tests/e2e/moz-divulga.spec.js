@@ -48,8 +48,10 @@ test('aceita fotografia local, estilos visuais e mantém exportação 1080 × 13
   await page.locator('#style').selectOption('rose');
   await page.getByRole('button', { name: 'Criar a minha divulgação' }).click();
   await expect(page.locator('#status')).toContainText('Material preparado');
-  await expect(page.locator('#poster')).toHaveAttribute('width', '1080');
-  await expect(page.locator('#poster')).toHaveAttribute('height', '1350');
+  await expect(page.locator('#poster')).toHaveAttribute('width', '2160');
+  await expect(page.locator('#poster')).toHaveAttribute('height', '2700');
+  await expect(page.locator('#style')).toContainText('Preto elegante');
+  await expect(page.locator('#style')).not.toContainText('Dourado');
 });
 
 test('partilha o próprio ficheiro PNG quando o dispositivo suporta Web Share', async ({ page }) => {
@@ -252,7 +254,7 @@ test('inclui o QR Code e o contacto WhatsApp no ficheiro do cartaz', async ({ pa
   await page.getByRole('button',{name:'Criar a minha divulgação'}).click();
   await expect(page.locator('#status')).toContainText('Material preparado');
   const qrPixels=await page.evaluate(()=>{
-    const canvas=document.querySelector('#poster'),ctx=canvas.getContext('2d'),image=ctx.getImageData(835,1088,165,165).data;
+    const canvas=document.querySelector('#poster'),ctx=canvas.getContext('2d'),image=ctx.getImageData(1670,2176,330,330).data;
     let dark=0;for(let i=0;i<image.length;i+=4){if(image[i]<80&&image[i+1]<80&&image[i+2]<80)dark++;}
     return dark;
   });
