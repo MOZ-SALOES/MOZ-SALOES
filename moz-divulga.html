@@ -123,7 +123,7 @@ $('share').addEventListener('click',async()=>{if(!ready)return;try{const blob=aw
 $('facebook').addEventListener('click',()=>{if(ready){window.open('https://www.facebook.com/sharer/sharer.php?u='+encodeURIComponent(shareUrl),'_blank','noopener,noreferrer');$('status').textContent='Abriu a partilha do link do perfil no Facebook. Para publicar também o cartaz, guarda o PNG e anexa-o.';}});
 $('instagram').addEventListener('click',()=>sharePosterFile('Instagram'));
 $('waStatus').addEventListener('click',()=>sharePosterFile('Estado do WhatsApp'));
-function salonSeoPath(salon){const slug=String(salon?.name||'').replace(/\\s+/g,' ').trim().normalize('NFD').replace(/[\\u0300-\\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-+|-+$/g,'').slice(0,70)||'salao';return 'saloes/'+slug+'-'+String(salon.id)+'/';}
+function salonSeoPath(salon){const slug=String(salon?.name||'').replace(/\s+/g,' ').trim().normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-+|-+$/g,'').slice(0,70)||'salao';return 'saloes/'+slug+'-'+String(salon.id)+'/';}
 function applySelectedSalonLink(){const salon=publishTargets.find(item=>item.id===$('publishSalon').value);if(!salon)return;const url=new URL(salonSeoPath(salon),'https://moz-saloes.github.io/MOZ-SALOES/').toString();$('business').value=salon.name;$('url').value=url;invalidatePoster('Perfil seleccionado. O link directo foi preenchido automaticamente. Cria novamente o cartaz para o incluir.');}
 function updatePublishButton(){const key=currentPosterKey+'|'+$('publishSalon').value;$('publish').disabled=!ready||!client||!$('publishSalon').value||publishedPosterKeys.has(key);}
 async function loadPublishTargets(){
