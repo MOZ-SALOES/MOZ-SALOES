@@ -7,9 +7,11 @@ const historicalVersions = [
   { file: '20261124093624_private_owner_workspace_directory_access.sql', expected: ['salons_public_read_active', 'salons_owner_read_self', 'services_public_read_active', 'salon_images_public_read', 'hours_public_read'], sha256: '2e6e7720210d2a8896c69a43e909b7a4b390763ee2f9843a6dc734504fd95ea0' },
   { file: '20261124095621_promote_salon_accounts_to_owner.sql', expected: ['private.mark_profile_as_owner_after_salon_insert()', 'salons_mark_owner_profile'], sha256: '3cbe51d3243bd5cbaef6adf51340847c0b78d87d8798a33921d04563b6cadb52' },
   { file: '20261128092929_create_secure_push_subscriptions.sql', expected: ['create table if not exists public.push_subscriptions', 'push_subscriptions_endpoint_unique', 'push_subscriptions_select_own'], sha256: '2fd681ce5759016742d7b4911f16bea899bdb82a57310516c002e490a70b27de' },
+  { file: '20261127183742_admin_appointment_notifications.sql', expected: ['create or replace function private.notify_appointment_participants()', 'appointment_new', 'admin_notifications'], sha256: 'd3936697ba2d0c039f9137d1c2ac7f69f153648ec316aabf12c813e53f90ec22' },
+  { file: '20261127183810_extend_admin_notification_types.sql', expected: ['alter table public.admin_notifications', 'appointment_accepted', 'appointment_rejected'], sha256: '84ab61cfbe3bf851c76d5a443b4a92591c8c4108fff28578e16cd0a77fa90413' },
 ];
 
-test('all six historical migrations match the exact SQL recovered from production history', async ({ page }) => {
+test('all eight historical migrations match the exact SQL recovered from production history', async ({ page }) => {
   const { createHash } = await import('node:crypto');
   for (const migration of historicalVersions) {
     const response = await page.request.get('/supabase/migrations/' + migration.file);
@@ -176,7 +178,7 @@ test('deployment preflight covers every later production migration source', asyn
     '20261206075616','20261206105738','20261206112152','20261206112314',
     '20261206115001','20261206115007','20261206115012','20261206115017',
     '20261206115023','20261206170624','20261206190643','20261207060847',
-    '20261207061317',
+    '20261207061317','20261207064500',
   ];
   for (const version of versions) {
     expect(workflow).toContain(version);
@@ -196,4 +198,16 @@ test('fresh-install CI resets a clean local Supabase database and applies all mi
   expect(script).toContain('20261121170000_seed_real_maputo_salons_pending.sql');
   expect(script).toContain('CI administrator');
   expect(script).toContain('to_regprocedure');
+});
+
+
+test('the original appointment index migration is archived and defers indexes until the table exists', async ({ page }) => {
+  const { createHash } = await import('node:crypto');
+  const archived = await (await page.request.get('/supabase/recovery/20261127182024_original_add_query_performance_indexes.sql')).text();
+  expect(createHash('sha256').update(archived, 'utf8').digest('hex')).toBe('2d8d4874ea03d8017a3433439025f2b13828d20b7196275349ea2a813eccc05d');
+  const adapted = await (await page.request.get('/supabase/migrations/20261127182024_add_query_performance_indexes.sql')).text();
+  expect(adapted).toContain("to_regclass('public.appointments')");
+  const later = await (await page.request.get('/supabase/migrations/20261207064500_add_appointments_query_indexes_after_table_creation.sql')).text();
+  expect(later).toContain('appointments_service_id_idx');
+  expect(later).toContain('appointments_salon_pending_date_idx');
 });
