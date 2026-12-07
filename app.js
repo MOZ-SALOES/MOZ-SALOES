@@ -1085,6 +1085,7 @@ function filteredOwnerAppointments(){
 function ownerCustomerDirectory(){
  const grouped=new Map();
  ownerAppointmentRows.forEach(a=>{
+  if(['rejected','cancelled'].includes(a.status))return;
   const phone=ownerPhone(a.customer_phone);if(!phone)return;
   const key=phone;
   if(!grouped.has(key))grouped.set(key,{phone,displayPhone:a.customer_phone,appointments:[],lastDate:'',lastTime:'',lastService:'',lastSalon:''});
@@ -1096,7 +1097,7 @@ function ownerCustomerDirectory(){
    item.lastSalon=state.salons.find(x=>x.id===a.salon_id)?.name||'Salão';
   }
  });
- return [...grouped.values()].map(item=>({...item,appointments:item.appointments.filter(a=>!['rejected','cancelled'].includes(a.status))})).filter(item=>item.appointments.length).sort((a,b)=>(b.lastDate+' '+b.lastTime).localeCompare(a.lastDate+' '+a.lastTime));
+ return [...grouped.values()].sort((a,b)=>(b.lastDate+' '+b.lastTime).localeCompare(a.lastDate+' '+a.lastTime));
 }
 function renderOwnerCustomerInsights(){
  const root=$('ownerCustomerList');if(!root)return;
@@ -1107,7 +1108,7 @@ function renderOwnerCustomerInsights(){
  $('ownerCustomerStats').innerHTML=[['Contactos',all.length],['Com várias marcações',repeated],['Marcações registadas',total]].map(x=>'<div class="owner-stat"><small>'+x[0]+'</small><strong>'+x[1]+'</strong></div>').join('');
  root.innerHTML=rows.length?rows.map(x=>{
   const link='<a class="btn" href="https://wa.me/'+safe(x.phone)+'" target="_blank" rel="noopener noreferrer">WhatsApp</a>';
-  return '<div class="owner-row"><div><strong>'+safe(x.displayPhone)+'</strong><div class="owner-muted">'+x.appointments.length+' marcação(ões) válidas · Última: '+safe(x.lastDate)+' '+safe(String(x.lastTime).slice(0,5))+'</div><div class="owner-muted">'+safe(x.lastService)+' · '+safe(x.lastSalon)+'</div></div>'+link+'</div>';
+  return '<div class="owner-row"><div><strong>'+safe(x.displayPhone)+'</strong><div class="owner-muted">'+x.appointments.length+' marcação(ões) registadas · Última: '+safe(x.lastDate)+' '+safe(String(x.lastTime).slice(0,5))+'</div><div class="owner-muted">'+safe(x.lastService)+' · '+safe(x.lastSalon)+'</div></div>'+link+'</div>';
  }).join(''):'<span class="owner-muted">'+(all.length?'Nenhum contacto corresponde à pesquisa.':'Os contactos aparecerão aqui depois de receberes marcações com números válidos.')+'</span>';
 }
 $('ownerCustomerSearch')?.addEventListener('input',renderOwnerCustomerInsights);
