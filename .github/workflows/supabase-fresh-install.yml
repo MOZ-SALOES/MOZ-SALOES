@@ -37,7 +37,7 @@ jobs:
         if: always()
         run: |
           if [ -d /tmp/moz-saloes-migrations ]; then
-            rmdir supabase/migrations 2>/dev/null || true
+            rm -rf supabase/migrations
             mv /tmp/moz-saloes-migrations supabase/migrations
           fi
 
