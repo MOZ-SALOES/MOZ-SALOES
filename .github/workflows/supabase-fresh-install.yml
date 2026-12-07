@@ -31,7 +31,7 @@ jobs:
           mkdir -p supabase/migrations
 
       - name: Start local Supabase services without auto-applying project migrations
-        run: supabase start --exclude studio,edge-runtime,logflare,vector,imgproxy
+        run: supabase db start
 
       - name: Restore migration files for explicit ordered application
         if: always()
