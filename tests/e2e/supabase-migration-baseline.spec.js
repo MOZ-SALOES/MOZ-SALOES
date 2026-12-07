@@ -188,6 +188,10 @@ test('fresh-install CI resets a clean local Supabase database and applies all mi
   const { readFile } = await import('node:fs/promises');
   const workflow = await readFile('.github/workflows/supabase-fresh-install.yml', 'utf8');
   expect(workflow).toContain('supabase start');
-  expect(workflow).toContain('supabase db reset --local --no-seed');
+  expect(workflow).toContain('bash scripts/ci/apply-migrations-clean.sh');
   expect(workflow).toContain('supabase stop --no-backup');
+  const script = await readFile('scripts/ci/apply-migrations-clean.sh', 'utf8');
+  expect(script).toContain('20261121170000_seed_real_maputo_salons_pending.sql');
+  expect(script).toContain('CI administrator');
+  expect(script).toContain('to_regprocedure');
 });
