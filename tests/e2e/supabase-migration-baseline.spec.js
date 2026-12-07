@@ -1,20 +1,22 @@
 import { test, expect } from '@playwright/test';
 
 const historicalVersions = [
-  '20261122141630_add_independent_beauty_providers.sql',
-  '20261123164401_add_optional_owner_profile_settings.sql',
-  '20261124040110_admin_notifications_and_registration_triggers.sql',
-  '20261124093624_private_owner_workspace_directory_access.sql',
-  '20261124095621_promote_salon_accounts_to_owner.sql',
+  { file: '20261122141630_add_independent_beauty_providers.sql', expected: ['provider_type', 'salons_provider_type_check', 'service_mode'] },
+  { file: '20261123164401_add_optional_owner_profile_settings.sql', expected: ['experience_years', 'specialties', 'certificates', 'languages'] },
+  { file: '20261124040110_admin_notifications_and_registration_triggers.sql', expected: ['create table if not exists public.admin_notifications', 'private.create_admin_notification()', 'notify_admin_new_profile', 'notify_admin_new_salon', 'notify_admin_new_service'] },
+  { file: '20261124093624_private_owner_workspace_directory_access.sql', expected: ['salons_public_read_active', 'salons_owner_read_self', 'services_public_read_active', 'salon_images_public_read', 'hours_public_read'] },
+  { file: '20261124095621_promote_salon_accounts_to_owner.sql', expected: ['private.mark_profile_as_owner_after_salon_insert()', 'salons_mark_owner_profile'] },
+  { file: '20261128092929_create_secure_push_subscriptions.sql', expected: ['create table if not exists public.push_subscriptions', 'push_subscriptions_endpoint_unique', 'push_subscriptions_select_own'] },
 ];
 
-test('five unrecovered historical migration placeholders contain no executable SQL', async ({ page }) => {
-  for (const file of historicalVersions) {
-    const response = await page.request.get('/supabase/migrations/' + file);
-    expect(response.ok(), file).toBeTruthy();
+test('all six historical migrations contain the original executable SQL recovered from production', async ({ page }) => {
+  for (const migration of historicalVersions) {
+    const response = await page.request.get('/supabase/migrations/' + migration.file);
+    expect(response.ok(), migration.file).toBeTruthy();
     const sql = await response.text();
-    const executable = sql.replace(/\/\*[\s\S]*?\*\//g, '').replace(/--.*$/gm, '').trim();
-    expect(executable, file).toBe('');
+    expect(sql, migration.file).not.toContain('RECUPERACAO DOCUMENTAL');
+    expect(sql.trim(), migration.file).not.toBe('');
+    for (const fragment of migration.expected) expect(sql, migration.file).toContain(fragment);
   }
 });
 
@@ -66,25 +68,14 @@ test('Web Push obtains only the public VAPID key from the authenticated server',
 });
 
 
-test('production migration workflow refuses to apply placeholders without the full baseline', async () => {
+test('production migration workflow can apply restored historical SQL on a fresh database', async () => {
   const { readFile } = await import('node:fs/promises');
   const workflow = await readFile('.github/workflows/supabase-migrations.yml', 'utf8');
-  const requiredBaseline = [
-    '20261122141630',
-    '20261123164401',
-    '20261124040110',
-    '20261124093624',
-    '20261124095621',
-    '20261128092929',
-  ];
-  const baselineStart = workflow.indexOf('name: Verify historical baseline is already applied to production');
-  const applyStart = workflow.indexOf('run: supabase db push');
-  expect(baselineStart).toBeGreaterThan(-1);
-  expect(applyStart).toBeGreaterThan(baselineStart);
-  const baselineStep = workflow.slice(baselineStart, applyStart);
-  for (const version of requiredBaseline) expect(baselineStep).toContain(version);
-  expect(baselineStep).toContain('Refusing to run no-op recovery placeholders');
-  expect(workflow).toContain("steps.baseline.outputs.ready == 'true'");
+  expect(workflow).toContain('Verify all historical migration sources are present');
+  expect(workflow).toContain('supabase db push --db-url="$SUPABASE_DB_URL" --include-all --yes');
+  expect(workflow).not.toContain('Verify historical baseline is already applied to production');
+  expect(workflow).not.toContain('steps.baseline.outputs.ready');
+  expect(workflow).not.toContain('no-op recovery placeholders');
 });
 
 test('public VAPID configuration never embeds a key or private material', async () => {
