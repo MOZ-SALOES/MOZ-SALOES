@@ -28,8 +28,13 @@ jobs:
       - name: Start local Supabase services
         run: supabase start --exclude studio,edge-runtime,logflare,vector,imgproxy
 
-      - name: Reset clean database and apply all migrations
-        run: supabase db reset --local --no-seed
+      - name: Install PostgreSQL client
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y postgresql-client
+
+      - name: Apply every migration in order with local-only admin prerequisite
+        run: bash scripts/ci/apply-migrations-clean.sh
 
       - name: Stop local Supabase services
         if: always()
