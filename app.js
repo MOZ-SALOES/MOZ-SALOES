@@ -1088,8 +1088,8 @@ function ownerCustomerDirectory(){
   if(['rejected','cancelled'].includes(a.status))return;
   const phone=ownerPhone(a.customer_phone);if(!phone)return;
   const key=phone;
-  if(!grouped.has(key))grouped.set(key,{phone,displayPhone:a.customer_phone,appointments:[],lastDate:'',lastTime:'',lastService:'',lastSalon:''});
-  const item=grouped.get(key);item.appointments.push(a);
+  if(!grouped.has(key))grouped.set(key,{phone,displayPhone:a.customer_phone,appointments:[],completedVisits:0,lastDate:'',lastTime:'',lastService:'',lastSalon:''});
+  const item=grouped.get(key);item.appointments.push(a);if(a.status==='completed')item.completedVisits++;
   const date=String(a.appointment_date||''),time=String(a.appointment_time||'');
   if((date+' '+time)>(item.lastDate+' '+item.lastTime)){
    item.lastDate=date;item.lastTime=time;
@@ -1102,17 +1102,23 @@ function ownerCustomerDirectory(){
 function renderOwnerCustomerInsights(){
  const root=$('ownerCustomerList');if(!root)return;
  const all=ownerCustomerDirectory(),query=String($('ownerCustomerSearch')?.value||'').trim().toLowerCase();
+ const reward=String($('ownerLoyaltyReward')?.value||'um benefício especial').trim().slice(0,120)||'um benefício especial';
  const rows=all.filter(x=>(x.displayPhone+' '+x.lastService+' '+x.lastSalon).toLowerCase().includes(query));
- const repeated=all.filter(x=>x.appointments.length>1).length,total=all.reduce((n,x)=>n+x.appointments.length,0);
+ const repeated=all.filter(x=>x.appointments.length>1).length,total=all.reduce((n,x)=>n+x.appointments.length,0),loyal=all.filter(x=>x.completedVisits>=5).length;
  $('ownerCustomerCount').textContent=all.length+' contacto(s)';
- $('ownerCustomerStats').innerHTML=[['Contactos',all.length],['Com várias marcações',repeated],['Marcações registadas',total]].map(x=>'<div class="owner-stat"><small>'+x[0]+'</small><strong>'+x[1]+'</strong></div>').join('');
+ $('ownerCustomerStats').innerHTML=[['Contactos',all.length],['Com várias marcações',repeated],['Atendimentos concluídos',all.reduce((n,x)=>n+x.completedVisits,0)],['Benefícios desbloqueados',loyal]].map(x=>'<div class="owner-stat"><small>'+x[0]+'</small><strong>'+x[1]+'</strong></div>').join('');
  root.innerHTML=rows.length?rows.map(x=>{
-  const reminder='Olá! Tudo bem? Gostaríamos de saber se pretende voltar a marcar '+x.lastService+'. Estamos disponíveis para ajudar a escolher um horário. Até breve!';
-  const link='<a class="btn" href="https://wa.me/'+safe(x.phone)+'?text='+encodeURIComponent(reminder)+'" target="_blank" rel="noopener noreferrer">Preparar lembrete</a>';
-  return '<div class="owner-row"><div><strong>'+safe(x.displayPhone)+'</strong><div class="owner-muted">'+x.appointments.length+' marcação(ões) registadas · Última: '+safe(x.lastDate)+' '+safe(String(x.lastTime).slice(0,5))+'</div><div class="owner-muted">'+safe(x.lastService)+' · '+safe(x.lastSalon)+'</div></div>'+link+'</div>';
+  const progress=Math.min(5,x.completedVisits),percent=Math.round(progress/5*100),remaining=Math.max(0,5-x.completedVisits);
+  const reminder=x.completedVisits>=5
+   ?'Olá! Obrigado por escolheres o nosso salão. Já completaste 5 atendimentos connosco e desbloqueaste '+reward+'. Contacta-nos para combinar como usufruir deste benefício. Até breve!'
+   :'Olá! Tudo bem? Gostaríamos de saber se pretende voltar a marcar '+x.lastService+'. Estamos disponíveis para ajudar a escolher um horário. Até breve!';
+  const link='<a class="btn" href="https://wa.me/'+safe(x.phone)+'?text='+encodeURIComponent(reminder)+'" target="_blank" rel="noopener noreferrer">'+(x.completedVisits>=5?'Preparar mensagem do benefício':'Preparar lembrete')+'</a>';
+  const loyalty='<div class="owner-loyalty-progress"><div class="owner-loyalty-heading"><strong>Cartão de fidelidade</strong><small>'+x.completedVisits+'/5 atendimentos concluídos</small></div><div class="owner-service-meter" role="progressbar" aria-label="Progresso do cartão de fidelidade" aria-valuemin="0" aria-valuemax="5" aria-valuenow="'+progress+'"><span style="width:'+percent+'%"></span></div><small class="owner-muted">'+(x.completedVisits>=5?'Benefício desbloqueado. O salão confirma e entrega o benefício directamente.':'Faltam '+remaining+' atendimento(s) concluído(s) para desbloquear o benefício.')+'</small></div>';
+  return '<div class="owner-row"><div><strong>'+safe(x.displayPhone)+'</strong><div class="owner-muted">'+x.appointments.length+' marcação(ões) válidas · Última: '+safe(x.lastDate)+' '+safe(String(x.lastTime).slice(0,5))+'</div><div class="owner-muted">'+safe(x.lastService)+' · '+safe(x.lastSalon)+'</div>'+loyalty+'</div>'+link+'</div>';
  }).join(''):'<span class="owner-muted">'+(all.length?'Nenhum contacto corresponde à pesquisa.':'Os contactos aparecerão aqui depois de receberes marcações com números válidos.')+'</span>';
 }
 $('ownerCustomerSearch')?.addEventListener('input',renderOwnerCustomerInsights);
+$('ownerLoyaltyReward')?.addEventListener('input',renderOwnerCustomerInsights);
 $('ownerCustomerExport')?.addEventListener('click',()=>{
  const rows=ownerCustomerDirectory(),cell=value=>{const v=String(value??'');return '"'+(/^[=+@-]/.test(v)?("'"+v):v).replace(/"/g,'""')+'"';};
  const csv=[['Contacto','Marcações válidas','Última data','Última hora','Último serviço','Último salão'],...rows.map(x=>[x.displayPhone,x.appointments.length,x.lastDate,String(x.lastTime).slice(0,5),x.lastService,x.lastSalon])].map(row=>row.map(cell).join(';')).join('\r\n');
