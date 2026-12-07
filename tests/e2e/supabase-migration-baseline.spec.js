@@ -221,3 +221,11 @@ test('persistent notification migration preserves its original SQL and defers ap
   expect(adapted).toContain("to_regclass('public.appointments')");
   expect(adapted).toContain('notify_appointment_participants');
 });
+
+
+test('admin notification permission action also registers the device for Push delivery', async ({ page }) => {
+  const source = await (await page.request.get('/admin.js')).text();
+  expect(source).toContain('window.MOZPushNotifications.enable()');
+  expect(source).toContain("permission!=='granted'");
+  expect(source).toContain('Notificações Push activadas neste dispositivo.');
+});
