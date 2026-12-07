@@ -1,5 +1,4 @@
--- Secure per-device Web Push subscriptions.
--- Applied to production as migration 20261128092929_create_secure_push_subscriptions.
+
 create table if not exists public.push_subscriptions (
   id uuid primary key default gen_random_uuid(),
   user_id uuid not null references auth.users(id) on delete cascade,
