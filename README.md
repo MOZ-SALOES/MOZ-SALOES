@@ -83,7 +83,7 @@ No momento da auditoria não existia ainda utilizador autenticado nem perfil adm
 - [Portal de desenvolvedores](./desenvolvedores.html): arquitectura de alto nível, oportunidades técnicas, regras de contribuição e estado real das APIs.
 - [Estratégia de ecossistema, parcerias e desenvolvimento](./docs/ecossistema-parcerias-desenvolvedores.md): princípios, entregáveis, indicadores, due diligence e sequência de implementação.
 
-A API pública, SDK e webhooks externos ainda não estão disponíveis. Não anunciar funcionalidades planeadas como serviços operacionais. As propostas comerciais devem definir escopo, entregáveis, responsabilidades, indicadores e condições; não se vendem dados pessoais nem posições orgânicas.
+A API pública, SDK e webhooks externos ainda não estão disponíveis. Não anunciar funcionalidades planeadas como serviços operacionais. As propostas comerciais devem definir escopo, entregáveis, responsabilidades, indicadores e condições; não se vendem dados pessoais nem posições orgânicas. O MOZ SALÕES funciona apenas como meio de descoberta e contacto: não processa, recebe, guarda ou transfere pagamentos de compras e vendas. Preço final, negociação, entrega, garantias e pagamento são tratados directamente entre as partes, fora do site.
 
 ## Promoções temporárias por salão
 
