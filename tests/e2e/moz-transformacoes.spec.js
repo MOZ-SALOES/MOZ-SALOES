@@ -29,7 +29,7 @@ window.supabase = {
 `;
 
 test('MOZ Transformação presents published work from active profiles', async ({ page }) => {
-  await page.route('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2', route => route.fulfill({ contentType: 'application/javascript', body: mockSupabase }));
+  await page.route('**/supabase-js*', route => route.fulfill({ contentType: 'application/javascript', body: mockSupabase }));
   await page.goto('/transformacoes.html');
   await expect(page).toHaveTitle(/MOZ Transformação/i);
   await expect(page.locator('.card')).toHaveCount(2);
@@ -40,7 +40,7 @@ test('MOZ Transformação presents published work from active profiles', async (
 });
 
 test('MOZ Transformação filters by text and province and excludes inactive profiles', async ({ page }) => {
-  await page.route('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2', route => route.fulfill({ contentType: 'application/javascript', body: mockSupabase }));
+  await page.route('**/supabase-js*', route => route.fulfill({ contentType: 'application/javascript', body: mockSupabase }));
   await page.goto('/transformacoes.html');
   await page.locator('#search').fill('tranças');
   await expect(page.locator('.card')).toHaveCount(1);
@@ -52,7 +52,7 @@ test('MOZ Transformação filters by text and province and excludes inactive pro
 });
 
 test('MOZ Transformação opens an accessible image viewer and supports keyboard navigation', async ({ page }) => {
-  await page.route('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2', route => route.fulfill({ contentType: 'application/javascript', body: mockSupabase }));
+  await page.route('**/supabase-js*', route => route.fulfill({ contentType: 'application/javascript', body: mockSupabase }));
   await page.goto('/transformacoes.html');
   const firstImage = page.locator('.card .visual img').first();
   await firstImage.click();
@@ -68,20 +68,25 @@ test('MOZ Transformação opens an accessible image viewer and supports keyboard
 
 test('MOZ Transformação viewer supports touch swipe between photographs', async ({ page, isMobile }) => {
   test.skip(!isMobile, 'Swipe is validated in the mobile viewport.');
-  await page.route('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2', route => route.fulfill({ contentType: 'application/javascript', body: mockSupabase }));
+  await page.route('**/supabase-js*', route => route.fulfill({ contentType: 'application/javascript', body: mockSupabase }));
   await page.goto('/transformacoes.html');
   await page.locator('.card .visual img').first().click();
   await page.locator('#viewer').evaluate(element => {
-    const touchStart = new Touch({ identifier: 1, target: element, clientX: 230, clientY: 300, screenX: 230, screenY: 300, pageX: 230, pageY: 300, radiusX: 1, radiusY: 1, rotationAngle: 0, force: 1 });
-    const touchEnd = new Touch({ identifier: 1, target: element, clientX: 90, clientY: 300, screenX: 90, screenY: 300, pageX: 90, pageY: 300, radiusX: 1, radiusY: 1, rotationAngle: 0, force: 1 });
-    element.dispatchEvent(new TouchEvent('touchstart', { bubbles: true, changedTouches: [touchStart], touches: [touchStart] }));
-    element.dispatchEvent(new TouchEvent('touchend', { bubbles: true, changedTouches: [touchEnd], touches: [] }));
+    const touch = screenX => {
+      const event = new Event('touchmove', { bubbles: true });
+      Object.defineProperty(event, 'changedTouches', { value: [{ screenX }] });
+      return event;
+    };
+    const start = touch(230); start.type = 'touchstart';
+    const end = touch(90); end.type = 'touchend';
+    element.dispatchEvent(start);
+    element.dispatchEvent(end);
   });
   await expect(page.locator('#viewer-count')).toHaveText('2 / 2');
 });
 
 test('MOZ Transformação filters by province, district and neighbourhood', async ({ page }) => {
-  await page.route('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2', route => route.fulfill({ contentType: 'application/javascript', body: mockSupabase }));
+  await page.route('**/supabase-js*', route => route.fulfill({ contentType: 'application/javascript', body: mockSupabase }));
   await page.goto('/transformacoes.html');
   await page.locator('#province').selectOption('Maputo Província');
   await page.locator('#district').selectOption('Matola');
