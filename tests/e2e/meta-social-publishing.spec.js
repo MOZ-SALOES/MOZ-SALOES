@@ -35,3 +35,19 @@ test('Meta callback is public only for the one-time state-protected OAuth return
   expect(config).toContain('[functions.meta-oauth-callback]\nverify_jwt = false');
   expect(config).toContain('[functions.meta-social]\nverify_jwt = true');
 });
+
+test('MOZ DIVULGA exports a high-resolution 4:5 poster suitable for mobile social sharing', async ({ page }) => {
+  await page.goto('/moz-divulga.html');
+  const dimensions = await page.locator('#poster').evaluate(canvas => ({ width: canvas.width, height: canvas.height }));
+  expect(dimensions).toEqual({ width: 2160, height: 2700 });
+});
+
+test('MOZ DIVULGA derives the public salon permalink from the selected owner salon', async ({ page }) => {
+  await page.goto('/moz-divulga.html');
+  const response = await page.request.get('/moz-divulga.html');
+  const html = await response.text();
+  expect(html).toContain('function salonSeoPath(salon)');
+  expect(html).toContain("'saloes/'+slug+'-'+String(salon.id)+'/'");
+  expect(html).toContain('applySelectedSalonLink()');
+  expect(html).toContain('O link directo foi associado automaticamente ao cartaz');
+});
