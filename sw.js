@@ -1,11 +1,18 @@
-const CACHE_NAME='moz-saloes-shell-v29';
+const CACHE_NAME='moz-saloes-shell-v30';
 const OFFLINE_URL='./offline.html';
 const CORE_FILES=['./','./index.html','./app.js','./push-config.js','./push-notifications.js','./comparador.js','./manifest.webmanifest','./favicon.svg','./criador-cartazes.html','./calculadora-precos.html','./ecossistema.html','./desenvolvedores.html','./saloes-parceiros.html','./agora.html','./parcerias.html','./oportunidades.html','./moz-parceiros.html','./moz-produtos.html','./moz-fornecedores.html','./moz-talentos.html','./ferramentas-profissionais.html','./meu-plano.html','./inspiracoes.html','./caderno-inspiracoes.html','./gerador-qr.html','./gestao-salao.html','./fidelizacao.html','./academia.html','./campanhas.html','./ofertas.html','./qrcode.js','./moz-divulga.html','./app.html','./app-shell.js','./app-shell.css','./app.webmanifest',OFFLINE_URL];
+
+// A falha de uma página secundária não deve impedir a instalação do modo offline.
+const ESSENTIAL_FILES=['./','./index.html','./app.js','./push-config.js','./push-notifications.js','./comparador.js','./manifest.webmanifest','./favicon.svg',OFFLINE_URL];
+const OPTIONAL_FILES=CORE_FILES.filter(file=>!ESSENTIAL_FILES.includes(file));
 
 self.addEventListener('install',event=>{
  event.waitUntil(
   caches.open(CACHE_NAME)
-   .then(cache=>cache.addAll(CORE_FILES))
+   // O shell essencial continua obrigatório: sem ele não há fallback offline fiável.
+   .then(cache=>cache.addAll(ESSENTIAL_FILES).then(()=>cache))
+   // Cada página complementar é isolada; uma falha não cancela as restantes nem a instalação.
+   .then(cache=>Promise.allSettled(OPTIONAL_FILES.map(file=>cache.add(file))))
    .then(()=>self.skipWaiting())
  );
 });
