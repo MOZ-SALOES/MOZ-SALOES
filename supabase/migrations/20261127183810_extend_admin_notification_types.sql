@@ -1,4 +1,3 @@
--- Allow the administrator inbox to store appointment lifecycle notifications.
 alter table public.admin_notifications
   drop constraint if exists admin_notifications_notification_type_check;
 
