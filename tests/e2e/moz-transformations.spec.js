@@ -27,6 +27,8 @@ test.describe('MOZ TRANSFORMAÇÕES', () => {
     expect(source).toContain('MOZ_TRANSFORM_V1');
     expect(source).toContain('crypto.randomUUID()');
     expect(source).toContain('ownerPhotoCaption');
+    expect(source).toContain("$('ownerPortfolioTransformation').dispatchEvent(new Event('change'))");
+    expect(source).toContain('if(transform&&transformationPaths.length)');
   });
 
   test('public SEO profiles render each transformation as an ordered, separate case', async ({ page }) => {
