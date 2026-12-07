@@ -1,4 +1,3 @@
--- Extend the private appointment trigger to notify the platform administrators as well.
 create or replace function private.notify_appointment_participants()
 returns trigger
 language plpgsql
