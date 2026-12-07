@@ -50,3 +50,29 @@ test('MOZ Transformação filters by text and province and excludes inactive pro
   await expect(page.locator('.card').first()).toContainText('Beleza Nampula');
   await expect(page.locator('.card')).not.toContainText('Não deve aparecer');
 });
+
+test('MOZ Transformação opens an accessible image viewer and supports keyboard navigation', async ({ page }) => {
+  await page.route('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2', route => route.fulfill({ contentType: 'application/javascript', body: mockSupabase }));
+  await page.goto('/transformacoes.html');
+  const firstImage = page.locator('.card .visual img').first();
+  await firstImage.click();
+  await expect(page.locator('#viewer')).toBeVisible();
+  await expect(page.locator('#viewer')).toHaveAttribute('aria-modal', 'true');
+  await expect(page.locator('#viewer-count')).toHaveText('1 / 2');
+  await page.keyboard.press('ArrowRight');
+  await expect(page.locator('#viewer-count')).toHaveText('2 / 2');
+  await page.keyboard.press('Escape');
+  await expect(page.locator('#viewer')).toBeHidden();
+  await expect(firstImage).toBeFocused();
+});
+
+test('MOZ Transformação viewer supports touch swipe between photographs', async ({ page, isMobile }) => {
+  test.skip(!isMobile, 'Swipe is validated in the mobile viewport.');
+  await page.route('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2', route => route.fulfill({ contentType: 'application/javascript', body: mockSupabase }));
+  await page.goto('/transformacoes.html');
+  await page.locator('.card .visual img').first().click();
+  const viewer = page.locator('#viewer');
+  await viewer.dispatchEvent('touchstart', { touches: [{ identifier: 1, target: await viewer.elementHandle(), clientX: 230, clientY: 300, screenX: 230, screenY: 300, pageX: 230, pageY: 300, radiusX: 1, radiusY: 1, rotationAngle: 0, force: 1 }] });
+  await viewer.dispatchEvent('touchend', { changedTouches: [{ identifier: 1, target: await viewer.elementHandle(), clientX: 90, clientY: 300, screenX: 90, screenY: 300, pageX: 90, pageY: 300, radiusX: 1, radiusY: 1, rotationAngle: 0, force: 1 }] });
+  await expect(page.locator('#viewer-count')).toHaveText('2 / 2');
+});
