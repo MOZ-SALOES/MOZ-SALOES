@@ -166,3 +166,10 @@ test('push webhook secret is stored in Vault and never embedded in trigger defin
   expect(fn).not.toContain('MOZ_PUSH_WEBHOOK_SECRET');
   expect(fn).not.toContain('constantTimeEqual');
 });
+
+
+test('push sign-out cleanup binds after the main Supabase client is initialized', async ({ page }) => {
+  const source = await (await page.request.get('/push-notifications.js')).text();
+  expect(source).toContain('function bindAuthCleanup()');
+  expect(source).toContain("window.addEventListener('load',bindAuthCleanup,{once:true})");
+});
