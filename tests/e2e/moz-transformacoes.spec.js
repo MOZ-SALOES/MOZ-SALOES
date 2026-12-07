@@ -1,5 +1,14 @@
 const { test, expect } = require('@playwright/test');
 
+test.beforeEach(async ({ page }) => {
+  // Keep the image element stable: the gallery replaces failed remote images with a fallback.
+  await page.route('https://images.example/**', route => route.fulfill({
+    status: 200,
+    contentType: 'image/svg+xml',
+    body: '<svg xmlns="http://www.w3.org/2000/svg" width="320" height="240" viewBox="0 0 320 240"><rect width="320" height="240" fill="#dce7f5"/></svg>'
+  }));
+});
+
 const mockSupabase = `
 window.supabase = {
   createClient: () => ({
