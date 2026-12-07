@@ -4,6 +4,7 @@ test.describe('MOZ TRANSFORMAÇÕES', () => {
   test('owner panel exposes an optional step-by-step publishing flow', async ({ page }) => {
     await page.goto('/');
     await expect(page.locator('#ownerPortfolioTransformation')).toBeAttached();
+    await page.evaluate(() => { document.getElementById('ownerPortfolioSettings').hidden = false; });
     await expect(page.locator('#ownerTransformationFields')).toBeHidden();
     await expect(page.locator('#ownerTransformationTitle')).toHaveAttribute('maxlength', '100');
     await expect(page.locator('#ownerTransformationStages')).toBeAttached();
