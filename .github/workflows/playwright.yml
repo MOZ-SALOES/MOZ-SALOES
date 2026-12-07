@@ -1,4 +1,5 @@
 name: Playwright browser checks
+# Trigger a fresh PR validation after replacing the container-based runner.
 
 on:
   push:
