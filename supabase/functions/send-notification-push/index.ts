@@ -13,26 +13,11 @@ function json(status: number, body: Record<string, unknown>) {
   return new Response(JSON.stringify(body), { status, headers: corsHeaders });
 }
 
-function constantTimeEqual(a: string, b: string): boolean {
-  if (a.length !== b.length) return false;
-  let mismatch = 0;
-  for (let i = 0; i < a.length; i++) mismatch |= a.charCodeAt(i) ^ b.charCodeAt(i);
-  return mismatch === 0;
-}
-
 Deno.serve(async (req: Request) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: corsHeaders });
   if (req.method !== "POST") return json(405, { error: "method_not_allowed" });
 
-  const webhookSecret = Deno.env.get("MOZ_PUSH_WEBHOOK_SECRET") ?? "";
   const providedSecret = req.headers.get("x-moz-webhook-secret") ?? "";
-  if (!webhookSecret || !providedSecret || !constantTimeEqual(webhookSecret, providedSecret)) {
-    return json(401, { error: "unauthorized" });
-  }
-
-  const vapidPublicKey = Deno.env.get("MOZ_VAPID_PUBLIC_KEY") ?? "";
-  const vapidPrivateKey = Deno.env.get("MOZ_VAPID_PRIVATE_KEY") ?? "";
-  const vapidSubject = Deno.env.get("MOZ_VAPID_SUBJECT") ?? "";
   const supabaseUrl = Deno.env.get("SUPABASE_URL") ?? "";
   const secretKeysRaw = Deno.env.get("SUPABASE_SECRET_KEYS") ?? "";
   let serviceKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? "";
@@ -46,7 +31,27 @@ Deno.serve(async (req: Request) => {
     return json(503, { error: "server_configuration_invalid" });
   }
 
-  if (!vapidPublicKey || !vapidPrivateKey || !vapidSubject || !supabaseUrl || !serviceKey) {
+  if (!supabaseUrl || !serviceKey) {
+    return json(503, { error: "server_configuration_missing" });
+  }
+
+  const supabase = createClient(supabaseUrl, serviceKey, {
+    auth: { autoRefreshToken: false, persistSession: false },
+  });
+  const { data: webhookValid, error: webhookError } = await supabase.rpc(
+    "verify_moz_push_webhook_secret",
+    { provided_secret: providedSecret },
+  );
+  if (webhookError) {
+    console.error("Push webhook verification unavailable", { code: webhookError.code ?? "unknown" });
+    return json(503, { error: "webhook_verification_unavailable" });
+  }
+  if (webhookValid !== true) return json(401, { error: "unauthorized" });
+
+  const vapidPublicKey = Deno.env.get("MOZ_VAPID_PUBLIC_KEY") ?? "";
+  const vapidPrivateKey = Deno.env.get("MOZ_VAPID_PRIVATE_KEY") ?? "";
+  const vapidSubject = Deno.env.get("MOZ_VAPID_SUBJECT") ?? "";
+  if (!vapidPublicKey || !vapidPrivateKey || !vapidSubject) {
     return json(503, { error: "push_not_configured" });
   }
 
@@ -71,9 +76,6 @@ Deno.serve(async (req: Request) => {
     return json(400, { error: "invalid_notification_id" });
   }
 
-  const supabase = createClient(supabaseUrl, serviceKey, {
-    auth: { autoRefreshToken: false, persistSession: false },
-  });
   webpush.setVapidDetails(vapidSubject, vapidPublicKey, vapidPrivateKey);
 
   const { data: notification, error: notificationError } = await supabase
