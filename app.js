@@ -1107,7 +1107,8 @@ function renderOwnerCustomerInsights(){
  $('ownerCustomerCount').textContent=all.length+' contacto(s)';
  $('ownerCustomerStats').innerHTML=[['Contactos',all.length],['Com várias marcações',repeated],['Marcações registadas',total]].map(x=>'<div class="owner-stat"><small>'+x[0]+'</small><strong>'+x[1]+'</strong></div>').join('');
  root.innerHTML=rows.length?rows.map(x=>{
-  const link='<a class="btn" href="https://wa.me/'+safe(x.phone)+'" target="_blank" rel="noopener noreferrer">WhatsApp</a>';
+  const reminder='Olá! Tudo bem? Gostaríamos de saber se pretende voltar a marcar '+x.lastService+'. Estamos disponíveis para ajudar a escolher um horário. Até breve!';
+  const link='<a class="btn" href="https://wa.me/'+safe(x.phone)+'?text='+encodeURIComponent(reminder)+'" target="_blank" rel="noopener noreferrer">Preparar lembrete</a>';
   return '<div class="owner-row"><div><strong>'+safe(x.displayPhone)+'</strong><div class="owner-muted">'+x.appointments.length+' marcação(ões) registadas · Última: '+safe(x.lastDate)+' '+safe(String(x.lastTime).slice(0,5))+'</div><div class="owner-muted">'+safe(x.lastService)+' · '+safe(x.lastSalon)+'</div></div>'+link+'</div>';
  }).join(''):'<span class="owner-muted">'+(all.length?'Nenhum contacto corresponde à pesquisa.':'Os contactos aparecerão aqui depois de receberes marcações com números válidos.')+'</span>';
 }
