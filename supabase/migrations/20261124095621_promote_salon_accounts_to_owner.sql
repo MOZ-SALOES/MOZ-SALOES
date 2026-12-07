@@ -1,20 +1,27 @@
-/*
-RECUPERACAO DOCUMENTAL — NAO E O SQL ORIGINAL.
-Versao registada no Supabase: 20261124095621
-Nome registado: promote_salon_accounts_to_owner
+create or replace function private.mark_profile_as_owner_after_salon_insert()
+returns trigger
+language plpgsql
+security definer
+set search_path = ''
+as $$
+begin
+  update public.profiles
+     set role = 'owner',
+         updated_at = now()
+   where id = new.owner_id
+     and role = 'customer';
+  return new;
+end;
+$$;
 
-Funcao actual verificada:
-private.mark_profile_as_owner_after_salon_insert()
-- apos INSERT em public.salons, actualiza public.profiles.role para 'owner'
-  quando profiles.id = salons.owner_id e a role anterior era 'customer'.
+drop trigger if exists salons_mark_owner_profile on public.salons;
+create trigger salons_mark_owner_profile
+after insert on public.salons
+for each row
+execute function private.mark_profile_as_owner_after_salon_insert();
 
-Trigger actual:
-public.salons.salons_mark_owner_profile
-AFTER INSERT EXECUTE FUNCTION
-private.mark_profile_as_owner_after_salon_insert()
-
-Existe tambem o trigger set_profile_owner_role_trigger, associado a
-set_profile_owner_role(). O texto original da migracao nao foi recuperado.
-
-Arquivo de recuperacao documental. Nao aplicar em producao.
-*/
+update public.profiles p
+   set role = 'owner',
+       updated_at = now()
+ where p.role = 'customer'
+   and exists (select 1 from public.salons s where s.owner_id = p.id);
