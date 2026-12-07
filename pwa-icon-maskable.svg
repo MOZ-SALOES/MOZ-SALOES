@@ -3,7 +3,7 @@
   <rect width="512" height="512" fill="#102b63"/>
   <circle cx="256" cy="256" r="214" fill="#174b91"/>
   <circle cx="256" cy="256" r="184" fill="#102b63" stroke="#e7ae39" stroke-width="8"/>
-  <path d="M142 342V170h42l72 94 72-94h42v172h-48V244l-66 83-66-83v98z" fill="#f5f7fb"/>
-  <path d="M168 382h176" stroke="#e7ae39" stroke-width="10" stroke-linecap="round"/>
-  <circle cx="256" cy="126" r="14" fill="#e7ae39"/>
+  <path d="M340 166C312 137 267 126 222 139C165 155 146 203 171 235C188 257 220 267 269 284C326 304 355 326 343 358C329 397 273 413 222 398C192 390 169 374 153 354"
+        fill="none" stroke="#f5f7fb" stroke-width="43" stroke-linecap="round" stroke-linejoin="round"/>
+  <text x="256" y="449" text-anchor="middle" fill="#e7ae39" font-family="Arial, sans-serif" font-size="27" font-weight="700" letter-spacing="5">SALÕES</text>
 </svg>
