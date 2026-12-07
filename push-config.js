@@ -1,4 +1,4 @@
-// Configuração pública do Web Push do MOZ SALÕES.
-// Coloca aqui APENAS a chave PÚBLICA VAPID do projecto de produção.
-// Nunca guardar a chave privada VAPID nem segredos Supabase neste ficheiro.
+// A chave pública VAPID é obtida em tempo de execução através da Edge Function autenticada
+// manage-push-subscription (action: get-config). Este ficheiro nunca armazena chaves.
+// A chave privada VAPID e os segredos de webhook permanecem exclusivamente no servidor.
 window.MOZ_PUSH_VAPID_PUBLIC_KEY = '';
