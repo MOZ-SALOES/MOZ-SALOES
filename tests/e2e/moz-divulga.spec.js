@@ -100,6 +100,8 @@ test('publica o PNG na galeria do salão autenticado usando o bucket e RLS exist
   }, { ownerId, salonId });
   await page.route('**/*supabase-js@2*', route => route.abort());
   await page.goto('/moz-divulga.html');
+  await expect(page.locator('#business')).toHaveValue('Salão Teste');
+  await expect(page.locator('#url')).toHaveValue('https://moz-saloes.github.io/MOZ-SALOES/saloes/salao-teste-' + salonId + '/');
   await expect(page.locator('#publish')).toBeDisabled();
   await expect(page.locator('#publishStatus')).toContainText('A imagem ficará visível');
   await page.locator('#business').fill('Salão Teste');
