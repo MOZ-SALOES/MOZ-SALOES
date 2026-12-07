@@ -3,6 +3,13 @@ const { test, expect } = require('@playwright/test');
 test.describe('MOZ TRANSFORMAÇÕES', () => {
   test('owner panel exposes an optional step-by-step publishing flow', async ({ page }) => {
     await page.goto('/');
+    // A abertura inicial é uma interacção real do utilizador; fechar pelo botão público
+    // evita que o overlay bloqueie os controlos do painel durante o teste.
+    const intro = page.locator('#mozIntro');
+    if (await intro.isVisible()) {
+      await page.locator('#enterMozSite').click();
+      await expect(intro).toBeHidden();
+    }
     await expect(page.locator('#ownerPortfolioTransformation')).toBeAttached();
     await page.evaluate(() => { document.getElementById('ownerSection').hidden = false; document.getElementById('ownerDashboard').hidden = false; document.getElementById('ownerPortfolioSettings').hidden = false; for (let node = document.getElementById('ownerPortfolioSettings'); node; node = node.parentElement) if (node.tagName === 'DETAILS') node.open = true; });
     await expect(page.locator('#ownerTransformationFields')).toBeHidden();
