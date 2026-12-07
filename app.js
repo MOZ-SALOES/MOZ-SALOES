@@ -341,6 +341,7 @@ async function loadOwnerDashboardInternal(session){
   try{await refreshOwnerServiceList();}catch(err){sectionErrors.push('serviços: '+err.message);}
   const salonIds=ownerProfilesCache.map(x=>x.id);
   try{await loadOwnerPromotions(salonIds);}catch(err){console.warn('Promoções do proprietário indisponíveis:',err);}
+  try{await loadOwnerInventory(salonIds);}catch(err){sectionErrors.push('stock: '+err.message);}
   try{
    await loadAppointments(session.user.id,salonIds);
    startAppointmentPolling(session.user.id,salonIds);
@@ -1072,6 +1073,76 @@ async function refreshAppointmentFeed(){
 }
 window.addEventListener('online',()=>{if(ownerSession?.user){refreshAppointmentFeed();loadUserNotifications(ownerSession.user.id);}});
 document.addEventListener('visibilitychange',()=>{if(!document.hidden){if(ownerSession?.user){refreshOwnerLiveData();refreshAppointmentFeed();loadUserNotifications(ownerSession.user.id);}else if(!directoryLoaded)init();}});
+let ownerInventoryRows=[];
+let ownerInventorySalonIds=[];
+let ownerInventoryHandlersBound=false;
+function ownerInventoryStatus(message,type='info'){
+ const el=$('ownerInventoryStatus');if(!el)return;
+ el.textContent=message;el.className='owner-muted wide'+(type==='error'?' error':type==='success'?' success':'');
+}
+function renderOwnerInventory(){
+ const salonId=$('ownerInventorySalon')?.value||'';
+ const rows=ownerInventoryRows.filter(item=>item.salon_id===salonId);
+ const low=rows.filter(item=>Number(item.minimum_quantity)>0&&Number(item.quantity)<=Number(item.minimum_quantity));
+ $('ownerInventoryStats').innerHTML=[['Artigos',rows.length],['Stock baixo',low.length]].map(([label,value])=>'<div class="owner-stat"><small>'+safe(label)+'</small><strong>'+value+'</strong></div>').join('');
+ $('ownerInventoryList').innerHTML=rows.length?rows.map(item=>{
+  const isLow=Number(item.minimum_quantity)>0&&Number(item.quantity)<=Number(item.minimum_quantity);
+  return '<div class="owner-row" data-inventory-item="'+safe(item.id)+'"><div><strong>'+safe(item.name)+'</strong><div class="owner-muted">'+safe(item.category)+' · '+safe(String(item.quantity))+' '+safe(item.unit)+' · Alerta: '+safe(String(item.minimum_quantity))+' '+safe(item.unit)+'</div></div><div class="owner-actions"><span class="pill">'+(isLow?'Stock baixo':'Disponível')+'</span><button type="button" class="btn" data-inventory-edit="'+safe(item.id)+'">Editar</button><button type="button" class="btn" data-inventory-delete="'+safe(item.id)+'" style="background:#64748b">Eliminar</button></div></div>';
+ }).join(''):'<span class="owner-muted">Ainda não registaste produtos ou materiais para este perfil.</span>';
+}
+function resetOwnerInventoryForm(){
+ $('ownerInventoryForm').reset();$('ownerInventoryItemId').value='';$('ownerInventoryQuantity').value='0';$('ownerInventoryMinimum').value='1';$('ownerInventorySave').textContent='Adicionar ao stock';$('ownerInventoryCancel').hidden=true;
+}
+async function loadOwnerInventory(salonIds){
+ const card=$('ownerInventoryCard');if(!card)return;
+ ownerInventorySalonIds=salonIds.slice();card.hidden=!salonIds.length;
+ if(!salonIds.length){ownerInventoryRows=[];return;}
+ const select=$('ownerInventorySalon'),previous=select.value;
+ select.innerHTML='';
+ ownerProfilesCache.forEach(s=>{const option=document.createElement('option');option.value=s.id;option.textContent=s.name;select.appendChild(option);});
+ if(salonIds.includes(previous))select.value=previous;
+ const {data,error}=await supabaseClient.from('salon_inventory_items').select('id,salon_id,name,category,quantity,unit,minimum_quantity,created_at,updated_at').in('salon_id',salonIds).order('name');
+ if(error)throw error;
+ ownerInventoryRows=data||[];renderOwnerInventory();
+ if(!ownerInventoryHandlersBound){
+  ownerInventoryHandlersBound=true;
+  select.addEventListener('change',renderOwnerInventory);
+  $('ownerInventoryCancel').addEventListener('click',resetOwnerInventoryForm);
+  $('ownerInventoryForm').addEventListener('submit',async event=>{
+   event.preventDefault();
+   const salonId=select.value,name=$('ownerInventoryName').value.trim(),quantity=Number($('ownerInventoryQuantity').value),minimum=Number($('ownerInventoryMinimum').value),id=$('ownerInventoryItemId').value;
+   if(!ownerInventorySalonIds.includes(salonId)||name.length<2||!Number.isFinite(quantity)||quantity<0||!Number.isFinite(minimum)||minimum<0){ownerInventoryStatus('Confirma o perfil, o nome e as quantidades indicadas.','error');return;}
+   const payload={salon_id:salonId,name,category:$('ownerInventoryCategory').value,quantity,unit:$('ownerInventoryUnit').value,minimum_quantity:minimum};
+   const button=$('ownerInventorySave');button.disabled=true;button.textContent='A guardar…';
+   try{
+    const result=id?await supabaseClient.from('salon_inventory_items').update({name,category:payload.category,quantity,unit:payload.unit,minimum_quantity:minimum}).eq('id',id).eq('salon_id',salonId):await supabaseClient.from('salon_inventory_items').insert(payload);
+    if(result.error)throw result.error;
+    resetOwnerInventoryForm();await loadOwnerInventory(salonIds);ownerInventoryStatus('Stock actualizado com sucesso.','success');
+   }catch(error){ownerInventoryStatus('Não foi possível guardar o artigo: '+(error.message||'erro desconhecido'),'error');}
+   finally{button.disabled=false;button.textContent=$('ownerInventoryItemId').value?'Guardar alterações':'Adicionar ao stock';}
+  });
+  $('ownerInventoryList').addEventListener('click',async event=>{
+   const edit=event.target.closest('[data-inventory-edit]'),remove=event.target.closest('[data-inventory-delete]');
+   if(edit){
+    const item=ownerInventoryRows.find(row=>row.id===edit.dataset.inventoryEdit&&row.salon_id===select.value);if(!item)return;
+    $('ownerInventoryItemId').value=item.id;$('ownerInventoryName').value=item.name;$('ownerInventoryCategory').value=item.category;$('ownerInventoryQuantity').value=item.quantity;$('ownerInventoryUnit').value=item.unit;$('ownerInventoryMinimum').value=item.minimum_quantity;$('ownerInventorySave').textContent='Guardar alterações';$('ownerInventoryCancel').hidden=false;$('ownerInventoryName').focus();return;
+   }
+   if(remove){
+    const item=ownerInventoryRows.find(row=>row.id===remove.dataset.inventoryDelete&&row.salon_id===select.value);if(!item||!window.confirm('Eliminar '+item.name+' do controlo de stock?'))return;
+    remove.disabled=true;
+    try{const {error}=await supabaseClient.from('salon_inventory_items').delete().eq('id',item.id).eq('salon_id',select.value);if(error)throw error;await loadOwnerInventory(salonIds);ownerInventoryStatus('Artigo eliminado.','success');}
+    catch(error){ownerInventoryStatus('Não foi possível eliminar: '+(error.message||'erro desconhecido'),'error');}
+    finally{remove.disabled=false;}
+   }
+  });
+  $('ownerInventoryExport').addEventListener('click',()=>{
+   const rows=ownerInventoryRows.filter(item=>item.salon_id===select.value);
+   const quote=value=>{let text=String(value??'');if(/^[=+@\-\t\r]/.test(text))text="'"+text;return '"'+text.replace(/"/g,'""')+'"';};
+   const csv=[['Artigo','Categoria','Quantidade','Unidade','Alerta mínimo'],...rows.map(item=>[item.name,item.category,item.quantity,item.unit,item.minimum_quantity])].map(row=>row.map(quote).join(',')).join('\r\n');
+   const blob=new Blob(['\ufeff'+csv],{type:'text/csv;charset=utf-8'}),url=URL.createObjectURL(blob),link=document.createElement('a');link.href=url;link.download='moz-saloes-stock.csv';link.click();URL.revokeObjectURL(url);
+  });
+ }
+}
 let ownerAppointmentRows=[];
 function filteredOwnerAppointments(){
  const status=$('ownerAppointmentFilter')?.value||'all',date=$('ownerAppointmentDate')?.value||'',query=String($('ownerAppointmentSearch')?.value||'').trim().toLowerCase();
