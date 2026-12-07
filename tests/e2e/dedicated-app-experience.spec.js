@@ -86,3 +86,21 @@ test('PWA installation launches the dedicated app and offline cache includes its
   const homepage = await (await page.request.get('/')).text();
   expect(homepage).toContain('href="./app.html" id="openDedicatedApp"');
 });
+
+
+test('both PWA entry points expose a valid maskable install icon', async ({ request }) => {
+  for (const path of ['/manifest.webmanifest', '/app.webmanifest']) {
+    const response = await request.get(path);
+    expect(response.ok(), path + ' should be available').toBeTruthy();
+    const manifest = await response.json();
+    const icon = manifest.icons.find(item => item.purpose === 'maskable');
+    expect(icon, path + ' should declare a maskable icon').toBeTruthy();
+    expect(icon.src).toBe('./pwa-icon-maskable.svg');
+    expect(icon.sizes).toBe('512x512');
+    const iconResponse = await request.get('/pwa-icon-maskable.svg');
+    expect(iconResponse.ok()).toBeTruthy();
+    const svg = await iconResponse.text();
+    expect(svg).toContain('viewBox="0 0 512 512"');
+    expect(svg).toContain('<rect width="512" height="512"');
+  }
+});
