@@ -1,0 +1,52 @@
+const { test, expect } = require('@playwright/test');
+
+test.describe('MOZ TRANSFORMAÇÕES', () => {
+  test('owner panel exposes an optional step-by-step publishing flow', async ({ page }) => {
+    await page.goto('/');
+    await expect(page.locator('#ownerPortfolioTransformation')).toBeAttached();
+    await expect(page.locator('#ownerTransformationFields')).toBeHidden();
+    await expect(page.locator('#ownerTransformationTitle')).toHaveAttribute('maxlength', '100');
+    await expect(page.locator('#ownerTransformationStages')).toBeAttached();
+    await expect(page.locator('#ownerTransformationConsent')).toBeAttached();
+    await page.locator('#ownerPortfolioTransformation').check();
+    await expect(page.locator('#ownerTransformationFields')).toBeVisible();
+    await expect(page.locator('#ownerTransformationTitle')).toHaveAttribute('required', '');
+    await expect(page.locator('#ownerTransformationConsent')).toHaveAttribute('required', '');
+    await page.locator('#ownerPortfolioTransformation').uncheck();
+    await expect(page.locator('#ownerTransformationFields')).toBeHidden();
+  });
+
+  test('transformation uploads require chronological captions and publication consent', async ({ page }) => {
+    await page.goto('/');
+    const response = await page.request.get('/app.js');
+    const source = await response.text();
+    expect(source).toContain('stageCaptions.length!==files.length');
+    expect(source).toContain('files.length<2');
+    expect(source).toContain("const consent=$('ownerTransformationConsent').checked");
+    expect(source).toContain('MOZ_TRANSFORM_V1');
+    expect(source).toContain('crypto.randomUUID()');
+    expect(source).toContain('ownerPhotoCaption');
+  });
+
+  test('public SEO profiles render each transformation as an ordered, separate case', async ({ page }) => {
+    await page.goto('/');
+    const response = await page.request.get('/scripts/generate-salon-pages.mjs');
+    const source = await response.text();
+    expect(source).toContain('function parseTransformation(row)');
+    expect(source).toContain('groupId: match[2]');
+    expect(source).toContain('steps.sort((a,b) => a.transformation.step - b.transformation.step)');
+    expect(source).toContain('MOZ TRANSFORMAÇÕES');
+    expect(source).toContain('Sequência publicada pelo salão');
+    expect(source).toContain('transformation-steps');
+    expect(source).toContain('const ordinaryPhotos = photos.filter(photo => !photo.transformation)');
+  });
+
+  test('transformation layout adapts to narrow screens and does not claim independent verification', async ({ page }) => {
+    await page.goto('/');
+    const response = await page.request.get('/scripts/generate-salon-pages.mjs');
+    const source = await response.text();
+    expect(source).toContain('grid-template-columns:repeat(auto-fit,minmax(180px,1fr))');
+    expect(source).toContain('As imagens e descrições são fornecidas pelo responsável pelo perfil');
+    expect(source).not.toContain('verificado pelo MOZ SALÕES');
+  });
+});
