@@ -146,8 +146,8 @@ test('cria sugestões publicitárias editáveis e permite escolher composição 
   await page.locator('#layout').selectOption('bold');
   await page.getByRole('button', { name: 'Criar a minha divulgação' }).click();
   await expect(page.locator('#download')).toBeEnabled();
-  await expect(page.locator('#poster')).toHaveAttribute('width', '1080');
-  await expect(page.locator('#poster')).toHaveAttribute('height', '1350');
+  await expect(page.locator('#poster')).toHaveAttribute('width', '2160');
+  await expect(page.locator('#poster')).toHaveAttribute('height', '2700');
 });
 
 test('prepara a imagem para Instagram e Estado sem afirmar publicação automática', async ({ page }) => {
