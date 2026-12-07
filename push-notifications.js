@@ -40,12 +40,17 @@
   return true;
  }
  window.MOZPushNotifications={enable};
- if(window.supabaseClient?.auth?.onAuthStateChange){
-  window.supabaseClient.auth.onAuthStateChange((event)=>{
+ function bindAuthCleanup(){
+  const client=window.supabaseClient;
+  if(!client?.auth?.onAuthStateChange)return;
+  client.auth.onAuthStateChange((event)=>{
    if(event==='SIGNED_OUT'&&'serviceWorker' in navigator){
     navigator.serviceWorker.ready.then(reg=>reg.pushManager?.getSubscription()).then(sub=>sub?.unsubscribe()).catch(()=>{});
    }
   });
  }
+ // push-notifications.js is loaded before app.js; bind only after the main client exists.
+ if(document.readyState==='complete')bindAuthCleanup();
+ else window.addEventListener('load',bindAuthCleanup,{once:true});
  document.addEventListener('DOMContentLoaded',()=>{const node=state();if(node)node.textContent='Os avisos dentro da aplicação estão disponíveis. Podes activar alertas externos nas definições de notificações.';});
 })();

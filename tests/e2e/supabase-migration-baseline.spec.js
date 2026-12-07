@@ -152,3 +152,24 @@ test('RLS consolidation migration removes overlapping admin policies and indexes
   expect(sql).toContain('create index if not exists promotions_service_id_idx');
   expect(sql).toContain('private.is_admin()');
 });
+
+
+test('push webhook secret is stored in Vault and never embedded in trigger definitions', async ({ page }) => {
+  const migration = await (await page.request.get('/supabase/migrations/20261207061317_move_push_webhook_secret_to_vault.sql')).text();
+  expect(migration).toContain('vault.create_secret');
+  expect(migration).toContain('vault.decrypted_secrets');
+  expect(migration).toContain('create or replace function public.verify_moz_push_webhook_secret');
+  expect(migration).toContain('drop trigger if exists moz_push_user_notifications');
+  expect(migration).toContain('drop trigger if exists moz_push_admin_notifications');
+  const fn = await (await page.request.get('/supabase/functions/send-notification-push/index.ts')).text();
+  expect(fn).toContain('verify_moz_push_webhook_secret');
+  expect(fn).not.toContain('MOZ_PUSH_WEBHOOK_SECRET');
+  expect(fn).not.toContain('constantTimeEqual');
+});
+
+
+test('push sign-out cleanup binds after the main Supabase client is initialized', async ({ page }) => {
+  const source = await (await page.request.get('/push-notifications.js')).text();
+  expect(source).toContain('function bindAuthCleanup()');
+  expect(source).toContain("window.addEventListener('load',bindAuthCleanup,{once:true})");
+});
