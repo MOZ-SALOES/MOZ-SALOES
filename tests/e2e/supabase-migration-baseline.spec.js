@@ -187,7 +187,7 @@ test('deployment preflight covers every later production migration source', asyn
 test('fresh-install CI resets a clean local Supabase database and applies all migrations', async () => {
   const { readFile } = await import('node:fs/promises');
   const workflow = await readFile('.github/workflows/supabase-fresh-install.yml', 'utf8');
-  expect(workflow).toContain('supabase start --exclude studio,edge-runtime,logflare,vector,imgproxy');
+  expect(workflow).toContain('supabase db start');
   expect(workflow).toContain('mv supabase/migrations /tmp/moz-saloes-migrations');
   expect(workflow).toContain('Restore migration files for explicit ordered application');
   expect(workflow).toContain('bash scripts/ci/apply-migrations-clean.sh');
