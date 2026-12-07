@@ -167,3 +167,18 @@ test('push sign-out cleanup binds after the main Supabase client is initialized'
   expect(source).toContain('function bindAuthCleanup()');
   expect(source).toContain("window.addEventListener('load',bindAuthCleanup,{once:true})");
 });
+
+
+test('deployment preflight covers every later production migration source', async ({ page }) => {
+  const { readFile } = await import('node:fs/promises');
+  const workflow = await readFile('.github/workflows/supabase-migrations.yml', 'utf8');
+  const versions = [
+    '20261206075616','20261206105738','20261206112152','20261206112314',
+    '20261206115001','20261206115007','20261206115012','20261206115017',
+    '20261206115023','20261206170624','20261206190643','20261207060847',
+    '20261207061317',
+  ];
+  for (const version of versions) {
+    expect(workflow).toContain(version);
+  }
+});
