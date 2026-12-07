@@ -18,17 +18,22 @@ jobs:
   browser-tests:
     name: Desktop and mobile smoke tests
     runs-on: ubuntu-24.04
-    # Playwright's pinned image already includes the matching Chromium build
-    # and Linux system dependencies, avoiding a slow apt/browser download step.
-    container:
-      image: mcr.microsoft.com/playwright:v1.56.1-noble
-    timeout-minutes: 20
+    timeout-minutes: 25
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
 
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
       - name: Install test dependencies
         run: npm install --no-audit --no-fund
+
+      - name: Install Chromium and system dependencies
+        run: npx playwright install --with-deps chromium
 
       - name: Run non-destructive browser tests
         run: npm run test:e2e
