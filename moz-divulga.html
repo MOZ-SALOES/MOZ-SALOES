@@ -15,7 +15,7 @@
 <body>
 <header><a href="./index.html">MOZ SALÕES 🇲🇿</a><a class="back" href="./index.html">← Voltar ao directório</a></header>
 <main>
-<section class="hero"><div class="kicker">Ferramenta gratuita para profissionais</div><h1>O teu trabalho merece ser visto.</h1><p>Cria cartazes e mensagens no teu dispositivo, prepara a divulgação e publica no perfil do salão quando quiseres. A imagem só é enviada ao MOZ SALÕES quando confirmares a publicação.</p><div class="trust"><span>✓ Feito para telemóvel</span><span>✓ Ferramenta gratuita</span><span>✓ Só envia quando publicas</span></div></section>
+<section class="hero"><div class="kicker">Ferramenta gratuita para profissionais</div><h1>O teu trabalho merece ser visto.</h1><p>Cria cartazes e mensagens no teu dispositivo, prepara a divulgação e publica no perfil do salão quando quiseres. A imagem só é enviada ao MOZ SALÕES quando confirmares a publicação.</p><div class="trust"><span>✓ Feito para telemóvel</span><span>✓ Gratuito e ilimitado</span><span>✓ Só envia quando publicas</span></div></section>
 <div class="layout">
 <section class="panel">
 <h2>1. Prepara a tua divulgação</h2>
@@ -26,15 +26,7 @@
 <div class="grid2"><div class="field"><label for="price">Preço (MT, opcional)</label><input id="price" maxlength="24" placeholder="Ex.: desde 350 MT"></div><div class="field"><label for="place">Localização</label><input id="place" maxlength="70" placeholder="Ex.: Matola, Maputo"></div></div>
 <div class="field"><label for="phone">WhatsApp (opcional)</label><input id="phone" inputmode="tel" maxlength="24" placeholder="Ex.: 258 84 000 0000"><p class="hint">Se preencheres, o número ficará visível no cartaz e na mensagem publicitária.</p></div>
 <div class="field"><label for="url">Link público do teu perfil ou contacto *</label><input id="url" type="url" maxlength="500" placeholder="https://moz-saloes.github.io/MOZ-SALOES/"><p class="hint">Cola o endereço público do teu salão no MOZ SALÕES. Se ainda não tens perfil, podes usar temporariamente o link do directório.</p></div>
-<div class="ai-photo-panel" id="aiPhotoPanel" hidden>
-<h3>Fotografia original criada por IA</h3>
-<p class="hint">Gera uma fotografia profissional para servir de fundo ao cartaz. A imagem só será enviada ao MOZ SALÕES quando publicares o cartaz.</p>
-<textarea id="aiPhotoPrompt" maxlength="600" placeholder="Descreve a fotografia: tranças africanas elegantes, manicure profissional, interior moderno de salão..."></textarea>
-<div class="actions"><button class="btn secondary" id="generateAiPhoto" type="button">Gerar fotografia com IA</button></div>
-<p class="hint">A geração usa uma quota diária para controlar custos. A função só aparece quando o serviço estiver configurado.</p>
-<p class="ai-status" id="aiPhotoStatus" role="status" aria-live="polite"></p>
-</div>
-<div class="field"><label for="photo">Fotografia do salão ou trabalho (opcional)</label><input id="photo" type="file" accept="image/jpeg,image/png,image/webp"><p class="hint">PNG, JPEG ou WebP até 5 MB. A fotografia é processada apenas neste dispositivo.</p></div><div class="grid2"><div class="field"><label for="style">Paleta visual</label><select id="style"><option value="blue">Azul profissional</option><option value="rose">Rosa elegante</option><option value="gold">Dourado premium</option></select></div><div class="field"><label for="layout">Composição</label><select id="layout"><option value="editorial">Editorial elegante</option><option value="bold">Impacto promocional</option><option value="minimal">Minimalista</option><option value="photo">Fotografia em destaque</option></select></div></div>
+<div class="field"><label for="photo">Fotografia do salão ou trabalho (opcional)</label><input id="photo" type="file" accept="image/jpeg,image/png,image/webp"><p class="hint">PNG, JPEG ou WebP até 5 MB. A fotografia é processada apenas neste dispositivo. Podes criar e guardar cartazes sem limite de quantidade ou créditos.</p></div><div class="grid2"><div class="field"><label for="style">Paleta visual</label><select id="style"><option value="blue">Azul profissional</option><option value="rose">Rosa elegante</option><option value="gold">Dourado premium</option></select></div><div class="field"><label for="layout">Composição</label><select id="layout"><option value="editorial">Editorial elegante</option><option value="bold">Impacto promocional</option><option value="minimal">Minimalista</option><option value="photo">Fotografia em destaque</option></select></div></div>
 <div class="field"><button class="btn secondary" id="suggestCopy" type="button">Sugerir texto publicitário</button><p class="hint">Sugestões locais editáveis, sem enviar os teus dados para serviços externos.</p></div><div class="field"><label for="message">Mensagem curta (opcional)</label><textarea id="message" maxlength="180" placeholder="Marca o teu atendimento. Será um prazer receber-te!"></textarea></div>
 <button class="btn" id="build" type="button">Criar a minha divulgação</button>
 <p class="status" id="status" role="status" aria-live="polite">Preenche os campos obrigatórios para criar o teu material.</p>
@@ -141,39 +133,6 @@ $('share').addEventListener('click',async()=>{if(!ready)return;try{const blob=aw
 $('facebook').addEventListener('click',()=>{if(ready){window.open('https://www.facebook.com/sharer/sharer.php?u='+encodeURIComponent(shareUrl),'_blank','noopener,noreferrer');$('status').textContent='Abriu a partilha do link do perfil no Facebook. Para publicar também o cartaz, guarda o PNG e anexa-o.';}});
 $('instagram').addEventListener('click',()=>sharePosterFile('Instagram'));
 $('waStatus').addEventListener('click',()=>sharePosterFile('Estado do WhatsApp'));
-window.MOZ_AI_IMAGE_ENABLED=false;
-async function checkAiAvailability(){
- $('aiPhotoPanel').hidden=true;
- if(window.MOZ_AI_IMAGE_ENABLED!==true)return;
- if(!client)return;
- try{
-  const {data:{session},error:sessionError}=await client.auth.getSession();
-  if(sessionError||!session)return;
-  const {data,error}=await client.functions.invoke('generate-divulga-image',{body:{action:'status'}});
-  if(!error&&data?.enabled===true){$('aiPhotoPanel').hidden=false;}
- }catch{}
-}
-async function generateAiPhoto(){
- const button=$('generateAiPhoto');if(button.disabled)return;
- const prompt=$('aiPhotoPrompt').value.trim();
- if(prompt.length<8){$('aiPhotoStatus').textContent='Descreve a fotografia com pelo menos 8 caracteres.';return;}
- button.disabled=true;$('aiPhotoStatus').textContent='A preparar a fotografia original. Pode demorar até 90 segundos…';
- try{
-  const {data,error}=await client.functions.invoke('generate-divulga-image',{body:{
-   action:'generate',prompt,service:$('service').value.trim().slice(0,90),place:$('place').value.trim().slice(0,70)
-  }});
-  if(error||!data?.image_base64)throw new Error(data?.error||error?.message||'Não foi possível gerar a imagem.');
-  const binary=atob(data.image_base64),bytes=new Uint8Array(binary.length);
-  for(let i=0;i<binary.length;i++)bytes[i]=binary.charCodeAt(i);
-  const blob=new Blob([bytes],{type:data.mime_type||'image/webp'});
-  const objectUrl=URL.createObjectURL(blob),image=new Image();
-  image.onload=()=>{photo=image;URL.revokeObjectURL(objectUrl);$('photo').value='';invalidatePoster('Fotografia de IA carregada. Cria novamente o cartaz para aplicar o novo fundo.');$('aiPhotoStatus').textContent='Fotografia original pronta. Revê o cartaz e cria a divulgação.';};
-  image.onerror=()=>{URL.revokeObjectURL(objectUrl);$('aiPhotoStatus').textContent='O ficheiro gerado não pôde ser aberto neste dispositivo.';};
-  image.src=objectUrl;
- }catch(error){$('aiPhotoStatus').textContent=error.message||'Serviço de IA indisponível. Tenta novamente mais tarde.';}
- finally{button.disabled=false;}
-}
-$('generateAiPhoto')?.addEventListener('click',generateAiPhoto);
 window.MOZ_META_SOCIAL_ENABLED=false;
 async function metaStatus(){
  const panel=$('metaSocialPanel');panel.hidden=true;
