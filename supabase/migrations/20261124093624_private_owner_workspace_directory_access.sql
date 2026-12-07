@@ -1,22 +1,65 @@
-/*
-RECUPERACAO DOCUMENTAL — NAO E O SQL ORIGINAL.
-Versao registada no Supabase: 20261124093624
-Nome registado: private_owner_workspace_directory_access
 
-Politicas actualmente verificadas:
-- salons_owner_read_self: proprietario le apenas saloes cujo owner_id
-  corresponde a auth.uid(); administrador tambem pode consultar.
-- salons_owner_update / salons_owner_insert / salons_owner_delete:
-  operacoes limitadas ao proprietario do registo ou administrador.
-- services_owner_manage: gestao limitada aos servicos dos saloes do
-  proprietario autenticado ou administrador.
-- salon_images_owner_manage: gestao limitada as imagens dos saloes do
-  proprietario autenticado ou administrador.
-- appointments_owner_read / appointments_owner_decide: acesso e decisao
-  limitados ao proprietario do salao associado.
+-- Os utilizadores autenticados não navegam no directório público.
+-- O directório público fica disponível apenas para visitantes sem sessão.
+drop policy if exists salons_public_read_active on public.salons;
+create policy salons_public_read_active
+on public.salons for select to anon
+using (status = 'active');
 
-A descricao acima reflecte politicas actualmente existentes, nao prova que
-sejam a reproducao literal do SQL original da migracao.
+-- O proprietário autenticado continua a consultar apenas os seus salões.
+drop policy if exists salons_owner_read_self on public.salons;
+create policy salons_owner_read_self
+on public.salons for select to authenticated
+using (owner_id = (select auth.uid()) or (select private.is_admin()));
 
-Arquivo de recuperacao documental. Nao aplicar em producao.
-*/
+drop policy if exists services_public_read_active on public.services;
+create policy services_public_read_active
+on public.services for select to anon
+using (
+  active
+  and exists (
+    select 1 from public.salons s
+    where s.id = services.salon_id and s.status = 'active'
+  )
+);
+
+drop policy if exists salon_images_public_read on public.salon_images;
+create policy salon_images_public_read
+on public.salon_images for select to anon
+using (
+  exists (
+    select 1 from public.salons s
+    where s.id = salon_images.salon_id and s.status = 'active'
+  )
+);
+
+drop policy if exists hours_public_read on public.salon_hours;
+create policy hours_public_read
+on public.salon_hours for select to anon
+using (
+  exists (
+    select 1 from public.salons s
+    where s.id = salon_hours.salon_id and s.status = 'active'
+  )
+);
+
+drop policy if exists promotions_public_read_active on public.promotions;
+create policy promotions_public_read_active
+on public.promotions for select to anon
+using (active or (select private.is_admin()));
+
+drop policy if exists promotion_salons_public_read on public.promotion_salons;
+create policy promotion_salons_public_read
+on public.promotion_salons for select to anon
+using (
+  exists (
+    select 1 from public.promotions p
+    where p.id = promotion_salons.promotion_id and p.active
+  )
+  or (select private.is_admin())
+);
+
+drop policy if exists reviews_public_read on public.reviews;
+create policy reviews_public_read
+on public.reviews for select to anon
+using (status = 'published');
