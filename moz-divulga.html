@@ -41,7 +41,7 @@
 </section>
 <section class="panel">
 <h2>2. Pré-visualiza e partilha</h2>
-<div class="preview-wrap"><div class="canvas-holder"><canvas id="poster" width="1080" height="1350" aria-label="Pré-visualização do cartaz promocional"></canvas></div><div class="qrrow"><img id="qr" alt="Código QR do perfil" hidden><p id="qrhelp">O código QR do teu perfil aparecerá aqui. Os clientes poderão apontar a câmara para abrir o link.</p></div></div>
+<div class="preview-wrap"><div class="canvas-holder"><canvas id="poster" width="1080" height="1350" aria-label="Pré-visualização do cartaz promocional"></canvas></div><div class="qrrow"><img id="qr" alt="Código QR do perfil" hidden><p id="qrhelp">O código QR do teu perfil aparecerá aqui. Os clientes poderão apontar a câmara para abrir o link. O PNG é exportado em alta resolução (2160 × 2700 px).</p></div></div>
 <div class="actions"><button class="btn" id="download" type="button" disabled>Guardar cartaz PNG</button><button class="btn secondary" id="copy" type="button" disabled>Copiar texto</button></div>
 <div class="actions"><button class="btn secondary" id="whatsapp" type="button" disabled>Enviar texto no WhatsApp</button><button class="btn secondary" id="share" type="button" disabled>Partilhar nas redes sociais</button></div>
 <div class="actions"><button class="btn secondary" id="facebook" type="button" disabled>Partilhar link no Facebook</button><button class="btn secondary" id="instagram" type="button" disabled>Preparar imagem para Instagram</button><button class="btn secondary" id="waStatus" type="button" disabled>Preparar para Estado do WhatsApp</button></div>
@@ -74,7 +74,7 @@
 const $=id=>document.getElementById(id);let ready=false,caption='',shareUrl='',publishTargets=[],currentPosterKey='',publishedPosterKeys=new Set();
 const SUPABASE_URL='https://wxwbxvvjsgmsrukdfmzq.supabase.co',SUPABASE_PUBLISHABLE_KEY='sb_publishable_W7Kyr0OpmOnGqApgnK8Oyg_uyT7RiXB';
 const client=window.supabase?.createClient?window.supabase.createClient(SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}}):null;
-const canvas=$('poster'),ctx=canvas.getContext('2d');let photo=null,qrImage=null;const themes={blue:{a:'#102b63',b:'#1761b1',accent:'#b9d9ff'},rose:{a:'#682d52',b:'#d45b87',accent:'#ffe0ed'},gold:{a:'#4b3417',b:'#b88a3b',accent:'#f8e2a7'}};const rgba=(hex,alpha)=>{const n=parseInt(hex.slice(1),16);return 'rgba('+((n>>16)&255)+','+((n>>8)&255)+','+(n&255)+','+alpha+')';};
+const canvas=$('poster'),ctx=canvas.getContext('2d');canvas.width=2160;canvas.height=2700;ctx.scale(2,2);let photo=null,qrImage=null;const themes={blue:{a:'#102b63',b:'#1761b1',accent:'#b9d9ff'},rose:{a:'#682d52',b:'#d45b87',accent:'#ffe0ed'},gold:{a:'#4b3417',b:'#b88a3b',accent:'#f8e2a7'}};const rgba=(hex,alpha)=>{const n=parseInt(hex.slice(1),16);return 'rgba('+((n>>16)&255)+','+((n>>8)&255)+','+(n&255)+','+alpha+')';};
 function roundedRect(x,y,w,h,r){ctx.beginPath();if(typeof ctx.roundRect==='function'){ctx.roundRect(x,y,w,h,r);return;}const radius=Math.min(r,w/2,h/2);ctx.moveTo(x+radius,y);ctx.arcTo(x+w,y,x+w,y+h,radius);ctx.arcTo(x+w,y+h,x,y+h,radius);ctx.arcTo(x,y+h,x,y,radius);ctx.arcTo(x,y,x+w,y,radius);ctx.closePath();}
 function wrap(text,maxWidth,maxLines){const words=String(text||'').split(/\s+/);const lines=[];let line='';for(const word of words){const test=line?line+' '+word:word;if(ctx.measureText(test).width>maxWidth&&line){lines.push(line);line=word;if(lines.length===maxLines-1)break;}else line=test;}if(line&&lines.length<maxLines)lines.push(line);return lines;}
 function draw(){
@@ -133,7 +133,7 @@ $('suggestCopy').addEventListener('click',()=>{const service=$('service').value.
 $('build').addEventListener('click',()=>{build();setTimeout(updateMetaPublishButton,0);});
 function posterBlob(){return new Promise(resolve=>canvas.toBlob(resolve,'image/png'));}
 function downloadBlob(blob){const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='divulgacao-moz-saloes.png';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);}
-$('download').addEventListener('click',async()=>{if(!ready)return;const blob=await posterBlob();if(!blob){$('status').textContent='Não foi possível criar o PNG.';return;}downloadBlob(blob);$('status').textContent='Cartaz PNG guardado no dispositivo, em 1080 × 1350.';});
+$('download').addEventListener('click',async()=>{if(!ready)return;const blob=await posterBlob();if(!blob){$('status').textContent='Não foi possível criar o PNG.';return;}downloadBlob(blob);$('status').textContent='Cartaz PNG de alta resolução guardado no dispositivo, em 2160 × 2700 px.';});
 $('copy').addEventListener('click',async()=>{if(!ready)return;try{await navigator.clipboard.writeText(caption);$('status').textContent='Texto copiado. Já podes colá-lo onde quiseres.';}catch{$('status').textContent='Não foi possível copiar automaticamente neste navegador.';}});
 $('whatsapp').addEventListener('click',()=>{if(ready)window.open('https://wa.me/?text='+encodeURIComponent(caption),'_blank','noopener,noreferrer');});
 async function sharePosterFile(destination){if(!ready)return;try{const blob=await posterBlob();if(!blob)throw new Error('PNG');const file=new File([blob],'divulgacao-moz-saloes.png',{type:'image/png'});if(navigator.share&&navigator.canShare?.({files:[file]})){await navigator.share({title:$('business').value.trim()+' | MOZ SALÕES',text:caption,files:[file]});$('status').textContent='Ficheiro enviado ao menu de partilha. Confirma a publicação em '+destination+'.';}else{downloadBlob(blob);$('status').textContent='O teu navegador não permite enviar a imagem directamente. O PNG foi guardado; anexa-o manualmente em '+destination+'.';}}catch(error){if(error?.name!=='AbortError')$('status').textContent='Não foi possível preparar a imagem para '+destination+'.';}}
@@ -244,6 +244,8 @@ $('metaFacebook')?.addEventListener('change',updateMetaPublishButton);
 $('metaInstagram')?.addEventListener('change',updateMetaPublishButton);
 $('metaPublish')?.addEventListener('click',publishMeta);
 
+function salonSeoPath(salon){const slug=String(salon?.name||'').replace(/\s+/g,' ').trim().normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-+|-+$/g,'').slice(0,70)||'salao';return 'saloes/'+slug+'-'+String(salon.id)+'/';}
+function applySelectedSalonLink(){const salon=publishTargets.find(item=>item.id===$('publishSalon').value);if(!salon)return;const url=new URL(salonSeoPath(salon),'https://moz-saloes.github.io/MOZ-SALOES/').toString();$('business').value=salon.name;$('url').value=url;invalidatePoster('Perfil seleccionado. O link directo foi preenchido automaticamente. Cria novamente o cartaz para o incluir.');}
 function updatePublishButton(){const key=currentPosterKey+'|'+$('publishSalon').value;$('publish').disabled=!ready||!client||!$('publishSalon').value||publishedPosterKeys.has(key);}
 async function loadPublishTargets(){
  if(!client){$('publishStatus').textContent='Não foi possível iniciar o módulo de publicação. Podes continuar a criar e guardar o cartaz.';return;}
@@ -253,8 +255,8 @@ async function loadPublishTargets(){
   const {data,error}=await client.from('salons').select('id,name,status').eq('owner_id',session.user.id).eq('status','active').order('name',{ascending:true});
   if(error)throw error;publishTargets=data||[];
   if(!publishTargets.length){$('publishSalon').innerHTML='<option value="">Nenhum salão activo encontrado</option>';$('publishSalon').disabled=true;$('publishStatus').textContent='Só podes publicar quando tiveres um salão aprovado e activo.';updatePublishButton();return;}
-  const salonSelect=$('publishSalon');salonSelect.replaceChildren();publishTargets.forEach(x=>{const option=document.createElement('option');option.value=x.id;option.textContent=x.name;salonSelect.append(option);});salonSelect.disabled=false;
-  $('publishStatus').textContent='A imagem ficará visível na galeria pública do perfil seleccionado.';updatePublishButton();
+  const salonSelect=$('publishSalon');salonSelect.replaceChildren();publishTargets.forEach(x=>{const option=document.createElement('option');option.value=x.id;option.textContent=x.name;salonSelect.append(option);});salonSelect.disabled=false;applySelectedSalonLink();
+  $('publishStatus').textContent='A imagem ficará visível na galeria pública do perfil seleccionado. O link directo foi associado automaticamente ao cartaz.';updatePublishButton();
  }catch(error){$('publishSalon').innerHTML='<option value="">Não foi possível carregar os perfis</option>';$('publishSalon').disabled=true;$('publishStatus').textContent='Erro ao verificar os teus perfis: '+(error.message||'tenta novamente');updatePublishButton();}
 }
 async function makeUploadBlob(){
@@ -299,7 +301,7 @@ async function publishPoster(){
  finally{updatePublishButton();}
 }
 const posterFields=['business','service','price','place','phone','url','message','headline','cta'];posterFields.forEach(id=>$(id).addEventListener('input',()=>invalidatePoster()));
-$('publishSalon').addEventListener('change',()=>{updatePublishButton();const key=currentPosterKey+'|'+$('publishSalon').value;if(ready&&publishedPosterKeys.has(key))$('publishStatus').textContent='Esta versão já foi publicada neste perfil. Não será criada uma cópia.';});$('publish').addEventListener('click',publishPoster);
+$('publishSalon').addEventListener('change',()=>{applySelectedSalonLink();updatePublishButton();const key=currentPosterKey+'|'+$('publishSalon').value;if(ready&&publishedPosterKeys.has(key))$('publishStatus').textContent='Esta versão já foi publicada neste perfil. Não será criada uma cópia.';});$('publish').addEventListener('click',publishPoster);
 if(client){client.auth.onAuthStateChange(()=>{Promise.resolve().then(()=>{loadPublishTargets();checkAiAvailability();
 metaStatus();});});}
 loadPublishTargets();
