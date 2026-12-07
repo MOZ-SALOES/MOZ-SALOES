@@ -1117,11 +1117,40 @@ $('ownerCustomerExport')?.addEventListener('click',()=>{
  const csv=[['Contacto','Marcações válidas','Última data','Última hora','Último serviço','Último salão'],...rows.map(x=>[x.displayPhone,x.appointments.length,x.lastDate,String(x.lastTime).slice(0,5),x.lastService,x.lastSalon])].map(row=>row.map(cell).join(';')).join('\r\n');
  const blob=new Blob(['\ufeff'+csv],{type:'text/csv;charset=utf-8'}),url=URL.createObjectURL(blob),link=document.createElement('a');link.href=url;link.download='moz-saloes-clientes.csv';link.click();URL.revokeObjectURL(url);
 });
+function renderOwnerBusinessCenter(){
+ const metrics=$('ownerManagementMetrics');if(!metrics)return;
+ const range=$('ownerInsightsRange')?.value||'30',today=new Date(),todayKey=[today.getFullYear(),String(today.getMonth()+1).padStart(2,'0'),String(today.getDate()).padStart(2,'0')].join('-');
+ const cutoff=new Date(today.getFullYear(),today.getMonth(),today.getDate());if(range!=='all')cutoff.setDate(cutoff.getDate()-Number(range)+1);
+ const cutoffKey=[cutoff.getFullYear(),String(cutoff.getMonth()+1).padStart(2,'0'),String(cutoff.getDate()).padStart(2,'0')].join('-');
+ const selected=ownerAppointmentRows.filter(a=>(range==='all'||String(a.appointment_date||'')>=cutoffKey));
+ const valid=selected.filter(a=>!['rejected','cancelled'].includes(a.status));
+ const pending=valid.filter(a=>a.status==='pending').length,completed=valid.filter(a=>a.status==='completed').length;
+ const customers=ownerCustomerDirectory(),repeat=customers.filter(c=>c.appointments.length>1).length;
+ const todayCount=ownerAppointmentRows.filter(a=>a.appointment_date===todayKey&&!['rejected','cancelled'].includes(a.status)).length;
+ metrics.innerHTML=[['Atendimentos válidos',valid.length],['A aguardar resposta',pending],['Concluídos',completed],['Clientes recorrentes',repeat]].map(([label,value])=>'<div class="owner-management-metric"><small>'+label+'</small><strong>'+value+'</strong></div>').join('');
+ const renderBars=(id,items,empty)=>{const root=$(id);if(!root)return;if(!items.length){root.innerHTML='<p class="owner-muted">'+empty+'</p>';return;}const max=Math.max(1,...items.map(x=>x.count));root.innerHTML=items.map(x=>'<div class="owner-insight-row"><strong>'+safe(x.label)+'</strong><small>'+x.count+'</small><div class="owner-insight-track"><span style="width:'+Math.max(5,Math.round(x.count/max*100))+'%"></span></div></div>').join('');};
+ const services=new Map();valid.forEach(a=>{const name=state.services.find(s=>s.id===a.service_id)?.name||'Serviço';services.set(name,(services.get(name)||0)+1);});
+ renderBars('ownerTopServices',[...services].map(([label,count])=>({label,count})).sort((a,b)=>b.count-a.count).slice(0,5),'Ainda não há marcações válidas neste período.');
+ const hours=new Map();valid.forEach(a=>{const raw=String(a.appointment_time||'').slice(0,2),hour=/^\\d{2}$/.test(raw)?raw+':00':'Hora não indicada';hours.set(hour,(hours.get(hour)||0)+1);});
+ renderBars('ownerPeakHours',[...hours].map(([label,count])=>({label,count})).sort((a,b)=>b.count-a.count).slice(0,5),'Ainda não há horários suficientes para comparar.');
+ const weekdays=['Domingo','Segunda','Terça','Quarta','Quinta','Sexta','Sábado'],days=new Map();valid.forEach(a=>{const d=new Date(String(a.appointment_date||'')+'T12:00:00');if(!Number.isNaN(d.getTime())){const label=weekdays[d.getDay()];days.set(label,(days.get(label)||0)+1);}});
+ renderBars('ownerPeakDays',[...days].map(([label,count])=>({label,count})).sort((a,b)=>b.count-a.count).slice(0,5),'Ainda não há dados suficientes para comparar os dias.');
+ const foot=$('ownerManagementCenter')?.querySelector('.owner-management-footnote');if(foot)foot.textContent='Hoje tens '+todayCount+' marcação(ões) válida(s). Os indicadores excluem marcações recusadas e canceladas; não representam receitas.';
+}
+$('ownerInsightsRange')?.addEventListener('change',renderOwnerBusinessCenter);
+$('ownerManagementCenter')?.addEventListener('click',event=>{
+ const button=event.target.closest('[data-owner-shortcut]');if(!button)return;
+ const targets={agenda:'ownerAppointmentsCard',clients:'ownerCustomerInsights',promotion:'ownerGrowthKit'};
+ if(targets[button.dataset.ownerShortcut]){const target=$(targets[button.dataset.ownerShortcut]);if(target){target.scrollIntoView({behavior:'smooth',block:'start'});return;}}
+ const settings={services:'ownerServicesSettings',hours:'ownerHoursSettings',portfolio:'ownerPortfolioSettings',profile:'ownerAdvancedProfile'}[button.dataset.ownerShortcut];
+ if(settings){$('ownerSettingsHub').hidden=false;const trigger=document.querySelector('[data-settings-target="'+settings+'"]');if(trigger)trigger.click();}
+});
 function renderOwnerAppointments(){
  const root=$('ownerAppointments');if(!root)return;
  const rows=filteredOwnerAppointments(),salonName=id=>state.salons.find(x=>x.id===id)?.name||'Salão',serviceName=id=>state.services.find(x=>x.id===id)?.name||'Serviço';
  $('ownerAppointmentFilterSummary').textContent='A mostrar '+rows.length+' de '+ownerAppointmentRows.length+' marcação(ões).';
  renderOwnerCustomerInsights();
+ renderOwnerBusinessCenter();
  root.innerHTML=rows.length?rows.map(a=>{
   const phone=ownerPhone(a.customer_phone),contact=phone?'<a class="btn" href="https://wa.me/'+safe(phone)+'" target="_blank" rel="noopener noreferrer">Contactar no WhatsApp</a>':'';
   return '<div class="owner-row" data-owner-appointment="'+safe(a.id)+'"><div><strong>'+safe(salonName(a.salon_id))+' · '+safe(serviceName(a.service_id))+'</strong><div class="owner-muted">'+safe(a.appointment_date)+' às '+safe(String(a.appointment_time).slice(0,5))+' · '+safe(a.customer_phone)+'</div><div class="owner-muted">Referência: <strong>'+safe(appointmentReference(a.id))+'</strong></div><div class="owner-muted">'+safe(a.customer_note||'')+'</div>'+(a.status==='reschedule_proposed'?'<div class="owner-muted">Proposta enviada: '+safe(a.proposed_appointment_date||'')+' às '+safe(String(a.proposed_appointment_time||'').slice(0,5))+' · À espera da resposta do cliente.</div>':'')+'</div><div><strong>'+safe(appointmentStatusLabel(a.status))+'</strong><div class="owner-actions">'+contact+(a.status==='pending'?'<button class="btn" data-appointment-action="accepted" data-appointment-id="'+safe(a.id)+'">Aceitar horário</button><button class="btn" style="background:#64748b" data-appointment-action="rejected" data-appointment-id="'+safe(a.id)+'">Recusar</button>':'')+'</div></div></div>';
