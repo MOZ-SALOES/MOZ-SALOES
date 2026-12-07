@@ -90,6 +90,8 @@ test('production migration workflow refuses to apply placeholders without the fu
 test('public VAPID configuration never embeds a key or private material', async () => {
   const { readFile } = await import('node:fs/promises');
   const config = await readFile('push-config.js', 'utf8');
+  expect(config).toContain('obtida em tempo de execução');
+  expect(config).toContain('action: get-config');
   expect(config).toContain("window.MOZ_PUSH_VAPID_PUBLIC_KEY = ''");
   expect(config).not.toMatch(/BEGIN (EC )?PRIVATE KEY|MOZ_VAPID_PRIVATE_KEY|[A-Za-z0-9_-]{80,}/);
 });
@@ -136,4 +138,17 @@ test('production migration deployment includes older pending versions when newer
   const { readFile } = await import('node:fs/promises');
   const workflow = await readFile('.github/workflows/supabase-migrations.yml', 'utf8');
   expect(workflow).toContain('supabase db push --db-url="$SUPABASE_DB_URL" --include-all --yes');
+});
+
+
+test('RLS consolidation migration removes overlapping admin policies and indexes promotion service foreign key', async ({ page }) => {
+  const response = await page.request.get('/supabase/migrations/20261207060847_consolidate_permissive_rls_policies_and_index_promotion_service.sql');
+  expect(response.ok()).toBeTruthy();
+  const sql = await response.text();
+  for (const policy of ['categories_admin_manage','payments_admin_manage','promotions_admin_manage','reports_admin_manage','reviews_admin_manage','plans_admin_manage','subscriptions_admin_manage']) {
+    expect(sql).toContain('drop policy if exists ' + policy);
+  }
+  expect(sql).toContain('create policy promotions_combined_read');
+  expect(sql).toContain('create index if not exists promotions_service_id_idx');
+  expect(sql).toContain('private.is_admin()');
 });
