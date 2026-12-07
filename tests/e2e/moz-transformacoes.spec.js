@@ -79,3 +79,13 @@ test('MOZ Transformação viewer supports touch swipe between photographs', asyn
   });
   await expect(page.locator('#viewer-count')).toHaveText('2 / 2');
 });
+
+test('MOZ Transformação filters by province, district and neighbourhood', async ({ page }) => {
+  await page.route('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2', route => route.fulfill({ contentType: 'application/javascript', body: mockSupabase }));
+  await page.goto('/transformacoes.html');
+  await page.locator('#province').selectOption('Maputo Província');
+  await page.locator('#district').selectOption('Matola');
+  await page.locator('#neighborhood').selectOption('Matola');
+  await expect(page.locator('.card')).toHaveCount(1);
+  await expect(page.locator('.card').first()).toContainText('Studio Matola');
+});
