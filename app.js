@@ -1137,9 +1137,9 @@ async function loadOwnerInventory(salonIds){
   });
   $('ownerInventoryExport').addEventListener('click',()=>{
    const rows=ownerInventoryRows.filter(item=>item.salon_id===select.value);
-   const quote=value=>{let text=String(value??'');if(/^[=+@\\-\\t\\r]/.test(text))text="'"+text;return '"'+text.replace(/"/g,'""')+'"';};
-   const csv=[['Artigo','Categoria','Quantidade','Unidade','Alerta mínimo'],...rows.map(item=>[item.name,item.category,item.quantity,item.unit,item.minimum_quantity])].map(row=>row.map(quote).join(',')).join('\\r\\n');
-   const blob=new Blob(['\\ufeff'+csv],{type:'text/csv;charset=utf-8'}),url=URL.createObjectURL(blob),link=document.createElement('a');link.href=url;link.download='moz-saloes-stock.csv';link.click();URL.revokeObjectURL(url);
+   const quote=value=>{let text=String(value??'');if(/^[=+@\-\t\r]/.test(text))text="'"+text;return '"'+text.replace(/"/g,'""')+'"';};
+   const csv=[['Artigo','Categoria','Quantidade','Unidade','Alerta mínimo'],...rows.map(item=>[item.name,item.category,item.quantity,item.unit,item.minimum_quantity])].map(row=>row.map(quote).join(',')).join('\r\n');
+   const blob=new Blob(['\ufeff'+csv],{type:'text/csv;charset=utf-8'}),url=URL.createObjectURL(blob),link=document.createElement('a');link.href=url;link.download='moz-saloes-stock.csv';link.click();URL.revokeObjectURL(url);
   });
  }
 }
