@@ -87,8 +87,9 @@ test.describe('MOZ Mercado — segurança e experiência pública', () => {
       if (path.endsWith('.html')) {
         const scripts = await page.evaluate(html => {
           const documentFromSource = new DOMParser().parseFromString(html, 'text/html');
-          return [...documentFromSource.querySelectorAll('script:not([src])')]
-            .map(node => node.textContent)
+          return [...documentFromSource.querySelectorAll('script')]
+            .filter(node => !node.hasAttribute('src'))
+            .map(node => node.textContent || '')
             .filter(code => code.trim());
         }, source);
         expect(scripts.length, 'mercado deve conter JavaScript inline').toBeGreaterThan(0);
