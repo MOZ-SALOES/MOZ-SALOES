@@ -564,17 +564,17 @@ $('ownerOpenNotifications').addEventListener('click',()=>{
 let ownerServiceCountsBySalon={};
 function ownerServiceSlotElements(){return [...document.querySelectorAll('#ownerServiceSlots [data-service-slot]')];}
 function updateOwnerServiceCapacity(){
- const id=$('ownerServiceSalon').value,count=ownerServiceCountsBySalon[id]||0,remaining=Math.max(0,5-count),slots=ownerServiceSlotElements();
- $('ownerServiceCapacity').innerHTML='<div><strong>Serviços publicados</strong><div class="owner-muted">'+(remaining?'Podes publicar mais '+remaining+' serviço(s) neste perfil.':'Limite atingido. Remove um serviço para publicar outro.')+'</div><div class="owner-service-meter"><span style="width:'+(count/5*100)+'%"></span></div></div><strong>'+count+'/5</strong>';
- let visible=slots.filter(x=>!x.hidden).length;slots.forEach((slot,index)=>{slot.hidden=index>=Math.max(1,visible)||index>=remaining;});
- $('ownerAddServiceSlot').disabled=visible>=remaining||visible>=5;$('ownerAddServiceSlot').textContent=$('ownerAddServiceSlot').disabled?'Limite de serviços atingido':'＋ Adicionar outro serviço';$('ownerServiceSubmit').disabled=remaining===0;
+ const id=$('ownerServiceSalon').value,count=ownerServiceCountsBySalon[id]||0,slots=ownerServiceSlotElements();
+ $('ownerServiceCapacity').innerHTML='<div><strong>Serviços publicados</strong><div class="owner-muted">Catálogo sem limite artificial. Podes acrescentar novos serviços quando precisares.</div></div><strong>'+count+'</strong>';
+ let visible=Math.max(1,slots.filter(x=>!x.hidden).length);slots.forEach((slot,index)=>{slot.hidden=index>=visible;});
+ $('ownerAddServiceSlot').disabled=!id;$('ownerAddServiceSlot').textContent='＋ Adicionar outro serviço';$('ownerServiceSubmit').disabled=!id;
 }
 function populateServiceSlotCategories(){
  const source=[...$('ownerServiceCategory').options].map(o=>({value:o.value,label:o.textContent}));
  document.querySelectorAll('.owner-service-category').forEach(select=>{const current=select.value;select.innerHTML='';source.forEach(item=>{const o=document.createElement('option');o.value=item.value;o.textContent=item.label;select.appendChild(o);});select.value=current;});
 }
 $('ownerServiceSalon').addEventListener('change',updateOwnerServiceCapacity);
-$('ownerAddServiceSlot').addEventListener('click',()=>{const next=ownerServiceSlotElements().find(x=>x.hidden);if(next){next.hidden=false;next.querySelector('.owner-service-name').focus();updateOwnerServiceCapacity();}});
+$('ownerAddServiceSlot').addEventListener('click',()=>{let slots=ownerServiceSlotElements(),next=slots.find(x=>x.hidden);if(!next){next=slots[0].cloneNode(true);next.dataset.serviceSlot=String(slots.length);next.querySelector('.owner-service-slot-title').textContent='Serviço '+(slots.length+1);next.querySelector('.owner-service-name').value='';next.querySelector('.owner-service-price').value='';next.querySelector('.owner-service-category').value='';$('ownerServiceSlots').appendChild(next);}next.hidden=false;next.querySelector('.owner-service-name').focus();updateOwnerServiceCapacity();});
 async function refreshOwnerServiceList(){
  if(!ownerSession?.user||$('ownerSection').hidden)return;
  const {data:salons,error:salonError}=await supabaseClient.from('salons').select('id,name').eq('owner_id',ownerSession.user.id);if(salonError)throw salonError;
@@ -593,8 +593,6 @@ $('ownerServiceForm').addEventListener('submit',async event=>{
  const button=$('ownerServiceSubmit');button.disabled=true;button.textContent='A publicar…';
  try{
   const {data:owned,error:ownedError}=await supabaseClient.from('salons').select('id').eq('id',salonId).eq('owner_id',ownerSession.user.id).maybeSingle();if(ownedError)throw ownedError;if(!owned)throw new Error('Este perfil não pertence à tua conta.');
-  const {count,error:countError}=await supabaseClient.from('services').select('id',{count:'exact',head:true}).eq('salon_id',salonId);if(countError)throw countError;
-  if((count||0)+entries.length>5)throw new Error('Este perfil pode ter no máximo cinco serviços. Ainda podes adicionar '+Math.max(0,5-(count||0))+'.');
   const {error}=await supabaseClient.from('services').insert(entries.map(x=>({salon_id:salonId,name:x.name,category_id:x.category_id,price_mzn:x.raw===''?null:Number(x.raw),active:true})));if(error)throw error;
   slots.forEach((slot,index)=>{slot.querySelector('.owner-service-name').value='';slot.querySelector('.owner-service-price').value='';slot.querySelector('.owner-service-category').value='';slot.hidden=index!==0;});
   await refreshOwnerServiceList();ownerMessage(entries.length===1?'Serviço publicado com sucesso.':'Foram publicados '+entries.length+' serviços com sucesso.','success');
@@ -1074,6 +1072,33 @@ async function refreshAppointmentFeed(){
 }
 window.addEventListener('online',()=>{if(ownerSession?.user){refreshAppointmentFeed();loadUserNotifications(ownerSession.user.id);}});
 document.addEventListener('visibilitychange',()=>{if(!document.hidden){if(ownerSession?.user){refreshOwnerLiveData();refreshAppointmentFeed();loadUserNotifications(ownerSession.user.id);}else if(!directoryLoaded)init();}});
+let ownerAppointmentRows=[];
+function filteredOwnerAppointments(){
+ const status=$('ownerAppointmentFilter')?.value||'all',date=$('ownerAppointmentDate')?.value||'',query=String($('ownerAppointmentSearch')?.value||'').trim().toLowerCase();
+ return ownerAppointmentRows.filter(a=>{
+  if(status!=='all'&&a.status!==status)return false;
+  if(date&&a.appointment_date!==date)return false;
+  if(query){const salon=state.salons.find(x=>x.id===a.salon_id)?.name||'',service=state.services.find(x=>x.id===a.service_id)?.name||'',haystack=[salon,service,a.customer_phone,a.customer_note,appointmentReference(a.id)].join(' ').toLowerCase();if(!haystack.includes(query))return false;}
+  return true;
+ });
+}
+function renderOwnerAppointments(){
+ const root=$('ownerAppointments');if(!root)return;
+ const rows=filteredOwnerAppointments(),salonName=id=>state.salons.find(x=>x.id===id)?.name||'Salão',serviceName=id=>state.services.find(x=>x.id===id)?.name||'Serviço';
+ $('ownerAppointmentFilterSummary').textContent='A mostrar '+rows.length+' de '+ownerAppointmentRows.length+' marcação(ões).';
+ root.innerHTML=rows.length?rows.map(a=>{
+  const phone=ownerPhone(a.customer_phone),contact=phone?'<a class="btn" href="https://wa.me/'+safe(phone)+'" target="_blank" rel="noopener noreferrer">Contactar no WhatsApp</a>':'';
+  return '<div class="owner-row" data-owner-appointment="'+safe(a.id)+'"><div><strong>'+safe(salonName(a.salon_id))+' · '+safe(serviceName(a.service_id))+'</strong><div class="owner-muted">'+safe(a.appointment_date)+' às '+safe(String(a.appointment_time).slice(0,5))+' · '+safe(a.customer_phone)+'</div><div class="owner-muted">Referência: <strong>'+safe(appointmentReference(a.id))+'</strong></div><div class="owner-muted">'+safe(a.customer_note||'')+'</div>'+(a.status==='reschedule_proposed'?'<div class="owner-muted">Proposta enviada: '+safe(a.proposed_appointment_date||'')+' às '+safe(String(a.proposed_appointment_time||'').slice(0,5))+' · À espera da resposta do cliente.</div>':'')+'</div><div><strong>'+safe(appointmentStatusLabel(a.status))+'</strong><div class="owner-actions">'+contact+(a.status==='pending'?'<button class="btn" data-appointment-action="accepted" data-appointment-id="'+safe(a.id)+'">Aceitar horário</button><button class="btn" style="background:#64748b" data-appointment-action="rejected" data-appointment-id="'+safe(a.id)+'">Recusar</button>':'')+'</div></div></div>';
+ }).join(''):'<span class="owner-muted">'+(ownerAppointmentRows.length?'Não há marcações para estes filtros.':'Ainda não recebeste pedidos de marcação.')+'</span>';
+}
+['ownerAppointmentFilter','ownerAppointmentDate','ownerAppointmentSearch'].forEach(id=>$(id)?.addEventListener('input',renderOwnerAppointments));
+$('ownerAppointmentClearFilters')?.addEventListener('click',()=>{$('ownerAppointmentFilter').value='all';$('ownerAppointmentDate').value='';$('ownerAppointmentSearch').value='';renderOwnerAppointments();});
+$('ownerAppointmentExport')?.addEventListener('click',()=>{
+ const rows=filteredOwnerAppointments(),salonName=id=>state.salons.find(x=>x.id===id)?.name||'Salão',serviceName=id=>state.services.find(x=>x.id===id)?.name||'Serviço';
+ const cell=value=>{const v=String(value??'');return '"'+(/^[=+@-]/.test(v)?("'"+v):v).replace(/"/g,'""')+'"';};
+ const csv=[['Referência','Salão','Serviço','Data','Hora','Estado','Contacto','Nota'],...rows.map(a=>[appointmentReference(a.id),salonName(a.salon_id),serviceName(a.service_id),a.appointment_date,String(a.appointment_time||'').slice(0,5),appointmentStatusLabel(a.status),a.customer_phone,a.customer_note||''])].map(row=>row.map(cell).join(';')).join('\r\n');
+ const blob=new Blob(['\ufeff'+csv],{type:'text/csv;charset=utf-8'}),url=URL.createObjectURL(blob),link=document.createElement('a');link.href=url;link.download='moz-saloes-agenda.csv';link.click();URL.revokeObjectURL(url);
+});
 async function loadAppointments(userId,salonIds){
  const ownerBox=$('ownerAppointments'),customerBox=$('customerAppointments');
  const [own, mine]=await Promise.all([
@@ -1090,9 +1115,7 @@ async function loadAppointments(userId,salonIds){
  const notice=$('ownerAppointmentNotice');notice.hidden=false;notice.className='appointment-notice'+(pending.length?'':' empty');
  notice.textContent=pending.length?'Tens '+pending.length+' pedido(s) de marcação pendente(s). '+(firstSnapshot?'Consulta os detalhes e aceita ou recusa cada pedido.':fresh.length?'Chegou um novo pedido de marcação. Consulta os detalhes abaixo.':'Os pedidos continuam à tua espera.'):'Não tens pedidos de marcação pendentes neste momento. O MOZ SALÕES verifica novas marcações automaticamente enquanto esta página estiver aberta.';
  // O Web Push do servidor trata os avisos em segundo plano; evita duplicar notificações locais.
- const salonName=id=>state.salons.find(x=>x.id===id)?.name||'Salão';
- const serviceName=id=>state.services.find(x=>x.id===id)?.name||'Serviço';
- ownerBox.innerHTML=(own.data||[]).length?own.data.map(a=>'<div class="owner-row" data-owner-appointment="'+safe(a.id)+'"><div><strong>'+safe(salonName(a.salon_id))+' · '+safe(serviceName(a.service_id))+'</strong><div class="owner-muted">'+safe(a.appointment_date)+' às '+safe(String(a.appointment_time).slice(0,5))+' · '+safe(a.customer_phone)+'</div><div class="owner-muted">Referência: <strong>'+safe(appointmentReference(a.id))+'</strong></div><div class="owner-muted">'+safe(a.customer_note||'')+'</div>'+(a.status==='reschedule_proposed'?'<div class="owner-muted">Proposta enviada: '+safe(a.proposed_appointment_date||'')+' às '+safe(String(a.proposed_appointment_time||'').slice(0,5))+' · À espera da resposta do cliente.</div>':'')+'</div><div><strong>'+safe(appointmentStatusLabel(a.status))+'</strong>'+(a.status==='pending'?'<div class="owner-actions"><button class="btn" data-appointment-action="accepted" data-appointment-id="'+safe(a.id)+'">Aceitar horário</button><button class="btn" style="background:#64748b" data-appointment-action="rejected" data-appointment-id="'+safe(a.id)+'">Recusar</button></div>':'')+'</div></div>').join(''):'<span class="owner-muted">Ainda não recebeste pedidos de marcação.</span>';
+ ownerAppointmentRows=own.data||[];renderOwnerAppointments();
  customerBox.innerHTML=(mine.data||[]).length?mine.data.map(a=>'<div class="owner-row" data-customer-appointment="'+safe(a.id)+'"><div><strong>'+safe(salonName(a.salon_id))+' · '+safe(serviceName(a.service_id))+'</strong><div class="owner-muted">'+safe(a.appointment_date)+' às '+safe(String(a.appointment_time).slice(0,5))+'</div><div class="owner-muted">Referência: <strong>'+safe(appointmentReference(a.id))+'</strong></div><div class="owner-muted">'+safe(a.owner_response||'')+'</div>'+(a.status==='reschedule_proposed'?'<div class="appointment-proposal-highlight"><strong>O salão propõe outro horário:</strong><p>'+safe(a.proposed_appointment_date||'')+' às '+safe(String(a.proposed_appointment_time||'').slice(0,5))+'</p><div class="owner-actions"><button class="btn" data-customer-proposal-action="accept" data-appointment-id="'+safe(a.id)+'">Aceitar novo horário</button><button class="btn" style="background:#64748b" data-customer-proposal-action="reject" data-appointment-id="'+safe(a.id)+'">Não aceitar</button></div></div>':'')+'</div><strong>'+safe(appointmentStatusLabel(a.status))+'</strong></div>').join(''):'<span class="owner-muted">Ainda não enviaste marcações.</span>';
 }
 $('ownerAppointments').addEventListener('click',async event=>{
