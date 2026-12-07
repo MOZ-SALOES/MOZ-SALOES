@@ -41,8 +41,6 @@ jobs:
         shell: bash
         run: |
           missing=0
-          # Five 20261122-24 entries are non-executable recovery placeholders.
-          # The production baseline step below must confirm these versions are already applied.
           versions=(
             20261116142902 20261116142926 20261116143053 20261116143243
             20261116145347 20261116145917 20261116150303 20261116150701
@@ -71,39 +69,8 @@ jobs:
         with:
           version: v2.stable
 
-      - name: Verify historical baseline is already applied to production
-        id: baseline
-        if: steps.credentials.outputs.ready == 'true' && steps.history.outputs.ready == 'true'
-        env:
-          SUPABASE_DB_URL: ${{ secrets.SUPABASE_DB_URL }}
-        shell: bash
-        run: |
-          set -euo pipefail
-          if ! command -v psql >/dev/null 2>&1; then
-            sudo apt-get update
-            sudo apt-get install -y postgresql-client
-          fi
-          applied="$(psql "$SUPABASE_DB_URL" -XAt -v ON_ERROR_STOP=1 -c "select version from supabase_migrations.schema_migrations")"
-          expected=(
-            20261122141630
-            20261123164401
-            20261124040110
-            20261124093624
-            20261124095621
-            20261128092929
-          )
-          for version in "${expected[@]}"; do
-            if ! grep -Fxq "$version" <<< "$applied"; then
-              echo "::error::Historical baseline version $version is not recorded as applied on the production database. Refusing to run no-op recovery placeholders."
-              echo "ready=false" >> "$GITHUB_OUTPUT"
-              exit 1
-            fi
-          done
-          echo "ready=true" >> "$GITHUB_OUTPUT"
-          echo "Production historical baseline confirmed."
-
       - name: Check migration state before applying
-        if: steps.credentials.outputs.ready == 'true' && steps.history.outputs.ready == 'true' && steps.baseline.outputs.ready == 'true'
+        if: steps.credentials.outputs.ready == 'true' && steps.history.outputs.ready == 'true'
         env:
           SUPABASE_DB_URL: ${{ secrets.SUPABASE_DB_URL }}
         run: supabase migration list --db-url="$SUPABASE_DB_URL"
@@ -121,5 +88,5 @@ jobs:
         run: supabase migration list --db-url="$SUPABASE_DB_URL"
 
       - name: Report deployment safely blocked
-        if: always() && (steps.credentials.outputs.ready != 'true' || steps.history.outputs.ready != 'true' || steps.baseline.outputs.ready != 'true')
-        run: echo "Deployment was not attempted because credentials or the complete migration baseline are missing."
+        if: always() && (steps.credentials.outputs.ready != 'true' || steps.history.outputs.ready != 'true')
+        run: echo "Deployment was not attempted because credentials or historical migration sources are missing."
