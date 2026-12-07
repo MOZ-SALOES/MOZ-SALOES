@@ -1,21 +1,22 @@
-/*
-RECUPERACAO DOCUMENTAL — NAO E O SQL ORIGINAL.
-Versao registada no Supabase: 20261122141630
-Nome registado: add_independent_beauty_providers
+alter table public.salons
+  add column if not exists provider_type text not null default 'salon',
+  add column if not exists service_mode text not null default 'at_location',
+  add column if not exists service_address text,
+  add column if not exists service_areas text;
 
-O ficheiro original nao foi encontrado no GitHub e o historico de migracoes
-do Supabase fornece apenas version/name, nao o texto SQL.
+alter table public.salons
+  add constraint salons_provider_type_check
+  check (provider_type in ('salon','independent'))
+  not valid;
+alter table public.salons validate constraint salons_provider_type_check;
 
-Reconstrucao documental baseada no esquema actual:
-- public.salons.provider_type TEXT NOT NULL DEFAULT 'salon'
-- public.salons.service_mode TEXT NOT NULL DEFAULT 'at_location'
-- public.salons.service_address TEXT
-- public.salons.service_areas TEXT
-- public.salons.experience_years INTEGER
-- public.salons.specialties TEXT[] NOT NULL DEFAULT '{}'
-- public.salons.certificates TEXT
-- public.salons.languages TEXT[] NOT NULL DEFAULT '{}'
+alter table public.salons
+  add constraint salons_service_mode_check
+  check (service_mode in ('at_location','home','both'))
+  not valid;
+alter table public.salons validate constraint salons_service_mode_check;
 
-Este arquivo e um registo de recuperacao, nao uma migracao executavel.
-Nao aplicar novamente em producao.
-*/
+comment on column public.salons.provider_type is 'salon = physical salon; independent = independent beauty professional listed in MOZ SALÕES';
+comment on column public.salons.service_mode is 'at_location = serves at own work location; home = home visits; both = both modalities';
+comment on column public.salons.service_address is 'Specific address where an independent provider receives customers';
+comment on column public.salons.service_areas is 'Areas/neighbourhoods served for home visits';

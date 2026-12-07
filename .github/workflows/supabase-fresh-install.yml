@@ -1,0 +1,54 @@
+name: Supabase fresh install
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - "supabase/migrations/**"
+      - "supabase/config.toml"
+      - ".github/workflows/supabase-fresh-install.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  clean-database:
+    name: Apply every migration to a clean local Supabase database
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install Supabase CLI
+        uses: supabase/setup-cli@v3
+        with:
+          version: v2.stable
+
+      - name: Hide migration files from Supabase CLI automatic startup
+        run: |
+          mv supabase/migrations /tmp/moz-saloes-migrations
+          mkdir -p supabase/migrations
+
+      - name: Start local Supabase services without auto-applying project migrations
+        run: supabase db start
+
+      - name: Restore migration files for explicit ordered application
+        if: always()
+        run: |
+          if [ -d /tmp/moz-saloes-migrations ]; then
+            rm -rf supabase/migrations
+            mv /tmp/moz-saloes-migrations supabase/migrations
+          fi
+
+      - name: Install PostgreSQL client
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y postgresql-client
+
+      - name: Apply every migration in order with local-only admin prerequisite
+        run: bash scripts/ci/apply-migrations-clean.sh
+
+      - name: Stop local Supabase services
+        if: always()
+        run: supabase stop --no-backup

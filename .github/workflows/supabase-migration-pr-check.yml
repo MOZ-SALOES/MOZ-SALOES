@@ -49,8 +49,8 @@ jobs:
           )
           for version in "${expected[@]}"; do
             if ! grep -Fxq "$version" <<< "$applied"; then
-              echo "::error::Production baseline is incomplete: missing $version. No migration was applied."
+              echo "::error::Production history is incomplete: missing $version. No migration was applied."
               exit 1
             fi
           done
-          echo "Production database is reachable and all six historical placeholders are confirmed as applied."
+          echo "Production database is reachable and all six historical migrations are confirmed as applied."

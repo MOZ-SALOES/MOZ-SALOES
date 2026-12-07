@@ -1,6 +1,3 @@
--- Persistent, private notifications for authenticated MOZ SALÕES customers and owners.
-create schema if not exists private;
-
 create table if not exists public.user_notifications (
   id uuid primary key default gen_random_uuid(),
   recipient_id uuid not null references auth.users(id) on delete cascade,
@@ -100,10 +97,16 @@ $function$;
 
 revoke all on function private.notify_appointment_participants() from public, anon, authenticated;
 
-drop trigger if exists notify_appointment_participants on public.appointments;
-create trigger notify_appointment_participants
-  after insert or update of status on public.appointments
-  for each row execute function private.notify_appointment_participants();
+do $trigger$
+begin
+  if to_regclass('public.appointments') is not null then
+    drop trigger if exists notify_appointment_participants on public.appointments;
+    create trigger notify_appointment_participants
+      after insert or update of status on public.appointments
+      for each row execute function private.notify_appointment_participants();
+  end if;
+end;
+$trigger$;
 
 do $publication$
 begin
