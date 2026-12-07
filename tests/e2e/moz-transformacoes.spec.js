@@ -72,13 +72,13 @@ test('MOZ Transformação viewer supports touch swipe between photographs', asyn
   await page.goto('/transformacoes.html');
   await page.locator('.card .visual img').first().click();
   await page.locator('#viewer').evaluate(element => {
-    const touch = screenX => {
-      const event = new Event('touchmove', { bubbles: true });
+    const touch = (type, screenX) => {
+      const event = new Event(type, { bubbles: true });
       Object.defineProperty(event, 'changedTouches', { value: [{ screenX }] });
       return event;
     };
-    const start = touch(230); start.type = 'touchstart';
-    const end = touch(90); end.type = 'touchend';
+    const start = touch('touchstart', 230);
+    const end = touch('touchend', 90);
     element.dispatchEvent(start);
     element.dispatchEvent(end);
   });
