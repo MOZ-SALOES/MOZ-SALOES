@@ -217,6 +217,9 @@ test('homepage keeps secondary tools collapsed until requested', async ({ page }
   await expect(page.locator('#mozToolsMenu a[href="./campanhas.html"]')).toBeVisible();
   await expect(page.locator('#mozToolsMenu a[href="./ofertas.html"]')).toBeVisible();
 
+  // The tools panel overlays the page; close it explicitly before opening another drawer.
+  await page.keyboard.press('Escape');
+  await expect(page.locator('#mozToolsMenu')).not.toHaveAttribute('open', '');
   await page.locator('#service-tools > summary').click();
   await expect(page.locator('#featuredCategoriesSection')).toBeVisible();
   await expect(page.locator('#smartMatchForm')).toBeVisible();
