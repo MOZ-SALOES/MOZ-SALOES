@@ -97,9 +97,9 @@ function jsonForHtml(value) {
 }
 
 function parseTransformation(row) {
-  const match = String(row.caption || '').match(/^\[\[MOZ_TRANSFORM_V1\|([^|]*)\|(\d+)\|([^|]*)\]\]$/);
+  const match = String(row.caption || '').match(/^\[\[MOZ_TRANSFORM_V1\|([^|]*)\|([^|]+)\|(\d+)\|([^|]*)\]\]$/);
   if (!match) return null;
-  try { return { title: decodeURIComponent(match[1]), step: Number(match[2]), caption: decodeURIComponent(match[3]) }; }
+  try { return { title: decodeURIComponent(match[1]), groupId: match[2], step: Number(match[3]), caption: decodeURIComponent(match[4]) }; }
   catch { return null; }
 }
 
@@ -118,7 +118,7 @@ function renderPage(config, salon, services, images) {
   const transformationGroups = new Map();
   for (const photo of photos) {
     if (!photo.transformation) continue;
-    const key = photo.transformation.title;
+    const key = photo.transformation.groupId;
     if (!transformationGroups.has(key)) transformationGroups.set(key, []);
     transformationGroups.get(key).push(photo);
   }
