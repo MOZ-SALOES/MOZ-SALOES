@@ -182,3 +182,12 @@ test('deployment preflight covers every later production migration source', asyn
     expect(workflow).toContain(version);
   }
 });
+
+
+test('fresh-install CI resets a clean local Supabase database and applies all migrations', async () => {
+  const { readFile } = await import('node:fs/promises');
+  const workflow = await readFile('.github/workflows/supabase-fresh-install.yml', 'utf8');
+  expect(workflow).toContain('supabase start');
+  expect(workflow).toContain('supabase db reset --local --no-seed');
+  expect(workflow).toContain('supabase stop --no-backup');
+});
