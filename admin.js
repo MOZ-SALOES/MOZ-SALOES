@@ -68,7 +68,17 @@ function render(){const t=tabs.find(x=>x[0]===state.tab)||tabs[0];root.innerHTML
 }
 async function upd(t,id,v,a){const r=await db.from(t).update(v).eq('id',id);if(r.error){notice(r.error.message,true);return;}await audit(a,t,id,v);await load();notice('Alteração guardada.');}
 async function act(a,d){if(a==='open-notifications'){state.tab='notifications';render();return;}
- if(a==='enable-browser-notifications'){if(!('Notification' in window)){notice('Este navegador não suporta alertas do sistema.',true);return;}const permission=await Notification.requestPermission();notice(permission==='granted'?'Alertas activados neste dispositivo.':'A permissão para alertas não foi concedida.',permission!=='granted');return;}
+ if(a==='enable-browser-notifications'){
+  if(!('Notification' in window)){notice('Este navegador não suporta alertas do sistema.',true);return;}
+  const permission=await Notification.requestPermission();
+  if(permission!=='granted'){notice('A permissão para notificações não foi concedida.',true);return;}
+  if(!window.MOZPushNotifications?.enable){notice('O módulo de notificações Push não está disponível. Actualize a página e tente novamente.',true);return;}
+  try{
+   const enabled=await window.MOZPushNotifications.enable();
+   notice(enabled?'Notificações Push activadas neste dispositivo.':'A permissão foi concedida, mas não foi possível registar este dispositivo para notificações Push.',!enabled);
+  }catch(error){notice(error?.message||'Não foi possível activar as notificações Push.',true);}
+  return;
+ }
  if(a==='mark-read'){const r=await db.from('admin_notifications').update({read_at:new Date().toISOString()}).eq('id',d.id).eq('recipient_id',state.user.id);if(r.error){notice(r.error.message,true);return;}await load();state.tab='notifications';render();return;}
  if(a==='mark-all-read'){const r=await db.from('admin_notifications').update({read_at:new Date().toISOString()}).eq('recipient_id',state.user.id).is('read_at',null);if(r.error){notice(r.error.message,true);return;}await load();state.tab='notifications';render();notice('Todas as notificações foram marcadas como lidas.');return;}
  if(a==='delete-notification'){if(!confirm('Eliminar esta notificação?'))return;const r=await db.from('admin_notifications').delete().eq('id',d.id).eq('recipient_id',state.user.id);if(r.error){notice(r.error.message,true);return;}await load();state.tab='notifications';render();return;}
