@@ -211,3 +211,13 @@ test('the original appointment index migration is archived and defers indexes un
   expect(later).toContain('appointments_service_id_idx');
   expect(later).toContain('appointments_salon_pending_date_idx');
 });
+
+
+test('persistent notification migration preserves its original SQL and defers appointment trigger safely', async ({ page }) => {
+  const { createHash } = await import('node:crypto');
+  const archived = await (await page.request.get('/supabase/recovery/20261127182951_original_persistent_user_notifications.sql')).text();
+  expect(createHash('sha256').update(archived, 'utf8').digest('hex')).toBe('07257d94dd9837e7e5f7c27d6d1e471f58b7c2fc676f68c0fca54f841231a39f');
+  const adapted = await (await page.request.get('/supabase/migrations/20261127182951_persistent_user_notifications.sql')).text();
+  expect(adapted).toContain("to_regclass('public.appointments')");
+  expect(adapted).toContain('notify_appointment_participants');
+});
