@@ -25,7 +25,37 @@ create index if not exists beauty_job_owner_idx on public.beauty_job_listings(sa
 alter table public.beauty_job_listings enable row level security;
 grant select on public.beauty_job_listings to anon,authenticated;
 grant insert on public.beauty_job_listings to authenticated;
-grant update(title,description,requirements,category,work_type,province,district,neighborhood,salary_mzn,vacancies,application_deadline,updated_at) on public.beauty_job_listings to authenticated;
+grant update on public.beauty_job_listings to authenticated;
+
+-- Column-level safeguards: owners may manage their vacancy but cannot self-approve it.
+create or replace function private.guard_beauty_job_listing_update()
+returns trigger language plpgsql security invoker set search_path = ''
+as $
+begin
+ if not (select private.is_admin()) and exists (
+   select 1 from public.salons s where s.id=old.salon_id and s.owner_id=(select auth.uid())
+ ) then
+   if new.reviewed_by is distinct from old.reviewed_by
+      or new.reviewed_at is distinct from old.reviewed_at
+      or new.moderation_note is distinct from old.moderation_note then
+     raise exception 'Only administrators may change moderation fields';
+   end if;
+   if new.status is distinct from old.status and not (
+     (old.status='active' and new.status in ('paused','closed'))
+     or (old.status='paused' and new.status in ('active','closed'))
+     or (old.status='closed' and new.status='active')
+   ) then
+     raise exception 'Invalid vacancy status transition';
+   end if;
+ end if;
+ return new;
+end;
+$;
+revoke all on function private.guard_beauty_job_listing_update() from public,anon,authenticated;
+drop trigger if exists guard_beauty_job_listing_update on public.beauty_job_listings;
+create trigger guard_beauty_job_listing_update before update on public.beauty_job_listings
+for each row execute function private.guard_beauty_job_listing_update();
+
 create policy beauty_job_public_read on public.beauty_job_listings for select to anon,authenticated using (status='active' and exists(select 1 from public.salons s where s.id=salon_id and s.status='active'));
 create policy beauty_job_owner_read on public.beauty_job_listings for select to authenticated using (exists(select 1 from public.salons s where s.id=salon_id and s.owner_id=(select auth.uid())));
 create policy beauty_job_admin_read on public.beauty_job_listings for select to authenticated using ((select private.is_admin()));
