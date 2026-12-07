@@ -25,8 +25,21 @@ jobs:
         with:
           version: v2.stable
 
-      - name: Start a clean local PostgreSQL database without auto-applying migrations
-        run: supabase db start
+      - name: Hide migration files from Supabase CLI automatic startup
+        run: |
+          mv supabase/migrations /tmp/moz-saloes-migrations
+          mkdir -p supabase/migrations
+
+      - name: Start local Supabase services without auto-applying project migrations
+        run: supabase start --exclude studio,edge-runtime,logflare,vector,imgproxy
+
+      - name: Restore migration files for explicit ordered application
+        if: always()
+        run: |
+          if [ -d /tmp/moz-saloes-migrations ]; then
+            rmdir supabase/migrations 2>/dev/null || true
+            mv /tmp/moz-saloes-migrations supabase/migrations
+          fi
 
       - name: Install PostgreSQL client
         run: |
