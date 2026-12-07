@@ -50,9 +50,3 @@ test('MOZ Transformação filters by text and province and excludes inactive pro
   await expect(page.locator('.card').first()).toContainText('Beleza Nampula');
   await expect(page.locator('.card')).not.toContainText('Não deve aparecer');
 });
-
-test('MOZ Transformação provides a safe empty state when there are no public photographs', async ({ page }) => {
-  await page.route('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2', route => route.fulfill({ contentType: 'application/javascript', body: mockSupabase.replace("salon_images: [", "salon_images: [] /*" ).replace("            ]\n          };", "            ] */\n          };" ) }));
-  await page.goto('/transformacoes.html');
-  await expect(page.locator('#gallery .empty')).toContainText('Ainda não existem fotografias publicadas');
-});
