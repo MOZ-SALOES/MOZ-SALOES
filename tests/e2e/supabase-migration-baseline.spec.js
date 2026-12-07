@@ -1,15 +1,16 @@
 import { test, expect } from '@playwright/test';
 
 const historicalVersions = [
-  { file: '20261122141630_add_independent_beauty_providers.sql', expected: ['provider_type', 'salons_provider_type_check', 'service_mode'] },
-  { file: '20261123164401_add_optional_owner_profile_settings.sql', expected: ['experience_years', 'specialties', 'certificates', 'languages'] },
-  { file: '20261124040110_admin_notifications_and_registration_triggers.sql', expected: ['create table if not exists public.admin_notifications', 'private.create_admin_notification()', 'notify_admin_new_profile', 'notify_admin_new_salon', 'notify_admin_new_service'] },
-  { file: '20261124093624_private_owner_workspace_directory_access.sql', expected: ['salons_public_read_active', 'salons_owner_read_self', 'services_public_read_active', 'salon_images_public_read', 'hours_public_read'] },
-  { file: '20261124095621_promote_salon_accounts_to_owner.sql', expected: ['private.mark_profile_as_owner_after_salon_insert()', 'salons_mark_owner_profile'] },
-  { file: '20261128092929_create_secure_push_subscriptions.sql', expected: ['create table if not exists public.push_subscriptions', 'push_subscriptions_endpoint_unique', 'push_subscriptions_select_own'] },
+  { file: '20261122141630_add_independent_beauty_providers.sql', expected: ['provider_type', 'salons_provider_type_check', 'service_mode'], sha256: '25e30f76212868d5bbb2d1a6a52522a580a1c9bf6f4f079387a8780a11067082' },
+  { file: '20261123164401_add_optional_owner_profile_settings.sql', expected: ['experience_years', 'specialties', 'certificates', 'languages'], sha256: 'b3a12914d6bd1e04c2ab34019be506152ccd9a0400a8c5e3b396efeb3406ccc6' },
+  { file: '20261124040110_admin_notifications_and_registration_triggers.sql', expected: ['create table if not exists public.admin_notifications', 'private.create_admin_notification()', 'notify_admin_new_profile', 'notify_admin_new_salon', 'notify_admin_new_service'], sha256: '9d9076c06bc4ddd460c926f8fbedabc029ad44ca634ced72a7cb00f5419391bd' },
+  { file: '20261124093624_private_owner_workspace_directory_access.sql', expected: ['salons_public_read_active', 'salons_owner_read_self', 'services_public_read_active', 'salon_images_public_read', 'hours_public_read'], sha256: '2e6e7720210d2a8896c69a43e909b7a4b390763ee2f9843a6dc734504fd95ea0' },
+  { file: '20261124095621_promote_salon_accounts_to_owner.sql', expected: ['private.mark_profile_as_owner_after_salon_insert()', 'salons_mark_owner_profile'], sha256: '3cbe51d3243bd5cbaef6adf51340847c0b78d87d8798a33921d04563c6cadb52' },
+  { file: '20261128092929_create_secure_push_subscriptions.sql', expected: ['create table if not exists public.push_subscriptions', 'push_subscriptions_endpoint_unique', 'push_subscriptions_select_own'], sha256: '2fd681ce5759016742d7b4911f16bea899bdb82a57310516c002e490a70b27de' },
 ];
 
-test('all six historical migrations contain the original executable SQL recovered from production', async ({ page }) => {
+test('all six historical migrations match the exact SQL recovered from production history', async ({ page }) => {
+  const { createHash } = await import('node:crypto');
   for (const migration of historicalVersions) {
     const response = await page.request.get('/supabase/migrations/' + migration.file);
     expect(response.ok(), migration.file).toBeTruthy();
@@ -17,6 +18,8 @@ test('all six historical migrations contain the original executable SQL recovere
     expect(sql, migration.file).not.toContain('RECUPERACAO DOCUMENTAL');
     expect(sql.trim(), migration.file).not.toBe('');
     for (const fragment of migration.expected) expect(sql, migration.file).toContain(fragment);
+    const actualHash = createHash('sha256').update(sql, 'utf8').digest('hex');
+    expect(actualHash, migration.file).toBe(migration.sha256);
   }
 });
 
