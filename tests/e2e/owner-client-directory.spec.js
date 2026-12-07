@@ -12,7 +12,7 @@ test('customer directory groups valid contacts and excludes rejected or cancelle
   const response = await page.request.get('/app.js');
   const source = await response.text();
   expect(source).toContain('function ownerCustomerDirectory()');
-  expect(source).toContain("!['rejected','cancelled'].includes(a.status)");
+  expect(source).toContain("if(['rejected','cancelled'].includes(a.status))return;");
   expect(source).toContain("link.download='moz-saloes-clientes.csv'");
   expect(source).toContain('https://wa.me/');
   expect(source).toContain('(/^[=+@-]/.test(v)?');
