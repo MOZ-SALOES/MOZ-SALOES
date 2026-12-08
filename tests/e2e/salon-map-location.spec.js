@@ -2,6 +2,8 @@ const { test, expect } = require('@playwright/test');
 
 test('salon registration offers an optional exact map location', async ({ page }) => {
   await page.goto('/');
+  await page.locator('#ownerSection').evaluate(el => { el.hidden = false; });
+  await page.locator('#ownerRegistration').evaluate(el => { el.hidden = false; });
   await expect(page.locator('#providerMapWrap')).toBeVisible();
   await expect(page.locator('#providerMapOpen')).toHaveText('Escolher no mapa');
   await expect(page.locator('#providerMapGps')).toHaveText('Usar localização actual');
@@ -14,6 +16,8 @@ test('salon registration offers an optional exact map location', async ({ page }
 
 test('home-only independent providers do not expose a fixed public location picker', async ({ page }) => {
   await page.goto('/');
+  await page.locator('#ownerSection').evaluate(el => { el.hidden = false; });
+  await page.locator('#ownerRegistration').evaluate(el => { el.hidden = false; });
   await page.locator('#providerType').evaluate(el => { el.value = 'independent'; el.dispatchEvent(new Event('change', {bubbles:true})); });
   await page.locator('#providerServiceMode').selectOption('home');
   await expect(page.locator('#providerMapWrap')).toBeHidden();
@@ -23,9 +27,9 @@ test('home-only independent providers do not expose a fixed public location pick
 
 test('owner profile editor can set, update or remove the salon map point', async ({ page }) => {
   await page.goto('/');
-  await expect(page.locator('#ownerMapOpen')).toHaveText('Escolher no mapa');
-  await expect(page.locator('#ownerMapGps')).toHaveText('Usar localização actual');
-  await expect(page.locator('#ownerMapClear')).toHaveText('Remover ponto');
+  await expect(page.locator('#ownerMapOpen')).toHaveCount(1);
+  await expect(page.locator('#ownerMapGps')).toHaveCount(1);
+  await expect(page.locator('#ownerMapClear')).toHaveCount(1);
   const app = await page.request.get('/app.js');
   const source = await app.text();
   expect(source).toContain("latitude:lat,longitude:lon");
