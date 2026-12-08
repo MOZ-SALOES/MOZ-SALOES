@@ -55,7 +55,7 @@ function renderTeam(){
 function renderSchedule(){
  const root=$('scheduleGrid');
  if(!staff.length){root.innerHTML='<div class="empty">Adiciona profissionais para montar a escala.</div>';return;}
- root.innerHTML=days.map((day,i)=>{const people=staff.filter(p=>p.days.includes(i));return '<article class="day-card"><h3>'+day+'</h3>'+(people.length?people.map(p=>'<div class="shift"><strong>'+safe(p.name)+' · '+safe(p.role)+'</strong>'+safe(p.start)+'–'+safe(p.end)+' · Pausa '+Number(p.pause||0)+' min</div>').join(''):'<div class="off">Sem turnos registados</div>')+'</article>';}).join('');
+ const monday=new Date($('weekStart').value+'T12:00:00');root.innerHTML=days.map((day,i)=>{const people=staff.filter(p=>p.days.includes(i));const date=new Date(monday);date.setDate(date.getDate()+i);const dateLabel=Number.isNaN(date.getTime())?'':date.toLocaleDateString('pt-MZ',{day:'2-digit',month:'short'});return '<article class="day-card"><h3>'+day+' · '+safe(dateLabel)+'</h3>'+(people.length?people.map(p=>'<div class="shift"><strong>'+safe(p.name)+' · '+safe(p.role)+'</strong>'+safe(p.start)+'–'+safe(p.end)+' · Pausa '+Number(p.pause||0)+' min</div>').join(''):'<div class="off">Sem turnos registados</div>')+'</article>';}).join('');
 }
 $('staffForm').addEventListener('submit',e=>{
  e.preventDefault();
