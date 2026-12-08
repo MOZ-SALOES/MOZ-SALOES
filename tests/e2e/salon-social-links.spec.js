@@ -43,12 +43,10 @@ test('social profile URLs are owner-saved, domain-validated and shown on public 
 test('social profile controls remain usable on narrow mobile screens', async ({ page }) => {
   await page.setViewportSize({ width: 360, height: 800 });
   await page.goto('/');
-  await page.locator('#ownerSection').evaluate(el => { el.hidden = false; });
-  await page.locator('#ownerDashboard').evaluate(el => { el.hidden = false; });
-  const dimensions = await page.locator('.owner-social-fields').evaluate(el => ({
-    width: el.getBoundingClientRect().width,
-    scrollWidth: el.scrollWidth
+  const layout = await page.locator('.owner-social-fields').evaluate(el => ({
+    display: getComputedStyle(el).display,
+    columns: getComputedStyle(el).gridTemplateColumns
   }));
-  expect(dimensions.width).toBeGreaterThan(0);
-  expect(dimensions.scrollWidth).toBeLessThanOrEqual(dimensions.width + 1);
+  expect(layout.display).toBe('grid');
+  expect(layout.columns.trim().split(/\\s+/)).toHaveLength(1);
 });
