@@ -26,18 +26,29 @@ test('MOZ EMPREGO is included in the offline shell and sitemap', async ({ page }
  expect(sitemap).toContain('/moz-emprego.html');
 });
 
+
 test('MOZ EMPREGO shares a direct link to the selected vacancy', async ({ page }) => {
+ let sharedPayload;
+ await page.exposeFunction('captureMozSharePayload', payload => {
+  sharedPayload = payload;
+ });
  await page.addInitScript(() => {
   Object.defineProperty(navigator, 'share', {
    configurable: true,
-   value: async payload => { window.__sharedPayload = payload; }
+   value: payload => window.captureMozSharePayload(payload)
   });
  });
- await page.route('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2', route => route.fulfill({contentType:'application/javascript',body:`window.supabase={createClient:()=>({auth:{getUser:()=>Promise.resolve({data:{user:null}}),onAuthStateChange:()=>{}},from:(table)=>({select(){return this},eq(){return this},order(){return this},limit(){return this},then(resolve){resolve({data:table==='beauty_job_listings'?[{id:'job-123',title:'Trancista',description:'Oportunidade para profissional com experiência em tranças.',category:'Trancista',work_type:'Tempo inteiro',province:'Maputo Cidade',district:'Maputo',neighborhood:'Polana',salary_mzn:12000,vacancies:1,application_deadline:null,created_at:'2026-12-07',salons:{name:'Salão Teste'}}]:[],error:null})}})})}`}));
+ await page.route('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2', route => route.fulfill({
+  contentType: 'application/javascript',
+  body: "window.supabase={createClient:()=>({auth:{getUser:()=>Promise.resolve({data:{user:null}}),onAuthStateChange:()=>{}},from:(table)=>({select(){return this},eq(){return this},order(){return this},limit(){return this},then(resolve){resolve({data:table==='beauty_job_listings'?[{id:'job-123',title:'Trancista',description:'Oportunidade para profissional com experiência em tranças.',category:'Trancista',work_type:'Tempo inteiro',province:'Maputo Cidade',district:'Maputo',neighborhood:'Polana',salary_mzn:12000,vacancies:1,application_deadline:null,created_at:'2026-12-07',salons:{name:'Salão Teste'}}]:[],error:null})}})})}"
+ }));
  await page.goto('/moz-emprego.html');
+ await expect(page.locator('.job')).toContainText('Trancista');
+ await expect(page.locator('.share-job')).toBeVisible();
  await page.locator('.share-job').click();
- const payload = await page.evaluate(() => window.__sharedPayload);
- expect(payload.title).toContain('Trancista');
- expect(payload.url).toContain('vaga=job-123');
- expect(payload.url).toContain('#vagas');
+ await expect.poll(() => sharedPayload).toBeTruthy();
+ expect(sharedPayload.title).toContain('Trancista');
+ const sharedUrl = new URL(sharedPayload.url);
+ expect(sharedUrl.searchParams.get('vaga')).toBe('job-123');
+ expect(sharedUrl.hash).toBe('#vagas');
 });
