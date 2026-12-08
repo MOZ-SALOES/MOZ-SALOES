@@ -9,10 +9,11 @@ test('MOZ LABORATORIO publishes 100 searchable innovation challenges', async ({ 
 
   await page.locator('#category').selectOption('Segurança e confiança');
   await expect(page.locator('#challengeList .challenge')).toHaveCount(10);
-  await expect(page.locator('#challengeList')).toContainText('Revisão de políticas de acesso');
+  await expect(page.locator('#challengeList')).toContainText('Relatório agregado de procura por região');
 
   await page.locator('#category').selectOption('');
-  await page.locator('#search').fill('acessibilidade');
+  await page.locator('#category').selectOption('Dados e inteligência');
+  await page.locator('#search').fill('relatório');
   await expect(page.locator('#challengeList .challenge')).toHaveCount(2);
   await expect(page.locator('#count')).toContainText('2 de 100');
 });
