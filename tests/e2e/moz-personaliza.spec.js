@@ -20,9 +20,11 @@ test('public salon cards apply validated owner-selected brand tokens', async ({ 
   const source = await response.text();
   expect(source).toContain('function salonBrandStyle(s)');
   expect(source).toContain('brand_primary');
-  expect(source).toContain('salon-layout-editorial');
-  expect(source).toContain('salon-brand-bold');
   expect(source).toContain('async function saveOwnerBrand');
+  const htmlResponse = await page.request.get('/');
+  const html = await htmlResponse.text();
+  expect(html).toContain('salon-layout-editorial');
+  expect(html).toContain('salon-brand-bold');
   const generator = await page.request.get('/scripts/generate-salon-pages.mjs');
   const generatorSource = await generator.text();
   expect(generatorSource).toContain('const brandPrimary = brandHex(salon.brand_primary');
