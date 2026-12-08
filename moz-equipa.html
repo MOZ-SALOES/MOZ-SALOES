@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="pt-MZ">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#101f3e"><meta name="description" content="MOZ EQUIPA: organiza profissionais, turnos, folgas e escalas semanais do teu salão, gratuitamente.">
+<link rel="canonical" href="https://moz-saloes.github.io/MOZ-SALOES/moz-equipa.html"><link rel="icon" href="./favicon.svg"><link rel="manifest" href="./manifest.webmanifest">
+<title>MOZ EQUIPA — Turnos e organização da equipa</title>
+<style>
+:root{font-family:Inter,system-ui,-apple-system,"Segoe UI",sans-serif;color:#18243a;background:#f3f6fb;--navy:#101f3e;--blue:#1859a9;--muted:#63728a;--line:#dce4ef;--green:#16734b;--red:#a12b36}*{box-sizing:border-box}body{margin:0}button,input,select{font:inherit}header{background:var(--navy);color:#fff;padding:13px max(18px,calc((100% - 1080px)/2));display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}header a{color:#fff;text-decoration:none}.brand{font-weight:950}.back{border:1px solid #ffffff65;border-radius:9px;padding:9px 12px;font-size:.84rem}main{max-width:1080px;margin:24px auto;padding:0 16px}.hero{background:linear-gradient(125deg,#101f3e,#1859a9);color:#fff;border-radius:22px;padding:clamp(22px,5vw,42px);margin-bottom:20px}.kicker{font-size:.76rem;font-weight:900;letter-spacing:.1em;text-transform:uppercase;opacity:.82}.hero h1{font-size:clamp(1.8rem,5vw,2.8rem);line-height:1.08;margin:12px 0}.hero p{max-width:760px;line-height:1.65;margin:0;color:#e6efff}.grid{display:grid;grid-template-columns:minmax(0, .9fr) minmax(0,1.1fr);gap:16px;align-items:start}.panel{background:#fff;border:1px solid var(--line);border-radius:17px;padding:19px;box-shadow:0 8px 25px #13294b0a}.panel h2{font-size:1.15rem;margin:0 0 7px}.muted{color:var(--muted);font-size:.88rem;line-height:1.5;margin:0 0 15px}.fields{display:grid;grid-template-columns:1fr 1fr;gap:11px}.field{min-width:0}.field.full{grid-column:1/-1}label{display:block;font-size:.82rem;font-weight:800;margin-bottom:6px}input,select{width:100%;border:1px solid #cbd6e4;border-radius:9px;padding:11px;background:#fff;color:#17233b;min-height:43px}input:focus,select:focus,button:focus-visible,a:focus-visible{outline:3px solid #84b8f4;outline-offset:2px}.days{display:flex;flex-wrap:wrap;gap:7px}.day{display:flex;align-items:center;gap:5px;border:1px solid var(--line);border-radius:8px;padding:7px 9px;font-size:.8rem}.day input{width:auto;min-height:auto}.actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}.btn{border:0;border-radius:9px;background:var(--blue);color:#fff;font-weight:850;padding:11px 14px;cursor:pointer}.btn.alt{background:#eaf1fa;color:#1b3c68}.btn.danger{background:#fff0f0;color:var(--red)}.status{min-height:22px;font-size:.84rem;margin-top:10px;color:var(--green)}.team-list{display:grid;gap:9px}.person{border:1px solid var(--line);border-radius:11px;padding:12px;display:flex;justify-content:space-between;gap:12px;align-items:center}.person strong{display:block}.person small{color:var(--muted);display:block;margin-top:3px}.person-actions{display:flex;gap:6px;flex-shrink:0}.person-actions button{font-size:.78rem;padding:7px 9px}.empty{background:#f7f9fc;border:1px dashed #cbd6e4;border-radius:10px;padding:18px;color:var(--muted);font-size:.88rem}.schedule{margin-top:17px}.schedule-head{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px}.schedule-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.day-card{border:1px solid var(--line);border-radius:11px;padding:12px;min-width:0}.day-card h3{font-size:.92rem;margin:0 0 9px}.shift{font-size:.83rem;padding:8px 0;border-top:1px solid #edf1f6;line-height:1.45}.shift:first-of-type{border-top:0}.shift strong{display:block}.off{color:var(--muted);font-style:italic;font-size:.83rem}.notice{background:#eef4fb;border-radius:12px;padding:13px 15px;color:#40536f;font-size:.82rem;line-height:1.55;margin:18px 0 28px}.hidden{display:none!important}@media(max-width:760px){.grid{grid-template-columns:1fr}.schedule-grid{grid-template-columns:1fr 1fr}}@media(max-width:430px){.fields{grid-template-columns:1fr}.schedule-grid{grid-template-columns:1fr}.person{align-items:flex-start}.person-actions{flex-direction:column}.panel{padding:15px}}
+@media print{body{background:#fff}header,.hero,.grid,.actions,.notice,.person-actions{display:none!important}main{max-width:none;margin:0;padding:0}.schedule{margin:0}.panel{border:0;box-shadow:none;padding:0}.schedule-grid{grid-template-columns:repeat(2,1fr)}.day-card{break-inside:avoid}}
+</style>
+</head>
+<body>
+<header><a class="brand" href="./index.html">MOZ SALÕES 🇲🇿</a><a class="back" href="./ferramentas-profissionais.html">← Ferramentas profissionais</a></header>
+<main>
+<section class="hero"><div class="kicker">Organização do salão · Gratuito</div><h1>MOZ EQUIPA</h1><p>Organiza os profissionais, distribui turnos, regista folgas e consulta a escala semanal num só lugar. Menos confusão na equipa e mais clareza para preparar os atendimentos.</p></section>
+<div class="grid">
+<section class="panel" aria-labelledby="formTitle"><h2 id="formTitle">Adicionar profissional</h2><p class="muted">Regista apenas o nome e a função. Não precisas de guardar números de telefone ou documentos pessoais.</p>
+<form id="staffForm">
+<div class="fields">
+<div class="field full"><label for="staffName">Nome do profissional</label><input id="staffName" maxlength="60" required placeholder="Ex.: Ana"></div>
+<div class="field"><label for="staffRole">Função / especialidade</label><input id="staffRole" maxlength="60" required placeholder="Ex.: Trancista"></div>
+<div class="field"><label for="staffStart">Entrada</label><input id="staffStart" type="time" value="08:00" required></div>
+<div class="field"><label for="staffEnd">Saída</label><input id="staffEnd" type="time" value="17:00" required></div>
+<div class="field"><label for="staffBreak">Pausa (minutos)</label><input id="staffBreak" type="number" min="0" max="480" value="60" required></div>
+<div class="field full"><label>Dias de trabalho</label><div class="days">
+<label class="day"><input type="checkbox" name="workday" value="0" checked>Seg</label><label class="day"><input type="checkbox" name="workday" value="1" checked>Ter</label><label class="day"><input type="checkbox" name="workday" value="2" checked>Qua</label><label class="day"><input type="checkbox" name="workday" value="3" checked>Qui</label><label class="day"><input type="checkbox" name="workday" value="4" checked>Sex</label><label class="day"><input type="checkbox" name="workday" value="5" checked>Sáb</label><label class="day"><input type="checkbox" name="workday" value="6" >Dom</label>
+</div></div></div>
+<div class="actions"><button class="btn" id="saveStaff" type="submit">Adicionar à equipa</button><button class="btn alt hidden" id="cancelEdit" type="button">Cancelar edição</button></div><div class="status" id="formStatus" role="status" aria-live="polite"></div>
+</form></section>
+<section class="panel"><h2>Equipa registada</h2><p class="muted">A lista é guardada apenas neste navegador. Podes editar turnos ou remover profissionais a qualquer momento.</p><div id="teamList" class="team-list" aria-live="polite"><div class="empty">Ainda não adicionaste profissionais.</div></div><div class="actions"><button class="btn alt" id="exportCsv" type="button">Exportar escala CSV</button><button class="btn alt" id="printSchedule" type="button">Imprimir escala</button></div><div class="status" id="exportStatus" role="status" aria-live="polite"></div></section>
+</div>
+<section class="panel schedule"><div class="schedule-head"><div><h2>Escala semanal</h2><p class="muted">Consulta quem trabalha em cada dia e os respectivos horários.</p></div><label for="weekStart">Semana de referência <input id="weekStart" type="date"></label></div><div id="scheduleGrid" class="schedule-grid"><div class="empty">Adiciona profissionais para montar a escala.</div></div></section>
+<div class="notice"><strong>Privacidade e funcionamento:</strong> os dados ficam guardados localmente neste dispositivo e não são enviados ao MOZ SALÕES nem sincronizados entre aparelhos. A escala é uma ferramenta de organização interna, não substitui contratos, registos de assiduidade ou comunicação directa com a equipa. Exporta uma cópia CSV para guardar noutro local.</div>
+</main>
+<script>
+(() => {
+'use strict';
+const KEY='moz-equipa-rota-v1';
+const days=['Segunda-feira','Terça-feira','Quarta-feira','Quinta-feira','Sexta-feira','Sábado','Domingo'];
+const shortDays=['Seg','Ter','Qua','Qui','Sex','Sáb','Dom'];
+const $=id=>document.getElementById(id);
+let staff=[],editingId=null;
+try{const raw=JSON.parse(localStorage.getItem(KEY)||'[]');if(Array.isArray(raw))staff=raw.filter(x=>x&&typeof x.id==='string'&&typeof x.name==='string'&&typeof x.role==='string'&&Array.isArray(x.days));}catch(_){staff=[];}
+const safe=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const persist=()=>{try{localStorage.setItem(KEY,JSON.stringify(staff));return true;}catch(_){$('formStatus').textContent='Não foi possível guardar. Verifica o espaço disponível no navegador.';return false;}};
+const validTime=(a,b)=>a&&b&&a<b;
+function resetForm(){editingId=null;$('staffForm').reset();$('staffStart').value='08:00';$('staffEnd').value='17:00';$('staffBreak').value='60';document.querySelectorAll('[name=workday]').forEach((x,i)=>x.checked=i<6);$('formTitle').textContent='Adicionar profissional';$('saveStaff').textContent='Adicionar à equipa';$('cancelEdit').classList.add('hidden');}
+function renderTeam(){
+ const root=$('teamList');
+ if(!staff.length){root.innerHTML='<div class="empty">Ainda não adicionaste profissionais.</div>';}
+ else root.innerHTML=staff.map(p=>'<article class="person"><div><strong>'+safe(p.name)+'</strong><small>'+safe(p.role)+' · '+safe(p.start)+'–'+safe(p.end)+' · Pausa '+Number(p.pause||0)+' min</small><small>'+p.days.map(n=>shortDays[n]).join(', ')+'</small></div><div class="person-actions"><button class="btn alt" type="button" data-edit="'+safe(p.id)+'">Editar</button><button class="btn danger" type="button" data-delete="'+safe(p.id)+'">Remover</button></div></article>').join('');
+ renderSchedule();
+}
+function renderSchedule(){
+ const root=$('scheduleGrid');
+ if(!staff.length){root.innerHTML='<div class="empty">Adiciona profissionais para montar a escala.</div>';return;}
+ root.innerHTML=days.map((day,i)=>{const people=staff.filter(p=>p.days.includes(i));return '<article class="day-card"><h3>'+day+'</h3>'+(people.length?people.map(p=>'<div class="shift"><strong>'+safe(p.name)+' · '+safe(p.role)+'</strong>'+safe(p.start)+'–'+safe(p.end)+' · Pausa '+Number(p.pause||0)+' min</div>').join(''):'<div class="off">Sem turnos registados</div>')+'</article>';}).join('');
+}
+$('staffForm').addEventListener('submit',e=>{
+ e.preventDefault();
+ const name=$('staffName').value.trim(),role=$('staffRole').value.trim(),start=$('staffStart').value,end=$('staffEnd').value,pause=Number($('staffBreak').value),workdays=[...document.querySelectorAll('[name=workday]:checked')].map(x=>Number(x.value));
+ if(!name||!role){$('formStatus').textContent='Preenche o nome e a função do profissional.';return;}
+ if(!validTime(start,end)){$('formStatus').textContent='A hora de saída deve ser posterior à hora de entrada.';return;}
+ if(!Number.isInteger(pause)||pause<0||pause>480){$('formStatus').textContent='Indica uma pausa entre 0 e 480 minutos.';return;}
+ if(!workdays.length){$('formStatus').textContent='Selecciona pelo menos um dia de trabalho.';return;}
+ const record={id:editingId||('staff-'+Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,8)),name,role,start,end,pause,days:workdays};
+ if(editingId)staff=staff.map(p=>p.id===editingId?record:p);else staff.push(record);
+ if(persist()){renderTeam();resetForm();$('formStatus').textContent='Escala actualizada com sucesso.';}
+});
+$('cancelEdit').addEventListener('click',resetForm);
+$('teamList').addEventListener('click',e=>{
+ const edit=e.target.closest('[data-edit]'),del=e.target.closest('[data-delete]');
+ if(edit){const p=staff.find(x=>x.id===edit.dataset.edit);if(!p)return;editingId=p.id;$('staffName').value=p.name;$('staffRole').value=p.role;$('staffStart').value=p.start;$('staffEnd').value=p.end;$('staffBreak').value=p.pause;document.querySelectorAll('[name=workday]').forEach(x=>x.checked=p.days.includes(Number(x.value)));$('formTitle').textContent='Editar profissional';$('saveStaff').textContent='Guardar alterações';$('cancelEdit').classList.remove('hidden');$('formStatus').textContent='A editar '+p.name+'.';}
+ if(del){const p=staff.find(x=>x.id===del.dataset.delete);if(!p)return;if(!confirm('Remover '+p.name+' da escala?'))return;staff=staff.filter(x=>x.id!==p.id);persist();renderTeam();if(editingId===p.id)resetForm();}
+});
+function csvCell(value){let s=String(value??'');if(/^[=+@\-\t\r]/.test(s))s="'"+s;return '"'+s.replace(/"/g,'""')+'"';}
+$('exportCsv').addEventListener('click',()=>{
+ if(!staff.length){$('exportStatus').textContent='Adiciona pelo menos um profissional antes de exportar.';return;}
+ const rows=[['Profissional','Função','Entrada','Saída','Pausa (min)','Dias de trabalho'],...staff.map(p=>[p.name,p.role,p.start,p.end,p.pause,p.days.map(n=>days[n]).join('; ')])];
+ const csv='\uFEFF'+rows.map(row=>row.map(csvCell).join(';')).join('\r\n');
+ const url=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'})),a=document.createElement('a');a.href=url;a.download='moz-equipa-escala.csv';a.click();URL.revokeObjectURL(url);$('exportStatus').textContent='Ficheiro CSV preparado.';
+});
+$('printSchedule').addEventListener('click',()=>{if(!staff.length){$('exportStatus').textContent='Adiciona pelo menos um profissional antes de imprimir.';return;}window.print();});
+$('weekStart').value=(()=>{const d=new Date(),day=(d.getDay()+6)%7;d.setDate(d.getDate()-day);return d.toISOString().slice(0,10);})();
+$('weekStart').addEventListener('change',()=>{const d=new Date($('weekStart').value+'T12:00:00');if(Number.isNaN(d.getTime()))return;const monday=(d.getDay()+6)%7;d.setDate(d.getDate()-monday);$('weekStart').value=d.toISOString().slice(0,10);});
+renderTeam();
+})();
+</script>
+</body></html>
