@@ -390,16 +390,22 @@ function validatedSalonSocialUrl(raw,hosts,label){
 let salonSocialSchemaAvailable=false;
 async function loadSalonSocialLinks(salons){
  const rows=Array.isArray(salons)?salons:[];
- if(!rows.length)return salonSocialSchemaAvailable;
+ const fieldset=document.querySelector('.owner-social-fields'),status=document.getElementById('ownerSocialStatus');
+ if(!rows.length){if(fieldset){fieldset.disabled=true;if(status)status.textContent='Selecciona um salão publicado para gerir os links.';}return salonSocialSchemaAvailable;}
  try{
   const {data,error}=await supabaseClient.from('salons').select('id,facebook_url,instagram_url,tiktok_url,youtube_url').in('id',rows.map(s=>s.id));
   if(error)throw error;
   const byId=new Map((data||[]).map(item=>[item.id,item]));
   rows.forEach(s=>Object.assign(s,byId.get(s.id)||{}));
   salonSocialSchemaAvailable=true;
+  if(fieldset)fieldset.disabled=false;
+  if(status)status.textContent='Adiciona apenas os links oficiais das tuas páginas. Nunca introduzas passwords ou códigos de acesso.';
  }catch(error){
   salonSocialSchemaAvailable=false;
-  console.info('Campos de redes sociais ainda não disponíveis; o directório continua a funcionar.',error.message);
+  const missingSchema=/PGRST204|42703|column.*does not exist|schema cache/i.test(String(error.message||''));
+  if(fieldset)fieldset.disabled=true;
+  if(status)status.textContent=missingSchema?'A associação de redes sociais ainda não foi activada na base de dados. O resto do perfil continua disponível.':'Não foi possível verificar a ligação agora. Tenta novamente quando a Internet estiver estável.';
+  console.info('Campos de redes sociais indisponíveis; o directório continua a funcionar.',error.message);
  }
  return salonSocialSchemaAvailable;
 }
