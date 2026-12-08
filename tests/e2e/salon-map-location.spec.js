@@ -1,9 +1,12 @@
 const { test, expect } = require('@playwright/test');
 
 async function revealRegistration(page) {
-  await page.locator('#ownerSection').evaluate(el => { el.hidden = false; });
-  await page.locator('#ownerRegistration').evaluate(el => { el.hidden = false; });
-  await page.locator('#providerTypeWrap').evaluate(el => { el.hidden = false; });
+  // The registration card is nested inside the authenticated dashboard; expose
+  // each hidden ancestor so the test exercises the form without bypassing its
+  // own visibility rules or changing production behaviour.
+  for (const selector of ['#ownerSection', '#ownerDashboard', '#ownerStartCard', '#ownerRegistration', '#providerTypeWrap']) {
+    await page.locator(selector).evaluate(el => { el.hidden = false; });
+  }
 }
 
 test('salon registration offers an optional exact map location', async ({ page }) => {
