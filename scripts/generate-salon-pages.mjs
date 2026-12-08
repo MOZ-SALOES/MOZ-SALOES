@@ -274,10 +274,22 @@ function renderSitemap(urls, lastmod) {
     entries.map(entry => '  ' + entry).join('\n') + '\n</urlset>\n';
 }
 
+async function fetchSalonRows(config) {
+  const legacy = 'id,name,description,phone,whatsapp,province,district,municipality,city,neighborhood,address,latitude,longitude,status,provider_type,service_mode,service_address,service_areas,experience_years,specialties,languages';
+  const withSocial = legacy + ',facebook_url,instagram_url,tiktok_url,youtube_url';
+  try {
+    return await fetchRows(config, 'salons', withSocial, [['status', 'eq.active'], ['order', 'name.asc']]);
+  } catch (error) {
+    if (!/facebook_url|instagram_url|tiktok_url|youtube_url|schema cache|column/i.test(error.message)) throw error;
+    console.warn('Campos de redes sociais ainda não existem no projecto Supabase; serão omitidos nas páginas geradas.');
+    return fetchRows(config, 'salons', legacy, [['status', 'eq.active'], ['order', 'name.asc']]);
+  }
+}
+
 async function main() {
   const config = readConfig();
   const [salons, services, images] = await Promise.all([
-    fetchRows(config, 'salons', 'id,name,description,phone,whatsapp,province,district,municipality,city,neighborhood,address,latitude,longitude,status,provider_type,service_mode,service_address,service_areas,experience_years,specialties,languages,facebook_url,instagram_url,tiktok_url,youtube_url', [['status', 'eq.active'], ['order', 'name.asc']]),
+    fetchSalonRows(config),
     fetchRows(config, 'services', 'id,salon_id,name,price_mzn,active', [['active', 'eq.true'], ['order', 'name.asc']]),
     fetchRows(config, 'salon_images', 'salon_id,image_path,caption,sort_order', [['order', 'sort_order.asc']])
   ]);
