@@ -85,6 +85,20 @@
 <div class="actions"><button class="btn" id="makeReturnMessage" type="button">Criar mensagem</button></div>
 <div id="returnOutput" class="suite-output" hidden><textarea id="returnText" aria-label="Mensagem de reactivação"></textarea><div class="actions"><button class="btn alt" id="copyReturn" type="button">Copiar mensagem</button><button class="btn alt" id="openReturnWhatsApp" type="button">Abrir WhatsApp</button></div></div><p class="suite-note" id="returnStatus" aria-live="polite">A mensagem é apenas um rascunho. Confirma que tens autorização para contactar a pessoa.</p>
 </section>
+<section class="suite-card" aria-labelledby="staffTitle">
+<h3 id="staffTitle">👩🏽‍🎨 Dar visibilidade a cada profissional da equipa</h3><p>Apresenta as especialidades de quem trabalha no salão. Publica apenas com autorização da pessoa e confirma que os dados estão correctos.</p>
+<div class="suite-fields">
+<div class="suite-field"><label for="staffName">Nome profissional</label><input id="staffName" maxlength="55" placeholder="Ex.: Célia"></div>
+<div class="suite-field"><label for="staffSkill">Especialidade</label><input id="staffSkill" maxlength="70" placeholder="Ex.: Tranças e penteados"></div>
+<div class="suite-field"><label for="staffSalon">Salão</label><input id="staffSalon" maxlength="65" placeholder="Ex.: Studio Ana"></div>
+<div class="suite-field"><label for="staffPlace">Localização</label><input id="staffPlace" maxlength="70" placeholder="Ex.: Matola, Fomento"></div>
+<div class="suite-field full"><label for="staffContact">Como pedir atendimento?</label><input id="staffContact" maxlength="70" placeholder="Ex.: Contacta o salão pelo WhatsApp"></div>
+<div class="suite-field full"><label><input id="staffConsent" type="checkbox"> Tenho autorização desta pessoa para divulgar o nome e a especialidade</label></div>
+</div>
+<div class="actions"><button class="btn" id="makeStaffPost" type="button">Criar apresentação profissional</button></div>
+<div id="staffOutput" class="suite-output" hidden><textarea id="staffText" aria-label="Apresentação de profissional da equipa"></textarea><div class="actions"><button class="btn alt" id="copyStaff" type="button">Copiar apresentação</button></div></div>
+<p class="suite-note" id="staffStatus" aria-live="polite"></p><div class="suite-links"><a href="./moz-talentos.html">Publicar no MOZ TALENTOS</a><a href="./gestao-salao.html">Gerir a equipa</a><a href="./moz-emprego.html">Encontrar oportunidades no MOZ EMPREGO</a></div>
+</section>
 <section class="suite-card" aria-labelledby="portfolioTitle">
 <h3 id="portfolioTitle">📸 Transformar portfólio em pedidos de marcação</h3><p>Usa os trabalhos publicados para convidar pessoas a conhecer o serviço e contactar o salão. Não promete disponibilidade ou resultados.</p>
 <div class="suite-fields">
