@@ -91,7 +91,9 @@ test('MOZ EVENTOS prepares WhatsApp proposal and supports narrow mobile layout',
   await page.locator('#phone').fill('841234567');
   await page.evaluate(() => { window.__openedMozUrl = ''; window.open = url => { window.__openedMozUrl = String(url); }; });
   await page.locator('#whatsapp').click();
-  await expect.poll(() => page.evaluate(() => window.__openedMozUrl)).toMatch(/wa\\.me\\/258841234567\\?text=/);
+  await expect.poll(() => page.evaluate(() => window.__openedMozUrl)).toBeTruthy();
+  const openedUrl = await page.evaluate(() => window.__openedMozUrl);
+  expect(openedUrl).toContain('https://wa.me/258841234567?text=');
   await expect(page.locator('#shareStatus')).toContainText('preparada');
   await expect(page.locator('#print')).toBeVisible();
 });
