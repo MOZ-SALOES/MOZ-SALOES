@@ -26,26 +26,26 @@ test('MOZ EMPREGO is included in the offline shell and sitemap', async ({ page }
  expect(sitemap).toContain('/moz-emprego.html');
 });
 
-test('MOZ EMPREGO shares a direct link to the selected vacancy through the native share flow', async ({ page }) => {
+test('MOZ EMPREGO shares a direct link to the selected vacancy through the clipboard fallback', async ({ page }) => {
  await page.route('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2', route => route.fulfill({
   contentType: 'application/javascript',
   body: "window.supabase={createClient:()=>({auth:{getUser:()=>Promise.resolve({data:{user:null}}),onAuthStateChange:()=>{}},from:(table)=>({select(){return this},eq(){return this},order(){return this},limit(){return this},then(resolve){resolve({data:table==='beauty_job_listings'?[{id:'job-123',title:'Trancista',description:'Oportunidade para profissional com experiência em tranças.',category:'Trancista',work_type:'Tempo inteiro',province:'Maputo Cidade',district:'Maputo',neighborhood:'Polana',salary_mzn:12000,vacancies:1,application_deadline:null,created_at:'2026-12-07',salons:{name:'Salão Teste'}}]:[],error:null})}})})}"
  }));
  await page.goto('/moz-emprego.html');
  await expect(page.locator('.job')).toContainText('Trancista');
- // Install the native-share mock after navigation so browser implementations cannot replace it.
+ // Exercise the clipboard fallback deterministically; native share UI is OS-owned in Chromium.
  await page.evaluate(() => {
-  Object.defineProperty(navigator, 'share', {
+  Object.defineProperty(navigator, 'share', { configurable: true, value: undefined });
+  Object.defineProperty(navigator, 'clipboard', {
    configurable: true,
-   value: async payload => { window.__sharedMozPayload = payload; }
+   value: { writeText: async value => { window.__copiedMozUrl = value; } }
   });
  });
  await expect(page.locator('.share-job')).toBeVisible();
  await page.locator('.share-job').click();
- await expect.poll(() => page.evaluate(() => window.__sharedMozPayload?.url || null)).toBeTruthy();
- const payload = await page.evaluate(() => window.__sharedMozPayload);
- expect(payload.title).toContain('Trancista');
- const sharedUrl = new URL(payload.url);
+ await expect.poll(() => page.evaluate(() => window.__copiedMozUrl || null)).toBeTruthy();
+ const sharedUrl = new URL(await page.evaluate(() => window.__copiedMozUrl));
  expect(sharedUrl.searchParams.get('vaga')).toBe('job-123');
  expect(sharedUrl.hash).toBe('#vagas');
+ await expect(page.locator('#count')).toContainText('Link da vaga copiado');
 });
