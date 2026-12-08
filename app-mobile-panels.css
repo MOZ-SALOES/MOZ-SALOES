@@ -1,0 +1,98 @@
+/* Dedicated compact workspace styling for the MOZ SALÕES installed app.
+   Keep touch targets comfortable and preserve readable type on small screens. */
+:root{
+ --app-radius:16px;
+ --app-shadow:0 8px 22px rgba(16,43,99,.055);
+ --app-soft:#f6f8fc;
+}
+#signedInArea{width:min(100% - 24px,780px);margin:14px auto 24px}
+.app-screen{gap:14px}
+.welcome-panel{position:relative;overflow:hidden;min-height:142px;padding:20px 19px;border-radius:20px;background:linear-gradient(125deg,#102b63 0%,#174b91 70%,#2368a8 100%);box-shadow:0 12px 26px rgba(16,43,99,.14)}
+.welcome-panel:after{content:"";position:absolute;width:170px;height:170px;right:-62px;bottom:-96px;border:1px solid rgba(255,255,255,.18);border-radius:50%;box-shadow:0 0 0 22px rgba(255,255,255,.045),0 0 0 46px rgba(255,255,255,.035);pointer-events:none}
+.welcome-panel>div{position:relative;z-index:1;max-width:82%}
+.welcome-panel h1{font-size:clamp(1.35rem,5vw,1.8rem);line-height:1.15;letter-spacing:-.035em;margin:7px 0}
+.welcome-panel p{font-size:.82rem;line-height:1.45;margin:6px 0 0;max-width:36ch}
+.welcome-symbol{position:relative;z-index:1;font-size:2.55rem;opacity:.82}
+.quick-grid{gap:9px}
+.quick-grid button,.quick-grid a{position:relative;min-height:98px;padding:12px 13px;border-radius:15px;gap:4px;box-shadow:0 3px 12px rgba(16,43,99,.035);transition:transform .16s ease,border-color .16s ease,box-shadow .16s ease}
+.quick-grid button:active,.quick-grid a:active{transform:scale(.985)}
+.quick-grid button>span,.quick-grid a>span{display:grid;place-items:center;width:32px;height:32px;margin-bottom:2px;border-radius:10px;background:#edf4ff;font-size:1.12rem;color:#174f91}
+.quick-grid strong{font-size:.82rem;line-height:1.25}
+.quick-grid small{font-size:.7rem;line-height:1.35}
+.section-heading{align-items:center}
+.section-heading h2,.app-card h2{font-size:1rem;line-height:1.3;letter-spacing:-.015em}
+.section-heading .eyebrow{font-size:.62rem}
+.summary-grid{gap:8px}
+.summary-grid article{min-width:0;padding:12px 10px;border-radius:14px;box-shadow:0 3px 12px rgba(16,43,99,.035)}
+.summary-grid strong{font-size:1.28rem;line-height:1.2;letter-spacing:-.025em}
+.summary-grid span{font-size:.68rem;line-height:1.3;margin-top:4px}
+.app-card{padding:15px;border-radius:16px;box-shadow:var(--app-shadow)}
+.app-card p{font-size:.8rem;line-height:1.48;margin:7px 0}
+.app-card .primary-button,.app-card .secondary-button,.app-card .danger-button{min-height:44px;padding:10px 13px;border-radius:11px;font-size:.82rem}
+.app-push-card{gap:9px}
+.screen-heading h1{font-size:1.55rem;line-height:1.15;margin:6px 0}
+.screen-heading p{font-size:.82rem;line-height:1.45}
+.salon-card,.booking-card,.notification-card{padding:13px;border-radius:15px;box-shadow:0 3px 12px rgba(16,43,99,.035)}
+.salon-card h3,.booking-card h3,.notification-card h3{font-size:.9rem;line-height:1.3}
+.booking-card p,.notification-card p{font-size:.76rem;line-height:1.45}
+.booking-actions{gap:7px}
+.booking-actions button{min-height:42px;padding:9px 12px}
+.proposal-form{gap:9px;padding:11px;border-radius:13px}
+.proposal-form input{min-height:42px}
+.search-field{min-height:48px;border-radius:13px}
+.search-field input{font-size:.9rem}
+.app-tabbar{padding:7px 7px calc(7px + env(safe-area-inset-bottom));box-shadow:0 -7px 22px rgba(16,43,99,.09)}
+.app-tabbar button{min-height:48px;border-radius:12px;gap:3px}
+.app-tabbar button span{font-size:1.18rem}
+.app-tabbar button small{font-size:.66rem}
+.app-tabbar button.active{background:#eaf2ff;color:#123d78}
+.app-tabbar button:focus-visible,.quick-grid button:focus-visible,.quick-grid a:focus-visible{outline:3px solid #77a9e8;outline-offset:2px}
+.form-pair{gap:9px}
+.form-pair input,.form-pair select,.form-pair textarea{min-width:0;max-width:100%}
+#screen-tools .app-card{position:relative}
+#screen-tools .app-card>h2{margin:0 0 5px}
+#screen-tools .app-card .summary-grid{margin:12px 0}
+#screen-tools .app-card label{font-size:.76rem;line-height:1.35}
+#screen-tools .app-card input{width:100%;min-height:43px;padding:9px 10px;border:1px solid #d7e0eb;border-radius:10px;background:#fff;color:var(--ink)}
+#screen-tools .app-card input:focus{outline:2px solid #9bc4f2;outline-offset:1px}
+#screen-tools .app-card a.primary-button{display:flex;align-items:center;justify-content:center;text-decoration:none}
+body[data-workspace-role="owner"] .welcome-panel{background:linear-gradient(125deg,#0d285a,#16477f 68%,#1d6791)}
+body[data-workspace-role="owner"] #screen-home .quick-grid button:nth-child(4){border-color:#c9d9ed;background:linear-gradient(145deg,#f3f7fd,#fff)}
+body[data-workspace-role="owner"] #screen-home .summary-grid article{border-color:#d6e2f1}
+body[data-workspace-role="professional"] .welcome-panel{background:linear-gradient(125deg,#18335f,#275b8d)}
+.account-card{padding:14px}
+.avatar{width:48px;height:48px;border-radius:15px;font-size:1.2rem;flex:0 0 auto}
+button,.primary-button,.secondary-button,.danger-button{touch-action:manipulation}
+@media(max-width:380px){
+ body{font-size:14px}
+ #signedInArea{width:calc(100% - 20px);margin-top:10px}
+ .app-screen{gap:12px}
+ .welcome-panel{min-height:132px;padding:16px}
+ .welcome-panel>div{max-width:86%}
+ .welcome-panel h1{font-size:1.32rem}
+ .welcome-symbol{font-size:2rem}
+ .quick-grid{gap:7px}
+ .quick-grid button,.quick-grid a{min-height:92px;padding:10px;border-radius:13px}
+ .quick-grid strong{font-size:.77rem}
+ .quick-grid small{font-size:.66rem}
+ .summary-grid{gap:6px}
+ .summary-grid article{padding:10px 8px}
+ .summary-grid strong{font-size:1.12rem}
+ .summary-grid span{font-size:.63rem}
+ .app-card{padding:13px}
+ .app-tabbar{gap:1px;padding-left:4px;padding-right:4px}
+ .app-tabbar button small{font-size:.62rem}
+}
+@media(min-width:600px){
+ .quick-grid button,.quick-grid a{min-height:108px;padding:14px}
+ .app-screen{gap:16px}
+}
+@media(min-width:760px){
+ #signedInArea{width:min(100% - 48px,900px);margin:24px auto}
+ .welcome-panel{min-height:158px;padding:25px}
+ .quick-grid button,.quick-grid a{min-height:116px;padding:16px}
+ .app-card{padding:18px}
+}
+@media(prefers-reduced-motion:reduce){
+ .quick-grid button,.quick-grid a{transition:none}
+}
