@@ -38,10 +38,10 @@ test.describe('MOZ METAS — planeador de metas do salão', () => {
 
   test('partilha o resumo pelo WhatsApp sem enviar automaticamente', async ({ page }) => {
     await page.goto('/metas-salao.html');
-    const popupPromise = page.waitForEvent('popup');
+    await page.evaluate(() => { window.__mozOpenedUrls = []; window.open = url => window.__mozOpenedUrls.push(url); });
     await page.getByRole('button', { name: 'Partilhar plano' }).click();
-    const popup = await popupPromise;
-    await expect(popup).toHaveURL(/wa\.me/);
+    const opened = await page.evaluate(() => window.__mozOpenedUrls[0]);
+    expect(opened).toMatch(/^https:\/\/wa\.me\/\?text=/);
   });
 
   test('mantém o layout utilizável em ecrãs móveis', async ({ page }) => {
