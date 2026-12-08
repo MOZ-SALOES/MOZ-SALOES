@@ -11,7 +11,7 @@ test('MOZ CRESCE is discoverable, indexed and cached for offline use', async ({ 
   const worker = await (await page.request.get('/sw.js')).text();
   expect(worker).toContain("'./moz-cresce.html'");
   expect(worker).toContain("'./moz-cresce-suite.js'");
-  expect(worker).toContain('moz-saloes-shell-v39');
+  expect(worker).toContain('moz-saloes-shell-v40');
   const sitemap = await (await page.request.get('/sitemap.xml')).text();
   expect(sitemap).toContain('/moz-cresce.html');
 });
