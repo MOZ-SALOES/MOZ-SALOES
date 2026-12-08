@@ -43,16 +43,17 @@ self.addEventListener('fetch',event=>{
  // Navegação online-primeiro, com fallback para conteúdo guardado.
  if(request.mode==='navigate'){
   event.respondWith(
-   fetch(request,{cache:'no-store'}).then(response=>{
+   fetch(request,{cache:'no-store'}).then(async response=>{
     if(response.ok){
      const copy=response.clone();
      const scopePath=new URL('./',self.registration.scope).pathname;
      const isHome=url.pathname===scopePath||url.pathname===new URL('./index.html',self.registration.scope).pathname;
-     caches.open(CACHE_NAME).then(cache=>{
-      // Guarda cada página no seu próprio endereço; só a página inicial actualiza o fallback do directório.
-      if(!url.search)cache.put(request,copy.clone());
-      if(isHome)cache.put('./index.html',copy);
-     });
+     const cache=await caches.open(CACHE_NAME);
+     // Aguarda a persistência para impedir que uma navegação imediata perca a página inicial.
+     const writes=[];
+     if(!url.search)writes.push(cache.put(request,copy.clone()));
+     if(isHome)writes.push(cache.put('./index.html',copy.clone()));
+     await Promise.all(writes);
     }
     return response;
    }).catch(async()=>{
