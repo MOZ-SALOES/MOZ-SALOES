@@ -48,5 +48,5 @@ test('social profile controls remain usable on narrow mobile screens', async ({ 
     columns: getComputedStyle(el).gridTemplateColumns
   }));
   expect(layout.display).toBe('grid');
-  expect(layout.columns.trim().split(/\\s+/)).toHaveLength(1);
+  expect(layout.columns.trim().split(' ').filter(Boolean)).toHaveLength(1);
 });
