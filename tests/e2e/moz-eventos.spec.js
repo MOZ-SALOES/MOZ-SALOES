@@ -38,7 +38,7 @@ test('MOZ EVENTOS calculates a group proposal and cost per participant', async (
   await page.locator('#discount').fill('10');
   await page.locator('#calculate').click();
 
-  await expect(page.locator('#total')).toContainText('2 340');
+  await expect(page.locator('#total')).toHaveText(/2\\s?340,00 MT/);
   await expect(page.locator('#perPerson')).toContainText('780');
   await expect(page.locator('#serviceCount')).toHaveText('2');
   await expect(page.locator('#breakdown')).toContainText('Penteado');
