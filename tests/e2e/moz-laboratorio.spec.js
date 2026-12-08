@@ -25,6 +25,10 @@ test('MOZ LABORATORIO is linked across the ecosystem and cached for offline use'
   await expect(page.locator('a[href="./moz-laboratorio.html"]')).toBeVisible();
   await page.goto('/desenvolvedores.html');
   await expect(page.locator('a[href="./moz-laboratorio.html"]')).toBeVisible();
+  await page.goto('/oportunidades.html');
+  await expect(page.locator('a[href="./moz-laboratorio.html"]')).toBeVisible();
+  await page.goto('/moz-impacto.html');
+  await expect(page.locator('a[href="./moz-laboratorio.html"]')).toBeVisible();
 
   const worker = await (await page.request.get('/sw.js')).text();
   expect(worker).toContain("const CACHE_NAME='moz-saloes-shell-v37'");
