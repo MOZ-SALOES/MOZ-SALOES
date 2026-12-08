@@ -10,7 +10,8 @@ test('MOZ CRESCE is discoverable, indexed and cached for offline use', async ({ 
   await expect(page.locator('#generate')).toBeVisible();
   const worker = await (await page.request.get('/sw.js')).text();
   expect(worker).toContain("'./moz-cresce.html'");
-  expect(worker).toContain('moz-saloes-shell-v33');
+  expect(worker).toContain("'./moz-cresce-suite.js'");
+  expect(worker).toContain('moz-saloes-shell-v34');
   const sitemap = await (await page.request.get('/sitemap.xml')).text();
   expect(sitemap).toContain('/moz-cresce.html');
 });
@@ -51,4 +52,50 @@ test('campaign tracker validates funnel totals, persists locally and exports CSV
   page.once('dialog', dialog => dialog.accept());
   await page.locator('#clearCampaigns').click();
   await expect(page.locator('#campaignList')).toContainText('Ainda não há resultados');
+});
+
+test('MOZ CRESCE builds and stores a four-week marketing calendar', async ({ page }) => {
+  await page.goto('/moz-cresce.html');
+  await page.locator('#calendarStart').fill('2026-12-14');
+  await page.locator('#calendarFocus').selectOption('slots');
+  await page.locator('#calendarDays').selectOption('3');
+  await page.locator('#buildCalendar').click();
+  await expect(page.locator('#calendarOutput .suite-row')).toHaveCount(12);
+  await page.locator('#saveCalendar').click();
+  await expect(page.locator('#calendarStatus')).toContainText('guardado');
+  const saved = await page.evaluate(() => JSON.parse(localStorage.getItem('moz-cresce-calendar-v1')));
+  expect(saved).toHaveLength(12);
+});
+
+test('MOZ CRESCE creates an open-slot announcement and a client reactivation message', async ({ page }) => {
+  await page.goto('/moz-cresce.html');
+  await page.locator('#slotService').fill('Manicure gel');
+  await page.locator('#slotDate').fill('2026-12-19');
+  await page.locator('#slotTime').fill('14:30');
+  await page.locator('#slotPlace').fill('Matola');
+  await page.locator('#makeSlotPost').click();
+  await expect(page.locator('#slotText')).toHaveValue(/Manicure gel/);
+  await expect(page.locator('#slotText')).toHaveValue(/14:30/);
+  await page.locator('#returnService').fill('Tranças');
+  await page.locator('#returnSalon').fill('Studio Ana');
+  await page.locator('#returnName').fill('Ana');
+  await page.locator('#makeReturnMessage').click();
+  await expect(page.locator('#returnText')).toHaveValue(/Studio Ana/);
+  await expect(page.locator('#returnText')).toHaveValue(/Ana/);
+});
+
+test('MOZ CRESCE weekly challenge persists progress and growth diagnosis validates funnel', async ({ page }) => {
+  await page.goto('/moz-cresce.html');
+  await page.locator('#challengeChecks input[value="profile"]').check();
+  await page.reload();
+  await expect(page.locator('#challengeChecks input[value="profile"]')).toBeChecked();
+  await page.locator('#diagReach').fill('100');
+  await page.locator('#diagLeads').fill('20');
+  await page.locator('#diagBookings').fill('8');
+  await page.locator('#diagVisits').fill('6');
+  await page.locator('#runDiagnosis').click();
+  await expect(page.locator('#diagnosisResult')).toContainText('funil');
+  await page.locator('#diagBookings').fill('25');
+  await page.locator('#runDiagnosis').click();
+  await expect(page.locator('#diagnosisResult')).toContainText('não parecem coerentes');
 });
