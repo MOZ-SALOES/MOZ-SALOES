@@ -39,6 +39,14 @@ $('openReturnWhatsApp')?.addEventListener('click',()=>{
  window.open(url,'_blank','noopener,noreferrer');
  $('returnStatus').textContent='WhatsApp aberto com a mensagem preenchida. Revê e envia manualmente se estiver tudo correcto.';
 });
+$('makeStaffPost')?.addEventListener('click',()=>{
+ const name=clean($('staffName').value),skill=clean($('staffSkill').value),salon=clean($('staffSalon').value),place=clean($('staffPlace').value),contact=clean($('staffContact').value);
+ if(!name||!skill||!salon){$('staffStatus').textContent='Preenche o nome profissional, a especialidade e o salão.';return;}
+ if(!$('staffConsent').checked){$('staffStatus').textContent='Confirma que tens autorização da pessoa para divulgar estes dados.';return;}
+ $('staffText').value='✨ CONHECE A NOSSA EQUIPA!\n\n'+name+' faz parte da equipa da '+salon+', com especialidade em '+skill+'.'+(place?'\n📍 '+place:'')+'\n\nQueres conhecer o trabalho ou pedir informações sobre este serviço? '+(contact||'Entra em contacto directamente com o salão.')+'\n\n#MOZSALOES #ProfissionaisDeBeleza #BelezaMoçambique';
+ $('staffOutput').hidden=false;$('staffStatus').textContent='Apresentação criada. Revê os dados e partilha com autorização da pessoa.';
+});
+$('copyStaff')?.addEventListener('click',()=>copyText($('staffText').value,'staffStatus'));
 $('makePortfolioPost')?.addEventListener('click',()=>{
  const work=clean($('portfolioWork').value),salon=clean($('portfolioSalon').value),raw=clean($('portfolioUrl').value);
  if(!work||!salon){$('portfolioOutput').hidden=true;return;}
