@@ -73,7 +73,8 @@ test('service worker versions static cache and excludes cross-origin APIs', asyn
   const response = await page.request.get('/sw.js');
   expect(response.ok()).toBeTruthy();
   const source = await response.text();
-  expect(source).toContain("const CACHE_NAME='moz-saloes-shell-v39'");
+  const cacheName = source.match(/const CACHE_NAME='(moz-saloes-shell-v\d+)'/)?.[1];
+  expect(cacheName, 'service worker must declare a versioned MOZ SALÕES shell cache').toBeTruthy();
   expect(source).toContain('if(url.origin!==self.location.origin)return');
   expect(source).toContain("request.mode==='navigate'");
   expect(source).toContain('const isStaticAsset=');
