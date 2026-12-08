@@ -31,7 +31,9 @@ test('owner dashboard preferences are account-scoped and use existing authentica
   expect(source).toContain('moz_saloes_panel');
   expect(source).toContain('auth.updateUser({data:metadata})');
   expect(source).toContain("eq('owner_id',ownerSession.user.id)");
-  expect(source).toContain('data-owner-customizable');
+  const htmlResponse = await page.request.get('/');
+  const html = await htmlResponse.text();
+  expect(html).toContain('data-owner-customizable');
   expect(source).not.toContain('openai.com');
   const migration = await page.request.get('/supabase/migrations/20261208153000_add_salon_brand_identity.sql');
   expect(migration.ok()).toBeTruthy();
