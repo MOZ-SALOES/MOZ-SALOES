@@ -1,6 +1,23 @@
 # MOZ-SALOES — MOZ SALÕES 🇲🇿
 
-Directório digital de salões de beleza em Moçambique. A interface pública permite pesquisar salões por nome, serviço, província e categoria, consultar preços e contactar os estabelecimentos.
+**MOZ SALÕES é uma iniciativa tecnológica moçambicana orientada ao desenvolvimento económico, à inclusão digital e à inovação**, começando pela economia da beleza. O directório é uma das portas de entrada: o ecossistema inclui ferramentas para profissionais, descoberta de oportunidades, formação, emprego, comércio entre empresas, colaboração tecnológica e programas para parceiros.
+
+O projecto procura ligar salões, profissionais, clientes, programadores, universidades, fornecedores, instituições, patrocinadores, investidores e potenciais parceiros estratégicos. A visão é crescer com evidências verificáveis, participação local, segurança e sustentabilidade — sem cobrar aos salões e clientes pelo acesso às ferramentas essenciais e sem processar pagamentos de serviços dentro da plataforma.
+
+## Participar no ecossistema
+
+- **MOZ LABORATÓRIO:** catálogo com mais de 100 desafios de produto, engenharia, dados, segurança, formação, emprego, comércio, inclusão, sustentabilidade e expansão.
+- **Portal de desenvolvedores:** [desenvolvedores.html](./desenvolvedores.html) — arquitectura, estado real das integrações, princípios de segurança e desafios técnicos.
+- **MOZ IMPACTO:** [moz-impacto.html](./moz-impacto.html) — programas de parceria e preparação de notas conceptuais.
+- **Ecossistema:** [ecossistema.html](./ecossistema.html) — caminhos para empresas, instituições, marcas e parceiros.
+- **Oportunidades:** [oportunidades.html](./oportunidades.html) — patrocínio, investimento, licenciamento e avaliação estratégica.
+
+O catálogo de desafios é uma carteira de oportunidades propostas, não uma declaração de vagas, bolsas, contratos, financiamento ou APIs públicas já disponíveis. Funcionalidades, integrações, métricas e resultados só devem ser anunciados como existentes depois de verificação.
+
+## Modelo de sustentabilidade
+
+As possibilidades a avaliar incluem patrocínios identificados, programas de capacitação financiados, projectos institucionais, serviços de implementação tecnológica, licenciamento e acordos de integração. Não anunciamos receitas, parceiros, utilizadores, impacto ou retorno que não estejam comprovados. A plataforma não intermedeia nem processa pagamentos de serviços de beleza e não cobra comissão sobre pagamentos externos.
+
 
 ## Projecto Supabase de produção
 
