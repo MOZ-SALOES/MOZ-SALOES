@@ -26,7 +26,7 @@ test('QR generator and its open-source library are included in offline navigatio
   await expect(page.locator('a[href="./gerador-qr.html"]')).toBeAttached();
   const response = await page.request.get('/sw.js');
   const worker = await response.text();
-  expect(worker).toContain('moz-saloes-shell-v36');
+  expect(worker).toContain('moz-saloes-shell-v37');
   expect(worker).toContain('./gerador-qr.html');
   expect(worker).toContain('./qrcode.js');
   const sitemap = await page.request.get('/sitemap.xml');
