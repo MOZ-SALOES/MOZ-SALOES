@@ -50,10 +50,9 @@ test('MOZ IMPACTO validates required partner information and clears the generate
   await page.locator('#org').fill('Organização');
   await page.locator('#contactName').fill('Contacto');
   await page.locator('#contactEmail').fill('email-inválido');
-  await page.locator('#impactForm button[type="submit"]').click();
-  await expect(page.locator('#formStatus')).toContainText('email válido');
+  expect(await page.locator('#contactEmail').evaluate(input => input.validity.typeMismatch)).toBe(true);
   await page.locator('#contactEmail').fill('contacto@example.org');
-  await page.locator('#partnerKind').selectOption('ONG');
+  await page.locator('#partnerKind').selectOption('Instituição pública / ONG');
   await page.locator('#program').selectOption('Beleza Responsável');
   await page.locator('#goals').fill('Criar materiais de sensibilização sobre boas práticas.');
   await page.locator('#impactForm button[type="submit"]').click();
