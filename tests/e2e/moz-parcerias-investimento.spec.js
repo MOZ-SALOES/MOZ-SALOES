@@ -27,8 +27,9 @@ test('partnership proposal form requires consent and valid organization contact'
   await form.locator('#proposal').fill('Esta é uma proposta de teste com conteúdo suficiente.');
   await expect(form.locator('#contactEmail')).toHaveJSProperty('validity.typeMismatch', true);
   await form.locator('#contactEmail').fill('contacto@example.org');
-  await expect(form).not.toHaveJSProperty('checkValidity', false);
-  await expect(form.locator('#consent')).not.toBeChecked();
+  expect(await form.evaluate(element => element.checkValidity())).toBe(false);
+  await form.locator('#consent').check();
+  expect(await form.evaluate(element => element.checkValidity())).toBe(true);
 });
 
 test('administrative panel stays hidden until explicitly opened', async ({ page }) => {
