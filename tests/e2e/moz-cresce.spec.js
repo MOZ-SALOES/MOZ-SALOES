@@ -48,7 +48,7 @@ test('campaign tracker validates funnel totals, persists locally and exports CSV
   await expect(page.locator('#campaignList')).toContainText('Campanha sábado');
   await page.locator('#exportCsv').click();
   await expect(page.locator('#trackerStatus')).toContainText('CSV preparado');
-  await page.locator('#clearCampaigns').click();
   page.once('dialog', dialog => dialog.accept());
+  await page.locator('#clearCampaigns').click();
   await expect(page.locator('#campaignList')).toContainText('Ainda não há resultados');
 });
