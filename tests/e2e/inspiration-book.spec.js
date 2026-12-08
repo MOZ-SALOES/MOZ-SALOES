@@ -48,7 +48,7 @@ test('inspiration book is linked and pre-cached for offline use', async ({ page 
   await expect(page.locator('a[href="./caderno-inspiracoes.html"]')).toBeAttached();
   const response = await page.request.get('/sw.js');
   const worker = await response.text();
-  expect(worker).toContain('moz-saloes-shell-v34');
+  expect(worker).toContain('moz-saloes-shell-v35');
   expect(worker).toContain('./caderno-inspiracoes.html');
   const sitemap = await page.request.get('/sitemap.xml');
   expect(await sitemap.text()).toContain('/caderno-inspiracoes.html');

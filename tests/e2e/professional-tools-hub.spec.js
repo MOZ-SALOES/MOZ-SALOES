@@ -12,7 +12,7 @@ test('professional tools hub is linked from the main professional menu and cache
   await expect(page).toHaveTitle(/Central de Ferramentas Profissionais/i);
   await expect(page.locator('a[href="./moz-divulga.html"]')).toBeVisible();
   const worker = await (await page.request.get('/sw.js')).text();
-  expect(worker).toContain('moz-saloes-shell-v34');
+  expect(worker).toContain('moz-saloes-shell-v35');
   expect(worker).toContain("'./ferramentas-profissionais.html'");
   const sitemap = await (await page.request.get('/sitemap.xml')).text();
   expect(sitemap).toContain('/ferramentas-profissionais.html');
