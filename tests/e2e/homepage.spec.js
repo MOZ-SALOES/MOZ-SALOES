@@ -108,7 +108,7 @@ test('service worker versions static cache and excludes cross-origin APIs', asyn
   expect(source).toContain("const CACHE_NAME='moz-saloes-shell-v39'");
   expect(source).toContain("'./agora.html','./parcerias.html'");
   expect(source).toContain('cache.put(request,copy.clone())');
-  expect(source).toContain("if(isHome)cache.put('./index.html',copy)");
+  expect(source).toContain("if(isHome)writes.push(cache.put('./index.html',copy.clone()))");
   expect(source).not.toContain("cache=>cache.put('./index.html',copy)");
   expect(source).toContain('if(url.origin!==self.location.origin)return');
   expect(source).toContain("request.mode==='navigate'");
