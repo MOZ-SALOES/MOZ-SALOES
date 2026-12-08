@@ -11,7 +11,7 @@ test('MOZ EVENTOS is linked from professional navigation and cached offline', as
   await expect(page.locator('a[href="./moz-eventos.html"]')).toContainText('MOZ EVENTOS');
   const sw = await page.request.get('/sw.js');
   const worker = await sw.text();
-  expect(worker).toContain('moz-saloes-shell-v38');
+  expect(worker).toContain('moz-saloes-shell-v39');
   expect(worker).toContain("'./moz-eventos.html'");
   const sitemap = await page.request.get('/sitemap.xml');
   expect(await sitemap.text()).toContain('/moz-eventos.html');

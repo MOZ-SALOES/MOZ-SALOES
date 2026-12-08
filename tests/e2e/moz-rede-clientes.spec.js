@@ -5,7 +5,7 @@ test('MOZ REDE DE CLIENTES is linked, indexed and available offline', async ({ p
   await expect(page.locator('a[href="./moz-rede-clientes.html"]')).toContainText('MOZ REDE DE CLIENTES');
   const sw = await page.request.get('/sw.js');
   const worker = await sw.text();
-  expect(worker).toContain('moz-saloes-shell-v38');
+  expect(worker).toContain('moz-saloes-shell-v39');
   expect(worker).toContain("'./moz-rede-clientes.html'");
   const sitemap = await page.request.get('/sitemap.xml');
   expect(await sitemap.text()).toContain('/moz-rede-clientes.html');

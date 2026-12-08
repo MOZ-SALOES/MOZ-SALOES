@@ -105,10 +105,10 @@ test('service worker versions static cache and excludes cross-origin APIs', asyn
   const response = await page.request.get('/sw.js');
   expect(response.ok()).toBeTruthy();
   const source = await response.text();
-  expect(source).toContain("const CACHE_NAME='moz-saloes-shell-v38'");
+  expect(source).toContain("const CACHE_NAME='moz-saloes-shell-v39'");
   expect(source).toContain("'./agora.html','./parcerias.html'");
   expect(source).toContain('cache.put(request,copy.clone())');
-  expect(source).toContain("if(isHome)cache.put('./index.html',copy)");
+  expect(source).toContain("if(isHome)writes.push(cache.put('./index.html',copy.clone()))");
   expect(source).not.toContain("cache=>cache.put('./index.html',copy)");
   expect(source).toContain('if(url.origin!==self.location.origin)return');
   expect(source).toContain("request.mode==='navigate'");
@@ -132,7 +132,7 @@ test('navigating to another page never overwrites the cached homepage', async ({
   await page.waitForFunction(() => Boolean(navigator.serviceWorker.controller));
   await page.goto('/ecossistema.html');
   const cachedHomepage = await page.evaluate(async () => {
-    const cache = await caches.open('moz-saloes-shell-v38');
+    const cache = await caches.open('moz-saloes-shell-v39');
     const response = await cache.match('./index.html');
     return response ? response.text() : '';
   });

@@ -277,7 +277,7 @@ async function loadOwnerDashboardInternal(session){
  try{
   const [{data:profile,error:profileError},{data:salons,error:salonError}]=await Promise.all([
    supabaseClient.from('profiles').select('id,full_name,role').eq('id',session.user.id).maybeSingle(),
-   supabaseClient.from('salons').select('id,owner_id,name,status,description,phone,whatsapp,email,province,district,municipality,city,neighborhood,address,provider_type,service_mode,service_address,service_areas,experience_years,specialties,certificates,languages').eq('owner_id',session.user.id).order('created_at',{ascending:false})
+   supabaseClient.from('salons').select('id,owner_id,name,status,description,phone,whatsapp,email,province,district,municipality,city,neighborhood,address,provider_type,service_mode,service_address,service_areas,experience_years,specialties,certificates,languages,brand_primary,brand_secondary,brand_accent,brand_surface,brand_style,brand_layout').eq('owner_id',session.user.id).order('created_at',{ascending:false})
   ]);
   if(profileError)throw new Error('Não foi possível confirmar o perfil da conta: '+profileError.message);
   if(salonError)throw new Error('Não foi possível carregar os teus salões: '+salonError.message);
@@ -309,6 +309,8 @@ async function loadOwnerDashboardInternal(session){
    ownerDisplayDescription.textContent='O teu espaço profissional começa aqui. Regista o teu salão ou os teus serviços para começares a receber clientes.';
   }
   populateOwnerSettingsSelectors(ownerProfilesCache);
+  populateOwnerBrandSelector(ownerProfilesCache);
+  fillOwnerPanelPreferences(session.user);
   $('ownerRegistration').hidden=true;
   $('ownerStartCard').hidden=ownerProfilesCache.length>0;
   $('ownerSalonManager').hidden=!ownerProfilesCache.length;
@@ -380,6 +382,110 @@ $('ownerLogoutBtn').addEventListener('click',async()=>{
 });
 
 let ownerProfilesCache=[];
+
+// MOZ PERSONALIZA — preferências de painel associadas à conta autenticada.
+const ownerPanelDefaults={theme:'light',accent:'#1761b1',density:'comfortable',visible:{notifications:true,summary:true,insights:true,growth:true},shortcuts:['agenda','clients','services'],primaryShortcut:'agenda'};
+let ownerPanelPreferences={...ownerPanelDefaults};
+function validBrandHex(value,fallback){return /^#[0-9a-f]{6}$/i.test(String(value||''))?String(value).toLowerCase():fallback;}
+function salonBrandStyle(s){
+ const primary=validBrandHex(s.brand_primary,'#174b91'),secondary=validBrandHex(s.brand_secondary,'#102b63'),accent=validBrandHex(s.brand_accent,'#e8b75a'),surface=validBrandHex(s.brand_surface,'#f5f7fb');
+ const style=['classic','minimal','bold'].includes(s.brand_style)?s.brand_style:'classic';
+ const layout=['standard','compact','editorial'].includes(s.brand_layout)?s.brand_layout:'standard';
+ const has=Boolean(s.brand_primary||s.brand_secondary||s.brand_accent||s.brand_surface||style!=='classic'||layout!=='standard');
+ return {className:(has?' salon-brand-'+style+' salon-layout-'+layout:''),style:has?'--salon-brand-primary:'+primary+';--salon-brand-secondary:'+secondary+';--salon-brand-accent:'+accent+';--salon-brand-surface:'+surface+';':''};
+}
+function updateOwnerBrandPreview(){
+ const preview=$('ownerBrandPreview');if(!preview)return;
+ const primary=validBrandHex($('ownerBrandPrimary').value,'#174b91'),secondary=validBrandHex($('ownerBrandSecondary').value,'#102b63'),surface=validBrandHex($('ownerBrandSurface').value,'#f5f7fb');
+ preview.style.setProperty('--preview-primary',primary);preview.style.setProperty('--preview-secondary',secondary);preview.style.setProperty('--preview-surface',surface);
+}
+function fillOwnerBrandForm(s){
+ if(!s)return;
+ $('ownerBrandSalon').value=s.id;
+ $('ownerBrandPrimary').value=validBrandHex(s.brand_primary,'#174b91');
+ $('ownerBrandSecondary').value=validBrandHex(s.brand_secondary,'#102b63');
+ $('ownerBrandAccent').value=validBrandHex(s.brand_accent,'#e8b75a');
+ $('ownerBrandSurface').value=validBrandHex(s.brand_surface,'#f5f7fb');
+ $('ownerBrandStyle').value=['classic','minimal','bold'].includes(s.brand_style)?s.brand_style:'classic';
+ $('ownerBrandLayout').value=['standard','compact','editorial'].includes(s.brand_layout)?s.brand_layout:'standard';
+ updateOwnerBrandPreview();
+}
+function populateOwnerBrandSelector(salons){
+ const select=$('ownerBrandSalon');if(!select)return;
+ const previous=select.value;select.innerHTML='';
+ (salons||[]).forEach(s=>{const option=document.createElement('option');option.value=s.id;option.textContent=s.name;select.appendChild(option);});
+ const selected=salons.find(s=>s.id===previous)||salons[0];if(selected)fillOwnerBrandForm(selected);
+ select.disabled=!salons.length;
+ $('ownerBrandSave').disabled=!salons.length;
+ $('ownerBrandStatus').textContent=salons.length?'Escolhe as cores, o estilo e a disposição da página pública do salão.':'Regista primeiro um salão ou perfil profissional para personalizar a sua identidade.';
+}
+async function saveOwnerBrand(event){
+ event.preventDefault();if(!ownerSession?.user)return;
+ const id=$('ownerBrandSalon').value,s=ownerProfilesCache.find(item=>item.id===id);
+ if(!s||s.owner_id!==ownerSession.user.id){$('ownerBrandStatus').textContent='Este perfil não pertence à tua conta.';return;}
+ const button=$('ownerBrandSave');button.disabled=true;button.textContent='A guardar…';
+ try{
+  const payload={brand_primary:validBrandHex($('ownerBrandPrimary').value,null),brand_secondary:validBrandHex($('ownerBrandSecondary').value,null),brand_accent:validBrandHex($('ownerBrandAccent').value,null),brand_surface:validBrandHex($('ownerBrandSurface').value,null),brand_style:$('ownerBrandStyle').value,brand_layout:$('ownerBrandLayout').value};
+  if(!['classic','minimal','bold'].includes(payload.brand_style)||!['standard','compact','editorial'].includes(payload.brand_layout))throw new Error('Escolhe um estilo e uma disposição válidos.');
+  const {error}=await supabaseClient.from('salons').update(payload).eq('id',id).eq('owner_id',ownerSession.user.id);if(error)throw error;
+  Object.assign(s,payload);$('ownerBrandStatus').textContent='Identidade guardada. A página pública será actualizada com estas escolhas.';
+  ownerMessage('Identidade visual do salão actualizada.','success');
+  await init(true);
+ }catch(error){$('ownerBrandStatus').textContent='Não foi possível guardar a identidade: '+error.message;ownerMessage('Erro ao guardar a identidade: '+error.message,'error');}
+ finally{button.disabled=false;button.textContent='Guardar identidade do salão';}
+}
+async function resetOwnerBrand(){
+ const id=$('ownerBrandSalon').value,s=ownerProfilesCache.find(item=>item.id===id);if(!s||!ownerSession?.user||s.owner_id!==ownerSession.user.id)return;
+ if(!confirm('Queres repor a aparência original deste perfil?'))return;
+ const button=$('ownerBrandReset');button.disabled=true;
+ try{
+  const payload={brand_primary:null,brand_secondary:null,brand_accent:null,brand_surface:null,brand_style:'classic',brand_layout:'standard'};
+  const {error}=await supabaseClient.from('salons').update(payload).eq('id',id).eq('owner_id',ownerSession.user.id);if(error)throw error;
+  Object.assign(s,payload);fillOwnerBrandForm(s);$('ownerBrandStatus').textContent='A aparência original foi restaurada.';await init(true);
+ }catch(error){$('ownerBrandStatus').textContent='Não foi possível restaurar: '+error.message;}
+ finally{button.disabled=false;}
+}
+function readOwnerPanelForm(){
+ const shortcuts=[...document.querySelectorAll('[name="ownerFavoriteShortcut"]:checked')].map(el=>el.value);
+ if(!shortcuts.length)shortcuts.push('agenda');
+ const primary=$('ownerPrimaryShortcut').value;
+ if(!shortcuts.includes(primary))shortcuts.unshift(primary);
+ return {theme:$('ownerPanelTheme').value,accent:validBrandHex($('ownerPanelAccent').value,'#1761b1'),density:$('ownerPanelDensity').value,visible:{notifications:$('ownerShowNotifications').checked,summary:$('ownerShowSummary').checked,insights:$('ownerShowInsights').checked,growth:$('ownerShowGrowth').checked},shortcuts:[...new Set(shortcuts)],primaryShortcut:primary};
+}
+function applyOwnerPanelPreferences(prefs){
+ const p={...ownerPanelDefaults,...(prefs||{}),visible:{...ownerPanelDefaults.visible,...(prefs?.visible||{})}};
+ ownerPanelPreferences=p;
+ const theme=p.theme==='system'?(window.matchMedia?.('(prefers-color-scheme: dark)').matches?'dark':'light'):p.theme;
+ document.body.dataset.ownerTheme=['light','dark'].includes(theme)?theme:'light';
+ document.body.dataset.ownerDensity=p.density==='compact'?'compact':'comfortable';
+ document.body.style.setProperty('--owner-panel-accent',validBrandHex(p.accent,'#1761b1'));
+ const visibility={notifications:'ownerNotificationCenter',summary:null,insights:'ownerManagementCenter',growth:'ownerGrowthKit'};
+ Object.entries(visibility).forEach(([key,id])=>{
+  if(key==='summary'){document.querySelectorAll('[data-owner-customizable="summary"]').forEach(el=>el.hidden=!p.visible.summary);return;}
+  const el=$(id);if(el)el.hidden=!p.visible[key];
+ });
+ const grid=$('ownerFavoriteShortcutGrid');
+ if(grid){
+  const buttons=[...grid.querySelectorAll('[data-owner-shortcut]')],ordered=[...p.shortcuts,p.primaryShortcut].filter((v,i,a)=>a.indexOf(v)===i);
+  buttons.forEach(button=>{const selected=ordered.includes(button.dataset.ownerShortcut);button.hidden=!selected;button.dataset.ownerFavorite=String(selected);});
+  ordered.reverse().forEach(key=>{const button=buttons.find(item=>item.dataset.ownerShortcut===key);if(button)grid.prepend(button);});
+ }
+}
+function fillOwnerPanelPreferences(user){
+ const p=user?.user_metadata?.moz_saloes_panel||ownerPanelDefaults;
+ $('ownerPanelTheme').value=['light','dark','system'].includes(p.theme)?p.theme:'light';
+ $('ownerPanelAccent').value=validBrandHex(p.accent,'#1761b1');
+ $('ownerPanelDensity').value=p.density==='compact'?'compact':'comfortable';
+ $('ownerShowNotifications').checked=p.visible?.notifications!==false;
+ $('ownerShowSummary').checked=p.visible?.summary!==false;
+ $('ownerShowInsights').checked=p.visible?.insights!==false;
+ $('ownerShowGrowth').checked=p.visible?.growth!==false;
+ const shortcuts=Array.isArray(p.shortcuts)?p.shortcuts:ownerPanelDefaults.shortcuts;
+ document.querySelectorAll('[name="ownerFavoriteShortcut"]').forEach(el=>el.checked=shortcuts.includes(el.value));
+ $('ownerPrimaryShortcut').value=['agenda','clients','services','hours','portfolio','profile','promotion'].includes(p.primaryShortcut)?p.primaryShortcut:'agenda';
+ applyOwnerPanelPreferences(p);
+}
+
 function validatedSalonSocialUrl(raw,hosts,label){
  const value=String(raw||'').trim();if(!value)return null;
  let url;try{url=new URL(value);}catch{throw new Error(label+': introduz um endereço completo começado por https://.');}
@@ -447,6 +553,35 @@ function fillAdvancedOwnerProfile(s){if(!s)return;$('ownerAdvancedSalon').value=
 function fillOwnerCoverage(s){if(!s)return;$('ownerCoverageSalon').value=s.id;$('ownerCoverageMode').value=s.service_mode||'at_location';$('ownerCoverageAddress').value=s.service_address||s.address||'';$('ownerCoverageAreas').value=s.service_areas||'';}
 function ownerListValues(v){return String(v||'').split(',').map(x=>x.trim()).filter(Boolean).slice(0,20);}
 $('ownerSettingsToggle').addEventListener('click',()=>{const p=$('ownerSettingsHub');p.hidden=!p.hidden;if(!p.hidden)p.scrollIntoView({behavior:'smooth',block:'nearest'});});
+$('ownerBrandSalon').addEventListener('change',()=>{const s=ownerProfilesCache.find(item=>item.id===$('ownerBrandSalon').value);if(s)fillOwnerBrandForm(s);});
+['ownerBrandPrimary','ownerBrandSecondary','ownerBrandAccent','ownerBrandSurface'].forEach(id=>$(id).addEventListener('input',updateOwnerBrandPreview));
+document.querySelectorAll('[data-brand-preset]').forEach(button=>button.addEventListener('click',()=>{
+ const presets={ocean:['#1761b1','#102b63','#8fc5ff','#f2f7fd'],rose:['#a33b68','#55223d','#e9a9c4','#fff5f8'],earth:['#526b48','#293d2a','#c6a46a','#f7f5ed'],lilac:['#7355a5','#392b58','#c4a9ed','#f8f5ff'],dark:['#20252d','#080a0e','#c4a46a','#f2f2f0']};
+ const values=presets[button.dataset.brandPreset];if(!values)return;
+ ['ownerBrandPrimary','ownerBrandSecondary','ownerBrandAccent','ownerBrandSurface'].forEach((id,index)=>$(id).value=values[index]);updateOwnerBrandPreview();
+}));
+$('ownerBrandForm').addEventListener('submit',saveOwnerBrand);
+$('ownerBrandReset').addEventListener('click',resetOwnerBrand);
+$('ownerPanelPrefsForm').addEventListener('submit',async event=>{
+ event.preventDefault();if(!ownerSession?.user)return;
+ const button=$('ownerPanelPrefsSave');button.disabled=true;button.textContent='A guardar…';
+ try{
+  const prefs=readOwnerPanelForm(),metadata={...(ownerSession.user.user_metadata||{}),moz_saloes_panel:prefs};
+  const {data,error}=await supabaseClient.auth.updateUser({data:metadata});if(error)throw error;
+  if(data?.user)ownerSession.user=data.user;
+  applyOwnerPanelPreferences(prefs);$('ownerPanelPrefsStatus').textContent='Preferências guardadas na tua conta. Serão recuperadas quando iniciares sessão noutro dispositivo.';
+  ownerMessage('Preferências do painel guardadas.','success');
+ }catch(error){$('ownerPanelPrefsStatus').textContent='Não foi possível guardar as preferências: '+error.message;ownerMessage('Erro ao guardar preferências: '+error.message,'error');}
+ finally{button.disabled=false;button.textContent='Guardar preferências do painel';}
+});
+$('ownerPanelPrefsReset').addEventListener('click',async()=>{
+ $('ownerPanelTheme').value='light';$('ownerPanelAccent').value='#1761b1';$('ownerPanelDensity').value='comfortable';
+ ['ownerShowNotifications','ownerShowSummary','ownerShowInsights','ownerShowGrowth'].forEach(id=>$(id).checked=true);
+ document.querySelectorAll('[name="ownerFavoriteShortcut"]').forEach(el=>el.checked=['agenda','clients','services'].includes(el.value));
+ $('ownerPrimaryShortcut').value='agenda';
+ $('ownerPanelPrefsForm').requestSubmit();
+});
+
 $('ownerSettingsHub').addEventListener('click',e=>{const b=e.target.closest('[data-settings-target]');if(!b)return;document.querySelectorAll('.owner-settings-section').forEach(x=>x.hidden=true);const target=$(b.dataset.settingsTarget);if(target){target.hidden=false;target.scrollIntoView({behavior:'smooth',block:'start'});const id=target.id==='ownerPortfolioSettings'?$('ownerPortfolioSalon').value:target.id==='ownerHoursSettings'?$('ownerHoursSalon').value:null;if(id&&target.id==='ownerPortfolioSettings')loadOwnerSettingsPhotosOnce(id).catch(err=>ownerMessage('Não foi possível carregar o portefólio: '+err.message,'error'));if(id&&target.id==='ownerHoursSettings')loadOwnerHoursOnce(id).catch(err=>ownerMessage('Não foi possível carregar os horários: '+err.message,'error'));}});
 $('ownerGoServices').addEventListener('click',()=>{$('ownerSalonManager').scrollIntoView({behavior:'smooth',block:'start'});$('ownerServiceForm').scrollIntoView({behavior:'smooth',block:'center'});});
 $('ownerAdvancedSalon').addEventListener('change',()=>{const s=ownerProfilesCache.find(x=>x.id===$('ownerAdvancedSalon').value);if(s)fillAdvancedOwnerProfile(s);});
@@ -1613,7 +1748,8 @@ function render(){
   const galleryCount=galleryRows.length;
   const galleryMarkup=extraGallery?'<div class="salon-card-gallery" aria-label="Mais fotografias">'+extraGallery+'</div>':'';
   const socialMarkup=salonSocialLinksMarkup(s);
-  return '<article class="card salon-card" data-salon-id="'+safe(s.id)+'"><div class="salon-visual"><img src="'+safe(photo.src)+'" alt="'+safe(photo.label+' — '+s.name)+'" loading="lazy" data-salon-photo="'+safe(s.id)+'"><span>'+safe(photo.label)+(galleryCount>1?' · '+galleryCount+' fotografias':'')+'</span></div><div class="salon-card-kicker"><span class="pill">'+safe(providerLabel)+'</span><span class="pill">'+safe(serviceModeLabel)+'</span></div><h3>'+safe(s.name)+'</h3><div class="salon-card-location">📍 <span>'+safe(place||'Moçambique')+(distanceLabel?' · '+distanceLabel:'')+'</span></div><p class="salon-card-summary">'+safe(s.description||(s.provider_type==='independent'?'Profissional de beleza independente. Consulta os serviços disponíveis.':'Salão de beleza. Consulta os serviços disponíveis.'))+'</p><p class="muted"><strong>'+safe(locationLabel)+':</strong> '+safe(servicePlace||place||'A confirmar com o profissional')+'</p>'+(profileExtras?'<p class="muted">'+safe(profileExtras)+'</p>':'')+(hoursText?'<p class="muted">'+safe(hoursText)+'</p>':'')+socialMarkup+galleryMarkup+promoMarkup+'<div class="service-list"><strong class="service-heading">Serviços e preços</strong>'+serviceLines+'</div><p class="price">'+safe(price)+'</p><div class="salon-card-actions"><a class="primary" href="'+safe(profileUrl)+'" aria-label="'+safe(visitLabel)+' '+safe(s.name)+'">'+safe(visitLabel)+' →</a>'+(mapLink||'')+whatsapp+call+'<button type="button" data-share-salon="'+safe(s.id)+'" data-share-url="'+safe(profileUrl)+'">Partilhar perfil</button><button type="button" data-favorite-salon="'+safe(s.id)+'" aria-pressed="'+String(isFavorite)+'">'+(isFavorite?'♥ Nos favoritos':'♡ Favorito')+'</button><button type="button" data-report-salon="'+safe(s.id)+'">Denunciar perfil</button><button type="button" data-compare-salon="'+safe(s.id)+'" aria-pressed="false">＋ Comparar</button><button type="button" class="primary" data-book-salon="'+safe(s.id)+'">Marcar atendimento</button></div></article>';
+  const brand=salonBrandStyle(s);
+  return '<article class="card salon-card'+brand.className+'" data-salon-id="'+safe(s.id)+'" style="'+safe(brand.style)+'"><div class="salon-visual"><img src="'+safe(photo.src)+'" alt="'+safe(photo.label+' — '+s.name)+'" loading="lazy" data-salon-photo="'+safe(s.id)+'"><span>'+safe(photo.label)+(galleryCount>1?' · '+galleryCount+' fotografias':'')+'</span></div><div class="salon-card-kicker"><span class="pill">'+safe(providerLabel)+'</span><span class="pill">'+safe(serviceModeLabel)+'</span></div><h3>'+safe(s.name)+'</h3><div class="salon-card-location">📍 <span>'+safe(place||'Moçambique')+(distanceLabel?' · '+distanceLabel:'')+'</span></div><p class="salon-card-summary">'+safe(s.description||(s.provider_type==='independent'?'Profissional de beleza independente. Consulta os serviços disponíveis.':'Salão de beleza. Consulta os serviços disponíveis.'))+'</p><p class="muted"><strong>'+safe(locationLabel)+':</strong> '+safe(servicePlace||place||'A confirmar com o profissional')+'</p>'+(profileExtras?'<p class="muted">'+safe(profileExtras)+'</p>':'')+(hoursText?'<p class="muted">'+safe(hoursText)+'</p>':'')+socialMarkup+galleryMarkup+promoMarkup+'<div class="service-list"><strong class="service-heading">Serviços e preços</strong>'+serviceLines+'</div><p class="price">'+safe(price)+'</p><div class="salon-card-actions"><a class="primary" href="'+safe(profileUrl)+'" aria-label="'+safe(visitLabel)+' '+safe(s.name)+'">'+safe(visitLabel)+' →</a>'+(mapLink||'')+whatsapp+call+'<button type="button" data-share-salon="'+safe(s.id)+'" data-share-url="'+safe(profileUrl)+'">Partilhar perfil</button><button type="button" data-favorite-salon="'+safe(s.id)+'" aria-pressed="'+String(isFavorite)+'">'+(isFavorite?'♥ Nos favoritos':'♡ Favorito')+'</button><button type="button" data-report-salon="'+safe(s.id)+'">Denunciar perfil</button><button type="button" data-compare-salon="'+safe(s.id)+'" aria-pressed="false">＋ Comparar</button><button type="button" class="primary" data-book-salon="'+safe(s.id)+'">Marcar atendimento</button></div></article>';
  }).join('');
  recordPromotionViews();
  renderRecentlyViewed();
@@ -1658,7 +1794,7 @@ async function initDirectory(){
  try{
   const [categoriesResult,salonsResult,servicesResult,imagesResult,hoursResult]=await Promise.all([
    queryDirectoryWithRetry(()=>supabaseClient.from('categories').select('id,name,slug,sort_order').eq('active',true).order('sort_order',{ascending:true}),'as categorias'),
-   queryDirectoryWithRetry(()=>supabaseClient.from('salons').select('id,name,description,category_id,phone,whatsapp,province,district,municipality,city,neighborhood,address,latitude,longitude,provider_type,service_mode,service_address,service_areas,experience_years,specialties,languages,certificates').eq('status','active').order('name',{ascending:true}),'os salões'),
+   queryDirectoryWithRetry(()=>supabaseClient.from('salons').select('id,name,description,category_id,phone,whatsapp,province,district,municipality,city,neighborhood,address,latitude,longitude,provider_type,service_mode,service_address,service_areas,experience_years,specialties,languages,certificates,brand_primary,brand_secondary,brand_accent,brand_surface,brand_style,brand_layout').eq('status','active').order('name',{ascending:true}),'os salões'),
    queryDirectoryWithRetry(()=>supabaseClient.from('services').select('id,salon_id,category_id,name,price_mzn').eq('active',true),'os serviços'),
    queryDirectoryWithRetry(()=>supabaseClient.from('salon_images').select('salon_id,image_path,caption,sort_order').order('sort_order',{ascending:true}),'as fotografias'),
    queryDirectoryWithRetry(()=>supabaseClient.from('salon_hours').select('salon_id,weekday,opens_at,closes_at,closed'),'os horários')

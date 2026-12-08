@@ -1,4 +1,4 @@
-const CACHE_NAME='moz-saloes-shell-v38';
+const CACHE_NAME='moz-saloes-shell-v39';
 const OFFLINE_URL='./offline.html';
 const CORE_FILES=['./','./index.html','./app.js','./push-config.js','./push-notifications.js','./comparador.js','./manifest.webmanifest','./favicon.svg','./criador-cartazes.html','./calculadora-precos.html','./ecossistema.html','./desenvolvedores.html','./saloes-parceiros.html','./agora.html','./parcerias.html','./oportunidades.html','./crescer.html','./moz-parceiros.html','./moz-impacto.html','./moz-laboratorio.html','./moz-produtos.html','./moz-fornecedores.html','./moz-talentos.html','./moz-emprego.html','./transformacoes.html','./ferramentas-profissionais.html','./moz-cresce.html','./moz-eventos.html','./moz-equipa.html','./moz-rede-clientes.html','./moz-cresce-suite.js','./kit-captacao-clientes.html','./meu-plano.html','./inspiracoes.html','./caderno-inspiracoes.html','./gerador-qr.html','./gestao-salao.html','./fidelizacao.html','./academia.html','./campanhas.html','./ofertas.html','./qrcode.js','./moz-divulga.html','./app.html','./app-shell.js','./app-shell.css','./app.webmanifest',OFFLINE_URL];
 
@@ -43,16 +43,17 @@ self.addEventListener('fetch',event=>{
  // Navegação online-primeiro, com fallback para conteúdo guardado.
  if(request.mode==='navigate'){
   event.respondWith(
-   fetch(request,{cache:'no-store'}).then(response=>{
+   fetch(request,{cache:'no-store'}).then(async response=>{
     if(response.ok){
      const copy=response.clone();
      const scopePath=new URL('./',self.registration.scope).pathname;
      const isHome=url.pathname===scopePath||url.pathname===new URL('./index.html',self.registration.scope).pathname;
-     caches.open(CACHE_NAME).then(cache=>{
-      // Guarda cada página no seu próprio endereço; só a página inicial actualiza o fallback do directório.
-      if(!url.search)cache.put(request,copy.clone());
-      if(isHome)cache.put('./index.html',copy);
-     });
+     const cache=await caches.open(CACHE_NAME);
+     // Aguarda a persistência para impedir que uma navegação imediata perca a página inicial.
+     const writes=[];
+     if(!url.search)writes.push(cache.put(request,copy.clone()));
+     if(isHome)writes.push(cache.put('./index.html',copy.clone()));
+     await Promise.all(writes);
     }
     return response;
    }).catch(async()=>{
