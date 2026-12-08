@@ -277,7 +277,7 @@ async function loadOwnerDashboardInternal(session){
  try{
   const [{data:profile,error:profileError},{data:salons,error:salonError}]=await Promise.all([
    supabaseClient.from('profiles').select('id,full_name,role').eq('id',session.user.id).maybeSingle(),
-   supabaseClient.from('salons').select('id,owner_id,name,status,description,phone,whatsapp,email,province,district,municipality,city,neighborhood,address,provider_type,service_mode,service_address,service_areas,experience_years,specialties,certificates,languages').eq('owner_id',session.user.id).order('created_at',{ascending:false})
+   supabaseClient.from('salons').select('id,owner_id,name,status,description,phone,whatsapp,email,province,district,municipality,city,neighborhood,address,provider_type,service_mode,service_address,service_areas,experience_years,specialties,certificates,languages,facebook_url,instagram_url,tiktok_url,youtube_url').eq('owner_id',session.user.id).order('created_at',{ascending:false})
   ]);
   if(profileError)throw new Error('Não foi possível confirmar o perfil da conta: '+profileError.message);
   if(salonError)throw new Error('Não foi possível carregar os teus salões: '+salonError.message);
@@ -379,9 +379,25 @@ $('ownerLogoutBtn').addEventListener('click',async()=>{
 });
 
 let ownerProfilesCache=[];
+function validatedSalonSocialUrl(raw,hosts,label){
+ const value=String(raw||'').trim();if(!value)return null;
+ let url;try{url=new URL(value);}catch{throw new Error(label+': introduz um endereço completo começado por https://.');}
+ const host=url.hostname.toLowerCase();
+ if(url.protocol!=='https:'||url.username||url.password||!hosts.some(domain=>host===domain||host.endsWith('.'+domain)))throw new Error(label+': o endereço não pertence à rede social indicada ou não é seguro.');
+ return url.href;
+}
+function salonSocialLinksMarkup(s){
+ const links=[
+  ['Facebook',s.facebook_url,['facebook.com','fb.com']],
+  ['Instagram',s.instagram_url,['instagram.com']],
+  ['TikTok',s.tiktok_url,['tiktok.com']],
+  ['YouTube',s.youtube_url,['youtube.com','youtu.be']]
+ ].map(([name,url,hosts])=>{try{const safeUrl=validatedSalonSocialUrl(url,hosts,name);return safeUrl?'<a href="'+safe(safeUrl)+'" target="_blank" rel="noopener noreferrer nofollow">'+name+'</a>':'';}catch{return '';}}).filter(Boolean);
+ return links.length?'<nav class="salon-social-links" aria-label="Redes sociais do salão"><strong>Segue-nos:</strong>'+links.join('')+'</nav>':'';
+}
 function fillOwnerProfileForm(s){
  if(!s)return;
- const fields={ownerProfileName:s.name,ownerProfilePhone:s.phone,ownerProfileWhatsapp:s.whatsapp,ownerProfileEmail:s.email,ownerProfileProvince:s.province,ownerProfileDistrict:s.district,ownerProfileCity:s.city,ownerProfileNeighborhood:s.neighborhood,ownerProfileAddress:s.address,ownerProfileDescription:s.description,ownerProfileMode:s.service_mode,ownerProfileServiceAddress:s.service_address,ownerProfileServiceAreas:s.service_areas};
+ const fields={ownerProfileName:s.name,ownerProfilePhone:s.phone,ownerProfileWhatsapp:s.whatsapp,ownerProfileEmail:s.email,ownerProfileFacebook:s.facebook_url,ownerProfileInstagram:s.instagram_url,ownerProfileTiktok:s.tiktok_url,ownerProfileYoutube:s.youtube_url,ownerProfileProvince:s.province,ownerProfileDistrict:s.district,ownerProfileCity:s.city,ownerProfileNeighborhood:s.neighborhood,ownerProfileAddress:s.address,ownerProfileDescription:s.description,ownerProfileMode:s.service_mode,ownerProfileServiceAddress:s.service_address,ownerProfileServiceAreas:s.service_areas};
  Object.entries(fields).forEach(([id,value])=>{const el=$(id);if(el)el.value=value||'';});
  $('ownerIndependentEditFields').hidden=s.provider_type!=='independent';
  loadOwnerProfilePhotos(s.id).catch(e=>ownerMessage('Não foi possível carregar fotografias: '+e.message,'error'));
@@ -545,7 +561,7 @@ $('ownerProfileForm').addEventListener('submit',async event=>{
   if(photos.some(file=>!['image/jpeg','image/png','image/webp'].includes(file.type)||file.size>5*1024*1024))throw new Error('Cada fotografia deve ser JPG, PNG ou WEBP e ter até 5 MB.');
   const preparedPhotos=[];
   for(const file of photos){const prepared=await optimisePortfolioImage(file);if(!['image/jpeg','image/png','image/webp'].includes(prepared.type)||prepared.size>5*1024*1024)throw new Error('Uma fotografia continua acima de 5 MB depois da optimização.');preparedPhotos.push(prepared);}
-  const payload={name:$('ownerProfileName').value.trim(),phone:$('ownerProfilePhone').value.trim()||null,whatsapp:$('ownerProfileWhatsapp').value.trim()||null,email:$('ownerProfileEmail').value.trim()||null,province:$('ownerProfileProvince').value.trim(),district:$('ownerProfileDistrict').value.trim(),city:$('ownerProfileCity').value.trim()||null,neighborhood:$('ownerProfileNeighborhood').value.trim()||null,address:$('ownerProfileAddress').value.trim()||null,description:$('ownerProfileDescription').value.trim()||null};
+  const payload={name:$('ownerProfileName').value.trim(),phone:$('ownerProfilePhone').value.trim()||null,whatsapp:$('ownerProfileWhatsapp').value.trim()||null,email:$('ownerProfileEmail').value.trim()||null,province:$('ownerProfileProvince').value.trim(),district:$('ownerProfileDistrict').value.trim(),city:$('ownerProfileCity').value.trim()||null,neighborhood:$('ownerProfileNeighborhood').value.trim()||null,address:$('ownerProfileAddress').value.trim()||null,description:$('ownerProfileDescription').value.trim()||null,facebook_url:validatedSalonSocialUrl($('ownerProfileFacebook').value,['facebook.com','fb.com'],'Facebook'),instagram_url:validatedSalonSocialUrl($('ownerProfileInstagram').value,['instagram.com'],'Instagram'),tiktok_url:validatedSalonSocialUrl($('ownerProfileTiktok').value,['tiktok.com'],'TikTok'),youtube_url:validatedSalonSocialUrl($('ownerProfileYoutube').value,['youtube.com','youtu.be'],'YouTube')};
   if(s.provider_type==='independent')Object.assign(payload,{service_mode:$('ownerProfileMode').value,service_address:$('ownerProfileServiceAddress').value.trim()||null,service_areas:$('ownerProfileServiceAreas').value.trim()||null});
   if(!payload.name||!payload.province||!payload.district)throw new Error('Preenche o nome, a província e o distrito.');
   const {error}=await supabaseClient.from('salons').update(payload).eq('id',id).eq('owner_id',ownerSession.user.id);if(error)throw error;profileSaved=true;
@@ -1570,7 +1586,8 @@ function render(){
   const locationLabel=s.provider_type==='independent'&&s.service_mode==='home'?'Zona de atendimento':'Localização';
   const galleryCount=galleryRows.length;
   const galleryMarkup=extraGallery?'<div class="salon-card-gallery" aria-label="Mais fotografias">'+extraGallery+'</div>':'';
-  return '<article class="card salon-card" data-salon-id="'+safe(s.id)+'"><div class="salon-visual"><img src="'+safe(photo.src)+'" alt="'+safe(photo.label+' — '+s.name)+'" loading="lazy" data-salon-photo="'+safe(s.id)+'"><span>'+safe(photo.label)+(galleryCount>1?' · '+galleryCount+' fotografias':'')+'</span></div><div class="salon-card-kicker"><span class="pill">'+safe(providerLabel)+'</span><span class="pill">'+safe(serviceModeLabel)+'</span></div><h3>'+safe(s.name)+'</h3><div class="salon-card-location">📍 <span>'+safe(place||'Moçambique')+(distanceLabel?' · '+distanceLabel:'')+'</span></div><p class="salon-card-summary">'+safe(s.description||(s.provider_type==='independent'?'Profissional de beleza independente. Consulta os serviços disponíveis.':'Salão de beleza. Consulta os serviços disponíveis.'))+'</p><p class="muted"><strong>'+safe(locationLabel)+':</strong> '+safe(servicePlace||place||'A confirmar com o profissional')+'</p>'+(profileExtras?'<p class="muted">'+safe(profileExtras)+'</p>':'')+(hoursText?'<p class="muted">'+safe(hoursText)+'</p>':'')+galleryMarkup+promoMarkup+'<div class="service-list"><strong class="service-heading">Serviços e preços</strong>'+serviceLines+'</div><p class="price">'+safe(price)+'</p><div class="salon-card-actions"><a class="primary" href="'+safe(profileUrl)+'" aria-label="'+safe(visitLabel)+' '+safe(s.name)+'">'+safe(visitLabel)+' →</a>'+(mapLink||'')+whatsapp+call+'<button type="button" data-share-salon="'+safe(s.id)+'" data-share-url="'+safe(profileUrl)+'">Partilhar perfil</button><button type="button" data-favorite-salon="'+safe(s.id)+'" aria-pressed="'+String(isFavorite)+'">'+(isFavorite?'♥ Nos favoritos':'♡ Favorito')+'</button><button type="button" data-report-salon="'+safe(s.id)+'">Denunciar perfil</button><button type="button" data-compare-salon="'+safe(s.id)+'" aria-pressed="false">＋ Comparar</button><button type="button" class="primary" data-book-salon="'+safe(s.id)+'">Marcar atendimento</button></div></article>';
+  const socialMarkup=salonSocialLinksMarkup(s);
+  return '<article class="card salon-card" data-salon-id="'+safe(s.id)+'"><div class="salon-visual"><img src="'+safe(photo.src)+'" alt="'+safe(photo.label+' — '+s.name)+'" loading="lazy" data-salon-photo="'+safe(s.id)+'"><span>'+safe(photo.label)+(galleryCount>1?' · '+galleryCount+' fotografias':'')+'</span></div><div class="salon-card-kicker"><span class="pill">'+safe(providerLabel)+'</span><span class="pill">'+safe(serviceModeLabel)+'</span></div><h3>'+safe(s.name)+'</h3><div class="salon-card-location">📍 <span>'+safe(place||'Moçambique')+(distanceLabel?' · '+distanceLabel:'')+'</span></div><p class="salon-card-summary">'+safe(s.description||(s.provider_type==='independent'?'Profissional de beleza independente. Consulta os serviços disponíveis.':'Salão de beleza. Consulta os serviços disponíveis.'))+'</p><p class="muted"><strong>'+safe(locationLabel)+':</strong> '+safe(servicePlace||place||'A confirmar com o profissional')+'</p>'+(profileExtras?'<p class="muted">'+safe(profileExtras)+'</p>':'')+(hoursText?'<p class="muted">'+safe(hoursText)+'</p>':'')+socialMarkup+galleryMarkup+promoMarkup+'<div class="service-list"><strong class="service-heading">Serviços e preços</strong>'+serviceLines+'</div><p class="price">'+safe(price)+'</p><div class="salon-card-actions"><a class="primary" href="'+safe(profileUrl)+'" aria-label="'+safe(visitLabel)+' '+safe(s.name)+'">'+safe(visitLabel)+' →</a>'+(mapLink||'')+whatsapp+call+'<button type="button" data-share-salon="'+safe(s.id)+'" data-share-url="'+safe(profileUrl)+'">Partilhar perfil</button><button type="button" data-favorite-salon="'+safe(s.id)+'" aria-pressed="'+String(isFavorite)+'">'+(isFavorite?'♥ Nos favoritos':'♡ Favorito')+'</button><button type="button" data-report-salon="'+safe(s.id)+'">Denunciar perfil</button><button type="button" data-compare-salon="'+safe(s.id)+'" aria-pressed="false">＋ Comparar</button><button type="button" class="primary" data-book-salon="'+safe(s.id)+'">Marcar atendimento</button></div></article>';
  }).join('');
  recordPromotionViews();
  renderRecentlyViewed();
@@ -1615,7 +1632,7 @@ async function initDirectory(){
  try{
   const [categoriesResult,salonsResult,servicesResult,imagesResult,hoursResult]=await Promise.all([
    queryDirectoryWithRetry(()=>supabaseClient.from('categories').select('id,name,slug,sort_order').eq('active',true).order('sort_order',{ascending:true}),'as categorias'),
-   queryDirectoryWithRetry(()=>supabaseClient.from('salons').select('id,name,description,category_id,phone,whatsapp,province,district,municipality,city,neighborhood,address,latitude,longitude,provider_type,service_mode,service_address,service_areas,experience_years,specialties,languages,certificates').eq('status','active').order('name',{ascending:true}),'os salões'),
+   queryDirectoryWithRetry(()=>supabaseClient.from('salons').select('id,name,description,category_id,phone,whatsapp,province,district,municipality,city,neighborhood,address,latitude,longitude,provider_type,service_mode,service_address,service_areas,experience_years,specialties,languages,certificates,facebook_url,instagram_url,tiktok_url,youtube_url').eq('status','active').order('name',{ascending:true}),'os salões'),
    queryDirectoryWithRetry(()=>supabaseClient.from('services').select('id,salon_id,category_id,name,price_mzn').eq('active',true),'os serviços'),
    queryDirectoryWithRetry(()=>supabaseClient.from('salon_images').select('salon_id,image_path,caption,sort_order').order('sort_order',{ascending:true}),'as fotografias'),
    queryDirectoryWithRetry(()=>supabaseClient.from('salon_hours').select('salon_id,weekday,opens_at,closes_at,closed'),'os horários')
