@@ -9,7 +9,7 @@ test('MOZ LABORATORIO publishes 100 searchable innovation challenges', async ({ 
 
   await page.locator('#category').selectOption('Segurança e confiança');
   await expect(page.locator('#challengeList .challenge')).toHaveCount(10);
-  await expect(page.locator('#challengeList')).toContainText('Relatório agregado de procura por região');
+  await expect(page.locator('#challengeList')).toContainText('Revisão de políticas de acesso');
 
   await page.locator('#category').selectOption('');
   await page.locator('#category').selectOption('Dados e inteligência');
@@ -22,7 +22,7 @@ test('MOZ LABORATORIO is linked across the ecosystem and cached for offline use'
   await page.goto('/index.html');
   await expect(page.locator('a[href="./moz-laboratorio.html"]').first()).toBeAttached();
   await page.goto('/ecossistema.html');
-  await expect(page.locator('a[href="./moz-laboratorio.html"]')).toBeVisible();
+  await expect(page.locator('a[href="./moz-laboratorio.html"]').first()).toBeVisible();
   await page.goto('/desenvolvedores.html');
   await expect(page.locator('a[href="./moz-laboratorio.html"]')).toBeVisible();
   await page.goto('/oportunidades.html');
