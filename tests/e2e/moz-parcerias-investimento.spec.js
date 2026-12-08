@@ -55,7 +55,7 @@ test('MOZ PARCERIAS remains usable on a narrow mobile viewport', async ({ page }
 });
 
 test('partnership migration protects proposals and restricts administration', async () => {
-  const sql = fs.readFileSync('supabase/migrations/20261208170000_create_moz_partnerships_and_impact.sql', 'utf8');
+  const sql = fs.readFileSync('supabase/migrations/20261208185022_create_moz_partnerships_and_impact.sql', 'utf8');
   expect(sql).toContain('alter table public.moz_partner_proposals enable row level security');
   expect(sql).toContain('grant insert (');
   expect(sql).toContain('moz_partner_proposals_admin_select');
