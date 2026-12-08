@@ -14,7 +14,7 @@ test('MOZ IMPACTO is linked from partner routes, SEO and offline cache', async (
   await expect(page.locator('a[href="./moz-impacto.html"]')).toBeVisible();
 
   const worker = await (await page.request.get('/sw.js')).text();
-  expect(worker).toContain("const CACHE_NAME='moz-saloes-shell-v39'");
+  expect(worker).toContain("const CACHE_NAME='moz-saloes-shell-v40'");
   expect(worker).toContain("'./moz-impacto.html'");
   const sitemap = await (await page.request.get('/sitemap.xml')).text();
   expect(sitemap).toContain('/moz-impacto.html');
