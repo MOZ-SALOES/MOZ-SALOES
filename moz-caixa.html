@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="pt-MZ">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#102b63"><meta name="description" content="MOZ CAIXA: regista receitas e despesas, acompanha o movimento diário e fecha a caixa do teu salão em meticais.">
+<link rel="canonical" href="https://moz-saloes.github.io/MOZ-SALOES/moz-caixa.html"><link rel="icon" href="./favicon.svg"><link rel="manifest" href="./manifest.webmanifest">
+<title>MOZ CAIXA — Gestão financeira do salão</title>
+<style>
+:root{font-family:Inter,system-ui,-apple-system,"Segoe UI",sans-serif;color:#17233b;background:#f3f6fb;--navy:#102b63;--blue:#1761b1;--muted:#64748b;--line:#dce5f0;--green:#14734b;--red:#a43d36}
+*{box-sizing:border-box}body{margin:0}button,input,select,textarea{font:inherit}header{background:var(--navy);color:#fff;padding:14px max(18px,calc((100% - 1120px)/2));display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}header a{color:#fff;text-decoration:none}.brand{font-weight:950}.back{border:1px solid #ffffff65;border-radius:9px;padding:9px 12px;font-size:.84rem}
+main{max-width:1120px;margin:25px auto;padding:0 17px}.hero{border-radius:22px;padding:clamp(24px,5vw,44px);background:linear-gradient(125deg,#0c2250,#1761b1);color:#fff}.kicker{font-size:.7rem;font-weight:900;letter-spacing:.15em;color:#c9e3ff}.hero h1{font-size:clamp(2rem,5vw,3.1rem);line-height:1.05;margin:11px 0}.hero p{max-width:780px;color:#e2edff;line-height:1.65;margin:0}.notice{margin:14px 0;padding:12px 14px;border:1px solid #dce7f3;border-radius:12px;background:#fff;color:#596a80;font-size:.78rem;line-height:1.55}
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:15px 0}.stat{background:#fff;border:1px solid var(--line);border-radius:13px;padding:13px;min-width:0}.stat small{display:block;color:var(--muted);font-size:.72rem}.stat strong{display:block;color:var(--navy);font-size:clamp(1.05rem,3vw,1.45rem);margin-top:5px;overflow-wrap:anywhere}.stat.income strong{color:var(--green)}.stat.expense strong{color:var(--red)}
+.layout{display:grid;grid-template-columns:minmax(280px,.82fr) minmax(0,1.5fr);gap:14px;align-items:start}.panel{background:#fff;border:1px solid var(--line);border-radius:15px;padding:17px;min-width:0}.panel h2{margin:0;color:var(--navy);font-size:1.1rem}.panel>p{margin:6px 0 13px;color:var(--muted);font-size:.79rem;line-height:1.5}.fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.field{display:grid;gap:5px;min-width:0}.field.full{grid-column:1/-1}.field label{font-size:.74rem;font-weight:850;color:#40516b}.field input,.field select,.field textarea{width:100%;min-width:0;border:1px solid #d4deeb;border-radius:9px;padding:10px;background:#fff;color:#17233b;font-size:.85rem}.field textarea{min-height:68px;resize:vertical}.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:11px}.btn{border:0;border-radius:9px;background:var(--blue);color:#fff;padding:10px 13px;font-size:.78rem;font-weight:850;cursor:pointer}.btn.alt{background:#edf3fb;color:#174b82;border:1px solid #d8e3f0}.btn.danger{background:#fff3f1;color:#9d3c32;border:1px solid #efd7d3}.status{min-height:20px;margin-top:9px;color:var(--green);font-size:.76rem}.toolbar{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px}.toolbar h2{margin:0}.toolbar input{max-width:190px;border:1px solid #d4deeb;border-radius:9px;padding:9px}.table-wrap{overflow-x:auto;border:1px solid var(--line);border-radius:10px}table{width:100%;border-collapse:collapse;min-width:620px;font-size:.78rem}th,td{text-align:left;padding:10px;border-bottom:1px solid #edf1f6;vertical-align:top}th{background:#f5f8fc;color:#465a74;font-size:.7rem}td strong{color:var(--navy)}.amount.plus{color:var(--green);font-weight:850}.amount.minus{color:var(--red);font-weight:850}.empty{padding:22px 12px;text-align:center;border:1px dashed #cbd7e6;border-radius:11px;color:var(--muted);font-size:.8rem;line-height:1.5}.lower{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:14px}.close-result{margin-top:10px;padding:11px;border:1px solid #dce7f3;border-radius:10px;background:#f6f9fd;font-size:.8rem;line-height:1.55;color:#40536f}.close-result strong{color:var(--navy)}.foot{margin:18px 0 28px;color:#748198;font-size:.73rem;line-height:1.55}
+@media(max-width:780px){.layout,.lower{grid-template-columns:1fr}.stats{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:460px){.fields{grid-template-columns:1fr}.field.full{grid-column:auto}.panel{padding:13px}.stat{padding:10px}.toolbar input{max-width:none;width:100%}.toolbar{align-items:stretch}}
+@media print{header,.hero,.notice,.layout,.actions,.foot{display:none!important}main{margin:0;padding:0}.stats{grid-template-columns:repeat(4,1fr)}.lower{display:block}.panel{border:0;break-inside:avoid}.table-wrap{overflow:visible}table{min-width:0;font-size:9pt}}
+</style>
+</head>
+<body>
+<header><a class="brand" href="./index.html">MOZ SALÕES 🇲🇿</a><a class="back" href="./ferramentas-profissionais.html">← Ferramentas profissionais</a></header>
+<main>
+<section class="hero"><div class="kicker">CONTROLO FINANCEIRO · GRATUITO</div><h1>MOZ CAIXA</h1><p>Regista o dinheiro que entra e sai do salão, acompanha o saldo por método de pagamento e fecha o dia com mais clareza. Uma ferramenta simples para não perderes o controlo das contas.</p></section>
+<div class="notice"><strong>Privacidade:</strong> os registos ficam apenas neste navegador e dispositivo. Não são enviados ao MOZ SALÕES nem sincronizados entre telemóveis. Exporta regularmente o CSV para guardar uma cópia. Esta ferramenta não movimenta dinheiro, não processa pagamentos e não substitui os teus comprovativos.</div>
+<section class="stats" aria-label="Resumo financeiro">
+<div class="stat income"><small>Receitas registadas</small><strong id="totalIncome">0 MT</strong></div>
+<div class="stat expense"><small>Despesas registadas</small><strong id="totalExpense">0 MT</strong></div>
+<div class="stat"><small>Resultado líquido</small><strong id="netTotal">0 MT</strong></div>
+<div class="stat"><small>Saldo em dinheiro físico</small><strong id="cashBalance">0 MT</strong></div>
+</section>
+<div class="layout">
+<section class="panel">
+<h2 id="formTitle">Registar movimento</h2><p>Introduz cada receita ou despesa assim que acontecer. Usa valores em meticais, sem sinal negativo.</p>
+<form id="entryForm">
+<div class="fields">
+<div class="field"><label for="entryType">Tipo de movimento</label><select id="entryType" required><option value="income">Receita / entrada</option><option value="expense">Despesa / saída</option></select></div>
+<div class="field"><label for="entryAmount">Valor (MT)</label><input id="entryAmount" type="number" min="1" max="100000000" step="0.01" required placeholder="Ex.: 850"></div>
+<div class="field"><label for="entryCategory">Categoria</label><select id="entryCategory" required><option>Serviços</option><option>Venda de produtos</option><option>Sinal / adiantamento</option><option>Renda</option><option>Água e energia</option><option>Produtos e materiais</option><option>Salários e comissões</option><option>Transporte</option><option>Internet e telefone</option><option>Manutenção</option><option>Outros</option></select></div>
+<div class="field"><label for="entryMethod">Como foi pago?</label><select id="entryMethod" required><option value="cash">Dinheiro</option><option value="mpesa">M-Pesa</option><option value="emola">e-Mola</option><option value="bank">Transferência bancária</option><option value="other">Outro</option></select></div>
+<div class="field"><label for="entryDate">Data</label><input id="entryDate" type="date" required></div>
+<div class="field"><label for="entryReference">Referência (opcional)</label><input id="entryReference" maxlength="80" placeholder="Ex.: Atendimento ou recibo #12"></div>
+<div class="field full"><label for="entryNote">Descrição (opcional)</label><textarea id="entryNote" maxlength="240" placeholder="Detalhe breve para identificares o movimento"></textarea></div>
+</div>
+<div class="actions"><button class="btn" id="saveEntry" type="submit">Guardar movimento</button><button class="btn alt" id="cancelEdit" type="button" hidden>Cancelar edição</button></div>
+<div class="status" id="formStatus" role="status" aria-live="polite"></div>
+</form>
+</section>
+<section class="panel">
+<div class="toolbar"><h2>Movimentos registados</h2><input id="filterDate" type="date" aria-label="Filtrar movimentos por data"></div>
+<div class="actions" style="margin:0 0 10px"><button class="btn alt" id="exportCsv" type="button">Exportar CSV</button><button class="btn alt" id="printReport" type="button">Imprimir resumo</button><button class="btn danger" id="clearEntries" type="button">Apagar todos</button></div>
+<div id="entryList"><div class="empty">Ainda não registaste movimentos.</div></div>
+</section>
+</div>
+<div class="lower">
+<section class="panel"><h2>Fecho diário de caixa</h2><p>Compara o dinheiro físico esperado com o que contaste no fim do dia. O fecho é um registo de controlo, não uma transacção.</p>
+<div class="fields">
+<div class="field"><label for="closeDate">Dia a fechar</label><input id="closeDate" type="date"></div>
+<div class="field"><label for="openingCash">Fundo de caixa inicial (MT)</label><input id="openingCash" type="number" min="0" max="100000000" step="0.01" value="0"></div>
+<div class="field"><label for="countedCash">Dinheiro contado no fim (MT)</label><input id="countedCash" type="number" min="0" max="100000000" step="0.01" placeholder="Ex.: 2400"></div>
+<div class="field full"><label for="closeNote">Observação (opcional)</label><input id="closeNote" maxlength="180" placeholder="Ex.: diferença explicada por troco"></div>
+</div>
+<div class="actions"><button class="btn" id="calculateClose" type="button">Calcular fecho</button><button class="btn alt" id="saveClose" type="button" disabled>Guardar fecho</button></div>
+<div id="closeResult" class="close-result" aria-live="polite">Escolhe o dia e introduz o valor contado para calcular a diferença.</div>
+<div id="closeHistory" class="suite-list"></div>
+</section>
+<section class="panel"><h2>Como interpretar os números</h2><p>O resumo é calculado apenas com os movimentos que registaste. Mantém separados os valores recebidos por carteira móvel, banco e dinheiro físico.</p>
+<div class="close-result"><strong>Resultado líquido</strong><br>Receitas menos despesas registadas. Não representa necessariamente lucro contabilístico ou fiscal.</div>
+<div class="close-result"><strong>Saldo em dinheiro físico</strong><br>Entradas em dinheiro menos saídas em dinheiro. Não inclui o fundo inicial do dia.</div>
+<div class="close-result"><strong>Fecho diário</strong><br>Fundo inicial + entradas em dinheiro − saídas em dinheiro. A diferença compara o valor esperado com o dinheiro contado.</div>
+</section>
+</div>
+<p class="foot">MOZ CAIXA · Ferramenta gratuita de registo manual. Confirma os valores com recibos e comprovativos. Não introduzas dados bancários, PINs, códigos de carteira móvel ou palavras-passe.</p>
+</main>
+<script>
+(()=>{'use strict';
+const KEY='moz-caixa-entries-v1',CLOSE_KEY='moz-caixa-closes-v1';
+const $=id=>document.getElementById(id),money=n=>Number(n||0).toLocaleString('pt-MZ',{minimumFractionDigits:2,maximumFractionDigits:2})+' MT';
+const today=()=>{const d=new Date();return [d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-')};
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const read=k=>{try{const v=JSON.parse(localStorage.getItem(k)||'[]');return Array.isArray(v)?v:[]}catch{return []}};
+const write=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v));return true}catch{return false}};
+let entries=read(KEY),closes=read(CLOSE_KEY),editing=null,pendingClose=null;
+const methods={cash:'Dinheiro',mpesa:'M-Pesa',emola:'e-Mola',bank:'Banco',other:'Outro'};
+function totals(list){let income=0,expense=0,cash=0;list.forEach(x=>{const a=Number(x.amount)||0;if(x.type==='income'){income+=a;if(x.method==='cash')cash+=a}else{expense+=a;if(x.method==='cash')cash-=a}});return{income,expense,net:income-expense,cash}}
+function renderStats(){const t=totals(entries);$('totalIncome').textContent=money(t.income);$('totalExpense').textContent=money(t.expense);$('netTotal').textContent=money(t.net);$('cashBalance').textContent=money(t.cash)}
+function renderEntries(){const date=$('filterDate').value,list=entries.filter(x=>!date||x.date===date).sort((a,b)=>b.date.localeCompare(a.date)||b.createdAt-a.createdAt);if(!list.length){$('entryList').innerHTML='<div class="empty">Não há movimentos para este filtro.</div>';return}
+$('entryList').innerHTML='<div class="table-wrap"><table><thead><tr><th>Data / categoria</th><th>Descrição</th><th>Pagamento</th><th>Valor</th><th>Acções</th></tr></thead><tbody>'+list.map(x=>'<tr><td><strong>'+esc(x.date)+'</strong><br>'+esc(x.category)+'</td><td>'+esc(x.reference||'')+(x.note?'<br>'+esc(x.note):'')+'</td><td>'+esc(methods[x.method]||x.method)+'</td><td class="amount '+(x.type==='income'?'plus':'minus')+'">'+(x.type==='income'?'+':'−')+money(x.amount)+'</td><td><button class="btn alt edit" data-id="'+esc(x.id)+'" type="button">Editar</button> <button class="btn danger remove" data-id="'+esc(x.id)+'" type="button">Apagar</button></td></tr>').join('')+'</tbody></table></div>';
+document.querySelectorAll('.edit').forEach(b=>b.addEventListener('click',()=>editEntry(b.dataset.id)));document.querySelectorAll('.remove').forEach(b=>b.addEventListener('click',()=>removeEntry(b.dataset.id)))}
+function refresh(){renderStats();renderEntries();renderCloses()}
+function resetForm(){editing=null;$('entryForm').reset();$('entryDate').value=today();$('formTitle').textContent='Registar movimento';$('saveEntry').textContent='Guardar movimento';$('cancelEdit').hidden=true}
+function editEntry(id){const x=entries.find(v=>v.id===id);if(!x)return;editing=id;$('entryType').value=x.type;$('entryAmount').value=x.amount;$('entryCategory').value=x.category;$('entryMethod').value=x.method;$('entryDate').value=x.date;$('entryReference').value=x.reference||'';$('entryNote').value=x.note||'';$('formTitle').textContent='Editar movimento';$('saveEntry').textContent='Guardar alterações';$('cancelEdit').hidden=false;$('formStatus').textContent='A editar o movimento seleccionado.';window.scrollTo({top:0,behavior:'smooth'})}
+function removeEntry(id){if(!confirm('Apagar este movimento?'))return;entries=entries.filter(x=>x.id!==id);write(KEY,entries);if(editing===id)resetForm();refresh()}
+$('entryForm').addEventListener('submit',e=>{e.preventDefault();const amount=Number($('entryAmount').value);if(!Number.isFinite(amount)||amount<=0||amount>100000000){$('formStatus').textContent='Introduz um valor válido entre 0,01 e 100 000 000 MT.';return}
+const item={id:editing||('entry-'+Date.now()+'-'+Math.random().toString(36).slice(2,8)),type:$('entryType').value,amount:Math.round(amount*100)/100,category:$('entryCategory').value,method:$('entryMethod').value,date:$('entryDate').value,reference:$('entryReference').value.trim(),note:$('entryNote').value.trim(),createdAt:Date.now()};
+const next=editing?entries.map(x=>x.id===editing?{...item,createdAt:x.createdAt}:x):[...entries,item];if(!write(KEY,next)){$('formStatus').textContent='Não foi possível guardar. O armazenamento deste dispositivo pode estar cheio.';return}entries=next;resetForm();$('formStatus').textContent='Movimento guardado neste dispositivo.';refresh()});
+$('cancelEdit').addEventListener('click',resetForm);$('filterDate').addEventListener('change',renderEntries);
+$('clearEntries').addEventListener('click',()=>{if(!entries.length)return;if(!confirm('Apagar permanentemente todos os movimentos guardados neste dispositivo? Exporta primeiro uma cópia se precisares.'))return;entries=[];write(KEY,entries);resetForm();refresh();$('formStatus').textContent='Registos apagados.'});
+function csvCell(v){return '"'+String(v??'').replace(/"/g,'""')+'"'}
+$('exportCsv').addEventListener('click',()=>{if(!entries.length){$('formStatus').textContent='Não há movimentos para exportar.';return}const rows=[['Data','Tipo','Categoria','Valor MT','Pagamento','Referência','Descrição'],...entries.map(x=>[x.date,x.type==='income'?'Receita':'Despesa',x.category,x.amount,methods[x.method]||x.method,x.reference,x.note])];const csv='\ufeff'+rows.map(r=>r.map(csvCell).join(';')).join('\r\n');const blob=new Blob([csv],{type:'text/csv;charset=utf-8'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='moz-caixa-movimentos-'+today()+'.csv';a.click();URL.revokeObjectURL(url);$('formStatus').textContent='CSV preparado. Guarda o ficheiro num local seguro.'});
+$('printReport').addEventListener('click',()=>window.print());
+function renderCloses(){$('closeHistory').innerHTML=closes.length?'<h3 style="font-size:.88rem;color:#102b63;margin:12px 0 7px">Fechos guardados</h3>'+closes.slice().sort((a,b)=>b.date.localeCompare(a.date)).map(x=>'<div class="close-result"><strong>'+esc(x.date)+'</strong><br>Esperado: '+money(x.expected)+' · Contado: '+money(x.counted)+' · Diferença: <strong>'+money(x.difference)+'</strong></div>').join(''):'<div class="empty" style="margin-top:10px">Ainda não há fechos guardados.</div>'}
+$('closeDate').value=today();$('entryDate').value=today();
+$('calculateClose').addEventListener('click',()=>{const date=$('closeDate').value,opening=Number($('openingCash').value),counted=Number($('countedCash').value);if(!date||!Number.isFinite(opening)||opening<0||!Number.isFinite(counted)||counted<0){$('closeResult').textContent='Preenche a data, o fundo inicial e o dinheiro contado com valores válidos.';$('saveClose').disabled=true;return}const day=totals(entries.filter(x=>x.date===date));const expected=opening+day.cash;pendingClose={date,opening,counted,expected,difference:counted-expected,note:$('closeNote').value.trim()};$('closeResult').innerHTML='<strong>Dinheiro esperado:</strong> '+money(expected)+'<br><strong>Dinheiro contado:</strong> '+money(counted)+'<br><strong>Diferença:</strong> '+money(pendingClose.difference)+(pendingClose.difference===0?' · Caixa certa.':pendingClose.difference>0?' · Há dinheiro acima do esperado.':' · Há uma falta a investigar.');$('saveClose').disabled=false});
+$('saveClose').addEventListener('click',()=>{if(!pendingClose)return;const next=[...closes.filter(x=>x.date!==pendingClose.date),{...pendingClose,savedAt:Date.now()}];if(!write(CLOSE_KEY,next)){$('closeResult').textContent='Não foi possível guardar o fecho neste dispositivo.';return}closes=next;pendingClose=null;$('saveClose').disabled=true;$('closeResult').textContent='Fecho diário guardado. Podes consultar o histórico abaixo.';renderCloses()});
+refresh();
+})();
+</script>
+</body></html>
