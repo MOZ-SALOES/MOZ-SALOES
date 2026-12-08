@@ -17,6 +17,9 @@ test('cashbook validates, records and calculates income, expenses and cash balan
   await page.goto('/moz-caixa.html');
   await page.evaluate(() => { localStorage.removeItem('moz-caixa-entries-v1'); localStorage.removeItem('moz-caixa-closes-v1'); });
   await page.reload();
+  await page.locator('#calculateClose').click();
+  await expect(page.locator('#closeResult')).toContainText('Preenche a data');
+  await expect(page.locator('#saveClose')).toBeDisabled();
   await page.locator('#entryAmount').fill('850');
   await page.locator('#entryCategory').selectOption('Serviços');
   await page.locator('#entryMethod').selectOption('cash');
