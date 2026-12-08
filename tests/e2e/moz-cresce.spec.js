@@ -99,3 +99,16 @@ test('MOZ CRESCE weekly challenge persists progress and growth diagnosis validat
   await page.locator('#runDiagnosis').click();
   await expect(page.locator('#diagnosisResult')).toContainText('não parecem coerentes');
 });
+
+test('MOZ CRESCE promotes team members only after consent', async ({ page }) => {
+  await page.goto('/moz-cresce.html');
+  await page.locator('#staffName').fill('Célia');
+  await page.locator('#staffSkill').fill('Tranças e penteados');
+  await page.locator('#staffSalon').fill('Studio Ana');
+  await page.locator('#makeStaffPost').click();
+  await expect(page.locator('#staffStatus')).toContainText('autorização');
+  await page.locator('#staffConsent').check();
+  await page.locator('#makeStaffPost').click();
+  await expect(page.locator('#staffText')).toHaveValue(/Célia/);
+  await expect(page.locator('#staffText')).toHaveValue(/Tranças e penteados/);
+});
