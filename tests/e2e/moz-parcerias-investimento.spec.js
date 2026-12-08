@@ -25,7 +25,7 @@ test('partnership proposal form requires consent and valid organization contact'
   await form.locator('#contactEmail').fill('email-invalido');
   await form.locator('#interestArea').selectOption({ label: 'Patrocínio de uma área ou campanha' });
   await form.locator('#proposal').fill('Esta é uma proposta de teste com conteúdo suficiente.');
-  await expect(form.locator('#contactEmail')).toHaveJSProperty('validity.typeMismatch', true);
+  expect(await form.locator('#contactEmail').evaluate(input => input.validity.typeMismatch)).toBe(true);
   await form.locator('#contactEmail').fill('contacto@example.org');
   expect(await form.evaluate(element => element.checkValidity())).toBe(false);
   await form.locator('#consent').check();
