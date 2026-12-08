@@ -33,7 +33,7 @@ test('social profile URLs are owner-saved, domain-validated and shown on public 
   expect(generator).toContain('sameAs: socialProfiles.map(item => item.url)');
   expect(generator).toContain('socialSection + conversationCard');
 
-  const migration = await (await page.request.get('/supabase/migrations/20261208120000_add_salon_social_profile_links.sql')).text();
+  const migration = await (await page.request.get('/supabase/migrations/20261208124722_add_salon_social_profile_links.sql')).text();
   for (const column of ['facebook_url', 'instagram_url', 'tiktok_url', 'youtube_url']) {
     expect(migration).toContain(column);
   }
