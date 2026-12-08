@@ -1610,7 +1610,7 @@ function render(){
   const whatsapp=phone?'<a class="whatsapp" href="https://wa.me/'+phone+'?text='+encodeURIComponent('Olá! Encontrei o vosso perfil no MOZ SALÕES e gostaria de obter mais informações.')+'" target="_blank" rel="noopener noreferrer">WhatsApp</a>':'';
   const call=normalizeMozPhone(s.phone)?'<a href="tel:+'+normalizeMozPhone(s.phone)+'">Ligar</a>':'';
   const map=mapUrl(s);
-  const mapLink=map?'<a href="'+safe(map)+'" target="_blank" rel="noopener noreferrer">Como chegar</a>':'';
+  const mapLink=map?'<a href="'+safe(map)+'" target="_blank" rel="noopener noreferrer">Ver no mapa</a>':'';
   const profileUrl=salonSeoPath(s),photo=salonPhoto(s),isFavorite=favoriteSalonIds.has(String(s.id));
   const visitLabel=s.provider_type==='independent'&&s.service_mode==='home'?'Ver perfil profissional':'Visitar salão';
   const locationLabel=s.provider_type==='independent'&&s.service_mode==='home'?'Zona de atendimento':'Localização';
