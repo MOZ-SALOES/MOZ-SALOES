@@ -42,8 +42,9 @@ function locate(c){
  if(!navigator.geolocation){$(c.status).textContent='Este dispositivo não disponibiliza localização. Abre o mapa e marca o ponto manualmente.';return;}
  const b=$(c.gps);b.disabled=true;$(c.status).textContent='A pedir autorização para obter a localização deste dispositivo…';
  navigator.geolocation.getCurrentPosition(async pos=>{
-  try{await loadLeaflet();$(c.canvas).hidden=false;const map=initMap(c);const {latitude,longitude}=pos.coords;setCoords(c,latitude,longitude,'Localização obtida. Confirma se o marcador está exactamente na entrada do salão; podes arrastá-lo.');c.marker.setOpacity(1);map.setView([latitude,longitude],17);requestAnimationFrame(()=>map.invalidateSize());}
-  catch(error){$(c.status).textContent=error.message;}
+  const {latitude,longitude}=pos.coords;setCoords(c,latitude,longitude,'Localização GPS obtida. Confirma se corresponde à entrada do salão; podes ajustar o ponto no mapa.');
+  try{await loadLeaflet();$(c.canvas).hidden=false;const map=initMap(c);c.marker.setOpacity(1);map.setView([latitude,longitude],17);requestAnimationFrame(()=>map.invalidateSize());}
+  catch(error){$(c.status).textContent='As coordenadas GPS foram obtidas e podem ser guardadas, mas a pré-visualização do mapa não carregou: '+error.message;}
   finally{b.disabled=false;}
  },error=>{b.disabled=false;$(c.status).textContent=error.code===1?'A autorização foi recusada. Podes marcar manualmente no mapa.':'Não foi possível obter a localização. Confirma o GPS e tenta novamente.';},{enableHighAccuracy:true,timeout:15000,maximumAge:60000});
 }
