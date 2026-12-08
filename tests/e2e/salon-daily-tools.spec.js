@@ -37,9 +37,9 @@ test('continuity checklist persists and creates a customer notice without auto-s
   await page.locator('#outageType').selectOption('corte de energia');
   await page.locator('#outageWhen').fill('Hoje às 15h');
   await page.locator('#outageGenerate').click();
-  await expect(page.locator('#outageMessage')).toContainText('corte de energia');
-  await expect(page.locator('#outageMessage')).toContainText('Hoje às 15h');
-  await expect(page.locator('#outageMessage')).toContainText('combinar um novo horário');
+  await expect(page.locator('#outageMessage')).toHaveValue(/corte de energia/);
+  await expect(page.locator('#outageMessage')).toHaveValue(/Hoje às 15h/);
+  await expect(page.locator('#outageMessage')).toHaveValue(/combinar um novo horário/);
   await expect(page.locator('#outageCopy')).toBeVisible();
 
   await page.reload();
