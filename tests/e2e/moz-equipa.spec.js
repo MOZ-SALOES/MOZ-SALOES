@@ -55,7 +55,7 @@ test('MOZ EQUIPA validates shifts and safely renders user-entered names', async 
   await expect(page.locator('#formStatus')).toContainText('hora de saída');
   await page.locator('#staffStart').fill('08:00');
   await page.locator('#staffEnd').fill('17:00');
-  await page.locator('[name="workday"]:checked').uncheck();
+  await page.locator('[name="workday"]').evaluateAll(elements => elements.forEach(element => { element.checked = false; }));
   await page.locator('#staffForm button[type="submit"]').click();
   await expect(page.locator('#formStatus')).toContainText('pelo menos um dia');
   await page.locator('[name="workday"][value="0"]').check();
