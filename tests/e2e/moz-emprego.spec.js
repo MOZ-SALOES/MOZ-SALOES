@@ -26,21 +26,20 @@ test('MOZ EMPREGO is included in the offline shell and sitemap', async ({ page }
  expect(sitemap).toContain('/moz-emprego.html');
 });
 
-
-
 test('MOZ EMPREGO shares a direct link to the selected vacancy through the native share flow', async ({ page }) => {
- await page.addInitScript(() => {
-  Object.defineProperty(navigator, 'share', {
-   configurable: true,
-   value: async payload => { window.__sharedMozPayload = payload; }
-  });
- });
  await page.route('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2', route => route.fulfill({
   contentType: 'application/javascript',
   body: "window.supabase={createClient:()=>({auth:{getUser:()=>Promise.resolve({data:{user:null}}),onAuthStateChange:()=>{}},from:(table)=>({select(){return this},eq(){return this},order(){return this},limit(){return this},then(resolve){resolve({data:table==='beauty_job_listings'?[{id:'job-123',title:'Trancista',description:'Oportunidade para profissional com experiência em tranças.',category:'Trancista',work_type:'Tempo inteiro',province:'Maputo Cidade',district:'Maputo',neighborhood:'Polana',salary_mzn:12000,vacancies:1,application_deadline:null,created_at:'2026-12-07',salons:{name:'Salão Teste'}}]:[],error:null})}})})}"
  }));
  await page.goto('/moz-emprego.html');
  await expect(page.locator('.job')).toContainText('Trancista');
+ // Install the native-share mock after navigation so browser implementations cannot replace it.
+ await page.evaluate(() => {
+  Object.defineProperty(navigator, 'share', {
+   configurable: true,
+   value: async payload => { window.__sharedMozPayload = payload; }
+  });
+ });
  await expect(page.locator('.share-job')).toBeVisible();
  await page.locator('.share-job').click();
  await expect.poll(() => page.evaluate(() => window.__sharedMozPayload?.url || null)).toBeTruthy();
