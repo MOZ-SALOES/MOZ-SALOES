@@ -1,0 +1,232 @@
+<!doctype html>
+<html lang="pt-MZ">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#101f3e"><meta name="description" content="MOZ CRESCE: cria campanhas gratuitas, prepara conteúdos para redes sociais e acompanha resultados do teu salão.">
+<link rel="canonical" href="https://moz-saloes.github.io/MOZ-SALOES/moz-cresce.html"><link rel="icon" href="./favicon.svg"><link rel="manifest" href="./manifest.webmanifest">
+<title>MOZ CRESCE — Central de crescimento do salão</title>
+<style>
+:root{font-family:Inter,system-ui,-apple-system,"Segoe UI",sans-serif;color:#18243a;background:#f3f6fb;--navy:#101f3e;--blue:#1859a9;--muted:#63728a;--line:#dce4ef;--green:#16734b}*{box-sizing:border-box}body{margin:0}button,input,select,textarea{font:inherit}header{background:var(--navy);color:white;padding:13px max(18px,calc((100% - 1120px)/2));display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}header a{color:white;text-decoration:none}.brand{font-weight:950}.back{border:1px solid #ffffff65;border-radius:9px;padding:9px 12px;font-size:.82rem}main{max-width:1120px;margin:24px auto;padding:0 16px}.hero{padding:clamp(23px,5vw,42px);border-radius:22px;background:linear-gradient(125deg,#101f3e,#1d5eaa);color:white}.kicker{font-size:.7rem;font-weight:900;letter-spacing:.16em;color:#c6e0ff}.hero h1{font-size:clamp(2rem,5vw,3.1rem);line-height:1.04;margin:10px 0}.hero p{max-width:760px;color:#e0ebfa;line-height:1.6}.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:16px 0}.step,.panel{background:white;border:1px solid var(--line);border-radius:15px;padding:16px}.step b{display:block;color:var(--navy);font-size:.88rem}.step span{color:var(--muted);font-size:.78rem}.layout{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr);gap:15px;align-items:start}.panel h2,.panel h3{margin:0;color:var(--navy)}.panel h2{font-size:1.16rem}.panel h3{font-size:1rem}.panel>p{font-size:.82rem;line-height:1.5;color:var(--muted);margin:7px 0 14px}.fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.field{display:grid;gap:5px;min-width:0}.field.full{grid-column:1/-1}.field label{font-size:.75rem;font-weight:850;color:#40516b}.field input,.field select,.field textarea{width:100%;min-width:0;border:1px solid #d4deeb;border-radius:9px;padding:10px;background:white;color:#17233b;font-size:.85rem}.field textarea{min-height:100px;resize:vertical}.checks{display:flex;gap:9px;flex-wrap:wrap}.checks label{font-size:.78rem;color:#40516b;display:flex;gap:5px;align-items:center}.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}.btn{border:0;border-radius:9px;background:var(--blue);color:white;padding:10px 13px;font-size:.8rem;font-weight:850;cursor:pointer}.btn.alt{background:#edf3fb;color:#174b82;border:1px solid #d8e3f0}.btn:disabled{opacity:.45;cursor:not-allowed}.output{display:grid;gap:10px}.asset{border:1px solid var(--line);border-radius:12px;padding:13px;background:#fbfcfe}.asset h3{font-size:.86rem}.asset textarea{width:100%;min-height:100px;margin-top:8px;border:1px solid #dce4ef;border-radius:8px;padding:10px;font:inherit;font-size:.82rem;line-height:1.5;resize:vertical}.asset .actions{margin-top:7px}.hint{font-size:.75rem;color:var(--muted);line-height:1.5}.notice{margin:15px 0;padding:12px 14px;border:1px solid var(--line);border-radius:11px;background:#fff;color:#596a80;font-size:.76rem;line-height:1.5}.campaigns{display:grid;gap:9px}.campaign{padding:12px;border:1px solid var(--line);border-radius:11px;background:#fff}.campaign-top{display:flex;justify-content:space-between;gap:8px;align-items:start}.campaign strong{color:var(--navy);font-size:.88rem}.tag{font-size:.68rem;border-radius:99px;padding:4px 8px;background:#eaf2fb;color:#24558a;white-space:nowrap}.metrics{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin-top:9px}.metric{padding:8px;border-radius:8px;background:#f3f6fb}.metric small{display:block;color:var(--muted);font-size:.65rem}.metric b{display:block;color:var(--navy);font-size:.95rem;margin-top:3px}.empty{color:var(--muted);font-size:.8rem;padding:12px;border:1px dashed #cbd6e4;border-radius:10px}footer{max-width:1120px;margin:18px auto;padding:0 16px 28px;color:#77859a;font-size:.76rem}footer a{color:var(--blue)}@media(max-width:800px){.layout{grid-template-columns:1fr}.steps{grid-template-columns:1fr}}@media(max-width:480px){.fields{grid-template-columns:1fr}.field.full{grid-column:auto}.panel{padding:13px}.metrics{grid-template-columns:1fr 1fr}}@media print{header,.hero,.steps,.form-panel,.tracker-form,.actions,footer,.notice{display:none!important}main{margin:0}.layout{display:block}.panel{border:0}.asset{break-inside:avoid}}
+
+.growth-suite{display:grid;gap:15px;margin-top:16px}.suite-head{margin:24px 0 12px}.suite-head h2{margin:0;color:var(--navy);font-size:1.35rem}.suite-head p{margin:6px 0;color:var(--muted);font-size:.84rem;line-height:1.5}.suite-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}.suite-card{background:#fff;border:1px solid var(--line);border-radius:15px;padding:16px;min-width:0}.suite-card h3{margin:0;color:var(--navy);font-size:1rem}.suite-card>p{font-size:.79rem;line-height:1.5;color:var(--muted);margin:7px 0 12px}.suite-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.suite-field{display:grid;gap:5px;min-width:0}.suite-field.full{grid-column:1/-1}.suite-field label{font-size:.73rem;font-weight:800;color:#40516b}.suite-field input,.suite-field select,.suite-field textarea{width:100%;min-width:0;border:1px solid #d4deeb;border-radius:9px;padding:9px;background:#fff;color:#17233b;font-size:.82rem}.suite-field textarea{min-height:80px;resize:vertical}.suite-output{margin-top:10px;padding:11px;border:1px solid #dce5f0;border-radius:10px;background:#f8fafd}.suite-output textarea{width:100%;min-height:105px;border:1px solid #d4deeb;border-radius:8px;padding:9px;font:inherit;font-size:.8rem;line-height:1.5}.suite-list{display:grid;gap:8px;margin-top:10px}.suite-row{border:1px solid #e0e8f1;border-radius:10px;padding:10px;background:#fff}.suite-row strong{display:block;color:var(--navy);font-size:.82rem}.suite-row small{display:block;color:var(--muted);font-size:.72rem;line-height:1.45;margin-top:4px}.suite-checks{display:grid;gap:8px;margin-top:10px}.suite-check{display:flex;gap:9px;align-items:flex-start;padding:9px;border:1px solid #e1e8f1;border-radius:9px;font-size:.78rem;color:#40516b}.suite-check input{margin-top:2px;accent-color:var(--blue)}.suite-progress{height:8px;background:#eaf0f7;border-radius:99px;overflow:hidden;margin-top:10px}.suite-progress span{display:block;height:100%;width:0;background:var(--green);transition:width .15s}.suite-links{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}.suite-links a{font-size:.76rem;color:var(--blue);font-weight:800}.suite-note{font-size:.72rem;color:var(--muted);line-height:1.5;margin-top:9px}.suite-result{font-size:.79rem;line-height:1.5;color:#334760;margin-top:9px}@media(max-width:760px){.suite-grid{grid-template-columns:1fr}}@media(max-width:460px){.suite-fields{grid-template-columns:1fr}.suite-field.full{grid-column:auto}}
+</style>
+</head>
+<body>
+<header><a class="brand" href="./index.html">MOZ SALÕES 🇲🇿</a><a class="back" href="./ferramentas-profissionais.html">← Central profissional</a></header>
+<main>
+<section class="hero"><div class="kicker">FERRAMENTA GRATUITA PARA PROPRIETÁRIOS</div><h1>MOZ CRESCE</h1><p>Transforma uma necessidade do teu salão numa campanha pronta a divulgar. Prepara mensagens, publicações e estados para diferentes canais; depois acompanha contactos, marcações e visitas reais. Sem anúncios pagos, sem API e sem comissões.</p></section>
+<section class="steps" aria-label="Como funciona"><div class="step"><b>1 · Escolhe o objectivo</b><span>Encher horários, atrair clientes, recuperar clientes ou lançar um serviço.</span></div><div class="step"><b>2 · Cria o teu conteúdo</b><span>Recebe um conjunto de textos editáveis para os teus canais.</span></div><div class="step"><b>3 · Mede o resultado</b><span>Regista contactos, marcações e visitas para aprender com cada campanha.</span></div></section>
+<div class="layout">
+<section class="panel form-panel"><h2>🎯 Criar campanha inteligente</h2><p>O gerador usa os dados que forneces e modelos locais. Não inventa descontos, disponibilidade ou resultados.</p>
+<div class="fields">
+<div class="field"><label for="goal">O que queres alcançar?</label><select id="goal"><option value="slots">Preencher horários livres</option><option value="new">Atrair novos clientes</option><option value="return">Trazer clientes antigos de volta</option><option value="launch">Lançar ou destacar um serviço</option><option value="slow">Movimentar um dia mais fraco</option><option value="referral">Conseguir indicações</option><option value="trust">Mostrar qualidade e trabalhos</option></select></div>
+<div class="field"><label for="channel">Canal principal</label><select id="channel"><option value="whatsapp">WhatsApp</option><option value="instagram">Instagram</option><option value="facebook">Facebook</option><option value="mixed">Vários canais</option></select></div>
+<div class="field"><label for="salon">Nome do salão/profissional</label><input id="salon" maxlength="65" placeholder="Ex.: Studio Ana"></div>
+<div class="field"><label for="service">Serviço em destaque</label><input id="service" maxlength="70" placeholder="Ex.: Tranças knotless"></div>
+<div class="field"><label for="price">Preço (MT, opcional)</label><input id="price" type="number" min="0" step="1" placeholder="Ex.: 850"></div>
+<div class="field"><label for="place">Bairro/cidade</label><input id="place" maxlength="70" placeholder="Ex.: Matola, Fomento"></div>
+<div class="field"><label for="availability">Disponibilidade real</label><input id="availability" maxlength="100" placeholder="Ex.: Sexta às 14h e sábado às 9h"></div>
+<div class="field"><label for="offer">Oferta ou condição (opcional)</label><input id="offer" maxlength="100" placeholder="Ex.: inclui lavagem; válido até sábado"></div>
+<div class="field"><label for="contact">Como marcar?</label><input id="contact" maxlength="80" placeholder="Ex.: WhatsApp 84 123 4567"></div>
+<div class="field"><label for="tone">Estilo da comunicação</label><select id="tone"><option value="warm">Próximo e acolhedor</option><option value="direct">Curto e directo</option><option value="premium">Elegante e profissional</option></select></div>
+<div class="field full"><label for="proof">Detalhe verdadeiro que te distingue (opcional)</label><input id="proof" maxlength="120" placeholder="Ex.: atendimento por marcação, especialista em tranças"></div>
+</div>
+<div class="actions"><button class="btn" id="generate" type="button">Criar pacote de campanha</button><button class="btn alt" id="reset" type="button">Limpar</button></div>
+<p class="hint" id="formStatus" aria-live="polite">Preenche pelo menos o nome do salão e o serviço ou objectivo.</p>
+</section>
+<section class="panel"><h2>📣 Pacote de divulgação</h2><p>Personaliza os textos antes de os copiar. A ferramenta não publica automaticamente nas redes sociais.</p><div id="outputs" class="output"><div class="empty">O teu pacote aparecerá aqui depois de criares uma campanha.</div></div></section>
+</div>
+<section class="panel tracker-form" style="margin-top:15px"><h2>📊 Acompanhar campanhas</h2><p>Regista apenas totais, sem nomes, telefones ou dados pessoais de clientes. Assim podes comparar o que realmente trouxe movimento ao salão.</p>
+<div class="fields">
+<div class="field"><label for="trackName">Nome da campanha</label><input id="trackName" maxlength="75" placeholder="Ex.: Horários de sábado"></div>
+<div class="field"><label for="trackChannel">Canal usado</label><select id="trackChannel"><option>WhatsApp</option><option>Estado do WhatsApp</option><option>Instagram</option><option>Facebook</option><option>Presencial / indicação</option><option>Vários canais</option></select></div>
+<div class="field"><label for="sent">Pessoas alcançadas/contactadas (estimativa)</label><input id="sent" type="number" min="0" max="1000000" step="1" value="0"></div>
+<div class="field"><label for="leads">Contactos recebidos</label><input id="leads" type="number" min="0" max="1000000" step="1" value="0"></div>
+<div class="field"><label for="bookings">Marcações confirmadas</label><input id="bookings" type="number" min="0" max="1000000" step="1" value="0"></div>
+<div class="field"><label for="visits">Atendimentos realizados</label><input id="visits" type="number" min="0" max="1000000" step="1" value="0"></div>
+</div><div class="actions"><button class="btn" id="saveCampaign" type="button">Guardar resultado</button><button class="btn alt" id="exportCsv" type="button">Exportar registos CSV</button><button class="btn alt" id="clearCampaigns" type="button">Apagar registos deste dispositivo</button></div><p class="hint" id="trackerStatus" aria-live="polite">Os registos ficam apenas neste navegador e neste dispositivo.</p><div id="campaignList" class="campaigns"><div class="empty">Ainda não há resultados registados.</div></div>
+</section>
+
+<section class="suite-head"><h2>Ferramentas para fazer o salão crescer continuamente</h2><p>Não são apenas ideias: prepara uma acção, partilha-a e acompanha o resultado. Os teus registos de planeamento ficam neste dispositivo.</p></section>
+<div class="suite-grid" id="mozGrowthSuite">
+<section class="suite-card" aria-labelledby="calendarTitle">
+<h3 id="calendarTitle">🗓️ Calendário comercial de 4 semanas</h3><p>Organiza uma sequência de campanhas para não depender de publicações improvisadas. As datas e os temas são sugestões que podes ajustar.</p>
+<div class="suite-fields">
+<div class="suite-field"><label for="calendarStart">Data de início</label><input id="calendarStart" type="date"></div>
+<div class="suite-field"><label for="calendarFocus">Prioridade</label><select id="calendarFocus"><option value="new">Atrair novos clientes</option><option value="return">Reactivar clientes</option><option value="portfolio">Mostrar trabalhos</option><option value="slots">Preencher horários livres</option><option value="service">Destacar um serviço</option></select></div>
+<div class="suite-field"><label for="calendarDays">Frequência semanal</label><select id="calendarDays"><option value="2">2 publicações</option><option value="3" selected>3 publicações</option><option value="4">4 publicações</option></select></div>
+<div class="suite-field"><label for="calendarChannel">Canal principal</label><select id="calendarChannel"><option>WhatsApp</option><option>Instagram</option><option>Facebook</option><option>Vários canais</option></select></div>
+</div>
+<div class="actions"><button class="btn" id="buildCalendar" type="button">Montar calendário</button><button class="btn alt" id="saveCalendar" type="button">Guardar calendário</button></div>
+<div id="calendarOutput" class="suite-list"><div class="empty">Escolhe uma data e cria o teu calendário.</div></div><p class="suite-note" id="calendarStatus" aria-live="polite">O calendário é um plano de divulgação, não uma publicação automática.</p>
+</section>
+<section class="suite-card" aria-labelledby="slotsTitle">
+<h3 id="slotsTitle">⏰ Divulgar horários que ficaram livres</h3><p>Transforma um cancelamento ou horário vazio numa oportunidade. Confirma sempre a disponibilidade antes de partilhar.</p>
+<div class="suite-fields">
+<div class="suite-field"><label for="slotService">Serviço</label><input id="slotService" maxlength="70" placeholder="Ex.: Manicure gel"></div>
+<div class="suite-field"><label for="slotDate">Dia disponível</label><input id="slotDate" type="date"></div>
+<div class="suite-field"><label for="slotTime">Hora disponível</label><input id="slotTime" type="time"></div>
+<div class="suite-field"><label for="slotPlace">Localização</label><input id="slotPlace" maxlength="70" placeholder="Ex.: Matola, Fomento"></div>
+<div class="suite-field"><label for="slotPrice">Preço (MT, opcional)</label><input id="slotPrice" type="number" min="0" step="1"></div>
+<div class="suite-field"><label for="slotContact">Contacto do salão</label><input id="slotContact" maxlength="60" placeholder="Ex.: 84 123 4567"></div>
+</div>
+<div class="actions"><button class="btn" id="makeSlotPost" type="button">Preparar anúncio</button></div>
+<div id="slotOutput" class="suite-output" hidden><textarea id="slotText" aria-label="Anúncio de horário livre"></textarea><div class="actions"><button class="btn alt" id="copySlot" type="button">Copiar anúncio</button><button class="btn alt" id="shareSlot" type="button">Partilhar</button></div></div><p class="suite-note" id="slotStatus" aria-live="polite">Não cria uma marcação nem reserva automaticamente o horário.</p>
+</section>
+<section class="suite-card" aria-labelledby="returnTitle">
+<h3 id="returnTitle">💬 Recuperar clientes que deixaram de voltar</h3><p>Cria uma mensagem respeitosa para um cliente antigo. O número só é usado para abrir o WhatsApp e não fica guardado nesta ferramenta.</p>
+<div class="suite-fields">
+<div class="suite-field"><label for="returnName">Nome (opcional)</label><input id="returnName" maxlength="45" placeholder="Ex.: Ana"></div>
+<div class="suite-field"><label for="returnService">Último serviço</label><input id="returnService" maxlength="70" placeholder="Ex.: Tranças"></div>
+<div class="suite-field"><label for="returnWhen">Há quanto tempo?</label><select id="returnWhen"><option>há algumas semanas</option><option>há cerca de um mês</option><option>há dois ou três meses</option><option>há vários meses</option></select></div>
+<div class="suite-field"><label for="returnPhone">WhatsApp do cliente (opcional)</label><input id="returnPhone" inputmode="tel" maxlength="22" placeholder="Ex.: 258841234567"></div>
+<div class="suite-field full"><label for="returnSalon">Nome do salão</label><input id="returnSalon" maxlength="65" placeholder="Ex.: Studio Ana"></div>
+</div>
+<div class="actions"><button class="btn" id="makeReturnMessage" type="button">Criar mensagem</button></div>
+<div id="returnOutput" class="suite-output" hidden><textarea id="returnText" aria-label="Mensagem de reactivação"></textarea><div class="actions"><button class="btn alt" id="copyReturn" type="button">Copiar mensagem</button><button class="btn alt" id="openReturnWhatsApp" type="button">Abrir WhatsApp</button></div></div><p class="suite-note" id="returnStatus" aria-live="polite">A mensagem é apenas um rascunho. Confirma que tens autorização para contactar a pessoa.</p>
+</section>
+<section class="suite-card" aria-labelledby="staffTitle">
+<h3 id="staffTitle">👩🏽‍🎨 Dar visibilidade a cada profissional da equipa</h3><p>Apresenta as especialidades de quem trabalha no salão. Publica apenas com autorização da pessoa e confirma que os dados estão correctos.</p>
+<div class="suite-fields">
+<div class="suite-field"><label for="staffName">Nome profissional</label><input id="staffName" maxlength="55" placeholder="Ex.: Célia"></div>
+<div class="suite-field"><label for="staffSkill">Especialidade</label><input id="staffSkill" maxlength="70" placeholder="Ex.: Tranças e penteados"></div>
+<div class="suite-field"><label for="staffSalon">Salão</label><input id="staffSalon" maxlength="65" placeholder="Ex.: Studio Ana"></div>
+<div class="suite-field"><label for="staffPlace">Localização</label><input id="staffPlace" maxlength="70" placeholder="Ex.: Matola, Fomento"></div>
+<div class="suite-field full"><label for="staffContact">Como pedir atendimento?</label><input id="staffContact" maxlength="70" placeholder="Ex.: Contacta o salão pelo WhatsApp"></div>
+<div class="suite-field full"><label><input id="staffConsent" type="checkbox"> Tenho autorização desta pessoa para divulgar o nome e a especialidade</label></div>
+</div>
+<div class="actions"><button class="btn" id="makeStaffPost" type="button">Criar apresentação profissional</button></div>
+<div id="staffOutput" class="suite-output" hidden><textarea id="staffText" aria-label="Apresentação de profissional da equipa"></textarea><div class="actions"><button class="btn alt" id="copyStaff" type="button">Copiar apresentação</button></div></div>
+<p class="suite-note" id="staffStatus" aria-live="polite"></p><div class="suite-links"><a href="./moz-talentos.html">Publicar no MOZ TALENTOS</a><a href="./gestao-salao.html">Gerir a equipa</a><a href="./moz-emprego.html">Encontrar oportunidades no MOZ EMPREGO</a></div>
+</section>
+<section class="suite-card" aria-labelledby="portfolioTitle">
+<h3 id="portfolioTitle">📸 Transformar portfólio em pedidos de marcação</h3><p>Usa os trabalhos publicados para convidar pessoas a conhecer o serviço e contactar o salão. Não promete disponibilidade ou resultados.</p>
+<div class="suite-fields">
+<div class="suite-field"><label for="portfolioWork">Trabalho em destaque</label><input id="portfolioWork" maxlength="70" placeholder="Ex.: Tranças knotless"></div>
+<div class="suite-field"><label for="portfolioSalon">Nome do salão/profissional</label><input id="portfolioSalon" maxlength="65" placeholder="Ex.: Studio Ana"></div>
+<div class="suite-field full"><label for="portfolioUrl">Link do perfil (opcional)</label><input id="portfolioUrl" type="url" placeholder="https://moz-saloes.github.io/MOZ-SALOES/"></div>
+</div>
+<div class="actions"><button class="btn" id="makePortfolioPost" type="button">Criar chamada para marcação</button></div>
+<div id="portfolioOutput" class="suite-output" hidden><textarea id="portfolioText" aria-label="Chamada para marcação a partir do portfólio"></textarea><div class="actions"><button class="btn alt" id="copyPortfolio" type="button">Copiar texto</button></div></div>
+<p class="suite-note" id="portfolioStatus" aria-live="polite"></p><div class="suite-links"><a href="./transformacoes.html">Ver MOZ TRANSFORMAÇÃO</a><a href="./moz-divulga.html">Criar cartaz no MOZ DIVULGA</a><a href="./moz-talentos.html">Descobrir profissionais</a></div>
+</section>
+<section class="suite-card" aria-labelledby="challengeTitle">
+<h3 id="challengeTitle">🏁 Desafio de crescimento de 7 dias</h3><p>Pequenas acções para manter o perfil activo e melhorar a relação com clientes. Marca apenas tarefas realmente concluídas.</p>
+<div id="challengeChecks" class="suite-checks">
+<label class="suite-check"><input type="checkbox" value="profile"> Rever preços, horários e contactos do perfil</label>
+<label class="suite-check"><input type="checkbox" value="work"> Publicar um trabalho com autorização</label>
+<label class="suite-check"><input type="checkbox" value="campaign"> Divulgar uma campanha com informação verdadeira</label>
+<label class="suite-check"><input type="checkbox" value="slots"> Actualizar os horários realmente disponíveis</label>
+<label class="suite-check"><input type="checkbox" value="follow"> Fazer seguimento de clientes que autorizaram contacto</label>
+<label class="suite-check"><input type="checkbox" value="reviews"> Pedir avaliação a clientes atendidos, sem pressionar</label>
+<label class="suite-check"><input type="checkbox" value="review"> Rever resultados e escolher a próxima melhoria</label>
+</div>
+<div class="suite-progress"><span id="challengeProgress"></span></div><p class="suite-note" id="challengeStatus" aria-live="polite">0 de 7 acções concluídas esta semana.</p>
+<div class="actions"><button class="btn alt" id="resetChallenge" type="button">Reiniciar desafio</button><a class="btn alt" href="./gestao-salao.html">Abrir gestão do salão</a><a class="btn alt" href="./fidelizacao.html">Abrir fidelização</a></div>
+</section>
+<section class="suite-card" aria-labelledby="diagnosisTitle">
+<h3 id="diagnosisTitle">🔎 Descobrir onde melhorar primeiro</h3><p>Insere os totais da tua última campanha. O diagnóstico identifica a etapa com maior perda e sugere uma acção prática, sem inteligência artificial externa.</p>
+<div class="suite-fields">
+<div class="suite-field"><label for="diagReach">Alcance aproximado</label><input id="diagReach" type="number" min="0" step="1" value="100"></div>
+<div class="suite-field"><label for="diagLeads">Contactos recebidos</label><input id="diagLeads" type="number" min="0" step="1" value="10"></div>
+<div class="suite-field"><label for="diagBookings">Marcações confirmadas</label><input id="diagBookings" type="number" min="0" step="1" value="5"></div>
+<div class="suite-field"><label for="diagVisits">Atendimentos realizados</label><input id="diagVisits" type="number" min="0" step="1" value="4"></div>
+</div>
+<div class="actions"><button class="btn" id="runDiagnosis" type="button">Analisar resultados</button></div><div class="suite-result" id="diagnosisResult" aria-live="polite">Insere os números reais da campanha para receber uma sugestão.</div>
+<div class="suite-links"><a href="./campanhas.html">Planeamento de campanhas</a><a href="./gestao-salao.html">Gestão e equipa</a><a href="./fidelizacao.html">Fidelização</a><a href="./moz-emprego.html">MOZ EMPREGO</a></div>
+</section>
+</div>
+<div class="notice"><strong>Transparência e privacidade:</strong> MOZ CRESCE funciona localmente no teu dispositivo. Os textos são sugestões editáveis, não publicidade paga nem publicação automática. Os resultados são introduzidos por ti e não são verificados pelo MOZ SALÕES. Não guardes nomes, contactos ou outros dados pessoais dos clientes nesta ferramenta. Para acompanhar uma campanha, regista apenas totais.</div>
+</main>
+<footer>MOZ SALÕES 🇲🇿 · Ferramentas gratuitas para ajudar os salões a crescer. <a href="./moz-divulga.html">Criar cartaz no MOZ DIVULGA</a> · <a href="./kit-captacao-clientes.html">Kit para atrair clientes</a>.</footer>
+<script src="./moz-cresce-suite.js" defer></script>
+<script>
+(()=>{'use strict';
+const $=id=>document.getElementById(id),KEY='moz-cresce-campaign-results-v1',fmt=n=>new Intl.NumberFormat('pt-MZ',{maximumFractionDigits:1}).format(n),safe=s=>String(s||'').trim(),esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const goals={
+ slots:{label:'Preencher horários livres',hook:'Ainda temos alguns horários disponíveis',cta:'Envia mensagem e escolhe o horário que te convém.'},
+ new:{label:'Atrair novos clientes',hook:'Está na hora de cuidares de ti',cta:'Fala connosco para conhecer o serviço e combinar a tua visita.'},
+ return:{label:'Reaproximar clientes',hook:'Temos saudades de te receber',cta:'Responde a esta mensagem e combinamos a tua próxima visita.'},
+ launch:{label:'Destacar um serviço',hook:'Conhece o nosso serviço em destaque',cta:'Pede informações e confirma os detalhes antes de marcar.'},
+ slow:{label:'Movimentar um dia mais fraco',hook:'Vamos tornar este dia especial',cta:'Consulta os horários disponíveis e reserva o teu atendimento.'},
+ referral:{label:'Conseguir indicações',hook:'A beleza também se partilha',cta:'Partilha este contacto com alguém que possa gostar do nosso trabalho.'},
+ trust:{label:'Mostrar qualidade e trabalhos',hook:'Cada detalhe merece cuidado',cta:'Vê os nossos trabalhos no perfil e fala connosco para esclarecer dúvidas.'}
+};
+function buildAssets(){
+ const goal=goals[$('goal').value],salon=safe($('salon').value),service=safe($('service').value),place=safe($('place').value),availability=safe($('availability').value),offer=safe($('offer').value),contact=safe($('contact').value),proof=safe($('proof').value),price=safe($('price').value),tone=$('tone').value;
+ const name=salon||'O nosso salão',serviceLine=service||'os nossos serviços',facts=[price?'Preço: '+fmt(Number(price))+' MT':'',place?'Localização: '+place:'',availability?'Horários: '+availability:'',offer?'Condição: '+offer:'',proof].filter(Boolean).join(' · ');
+ const opener=tone==='direct'?'Olá! ':tone==='premium'?'Apresentamos: ':'Olá, tudo bem? ';
+ const main=opener+goal.hook+' na '+name+'. '+serviceLine+'. '+(facts?facts+'. ':'')+goal.cta+(contact?' Contacto: '+contact+'.':'');
+ const insta='✨ '+goal.hook+'\n\n'+name+' · '+serviceLine+'.\n'+(facts?facts+'\n':'')+'📍 '+(place||'Contacta-nos para saber a localização')+'\n\n'+goal.cta+(contact?'\n📲 '+contact:'')+'\n\n#MOZSALOES #BelezaMoçambique #CuidaDeTi';
+ const stories=[
+ 'STORY 1 · ATENÇÃO\n'+goal.hook+' 👀',
+ 'STORY 2 · SERVIÇO\n'+serviceLine+' · '+name+(price?' · '+fmt(Number(price))+' MT':'')+(availability?'\n'+availability:''),
+ 'STORY 3 · ACÇÃO\n'+goal.cta+(contact?'\n'+contact:'')
+ ].join('\n\n');
+ const referral='Olá! Quero recomendar '+name+'. Trabalham com '+serviceLine+'. '+(place?'Ficam em '+place+'. ':'')+'Se tiveres interesse, podes entrar em contacto: '+(contact||'pede-me o contacto')+'.';
+ const follow='Olá! Aqui é da '+name+'. Obrigado(a) por teres escolhido os nossos serviços. Esperamos que tenhas gostado de '+serviceLine+'. Se quiseres voltar ou esclarecer alguma questão, estamos disponíveis'+(contact?' através de '+contact:'')+'.';
+ return [
+  {title:'WhatsApp · mensagem directa',text:main},
+  {title:'Instagram / Facebook · publicação',text:insta},
+  {title:'Estado · sequência de 3 stories',text:stories},
+  {title:'Indicação · mensagem para partilhar',text:referral},
+  {title:'Pós-atendimento · fidelização',text:follow}
+ ];
+}
+function renderAssets(assets){
+ const root=$('outputs');root.replaceChildren();
+ assets.forEach((asset,index)=>{
+  const article=document.createElement('article');article.className='asset';
+  const heading=document.createElement('h3');heading.textContent=asset.title;
+  const area=document.createElement('textarea');area.id='asset-'+index;area.value=asset.text;area.setAttribute('aria-label',asset.title);
+  const actions=document.createElement('div');actions.className='actions';
+  const copy=document.createElement('button');copy.type='button';copy.className='btn alt';copy.textContent='Copiar texto';
+  copy.addEventListener('click',async()=>{try{await navigator.clipboard.writeText(area.value);$('formStatus').textContent='Texto copiado. Já podes colar na aplicação escolhida.';}catch{$('formStatus').textContent='Não foi possível copiar automaticamente. Selecciona o texto e copia manualmente.';area.focus();area.select();}});
+  actions.append(copy);article.append(heading,area,actions);root.append(article);
+ });
+}
+$('generate').addEventListener('click',()=>{
+ if(!safe($('salon').value)||(!safe($('service').value)&&$('goal').value!=='return'&&$('goal').value!=='referral')){$('formStatus').textContent='Indica o nome do salão e o serviço que pretendes divulgar.';return;}
+ if($('price').value!==''&&(!Number.isFinite(Number($('price').value))||Number($('price').value)<0)){$('formStatus').textContent='Confirma o preço indicado.';return;}
+ renderAssets(buildAssets());$('formStatus').textContent='Pacote criado. Revê os factos e edita cada texto antes de partilhar.';
+ $('trackName').value=goals[$('goal').value].label+' · '+(safe($('service').value)||safe($('salon').value));
+});
+$('reset').addEventListener('click',()=>{$('goal').value='slots';$('channel').value='whatsapp';['salon','service','price','place','availability','offer','contact','proof'].forEach(id=>$(id).value='');$('tone').value='warm';$('outputs').innerHTML='<div class="empty">O teu pacote aparecerá aqui depois de criares uma campanha.</div>';$('formStatus').textContent='Formulário limpo.';});
+function readRecords(){try{const value=JSON.parse(localStorage.getItem(KEY)||'[]');return Array.isArray(value)?value:[];}catch{return[];}}
+function saveRecords(items){try{localStorage.setItem(KEY,JSON.stringify(items));return true;}catch{return false;}}
+function renderRecords(){
+ const root=$('campaignList'),items=readRecords();root.replaceChildren();
+ if(!items.length){root.innerHTML='<div class="empty">Ainda não há resultados registados.</div>';return;}
+ items.slice().reverse().forEach(item=>{
+  const card=document.createElement('article');card.className='campaign';
+  const top=document.createElement('div');top.className='campaign-top';
+  const name=document.createElement('strong');name.textContent=item.name;
+  const tag=document.createElement('span');tag.className='tag';tag.textContent=item.channel;
+  top.append(name,tag);
+  const date=document.createElement('p');date.className='hint';date.textContent=new Date(item.createdAt).toLocaleDateString('pt-MZ');
+  const metrics=document.createElement('div');metrics.className='metrics';
+  [['Contactos',item.leads],['Marcações',item.bookings],['Visitas',item.visits]].forEach(([label,value])=>{const m=document.createElement('div');m.className='metric';const s=document.createElement('small');s.textContent=label;const b=document.createElement('b');b.textContent=fmt(value);m.append(s,b);metrics.append(m);});
+  const rates=document.createElement('p');rates.className='hint';rates.textContent='Contactos / alcance: '+(item.sent?fmt(item.leads/item.sent*100)+'%':'—')+' · Marcações / contactos: '+(item.leads?fmt(item.bookings/item.leads*100)+'%':'—')+' · Visitas / marcações: '+(item.bookings?fmt(item.visits/item.bookings*100)+'%':'—');
+  card.append(top,date,metrics,rates);root.append(card);
+ });
+}
+$('saveCampaign').addEventListener('click',()=>{
+ const name=safe($('trackName').value),sent=Number($('sent').value),leads=Number($('leads').value),bookings=Number($('bookings').value),visits=Number($('visits').value);
+ if(!name){$('trackerStatus').textContent='Indica o nome da campanha.';return;}
+ if([sent,leads,bookings,visits].some(n=>!Number.isInteger(n)||n<0||n>1000000)||leads>sent&&sent>0||bookings>leads||visits>bookings){$('trackerStatus').textContent='Verifica os totais: contactos não devem exceder o alcance, marcações os contactos e visitas as marcações.';return;}
+ const items=readRecords();items.push({name,channel:$('trackChannel').value,sent,leads,bookings,visits,createdAt:new Date().toISOString()});
+ if(!saveRecords(items)){$('trackerStatus').textContent='Não foi possível guardar. Verifica o espaço disponível no navegador.';return;}
+ $('trackerStatus').textContent='Resultado guardado apenas neste dispositivo.';['sent','leads','bookings','visits'].forEach(id=>$(id).value='0');renderRecords();
+});
+$('exportCsv').addEventListener('click',()=>{
+ const items=readRecords();if(!items.length){$('trackerStatus').textContent='Ainda não existem registos para exportar.';return;}
+ const quote=value=>'"'+String(value??'').replace(/"/g,'""')+'"';
+ const rows=[['Campanha','Canal','Data','Alcance','Contactos','Marcações','Visitas'],...items.map(x=>[x.name,x.channel,x.createdAt,x.sent,x.leads,x.bookings,x.visits])];
+ const csv='\uFEFF'+rows.map(row=>row.map(quote).join(';')).join('\r\n'),blob=new Blob([csv],{type:'text/csv;charset=utf-8;'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='moz-cresce-resultados.csv';a.click();URL.revokeObjectURL(url);$('trackerStatus').textContent='Ficheiro CSV preparado.';
+});
+$('clearCampaigns').addEventListener('click',()=>{if(!readRecords().length){$('trackerStatus').textContent='Não existem registos para apagar.';return;}if(!confirm('Apagar todos os resultados guardados neste dispositivo?'))return;localStorage.removeItem(KEY);renderRecords();$('trackerStatus').textContent='Registos locais apagados.';});
+renderRecords();
+if('serviceWorker'in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
+})();
+</script>
+</body></html>
