@@ -51,7 +51,7 @@ test('mobile wallet receipts do not inflate physical cash and daily close is per
   await page.locator('#countedCash').fill('240');
   await page.locator('#calculateClose').click();
   await expect(page.locator('#closeResult')).toContainText('250,00 MT');
-  await expect(page.locator('#closeResult')).toContainText('−10,00 MT');
+  await expect(page.locator('#closeResult')).toContainText('-10,00 MT');
   await page.locator('#saveClose').click();
   await expect(page.locator('#closeHistory')).toContainText('240,00 MT');
   await page.reload();
