@@ -38,7 +38,7 @@ test('MOZ EVENTOS calculates a group proposal and cost per participant', async (
   await page.locator('#discount').fill('10');
   await page.locator('#calculate').click();
 
-  await expect(page.locator('#total')).toHaveText(/2\\s?340,00 MT/);
+  await expect(page.locator('#total')).toHaveText(/2\s?340,00 MT/);
   await expect(page.locator('#perPerson')).toContainText('780');
   await expect(page.locator('#serviceCount')).toHaveText('2');
   await expect(page.locator('#breakdown')).toContainText('Penteado');
@@ -89,10 +89,9 @@ test('MOZ EVENTOS prepares WhatsApp proposal and supports narrow mobile layout',
   await page.locator('.item-name').first().fill('Penteado');
   await page.locator('.item-price').first().fill('800');
   await page.locator('#phone').fill('841234567');
-  const popupPromise = page.waitForEvent('popup');
+  await page.evaluate(() => { window.__openedMozUrl = ''; window.open = url => { window.__openedMozUrl = String(url); }; });
   await page.locator('#whatsapp').click();
-  const popup = await popupPromise;
-  await expect(popup).toHaveURL(/wa\.me\/258841234567\?text=/);
+  await expect.poll(() => page.evaluate(() => window.__openedMozUrl)).toMatch(/wa\\.me\\/258841234567\\?text=/);
   await expect(page.locator('#shareStatus')).toContainText('preparada');
   await expect(page.locator('#print')).toBeVisible();
 });
