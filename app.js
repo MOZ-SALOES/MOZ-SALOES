@@ -423,6 +423,7 @@ function fillOwnerProfileForm(s){
  const fields={ownerProfileName:s.name,ownerProfilePhone:s.phone,ownerProfileWhatsapp:s.whatsapp,ownerProfileEmail:s.email,ownerProfileFacebook:s.facebook_url,ownerProfileInstagram:s.instagram_url,ownerProfileTiktok:s.tiktok_url,ownerProfileYoutube:s.youtube_url,ownerProfileProvince:s.province,ownerProfileDistrict:s.district,ownerProfileCity:s.city,ownerProfileNeighborhood:s.neighborhood,ownerProfileAddress:s.address,ownerProfileDescription:s.description,ownerProfileMode:s.service_mode,ownerProfileServiceAddress:s.service_address,ownerProfileServiceAreas:s.service_areas};
  Object.entries(fields).forEach(([id,value])=>{const el=$(id);if(el)el.value=value||'';});
  $('ownerIndependentEditFields').hidden=s.provider_type!=='independent';
+ document.dispatchEvent(new CustomEvent('moz:profile-location-loaded',{detail:{latitude:s.latitude??'',longitude:s.longitude??''}}));
  loadOwnerProfilePhotos(s.id).catch(e=>ownerMessage('Não foi possível carregar fotografias: '+e.message,'error'));
 }
 
@@ -585,6 +586,7 @@ $('ownerProfileForm').addEventListener('submit',async event=>{
   const preparedPhotos=[];
   for(const file of photos){const prepared=await optimisePortfolioImage(file);if(!['image/jpeg','image/png','image/webp'].includes(prepared.type)||prepared.size>5*1024*1024)throw new Error('Uma fotografia continua acima de 5 MB depois da optimização.');preparedPhotos.push(prepared);}
   const payload={name:$('ownerProfileName').value.trim(),phone:$('ownerProfilePhone').value.trim()||null,whatsapp:$('ownerProfileWhatsapp').value.trim()||null,email:$('ownerProfileEmail').value.trim()||null,province:$('ownerProfileProvince').value.trim(),district:$('ownerProfileDistrict').value.trim(),city:$('ownerProfileCity').value.trim()||null,neighborhood:$('ownerProfileNeighborhood').value.trim()||null,address:$('ownerProfileAddress').value.trim()||null,description:$('ownerProfileDescription').value.trim()||null};
+  const latRaw=$('ownerLatitude').value.trim(),lonRaw=$('ownerLongitude').value.trim();if(Boolean(latRaw)!==Boolean(lonRaw))throw new Error('Selecciona latitude e longitude no mapa, ou remove o ponto.');const lat=latRaw===''?null:Number(latRaw),lon=lonRaw===''?null:Number(lonRaw);if((lat!==null&&(!Number.isFinite(lat)||lat < -90||lat>90))||(lon!==null&&(!Number.isFinite(lon)||lon < -180||lon>180)))throw new Error('As coordenadas do mapa são inválidas.');Object.assign(payload,{latitude:lat,longitude:lon});
   const socialInputs=['ownerProfileFacebook','ownerProfileInstagram','ownerProfileTiktok','ownerProfileYoutube'].map(id=>$(id).value.trim());
   if(socialInputs.some(Boolean)&&!salonSocialSchemaAvailable)throw new Error('A ligação das redes sociais ainda está a ser activada. Podes guardar os restantes dados sem preencher estes campos.');
   if(salonSocialSchemaAvailable)Object.assign(payload,{facebook_url:validatedSalonSocialUrl($('ownerProfileFacebook').value,['facebook.com','fb.com'],'Facebook'),instagram_url:validatedSalonSocialUrl($('ownerProfileInstagram').value,['instagram.com'],'Instagram'),tiktok_url:validatedSalonSocialUrl($('ownerProfileTiktok').value,['tiktok.com'],'TikTok'),youtube_url:validatedSalonSocialUrl($('ownerProfileYoutube').value,['youtube.com','youtu.be'],'YouTube')});
@@ -905,12 +907,13 @@ $('ownerRecoveryForm').addEventListener('submit',async event=>{
  $('independentOptions').hidden=!independent;
  $('photoHelp').textContent=independent?'Fotografia tua ou dos teus trabalhos (opcional).':'Fotografia do estabelecimento (opcional).';
  $('salonRegisterBtn').textContent=independent?'Registar profissional e serviço':'Registar salão';
- if(independent)updateServiceModeFields();else{$('serviceAddress').required=false;$('serviceAreas').required=false;}
+ if(independent)updateServiceModeFields();else{$('serviceAddress').required=false;$('serviceAreas').required=false;$('providerMapWrap').hidden=false;}
 }
 function updateServiceModeFields(){
  const mode=$('providerServiceMode').value;
  $('serviceAddressWrap').hidden=mode==='home';$('serviceAreasWrap').hidden=mode==='at_location';
  $('serviceAddress').required=mode!=='home';$('serviceAreas').required=mode!=='at_location';
+ $('providerMapWrap').hidden=$('providerType').value==='independent'&&mode==='home';
 }
 $('providerType').addEventListener('change',updateRegistrationType);
 $('providerServiceMode').addEventListener('change',updateServiceModeFields);
@@ -928,9 +931,10 @@ $('salonRegisterForm').addEventListener('submit',async event=>{
  if(photo&&photo.size>5*1024*1024){ownerMessage('A fotografia deve ter no máximo 5 MB.','error');return;}
  if(photo&&photo.size&&!['image/jpeg','image/png','image/webp'].includes(photo.type)){ownerMessage('Escolhe uma imagem JPG, PNG ou WEBP.','error');return;}
  const slug=name.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')+'-'+crypto.randomUUID().slice(0,8);
+ const latRaw=String(fd.get('latitude')||'').trim(),lonRaw=String(fd.get('longitude')||'').trim();if(Boolean(latRaw)!==Boolean(lonRaw)){ownerMessage('Marca o ponto no mapa ou deixa as duas coordenadas vazias.','error');return;}const latitude=latRaw===''?null:Number(latRaw),longitude=lonRaw===''?null:Number(lonRaw);if((latitude!==null&&(!Number.isFinite(latitude)||latitude < -90||latitude>90))||(longitude!==null&&(!Number.isFinite(longitude)||longitude < -180||longitude>180))){ownerMessage('As coordenadas seleccionadas são inválidas.','error');return;}
  const btn=$('salonRegisterBtn');btn.disabled=true;btn.textContent='A registar…';
  try{
-  const payload={owner_id:ownerSession.user.id,name,slug,phone,whatsapp:phone,province:String(fd.get('province')).trim(),district:String(fd.get('district')).trim(),city:String(fd.get('city')||'').trim()||null,neighborhood:String(fd.get('neighborhood')||'').trim()||null,address:independent?null:(String(fd.get('address')||'').trim()||null),description:String(fd.get('description')||'').trim()||null,provider_type:independent?'independent':'salon',service_mode:independent?String(fd.get('serviceMode')||'at_location'):'at_location',service_address:independent?(String(fd.get('serviceAddress')||'').trim()||null):null,service_areas:independent?(String(fd.get('serviceAreas')||'').trim()||null):null};
+  const payload={owner_id:ownerSession.user.id,name,slug,phone,whatsapp:phone,province:String(fd.get('province')).trim(),district:String(fd.get('district')).trim(),city:String(fd.get('city')||'').trim()||null,neighborhood:String(fd.get('neighborhood')||'').trim()||null,address:independent?null:(String(fd.get('address')||'').trim()||null),description:String(fd.get('description')||'').trim()||null,provider_type:independent?'independent':'salon',service_mode:independent?String(fd.get('serviceMode')||'at_location'):'at_location',service_address:independent?(String(fd.get('serviceAddress')||'').trim()||null):null,service_areas:independent?(String(fd.get('serviceAreas')||'').trim()||null):null,latitude,longitude};
   const {data:record,error}=await supabaseClient.from('salons').insert(payload).select('id').single();if(error)throw error;
   let warning='';
   if(independent){
@@ -1410,10 +1414,10 @@ function salonWhatsAppNumber(salon){
 function mapUrl(salon){
  if(salon.latitude!==null&&salon.latitude!==undefined&&salon.longitude!==null&&salon.longitude!==undefined){
   const lat=Number(salon.latitude),lon=Number(salon.longitude);
-  if(Number.isFinite(lat)&&Number.isFinite(lon))return 'https://www.google.com/maps/dir/?api=1&destination='+encodeURIComponent(lat+','+lon);
+  if(Number.isFinite(lat)&&Number.isFinite(lon)&&lat>=-90&&lat<=90&&lon>=-180&&lon<=180)return 'https://www.openstreetmap.org/?mlat='+encodeURIComponent(lat)+'&mlon='+encodeURIComponent(lon)+'#map=17/'+encodeURIComponent(lat)+'/'+encodeURIComponent(lon);
  }
  const address=[salon.service_address||salon.address,salon.neighborhood,salon.city,salon.district,salon.province].filter(Boolean).join(', ');
- return address?'https://www.google.com/maps/dir/?api=1&destination='+encodeURIComponent(address+', Mozambique'):'';
+ return address?'https://www.openstreetmap.org/search?query='+encodeURIComponent(address+', Mozambique'):'';
 }
 function salonSeoPath(salon){
  const slug=String(salon?.name||'').replace(/\s+/g,' ').trim().normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-+|-+$/g,'').slice(0,70)||'salao';
@@ -1606,7 +1610,7 @@ function render(){
   const whatsapp=phone?'<a class="whatsapp" href="https://wa.me/'+phone+'?text='+encodeURIComponent('Olá! Encontrei o vosso perfil no MOZ SALÕES e gostaria de obter mais informações.')+'" target="_blank" rel="noopener noreferrer">WhatsApp</a>':'';
   const call=normalizeMozPhone(s.phone)?'<a href="tel:+'+normalizeMozPhone(s.phone)+'">Ligar</a>':'';
   const map=mapUrl(s);
-  const mapLink=map?'<a href="'+safe(map)+'" target="_blank" rel="noopener noreferrer">Como chegar</a>':'';
+  const mapLink=map?'<a href="'+safe(map)+'" target="_blank" rel="noopener noreferrer">Ver no mapa</a>':'';
   const profileUrl=salonSeoPath(s),photo=salonPhoto(s),isFavorite=favoriteSalonIds.has(String(s.id));
   const visitLabel=s.provider_type==='independent'&&s.service_mode==='home'?'Ver perfil profissional':'Visitar salão';
   const locationLabel=s.provider_type==='independent'&&s.service_mode==='home'?'Zona de atendimento':'Localização';

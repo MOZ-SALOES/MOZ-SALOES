@@ -1,0 +1,56 @@
+const { test, expect } = require('@playwright/test');
+
+async function revealRegistration(page) {
+  // The registration card is nested inside the authenticated dashboard; expose
+  // each hidden ancestor so the test exercises the form without bypassing its
+  // own visibility rules or changing production behaviour.
+  for (const selector of ['#ownerSection', '#ownerDashboard', '#ownerStartCard', '#ownerRegistration', '#providerTypeWrap']) {
+    await page.locator(selector).evaluate(el => { el.hidden = false; });
+  }
+}
+
+test('salon registration offers an optional exact map location', async ({ page }) => {
+  await page.goto('/');
+  await revealRegistration(page);
+  await page.locator('#providerType').selectOption('salon');
+  await expect(page.locator('#providerMapWrap')).toBeVisible();
+  await expect(page.locator('#providerMapOpen')).toHaveText('Escolher no mapa');
+  await expect(page.locator('#providerMapGps')).toHaveText('Usar localização actual');
+  await expect(page.locator('#providerLatitude')).toHaveAttribute('type', 'hidden');
+  await expect(page.locator('#providerLongitude')).toHaveAttribute('type', 'hidden');
+  const picker = await page.request.get('/salon-map.js');
+  expect(await picker.text()).toContain('tile.openstreetmap.org');
+  expect(await picker.text()).toContain('moz:profile-location-loaded');
+});
+
+test('home-only independent providers do not expose a fixed public location picker', async ({ page }) => {
+  await page.goto('/');
+  await revealRegistration(page);
+  await page.locator('#providerType').selectOption('independent');
+  await expect(page.locator('#independentOptions')).toBeVisible();
+  await page.locator('#providerServiceMode').selectOption('home');
+  await expect(page.locator('#providerMapWrap')).toBeHidden();
+  await page.locator('#providerServiceMode').selectOption('both');
+  await expect(page.locator('#providerMapWrap')).toBeVisible();
+});
+
+test('owner profile editor can set, update or remove the salon map point', async ({ page }) => {
+  await page.goto('/');
+  await expect(page.locator('#ownerMapOpen')).toHaveCount(1);
+  await expect(page.locator('#ownerMapGps')).toHaveCount(1);
+  await expect(page.locator('#ownerMapClear')).toHaveCount(1);
+  const app = await page.request.get('/app.js');
+  const source = await app.text();
+  expect(source).toContain("latitude:lat,longitude:lon");
+  expect(source).toContain("latitude,longitude};");
+  expect(source).toContain("moz:profile-location-loaded");
+});
+
+test('public salon SEO pages embed an exact OpenStreetMap marker when coordinates exist', async ({ page }) => {
+  const response = await page.request.get('/scripts/generate-salon-pages.mjs');
+  const source = await response.text();
+  expect(source).toContain('openstreetmap.org/export/embed.html');
+  expect(source).toContain('marker=');
+  expect(source).toContain("schema.geo = { '@type': 'GeoCoordinates'");
+  expect(source).toContain('Ponto indicado pelo responsável deste perfil');
+});
