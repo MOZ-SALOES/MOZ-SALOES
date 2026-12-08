@@ -28,12 +28,11 @@ test('MOZ EMPREGO is included in the offline shell and sitemap', async ({ page }
 
 
 
-test('MOZ EMPREGO copies a direct link to the selected vacancy when native sharing is unavailable', async ({ page }) => {
+test('MOZ EMPREGO shares a direct link to the selected vacancy through the native share flow', async ({ page }) => {
  await page.addInitScript(() => {
-  Object.defineProperty(navigator, 'share', { configurable: true, value: undefined });
-  Object.defineProperty(navigator, 'clipboard', {
+  Object.defineProperty(navigator, 'share', {
    configurable: true,
-   value: { writeText: async value => { window.__copiedMozShareUrl = value; } }
+   value: async payload => { window.__sharedMozPayload = payload; }
   });
  });
  await page.route('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2', route => route.fulfill({
@@ -44,8 +43,10 @@ test('MOZ EMPREGO copies a direct link to the selected vacancy when native shari
  await expect(page.locator('.job')).toContainText('Trancista');
  await expect(page.locator('.share-job')).toBeVisible();
  await page.locator('.share-job').click();
- await expect.poll(() => page.evaluate(() => window.__copiedMozShareUrl || null)).toBeTruthy();
- const copiedUrl = new URL(await page.evaluate(() => window.__copiedMozShareUrl));
- expect(copiedUrl.searchParams.get('vaga')).toBe('job-123');
- expect(copiedUrl.hash).toBe('#vagas');
+ await expect.poll(() => page.evaluate(() => window.__sharedMozPayload?.url || null)).toBeTruthy();
+ const payload = await page.evaluate(() => window.__sharedMozPayload);
+ expect(payload.title).toContain('Trancista');
+ const sharedUrl = new URL(payload.url);
+ expect(sharedUrl.searchParams.get('vaga')).toBe('job-123');
+ expect(sharedUrl.hash).toBe('#vagas');
 });
