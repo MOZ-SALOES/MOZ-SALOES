@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="pt-MZ">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#102b63">
+<meta name="description" content="Prepara propostas de beleza para casamentos, festas, grupos e eventos. Calcula serviços, participantes e deslocação com a ferramenta gratuita MOZ EVENTOS.">
+<meta name="robots" content="index,follow">
+<link rel="canonical" href="https://moz-saloes.github.io/MOZ-SALOES/moz-eventos.html">
+<link rel="icon" href="./favicon.svg" type="image/svg+xml"><link rel="manifest" href="./manifest.webmanifest">
+<title>MOZ EVENTOS — Propostas para grupos e eventos</title>
+<style>
+:root{font-family:Inter,system-ui,-apple-system,"Segoe UI",sans-serif;color:#17233b;background:#f3f6fb;--navy:#102b63;--blue:#1761b1;--muted:#65748b;--line:#dfe7f1}
+*{box-sizing:border-box}body{margin:0}button,input,select,textarea{font:inherit}header{background:var(--navy);color:#fff;padding:14px max(18px,calc((100% - 1120px)/2));display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}header a{color:#fff;text-decoration:none}.brand{font-weight:950;letter-spacing:.04em}.back{font-size:.84rem;border:1px solid #ffffff65;border-radius:9px;padding:9px 12px}
+main{max-width:1120px;margin:26px auto;padding:0 17px}.hero{border-radius:22px;padding:clamp(24px,5vw,45px);background:linear-gradient(125deg,#0c2250,#1761b1);color:#fff}.kicker{font-size:.7rem;font-weight:900;letter-spacing:.15em;color:#c9e3ff}.hero h1{font-size:clamp(2rem,5vw,3.2rem);line-height:1.04;margin:11px 0}.hero p{max-width:760px;color:#e2edff;line-height:1.65;margin:0}
+.notice{margin:15px 0;padding:12px 14px;border:1px solid #d7e4f2;border-radius:12px;background:#fff;color:#53647c;font-size:.8rem;line-height:1.55}.layout{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(280px,.8fr);gap:16px;align-items:start;margin-top:18px}.panel{background:#fff;border:1px solid var(--line);border-radius:16px;padding:18px;min-width:0}.panel h2{color:var(--navy);font-size:1.12rem;margin:0 0 13px}.fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.field{display:grid;gap:5px;min-width:0}.field.full{grid-column:1/-1}.field label{font-size:.76rem;font-weight:800;color:#40516b}.field input,.field select,.field textarea{width:100%;min-width:0;padding:10px 11px;border:1px solid #d3deeb;border-radius:9px;background:#fff;color:#17233b;font-size:.86rem}.field textarea{min-height:68px;resize:vertical}
+.items{display:grid;gap:9px;margin:12px 0}.item{display:grid;grid-template-columns:minmax(0,1.5fr) 80px 115px 38px;gap:7px;align-items:end;padding:10px;border:1px solid #e4ebf3;border-radius:11px}.item label{display:grid;gap:5px;color:#53647c;font-size:.7rem;font-weight:800}.item input{width:100%;min-width:0;padding:9px;border:1px solid #d3deeb;border-radius:8px;font-size:.82rem}.remove{height:36px;border:1px solid #efd7d4;border-radius:8px;background:#fff7f6;color:#a33b35;font-weight:900;cursor:pointer}
+.btn{display:inline-flex;justify-content:center;align-items:center;gap:6px;border:1px solid #d6e1ef;border-radius:9px;padding:10px 13px;background:#f6f9fd;color:#174b80;text-decoration:none;font-size:.81rem;font-weight:850;cursor:pointer}.btn.primary{background:var(--blue);border-color:var(--blue);color:#fff}.btn:disabled{opacity:.55;cursor:not-allowed}.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}.status{min-height:19px;margin:9px 0 0;color:#14734b;font-size:.78rem}
+.summary{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0}.metric{padding:12px;border:1px solid #e3eaf3;border-radius:11px;background:#f6f9fd}.metric small{display:block;color:var(--muted);font-size:.7rem}.metric strong{display:block;color:var(--navy);font-size:1.2rem;margin-top:4px;overflow-wrap:anywhere}.breakdown{border-top:1px solid #e4ebf3;margin-top:13px;padding-top:10px}.line{display:flex;justify-content:space-between;gap:12px;padding:6px 0;color:#52637a;font-size:.8rem}.line strong{color:#203d65;text-align:right}.total{font-size:1rem;font-weight:900;color:var(--navy);border-top:1px solid #dce6f1;margin-top:8px;padding-top:11px}.saved{display:grid;gap:8px;margin-top:12px}.saved article{padding:11px;border:1px solid #e2e9f2;border-radius:10px}.saved strong{display:block;color:var(--navy);font-size:.84rem}.saved small{display:block;color:var(--muted);font-size:.72rem;margin-top:4px}.saved button{margin-top:8px}.empty{padding:18px;text-align:center;border:1px dashed #cbd7e6;border-radius:10px;color:#6a7890;font-size:.8rem;line-height:1.5}footer{max-width:1120px;margin:20px auto;padding:0 17px 30px;color:#748198;font-size:.75rem;line-height:1.6}
+@media(max-width:800px){.layout{grid-template-columns:1fr}}@media(max-width:560px){.fields{grid-template-columns:1fr}.field.full{grid-column:auto}.item{grid-template-columns:minmax(0,1fr) 68px 90px 34px;gap:5px;padding:8px}.item input{padding:8px 6px;font-size:.77rem}.panel{padding:14px}.summary{grid-template-columns:1fr 1fr}}
+@media print{header,.hero,.notice,.form-panel,.saved-panel,.actions,footer{display:none!important}main{margin:0;padding:0}.layout{display:block}.panel{border:0;padding:0}.summary{grid-template-columns:1fr 1fr}.print-brand{display:block!important}.breakdown{break-inside:avoid}}
+.print-brand{display:none}
+</style>
+</head>
+<body>
+<header><a class="brand" href="./index.html">MOZ SALÕES 🇲🇿</a><a class="back" href="./ferramentas-profissionais.html">← Ferramentas profissionais</a></header>
+<main>
+<section class="hero"><div class="kicker">MOZ EVENTOS · NEGÓCIOS EM GRUPO</div><h1>Transforma eventos em novas oportunidades.</h1><p>Prepara propostas organizadas para casamentos, aniversários, formaturas, sessões fotográficas e grupos. Junta vários serviços, calcula o valor total e envia a proposta directamente ao cliente.</p></section>
+<div class="notice"><strong>Ferramenta gratuita:</strong> os cálculos e rascunhos ficam apenas neste navegador e neste dispositivo. O MOZ SALÕES não recebe pagamentos, não cobra comissões e não confirma reservas por esta ferramenta. Preços, disponibilidade, deslocação e condições finais são acordados directamente entre o salão e o cliente.</div>
+<div class="layout">
+<section class="panel form-panel">
+<h2>1. Preparar proposta</h2>
+<div class="fields">
+<div class="field"><label for="salon">Nome do salão ou profissional *</label><input id="salon" maxlength="90" placeholder="Ex.: Beleza da Matola" required></div>
+<div class="field"><label for="eventType">Tipo de evento</label><select id="eventType"><option>Casamento</option><option>Aniversário</option><option>Formatura</option><option>Sessão fotográfica</option><option>Evento empresarial</option><option>Grupo de amigas</option><option>Outro evento</option></select></div>
+<div class="field"><label for="client">Nome do cliente / responsável</label><input id="client" maxlength="80" placeholder="Nome do responsável"></div>
+<div class="field"><label for="participants">Número de pessoas</label><input id="participants" type="number" min="1" max="300" value="1"></div>
+<div class="field"><label for="eventDate">Data prevista</label><input id="eventDate" type="date"></div>
+<div class="field"><label for="eventTime">Hora de início</label><input id="eventTime" type="time"></div>
+<div class="field full"><label for="location">Local do atendimento / evento</label><input id="location" maxlength="120" placeholder="Bairro, cidade ou local do evento"></div>
+</div>
+<h2 style="margin-top:20px">2. Serviços incluídos</h2>
+<div id="items" class="items">
+<div class="item"><label>Serviço<input class="item-name" maxlength="70" placeholder="Ex.: Penteado"></label><label>Qtd.<input class="item-qty" type="number" min="1" max="300" value="1"></label><label>Preço unit. (MT)<input class="item-price" type="number" min="0" step=".01" value="0"></label><button class="remove" type="button" aria-label="Remover serviço" disabled>×</button></div>
+</div>
+<button class="btn" id="addItem" type="button">＋ Adicionar serviço</button>
+<h2 style="margin-top:20px">3. Custos adicionais</h2>
+<div class="fields">
+<div class="field"><label for="transport">Deslocação (MT)</label><input id="transport" type="number" min="0" step=".01" value="0"></div>
+<div class="field"><label for="other">Outros custos (MT)</label><input id="other" type="number" min="0" step=".01" value="0"></div>
+<div class="field"><label for="discount">Desconto (%)</label><input id="discount" type="number" min="0" max="100" step=".1" value="0"></div>
+<div class="field"><label for="validity">Validade da proposta</label><select id="validity"><option value="24 horas">24 horas</option><option value="48 horas">48 horas</option><option value="3 dias">3 dias</option><option value="7 dias">7 dias</option></select></div>
+<div class="field full"><label for="notes">Observações e condições (opcional)</label><textarea id="notes" maxlength="500" placeholder="Ex.: cliente deve chegar com o cabelo lavado; confirmar número final de pessoas…"></textarea></div>
+<div class="field full"><label for="phone">WhatsApp do cliente (opcional, usado apenas para abrir a conversa)</label><input id="phone" inputmode="tel" maxlength="20" placeholder="Ex.: 84 123 4567"></div>
+</div>
+<div class="actions"><button class="btn primary" id="calculate" type="button">Actualizar proposta</button><button class="btn" id="save" type="button">Guardar rascunho</button><button class="btn" id="reset" type="button">Limpar formulário</button></div>
+<p class="status" id="status" role="status" aria-live="polite"></p>
+</section>
+<aside class="panel">
+<div class="print-brand"><strong>MOZ SALÕES 🇲🇿 · PROPOSTA DE EVENTO</strong><p>Contacto e condições a confirmar directamente com o salão.</p></div>
+<h2>Resumo da proposta</h2>
+<div class="summary"><div class="metric"><small>Valor total</small><strong id="total">0,00 MT</strong></div><div class="metric"><small>Por participante</small><strong id="perPerson">0,00 MT</strong></div><div class="metric"><small>Participantes</small><strong id="people">1</strong></div><div class="metric"><small>Serviços incluídos</small><strong id="serviceCount">0</strong></div></div>
+<div class="breakdown" id="breakdown" aria-live="polite"><div class="line"><span>Adiciona serviços para calcular a proposta</span><strong>—</strong></div></div>
+<div class="actions"><button class="btn primary" id="whatsapp" type="button">Preparar WhatsApp</button><button class="btn" id="print" type="button">Imprimir / PDF</button><button class="btn" id="copy" type="button">Copiar proposta</button></div>
+<p class="status" id="shareStatus" role="status" aria-live="polite"></p>
+<section class="saved-panel" style="margin-top:24px"><h2>Rascunhos guardados</h2><div id="saved" class="saved"><div class="empty">Ainda não guardaste propostas.</div></div></section>
+</aside>
+</div>
+</main>
+<footer>MOZ EVENTOS · Ferramenta gratuita para salões e profissionais de beleza em Moçambique. Os valores são estimativas introduzidas pelo utilizador, não preços de mercado nem garantia de disponibilidade.</footer>
+<script>
+(function(){
+'use strict';
+const $=id=>document.getElementById(id);
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const money=v=>Number(v||0).toLocaleString('pt-MZ',{minimumFractionDigits:2,maximumFractionDigits:2})+' MT';
+function accountScope(){try{const raw=localStorage.getItem('sb-wxwbxvvjsgmsrukdfmzq-auth-token');const parsed=raw?JSON.parse(raw):null;const id=parsed?.currentSession?.user?.id||parsed?.user?.id;return typeof id==='string'&&/^[0-9a-f-]{36}$/i.test(id)?id:'guest';}catch{return 'guest';}}
+const KEY='moz-eventos-proposals-v1:'+accountScope();let drafts=[],current=null;
+function itemRows(){return [...$('items').querySelectorAll('.item')].map(n=>({name:n.querySelector('.item-name').value.trim(),qty:Number(n.querySelector('.item-qty').value),price:Number(n.querySelector('.item-price').value)})).filter(x=>x.name);}
+function read(){const people=Number($('participants').value),transport=Number($('transport').value),other=Number($('other').value),discount=Number($('discount').value);const items=itemRows();const invalid=[...$('items').querySelectorAll('.item')].some(n=>{const name=n.querySelector('.item-name').value.trim();return name&&(!Number(n.querySelector('.item-qty').value)||Number(n.querySelector('.item-qty').value)<1||!Number.isFinite(Number(n.querySelector('.item-price').value))||Number(n.querySelector('.item-price').value)<0);});if(!Number.isInteger(people)||people<1||people>300||![transport,other,discount].every(Number.isFinite)||transport<0||other<0||discount<0||discount>100||invalid)return {error:'Confirma participantes, quantidades, preços e custos. Os valores devem ser iguais ou superiores a zero.'};const services=items.reduce((s,x)=>s+x.qty*x.price,0),subtotal=services+transport+other,total=subtotal*(1-discount/100);return {salon:$('salon').value.trim(),eventType:$('eventType').value,client:$('client').value.trim(),participants:people,date:$('eventDate').value,time:$('eventTime').value,location:$('location').value.trim(),items,transport,other,discount,validity:$('validity').value,notes:$('notes').value.trim(),services,subtotal,total,perPerson:total/people};}
+function buildText(q){const date=q.date?new Date(q.date+'T12:00:00').toLocaleDateString('pt-MZ'):'A combinar';const lines=['*PROPOSTA '+q.eventType.toLocaleUpperCase('pt')+' — '+(q.salon||'MOZ SALÕES')+'*','Cliente: '+(q.client||'A confirmar'),'Data: '+date+(q.time?' às '+q.time:''),'Local: '+(q.location||'A combinar'),'Participantes: '+q.participants,'','*Serviços*',...q.items.map(x=>'• '+x.name+' — '+x.qty+' × '+money(x.price)+' = '+money(x.qty*x.price)),'','Serviços: '+money(q.services),'Deslocação: '+money(q.transport),'Outros custos: '+money(q.other),'Desconto: '+q.discount+'%','*TOTAL: '+money(q.total)+'*','Por participante: '+money(q.perPerson),'Validade: '+q.validity,q.notes?'Observações: '+q.notes:'','Valores sujeitos a confirmação de disponibilidade e condições directamente com o salão. Sem pagamento dentro do MOZ SALÕES.'].filter(Boolean);return lines.join('\n');}
+function render(){const q=read();if(q.error){$('status').textContent=q.error;return false;}current=q;$('status').textContent='';$('total').textContent=money(q.total);$('perPerson').textContent=money(q.perPerson);$('people').textContent=String(q.participants);$('serviceCount').textContent=String(q.items.length);const rows=q.items.map(x=>'<div class="line"><span>'+esc(x.name)+' · '+x.qty+' × '+money(x.price)+'</span><strong>'+money(x.qty*x.price)+'</strong></div>');rows.push('<div class="line"><span>Deslocação</span><strong>'+money(q.transport)+'</strong></div>','<div class="line"><span>Outros custos</span><strong>'+money(q.other)+'</strong></div>','<div class="line"><span>Desconto ('+q.discount+'%)</span><strong>− '+money(q.subtotal*q.discount/100)+'</strong></div>','<div class="line total"><span>Total estimado</span><strong>'+money(q.total)+'</strong></div>');$('breakdown').innerHTML=rows.join('');return true;}
+function persist(){try{localStorage.setItem(KEY,JSON.stringify(drafts));return true;}catch{$('status').textContent='Não foi possível guardar. O armazenamento do navegador pode estar cheio.';return false;}}
+function renderSaved(){$('saved').innerHTML=drafts.length?drafts.map(d=>'<article><strong>'+esc(d.eventType)+' · '+esc(d.salon||'Sem nome de salão')+'</strong><small>'+esc(d.date||'Data a combinar')+' · '+d.participants+' pessoa(s) · '+money(d.total)+'</small><button class="btn" type="button" data-load="'+esc(d.id)+'">Abrir</button> <button class="btn" type="button" data-delete="'+esc(d.id)+'">Apagar</button></article>').join(''):'<div class="empty">Ainda não guardaste propostas.</div>';}
+function addItem(name='',qty=1,price=0){const row=document.createElement('div');row.className='item';row.innerHTML='<label>Serviço<input class="item-name" maxlength="70" placeholder="Ex.: Penteado"></label><label>Qtd.<input class="item-qty" type="number" min="1" max="300" value="'+Number(qty)+'"></label><label>Preço unit. (MT)<input class="item-price" type="number" min="0" step=".01" value="'+Number(price)+'"></label><button class="remove" type="button" aria-label="Remover serviço">×</button>';$('items').append(row);row.querySelector('.item-name').value=name;row.querySelectorAll('input').forEach(n=>n.addEventListener('input',render));row.querySelector('.remove').addEventListener('click',()=>{row.remove();if(!$('items').children.length)addItem();render();});}
+$('addItem').addEventListener('click',()=>{addItem();render();});
+$('items').addEventListener('input',render);
+['salon','eventType','client','participants','eventDate','eventTime','location','transport','other','discount','validity','notes'].forEach(id=>$(id).addEventListener('input',render));
+$('calculate').addEventListener('click',()=>{if(render())$('status').textContent='Proposta actualizada.';});
+$('save').addEventListener('click',()=>{if(!render())return;const q={...current,id:'evt-'+Date.now(),savedAt:new Date().toISOString()};drafts.unshift(q);drafts=drafts.slice(0,30);if(persist()){renderSaved();$('status').textContent='Rascunho guardado neste dispositivo. O número de WhatsApp não é guardado.';}});
+$('reset').addEventListener('click',()=>{if(!confirm('Limpar os dados desta proposta?'))return;$('salon').value='';$('client').value='';$('participants').value='1';$('eventDate').value='';$('eventTime').value='';$('location').value='';$('transport').value='0';$('other').value='0';$('discount').value='0';$('notes').value='';$('phone').value='';$('items').innerHTML='';addItem();render();$('status').textContent='Formulário limpo.';});
+$('saved').addEventListener('click',e=>{const load=e.target.closest('[data-load]'),del=e.target.closest('[data-delete]');if(load){const q=drafts.find(x=>x.id===load.dataset.load);if(!q)return;$('salon').value=q.salon;$('eventType').value=q.eventType;$('client').value=q.client;$('participants').value=q.participants;$('eventDate').value=q.date;$('eventTime').value=q.time;$('location').value=q.location;$('transport').value=q.transport;$('other').value=q.other;$('discount').value=q.discount;$('validity').value=q.validity;$('notes').value=q.notes;$('items').innerHTML='';q.items.forEach(x=>addItem(x.name,x.qty,x.price));render();$('status').textContent='Rascunho aberto. Actualiza os contactos antes de enviar.';}if(del){drafts=drafts.filter(x=>x.id!==del.dataset.delete);if(persist())renderSaved();}});
+$('whatsapp').addEventListener('click',()=>{if(!render())return;const phone=$('phone').value.replace(/\D/g,'');const target=phone.startsWith('258')?phone:phone.startsWith('0')?'258'+phone.slice(1):'258'+phone;const text=buildText(current);const url='https://wa.me/'+(/^2588[2-7]\d{7}$/.test(target)?target:'')+( /^2588[2-7]\d{7}$/.test(target)?'?':'?')+'text='+encodeURIComponent(text);window.open(url,'_blank','noopener,noreferrer');$('shareStatus').textContent='A proposta foi preparada. Confirma o contacto e envia manualmente no WhatsApp.';});
+$('copy').addEventListener('click',async()=>{if(!render())return;try{await navigator.clipboard.writeText(buildText(current));$('shareStatus').textContent='Proposta copiada.';}catch{$('shareStatus').textContent='Não foi possível copiar automaticamente. Usa Imprimir / PDF.';}});
+$('print').addEventListener('click',()=>{if(render())window.print();});
+try{const raw=localStorage.getItem(KEY);const parsed=raw?JSON.parse(raw):[];drafts=Array.isArray(parsed)?parsed.filter(x=>x&&typeof x.id==='string'&&Array.isArray(x.items)):[];}catch{drafts=[];}
+renderSaved();render();
+})();
+</script>
+</body></html>
