@@ -95,6 +95,17 @@ function money(value) {
 function jsonForHtml(value) {
   return JSON.stringify(value).replace(/</g, '\\u003c').replace(/>/g, '\\u003e').replace(/&/g, '\\u0026');
 }
+function safeSocialLink(value, hosts) {
+  const raw = String(value ?? '').trim();
+  if (!raw) return '';
+  try {
+    const url = new URL(raw);
+    const host = url.hostname.toLowerCase();
+    if (url.protocol !== 'https:' || url.username || url.password ||
+        !hosts.some(domain => host === domain || host.endsWith('.' + domain))) return '';
+    return url.href;
+  } catch { return ''; }
+}
 
 function parseTransformation(row) {
   const match = String(row.caption || '').match(/^\[\[MOZ_TRANSFORM_V1\|([^|]*)\|([^|]+)\|(\d+)\|([^|]*)\]\]$/);
@@ -173,6 +184,17 @@ function renderPage(config, salon, services, images) {
     ['Conhecer o espaço', 'Gostaria de conhecer melhor o vosso espaço, ambiente e localização.'],
     ['Marcar atendimento', 'Gostaria de marcar um atendimento. Podem ajudar-me?']
   ];
+  const socialProfiles = [
+    ['Facebook', salon.facebook_url, ['facebook.com', 'fb.com']],
+    ['Instagram', salon.instagram_url, ['instagram.com']],
+    ['TikTok', salon.tiktok_url, ['tiktok.com']],
+    ['YouTube', salon.youtube_url, ['youtube.com', 'youtu.be']]
+  ].map(([label, value, hosts]) => ({ label, url: safeSocialLink(value, hosts) })).filter(item => item.url);
+  const socialSection = socialProfiles.length
+    ? '<section class="social-links" aria-label="Redes sociais oficiais"><h2>Redes sociais</h2><div>' +
+      socialProfiles.map(item => '<a href="' + esc(item.url) + '" target="_blank" rel="noopener noreferrer nofollow">' + esc(item.label) + ' ↗</a>').join('') +
+      '</div></section>'
+    : '';
   const conversationCard = phone
     ? '<section class="conversation-card" aria-labelledby="conversationTitle"><span class="eyebrow">ATENDIMENTO DIRECTO</span><h2 id="conversationTitle">Vamos conversar?</h2><p>Escolhe o que gostarias de saber. A mensagem abre no WhatsApp para a enviares quando estiveres pronto.</p><div class="conversation-prompts">' +
       conversationTopics.map(([label, question]) => '<a class="conversation-prompt" href="https://wa.me/' + phone + '?text=' + encodeURIComponent('Olá! Encontrei o perfil de ' + cleanText(salon.name) + ' no MOZ SALÕES. ' + question) + '" target="_blank" rel="noopener noreferrer">' + esc(label) + ' <span aria-hidden="true">↗</span></a>').join('') +
@@ -187,6 +209,7 @@ function renderPage(config, salon, services, images) {
     description,
     image: photos.map(p => p.url),
     telephone: salon.phone || undefined,
+    sameAs: socialProfiles.map(item => item.url),
     address: {
       '@type': 'PostalAddress',
       streetAddress: salon.address || salon.service_address || undefined,
@@ -231,7 +254,7 @@ function renderPage(config, salon, services, images) {
     (salon.experience_years !== null && salon.experience_years !== undefined ? '<span class="chip">' + esc(salon.experience_years) + ' anos de experiência</span>' : '') + specialtyChips + languageChips +
     '</div>' + (serviceArea ? '<p class="muted">' + esc(serviceArea) + '</p>' : '') +
     '<div class="actions">' + whatsappLink + callLink + mapLink + '<a class="secondary" href="' + esc(appLink) + '">Ver perfil no directório</a>' + shareButton + '</div>' +
-    conversationCard + transformationSection + '<div class="profile-columns"><section class="profile-section"><h2>Serviços e preços</h2>' +
+    socialSection + conversationCard + transformationSection + '<div class="profile-columns"><section class="profile-section"><h2>Serviços e preços</h2>' +
     (serviceRows ? '<ul class="services">' + serviceRows + '</ul>' : '<p class="muted">Este perfil ainda não tem serviços publicados. Contacta o profissional para mais informações.</p>') +
     '</section><aside class="profile-section contact-card"><h2>Contactar e visitar</h2><p><strong>' + esc(salon.name) + '</strong></p><p>' + esc(place) + '</p>' + (phone ? '<p>WhatsApp: +' + esc(phone) + '</p>' : '') + '<div class="actions">' + whatsappLink + callLink + mapLink + '</div><p class="muted">Confirma disponibilidade, preços e condições directamente com o profissional.</p></aside></div>' +
     gallery + '<p class="profile-note">Este perfil apresenta informações fornecidas pelo salão ou profissional. Confirma os detalhes e a disponibilidade antes de marcar.</p></article></main>\n<footer>Perfil público no MOZ SALÕES · Directório digital de beleza de Moçambique</footer>\n<script>document.getElementById("shareProfile")?.addEventListener("click",async()=>{const data={title:document.title,text:"Consulta este perfil no MOZ SALÕES:",url:location.href};try{if(navigator.share)await navigator.share(data);else if(navigator.clipboard?.writeText){await navigator.clipboard.writeText(location.href);alert("Link do perfil copiado.");}else{const field=document.createElement("textarea");field.value=location.href;document.body.appendChild(field);field.select();document.execCommand("copy");field.remove();alert("Link do perfil copiado.");}}catch(error){if(error?.name!=="AbortError")alert("Não foi possível partilhar agora. Copia o endereço desta página.");}});</script>\n</body>\n</html>\n';
@@ -254,7 +277,7 @@ function renderSitemap(urls, lastmod) {
 async function main() {
   const config = readConfig();
   const [salons, services, images] = await Promise.all([
-    fetchRows(config, 'salons', 'id,name,description,phone,whatsapp,province,district,municipality,city,neighborhood,address,latitude,longitude,status,provider_type,service_mode,service_address,service_areas,experience_years,specialties,languages', [['status', 'eq.active'], ['order', 'name.asc']]),
+    fetchRows(config, 'salons', 'id,name,description,phone,whatsapp,province,district,municipality,city,neighborhood,address,latitude,longitude,status,provider_type,service_mode,service_address,service_areas,experience_years,specialties,languages,facebook_url,instagram_url,tiktok_url,youtube_url', [['status', 'eq.active'], ['order', 'name.asc']]),
     fetchRows(config, 'services', 'id,salon_id,name,price_mzn,active', [['active', 'eq.true'], ['order', 'name.asc']]),
     fetchRows(config, 'salon_images', 'salon_id,image_path,caption,sort_order', [['order', 'sort_order.asc']])
   ]);
