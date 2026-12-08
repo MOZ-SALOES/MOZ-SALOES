@@ -22,6 +22,10 @@ test('owner app workspace uses a compact role-specific layout on small screens',
   await expect(page.locator('body')).toHaveAttribute('data-workspace-role', 'owner');
   await expect(page.locator('#welcomeTitle')).toContainText('Dona');
   await expect(page.locator('#screen-home .quick-grid button')).toHaveCount(4);
+  await expect(page.locator('#ownerAppPanel')).toBeVisible();
+  await expect(page.locator('.owner-app-action')).toHaveCount(6);
+  await expect(page.locator('#ownerAppPanel')).toContainText('MOZ CAIXA');
+  await expect(page.locator('#ownerAppPanel')).toContainText('MOZ METAS');
 
   const metrics = await page.evaluate(() => {
     const tile = document.querySelector('#screen-home .quick-grid button');
@@ -45,6 +49,8 @@ test('app shell exposes role-specific compact panel styles without shrinking tou
   const css = await (await page.request.get('/app-shell.css')).text();
   const app = await (await page.request.get('/app-shell.js')).text();
   expect(css).toContain('body[data-workspace-role="owner"]');
+  expect(css).toContain('.owner-app-grid');
+  expect(app).toContain("$('ownerAppPanel').hidden=!state.ownerSalons.length");
   expect(css).toContain('@media(max-width:380px)');
   expect(css).toContain('min-height:92px');
   expect(css).toContain('min-height:48px');
