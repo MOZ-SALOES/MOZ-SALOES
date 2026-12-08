@@ -32,6 +32,9 @@
 <section class="card" aria-labelledby="breakEvenTitle"><h2 id="breakEvenTitle">4. Ponto de equilíbrio</h2><p>Estima quantos serviços são necessários para cobrir os custos fixos mensais, com base na margem por serviço.</p>
 <div class="fields"><div class="field"><label for="fixed">Custos fixos mensais (MT)</label><input id="fixed" type="number" min="0" value="25000"></div><div class="field"><label for="price">Preço médio por serviço (MT)</label><input id="price" type="number" min="0" value="500"></div><div class="field"><label for="variable">Custo variável por serviço (MT)</label><input id="variable" type="number" min="0" value="120"></div></div>
 <div class="result" id="breakEvenResult" aria-live="polite"></div></section>
+<section class="card" aria-labelledby="servicePriceTitle"><h2 id="servicePriceTitle">5. Calculadora do preço de cada serviço</h2><p>Calcula quanto custa realizar um serviço, incluindo consumíveis, tempo de trabalho e despesas atribuídas. Compara com o preço que cobras actualmente para perceber se estás a trabalhar com margem positiva.</p>
+<div class="fields"><div class="field"><label for="serviceMaterials">Consumíveis usados (MT)</label><input id="serviceMaterials" type="number" min="0" step=".01" value="80"></div><div class="field"><label for="serviceMinutes">Tempo do serviço (minutos)</label><input id="serviceMinutes" type="number" min="1" max="1440" value="90"></div><div class="field"><label for="serviceHourly">Custo de trabalho por hora (MT)</label><input id="serviceHourly" type="number" min="0" step=".01" value="100"></div><div class="field"><label for="serviceOverhead">Parcela de despesas por serviço (MT)</label><input id="serviceOverhead" type="number" min="0" step=".01" value="40"></div><div class="field"><label for="serviceMargin">Margem pretendida sobre o custo (%)</label><input id="serviceMargin" type="number" min="0" max="500" step=".5" value="40"></div><div class="field"><label for="serviceCurrentPrice">Preço que cobras actualmente (MT)</label><input id="serviceCurrentPrice" type="number" min="0" step=".01" value="300"></div></div>
+<div class="result" id="servicePriceResult" aria-live="polite"></div><p class="muted">Estimativa por serviço. Inclui apenas os valores que introduzires; ajusta a parcela de despesas para considerar renda, água, energia, transporte, desgaste de equipamentos e outros custos. Os dados não são enviados nem guardados na plataforma.</p></section>
 <section class="card" aria-labelledby="cashTitle"><h2 id="cashTitle">5. Caixa diária</h2><p>Regista manualmente entradas e despesas do salão para perceber quanto entrou, quanto saiu e qual foi o saldo do dia. Não processa pagamentos nem se liga a bancos.</p>
 <form id="cashForm">
 <div class="fields"><div class="field"><label for="cashType">Movimento</label><select id="cashType"><option value="entrada">Entrada</option><option value="saida">Despesa / saída</option></select></div><div class="field"><label for="cashDate">Data</label><input id="cashDate" type="date" required></div><div class="field"><label for="cashAmount">Valor (MT)</label><input id="cashAmount" type="number" min="0.01" step="0.01" required placeholder="Ex.: 850"></div><div class="field"><label for="cashCategory">Categoria</label><select id="cashCategory"><option>Serviços</option><option>Produtos vendidos</option><option>Compra de consumíveis</option><option>Renda</option><option>Água e energia</option><option>Transporte</option><option>Salários e comissões</option><option>Manutenção</option><option>Outra</option></select></div><div class="field" style="grid-column:1/-1"><label for="cashNote">Descrição curta (sem dados de clientes)</label><input id="cashNote" maxlength="100" placeholder="Ex.: Tranças, compra de champô"></div></div>
@@ -70,6 +73,20 @@
   $('stockResult').innerHTML='<strong>'+order+' unidades a repor</strong>Stock-alvo: '+target+' unidades · Cobertura estimada actual: '+(use>0?(current/use).toFixed(1):'—')+' dias.';
  }
  ['stockNow','dailyUse','leadTime','reserve'].forEach(id=>$(id).addEventListener('input',calculateStock));
+ function calculateServicePrice(){
+  const materials=number('serviceMaterials'), minutes=number('serviceMinutes'), hourly=number('serviceHourly'), overhead=number('serviceOverhead'), margin=number('serviceMargin'), current=number('serviceCurrentPrice');
+  const result=$('servicePriceResult');
+  if(minutes<=0){result.textContent='Indica uma duração superior a zero minutos.';return;}
+  if(margin>500){result.textContent='A margem deve estar entre 0% e 500%.';return;}
+  const labour=hourly*minutes/60, cost=materials+labour+overhead, suggested=cost*(1+margin/100), gross=suggested-cost;
+  let comparison=current>0?(current<cost?'O preço actual está abaixo do custo estimado.':current<suggested?'O preço actual cobre o custo, mas fica abaixo da margem pretendida.':'O preço actual atinge ou supera a margem pretendida.'):'Introduz o preço actual para comparar.';
+  result.replaceChildren();
+  const strong=document.createElement('strong');strong.textContent='Preço sugerido: '+mt(suggested);
+  const detail=document.createElement('span');detail.textContent='Custo estimado: '+mt(cost)+' · Materiais: '+mt(materials)+' · Trabalho: '+mt(labour)+' · Despesas: '+mt(overhead)+'. Margem estimada no preço sugerido: '+mt(gross)+'. ';
+  const note=document.createElement('span');note.textContent=comparison;
+  result.append(strong,detail,document.createElement('br'),note);
+ }
+ ['serviceMaterials','serviceMinutes','serviceHourly','serviceOverhead','serviceMargin','serviceCurrentPrice'].forEach(id=>$(id).addEventListener('input',calculateServicePrice));
  function calculateBreakEven(){
   const fixed=number('fixed'), price=number('price'), variable=number('variable'), margin=price-variable;
   if(margin<=0){$('breakEvenResult').innerHTML='<strong>Não calculável</strong>O preço médio deve ser superior ao custo variável por serviço.';return;}
@@ -110,7 +127,7 @@
  $('outageGenerate').addEventListener('click',()=>{const cause=$('outageType').value,when=$('outageWhen').value.trim();$('outageMessage').value='Olá! Informamos que, devido a '+cause+', poderemos ter de ajustar alguns atendimentos. '+(when?'A previsão de retoma é: '+when+'. ':'Estamos a confirmar a previsão de retoma. ')+'Vamos contactar-te para combinar um novo horário, se necessário. Agradecemos a compreensão. — MOZ SALÕES / equipa do salão';});
  $('outageCopy').addEventListener('click',async()=>{const value=$('outageMessage').value.trim();if(!value)return;$('outageCopy').textContent='A copiar…';try{await navigator.clipboard.writeText(value);$('outageCopy').textContent='Copiado!';}catch{$('outageMessage').focus();$('outageMessage').select();$('outageCopy').textContent='Selecciona e copia';}});
  renderCash();
- calculateCapacity();calculateStock();calculateBreakEven();renderTeam(canUseStorage());
+ calculateCapacity();calculateStock();calculateBreakEven();calculateServicePrice();renderTeam(canUseStorage());
 })();
 </script>
 </body></html>
