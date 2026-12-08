@@ -7,7 +7,7 @@ test('MOZ IMPACTO is linked from partner routes, SEO and offline cache', async (
   await expect(page.locator('#mozToolsMenu a[href="./moz-impacto.html"]')).toBeVisible();
 
   await page.goto('/moz-parceiros.html');
-  await expect(page.locator('a[href="./moz-impacto.html"]')).toContainText('MOZ IMPACTO');
+  await expect(page.getByRole('navigation', { name: 'Navegação principal' }).getByRole('link', { name: 'MOZ IMPACTO' })).toBeVisible();
   await page.goto('/oportunidades.html');
   await expect(page.locator('a[href="./moz-impacto.html"]')).toBeVisible();
   await page.goto('/ecossistema.html');
