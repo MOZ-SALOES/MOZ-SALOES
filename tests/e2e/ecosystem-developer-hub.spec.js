@@ -39,7 +39,7 @@ test('ecosystem pages are included in the PWA shell cache', async ({ page }) => 
   const response = await page.request.get('/sw.js');
   expect(response.ok()).toBeTruthy();
   const worker = await response.text();
-  expect(worker).toContain('moz-saloes-shell-v35');
+  expect(worker).toContain('moz-saloes-shell-v36');
   expect(worker).toContain('./saloes-parceiros.html');
   expect(worker).toContain('./gestao-salao.html');
   expect(worker).toContain('./fidelizacao.html');
@@ -150,7 +150,7 @@ test('MOZ Parceiros is linked from the ecosystem and included in the offline she
   await expect(page.locator('nav a[href="./moz-parceiros.html"]')).toBeVisible();
   await expect(page.getByRole('link', { name: 'Conhecer o MOZ Parceiros' })).toBeVisible();
   const worker = await (await page.request.get('/sw.js')).text();
-  expect(worker).toContain("moz-saloes-shell-v35");
+  expect(worker).toContain("moz-saloes-shell-v36");
   expect(worker).toContain("'./moz-parceiros.html'");
   const sitemap = await (await page.request.get('/sitemap.xml')).text();
   expect(sitemap).toContain('/moz-parceiros.html');
