@@ -28,8 +28,8 @@ test('MOZ REDE DE CLIENTES tracks business partners and generates a WhatsApp pro
   await page.locator('#messagePartner').selectOption({label:'Hotel Exemplo Matola'});
   await page.locator('#salonName').fill('Studio Matola');
   await page.locator('#generateMessage').click();
-  await expect(page.locator('#messageOutput')).toContainText('Hotel Exemplo Matola');
-  await expect(page.locator('#messageOutput')).toContainText('Serviços para hóspedes');
+  await expect(page.locator('#messageOutput')).toHaveValue(/Hotel Exemplo Matola/);
+  await expect(page.locator('#messageOutput')).toHaveValue(/Serviços para hóspedes/);
   await page.evaluate(() => { window.__openedMozUrl=''; window.open=url=>{window.__openedMozUrl=String(url)}; });
   await page.locator('#openMessage').click();
   await expect.poll(()=>page.evaluate(()=>window.__openedMozUrl)).toContain('https://wa.me/258841234567?text=');
