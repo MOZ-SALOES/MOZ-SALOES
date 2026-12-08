@@ -97,3 +97,17 @@ button,.primary-button,.secondary-button,.danger-button{touch-action:manipulatio
 @media(prefers-reduced-motion:reduce){
  .quick-grid button,.quick-grid a{transition:none}
 }
+
+/* App-only salon owner hub: dense information architecture, generous touch areas. */
+.owner-app-panel{display:grid;gap:10px;padding:14px;border:1px solid #d8e4f2;border-radius:17px;background:linear-gradient(145deg,#f8fbff,#fff);box-shadow:0 6px 18px rgba(16,43,99,.045)}
+.owner-app-panel .section-heading{margin:0}
+.owner-app-panel .section-heading h2{font-size:1rem}
+.owner-app-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.owner-app-action{display:grid;grid-template-columns:34px minmax(0,1fr);grid-template-rows:auto auto;align-items:center;column-gap:9px;min-width:0;min-height:72px;padding:10px;border:1px solid #e0e8f2;border-radius:13px;background:#fff;color:var(--ink);text-decoration:none;box-shadow:0 2px 8px rgba(16,43,99,.035)}
+.owner-app-action>span{grid-row:1/3;display:grid;place-items:center;width:32px;height:32px;border-radius:10px;background:#edf4ff;color:#174f91;font-size:1.08rem}
+.owner-app-action strong{align-self:end;font-size:.78rem;line-height:1.2;overflow-wrap:anywhere}
+.owner-app-action small{align-self:start;color:var(--muted);font-size:.66rem;line-height:1.25;margin-top:3px}
+.owner-app-action:active{background:#f5f9ff;border-color:#b9d0ed}
+.owner-app-action:focus-visible{outline:3px solid #77a9e8;outline-offset:2px}
+@media(min-width:560px){.owner-app-grid{grid-template-columns:repeat(3,minmax(0,1fr))}.owner-app-action{min-height:78px;padding:11px}}
+@media(max-width:380px){.owner-app-panel{padding:12px}.owner-app-grid{gap:7px}.owner-app-action{min-height:70px;padding:9px;grid-template-columns:30px minmax(0,1fr);column-gap:7px}.owner-app-action>span{width:29px;height:29px;font-size:1rem}.owner-app-action strong{font-size:.74rem}.owner-app-action small{font-size:.63rem}}
