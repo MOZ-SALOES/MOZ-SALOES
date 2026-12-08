@@ -23,6 +23,11 @@ test('public salon cards apply validated owner-selected brand tokens', async ({ 
   expect(source).toContain('salon-layout-editorial');
   expect(source).toContain('salon-brand-bold');
   expect(source).toContain('async function saveOwnerBrand');
+  const generator = await page.request.get('/scripts/generate-salon-pages.mjs');
+  const generatorSource = await generator.text();
+  expect(generatorSource).toContain('const brandPrimary = brandHex(salon.brand_primary');
+  expect(generatorSource).toContain('salon-brand-\' + brandStyle');
+  expect(generatorSource).toContain('const withBrand = withSocial');
 });
 
 test('owner dashboard preferences are account-scoped and use existing authentication', async ({ page }) => {
