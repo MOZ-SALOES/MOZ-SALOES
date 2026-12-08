@@ -135,13 +135,13 @@ test('MOZ Parcerias portal presents institutional opportunities and a secure pro
   await expect(page.locator('#oportunidades')).toContainText('Conectividade e inclusão digital');
   await expect(page.locator('#oportunidades')).toContainText('Investimento e parceria estratégica');
   await expect(page.locator('#impacto')).toContainText('MOZ IMPACTO');
-  await expect(page.locator('#partnerProposalForm')).toBeVisible();
-  await expect(page.locator('#partnerOrg')).toHaveAttribute('required', '');
-  await expect(page.locator('#partnerEmail')).toHaveAttribute('type', 'email');
-  await expect(page.locator('#partnerConsent')).toHaveAttribute('required', '');
+  await expect(page.locator('#proposalForm')).toBeVisible();
+  await expect(page.locator('#organization')).toHaveAttribute('required', '');
+  await expect(page.locator('#contactEmail')).toHaveAttribute('type', 'email');
+  await expect(page.locator('#consent')).toHaveAttribute('required', '');
   await expect(page.locator('body')).toContainText('Só são apresentados publicamente projectos aprovados');
   await expect(page.locator('a[href="./moz-impacto.html"]').first()).toBeVisible();
-  await expect(page.locator('#adminPanel')).toBeHidden();
+  await expect(page.locator('#adminDashboard')).toBeHidden();
   const source = await page.locator('script').textContent();
   expect(source).toContain('moz_partner_proposals');
   expect(source).toContain('profiles');
