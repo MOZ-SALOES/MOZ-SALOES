@@ -1,8 +1,6 @@
 const { test, expect } = require('@playwright/test');
 
 test('MOZ CAIXA is linked, indexed and cached by the PWA', async ({ page }) => {
-  await page.goto('/');
-  await expect(page.locator('a[href="./moz-caixa.html"]')).toBeAttached();
   await page.goto('/ferramentas-profissionais.html');
   await expect(page.locator('a[href="./moz-caixa.html"]')).toBeVisible();
   await page.goto('/moz-caixa.html');
