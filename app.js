@@ -907,12 +907,13 @@ $('ownerRecoveryForm').addEventListener('submit',async event=>{
  $('independentOptions').hidden=!independent;
  $('photoHelp').textContent=independent?'Fotografia tua ou dos teus trabalhos (opcional).':'Fotografia do estabelecimento (opcional).';
  $('salonRegisterBtn').textContent=independent?'Registar profissional e serviço':'Registar salão';
- if(independent)updateServiceModeFields();else{$('serviceAddress').required=false;$('serviceAreas').required=false;}
+ if(independent)updateServiceModeFields();else{$('serviceAddress').required=false;$('serviceAreas').required=false;$('providerMapWrap').hidden=false;}
 }
 function updateServiceModeFields(){
  const mode=$('providerServiceMode').value;
  $('serviceAddressWrap').hidden=mode==='home';$('serviceAreasWrap').hidden=mode==='at_location';
  $('serviceAddress').required=mode!=='home';$('serviceAreas').required=mode!=='at_location';
+ $('providerMapWrap').hidden=$('providerType').value==='independent'&&mode==='home';
 }
 $('providerType').addEventListener('change',updateRegistrationType);
 $('providerServiceMode').addEventListener('change',updateServiceModeFields);
