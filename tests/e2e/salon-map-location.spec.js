@@ -1,9 +1,15 @@
 const { test, expect } = require('@playwright/test');
 
-test('salon registration offers an optional exact map location', async ({ page }) => {
-  await page.goto('/');
+async function revealRegistration(page) {
   await page.locator('#ownerSection').evaluate(el => { el.hidden = false; });
   await page.locator('#ownerRegistration').evaluate(el => { el.hidden = false; });
+  await page.locator('#providerTypeWrap').evaluate(el => { el.hidden = false; });
+}
+
+test('salon registration offers an optional exact map location', async ({ page }) => {
+  await page.goto('/');
+  await revealRegistration(page);
+  await page.locator('#providerType').selectOption('salon');
   await expect(page.locator('#providerMapWrap')).toBeVisible();
   await expect(page.locator('#providerMapOpen')).toHaveText('Escolher no mapa');
   await expect(page.locator('#providerMapGps')).toHaveText('Usar localização actual');
@@ -16,9 +22,9 @@ test('salon registration offers an optional exact map location', async ({ page }
 
 test('home-only independent providers do not expose a fixed public location picker', async ({ page }) => {
   await page.goto('/');
-  await page.locator('#ownerSection').evaluate(el => { el.hidden = false; });
-  await page.locator('#ownerRegistration').evaluate(el => { el.hidden = false; });
-  await page.locator('#providerType').evaluate(el => { el.value = 'independent'; el.dispatchEvent(new Event('change', {bubbles:true})); });
+  await revealRegistration(page);
+  await page.locator('#providerType').selectOption('independent');
+  await expect(page.locator('#independentOptions')).toBeVisible();
   await page.locator('#providerServiceMode').selectOption('home');
   await expect(page.locator('#providerMapWrap')).toBeHidden();
   await page.locator('#providerServiceMode').selectOption('both');
