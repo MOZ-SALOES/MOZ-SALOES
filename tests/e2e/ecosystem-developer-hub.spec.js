@@ -128,21 +128,23 @@ test('anchor salon programme links to working tools and discloses current limita
 });
 
 
-test('MOZ Parceiros hub explains collaboration paths and prepares an email without storing submissions', async ({ page }) => {
+test('MOZ Parcerias portal presents institutional opportunities and a secure proposal flow', async ({ page }) => {
   await page.goto('/moz-parceiros.html');
-  await expect(page).toHaveTitle(/MOZ PARCEIROS/i);
-  await expect(page.locator('h1')).toContainText('oportunidades para a beleza');
+  await expect(page).toHaveTitle(/MOZ PARCERIAS & INVESTIMENTO/i);
+  await expect(page.locator('h1')).toContainText('Parcerias que transformam oportunidades');
+  await expect(page.locator('#oportunidades')).toContainText('Conectividade e inclusão digital');
+  await expect(page.locator('#oportunidades')).toContainText('Investimento e parceria estratégica');
+  await expect(page.locator('#impacto')).toContainText('MOZ IMPACTO');
   await expect(page.locator('#partnerProposalForm')).toBeVisible();
   await expect(page.locator('#partnerOrg')).toHaveAttribute('required', '');
   await expect(page.locator('#partnerEmail')).toHaveAttribute('type', 'email');
   await expect(page.locator('#partnerConsent')).toHaveAttribute('required', '');
-  await expect(page.locator('body')).toContainText('Não envia nem guarda dados automaticamente');
-  await expect(page.locator('a[href="./academia.html"]')).toBeVisible();
-  await expect(page.locator('a[href="./gestao-salao.html"]')).toBeVisible();
+  await expect(page.locator('body')).toContainText('Só são apresentados publicamente projectos aprovados');
+  await expect(page.locator('a[href="./moz-impacto.html"]').first()).toBeVisible();
+  await expect(page.locator('#adminPanel')).toBeHidden();
   const source = await page.locator('script').textContent();
-  expect(source).toContain('mailto:mozdigitalmarket@gmail.com');
-  expect(source).toContain('encodeURIComponent(body)');
-  expect(source).not.toContain('fetch(');
+  expect(source).toContain('moz_partner_proposals');
+  expect(source).toContain('profiles');
 });
 
 test('MOZ Parceiros is linked from the ecosystem and included in the offline shell and sitemap', async ({ page }) => {
