@@ -11,7 +11,7 @@ let calendarPlan=[];
 $('buildCalendar')?.addEventListener('click',()=>{
  const start=localDate($('calendarStart').value);if(!start){$('calendarStatus').textContent='Escolhe uma data válida para começar.';return;}
  const focus=$('calendarFocus').value,perWeek=Number($('calendarDays').value),channel=$('calendarChannel').value,ideas=focusLabels[focus]||focusLabels.new;calendarPlan=[];
- for(let week=0;week<4;week++){for(let n=0;n<perWeek;n++){const day=new Date(start);day.setDate(day.getDate()+week*7+Math.round(n*6/Math.max(1,perWeek-1)));calendarPlan.push({date:day.toISOString().slice(0,10),week:week+1,title:ideas[(week+n)%ideas.length],channel,done:false});}}
+ for(let week=0;week<4;week++){for(let n=0;n<perWeek;n++){const day=new Date(start);day.setDate(day.getDate()+week*7+Math.round(n*6/Math.max(1,perWeek-1)));calendarPlan.push({date:day.getFullYear()+'-'+String(day.getMonth()+1).padStart(2,'0')+'-'+String(day.getDate()).padStart(2,'0'),week:week+1,title:ideas[(week+n)%ideas.length],channel,done:false});}}
  const root=$('calendarOutput');root.replaceChildren();calendarPlan.forEach((item,i)=>{const row=document.createElement('article');row.className='suite-row';const title=document.createElement('strong');title.textContent='Semana '+item.week+' · '+fmtDate(localDate(item.date))+' — '+item.title;const detail=document.createElement('small');detail.textContent='Canal: '+item.channel+' · Acção '+(i+1)+' de '+calendarPlan.length;row.append(title,detail);root.append(row);});
  $('calendarStatus').textContent=calendarPlan.length+' acções planeadas para 4 semanas. Ajusta as datas e confirma os detalhes antes de publicar.';
 });
@@ -46,7 +46,7 @@ $('makePortfolioPost')?.addEventListener('click',()=>{
  $('portfolioText').value='✨ Um trabalho que merece ser visto!\n\n'+salon+' apresenta '+work+', realizado pela nossa equipa. Cada detalhe é preparado com atenção.\n\nQueres saber mais sobre este serviço ou confirmar disponibilidade? Entra em contacto directamente com o salão.'+profile+'\n\n#MOZSALOES #BelezaMoçambique';
  $('portfolioOutput').hidden=false;
 });
-$('copyPortfolio')?.addEventListener('click',()=>copyText($('portfolioText').value,'portfolioTitle'));
+$('copyPortfolio')?.addEventListener('click',()=>copyText($('portfolioText').value,'portfolioStatus'));
 const checkboxes=[...document.querySelectorAll('#challengeChecks input[type="checkbox"]')];
 const weekKey=()=>{const d=new Date(),jan=new Date(d.getFullYear(),0,1),week=Math.ceil((((d-jan)/86400000)+jan.getDay()+1)/7);return d.getFullYear()+'-W'+String(week).padStart(2,'0');};
 function updateChallenge(){const total=checkboxes.filter(x=>x.checked).length;const percent=Math.round(total/Math.max(1,checkboxes.length)*100);$('challengeProgress').style.width=percent+'%';$('challengeStatus').textContent=total+' de '+checkboxes.length+' acções concluídas esta semana.'+(total===checkboxes.length?' Excelente! Revê os resultados e define a próxima meta.':'');}
