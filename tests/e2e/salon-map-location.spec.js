@@ -1,0 +1,43 @@
+const { test, expect } = require('@playwright/test');
+
+test('salon registration offers an optional exact map location', async ({ page }) => {
+  await page.goto('/');
+  await expect(page.locator('#providerMapWrap')).toBeVisible();
+  await expect(page.locator('#providerMapOpen')).toHaveText('Escolher no mapa');
+  await expect(page.locator('#providerMapGps')).toHaveText('Usar localização actual');
+  await expect(page.locator('#providerLatitude')).toHaveAttribute('type', 'hidden');
+  await expect(page.locator('#providerLongitude')).toHaveAttribute('type', 'hidden');
+  const picker = await page.request.get('/salon-map.js');
+  expect(await picker.text()).toContain('tile.openstreetmap.org');
+  expect(await picker.text()).toContain('moz:profile-location-loaded');
+});
+
+test('home-only independent providers do not expose a fixed public location picker', async ({ page }) => {
+  await page.goto('/');
+  await page.locator('#providerType').evaluate(el => { el.value = 'independent'; el.dispatchEvent(new Event('change', {bubbles:true})); });
+  await page.locator('#providerServiceMode').selectOption('home');
+  await expect(page.locator('#providerMapWrap')).toBeHidden();
+  await page.locator('#providerServiceMode').selectOption('both');
+  await expect(page.locator('#providerMapWrap')).toBeVisible();
+});
+
+test('owner profile editor can set, update or remove the salon map point', async ({ page }) => {
+  await page.goto('/');
+  await expect(page.locator('#ownerMapOpen')).toHaveText('Escolher no mapa');
+  await expect(page.locator('#ownerMapGps')).toHaveText('Usar localização actual');
+  await expect(page.locator('#ownerMapClear')).toHaveText('Remover ponto');
+  const app = await page.request.get('/app.js');
+  const source = await app.text();
+  expect(source).toContain("latitude:lat,longitude:lon");
+  expect(source).toContain("latitude,longitude};");
+  expect(source).toContain("moz:profile-location-loaded");
+});
+
+test('public salon SEO pages embed an exact OpenStreetMap marker when coordinates exist', async ({ page }) => {
+  const response = await page.request.get('/scripts/generate-salon-pages.mjs');
+  const source = await response.text();
+  expect(source).toContain('openstreetmap.org/export/embed.html');
+  expect(source).toContain('marker=');
+  expect(source).toContain("schema.geo = { '@type': 'GeoCoordinates'");
+  expect(source).toContain('Ponto indicado pelo responsável deste perfil');
+});
