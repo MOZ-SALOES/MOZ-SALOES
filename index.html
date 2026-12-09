@@ -380,6 +380,30 @@ body.owner-workspace .owner-management-shortcut-grid button[data-owner-favorite=
 .owner-growth-progress li{font-size:.8rem;line-height:1.4}
 @media(max-width:520px){.owner-profile-showcase-card{grid-template-columns:1fr}.owner-profile-showcase-photo{width:100%;height:190px}.owner-growth-progress ul{grid-template-columns:1fr}}
 </style>
+<style id="moz-motion-polish">
+@keyframes mozSiteIntro{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
+@keyframes mozSiteCardIntro{from{opacity:0;transform:translateY(9px)}to{opacity:1;transform:translateY(0)}}
+.hero{animation:mozSiteIntro .42s ease-out both}
+.search{animation:mozSiteIntro .42s .06s ease-out both}
+.moz-urgent-entry{animation:mozSiteIntro .38s .1s ease-out both}
+.grid>.card{animation:mozSiteCardIntro .32s ease-out both}
+.grid>.card:nth-child(2){animation-delay:.035s}
+.grid>.card:nth-child(3){animation-delay:.07s}
+.grid>.card:nth-child(4){animation-delay:.105s}
+.grid>.card:nth-child(5){animation-delay:.14s}
+.grid>.card:nth-child(6){animation-delay:.175s}
+.card,.btn,header a,.filters input,.filters select{transition:transform .16s ease,box-shadow .18s ease,border-color .18s ease,background-color .18s ease}
+.grid>.card:hover{transform:translateY(-3px);box-shadow:0 12px 28px #102b6317}
+.btn:hover,header a:hover{transform:translateY(-1px);box-shadow:0 7px 18px #102b6320}
+.btn:active,header a:active{transform:scale(.985)}
+.filters input:focus-visible,.filters select:focus-visible,.btn:focus-visible,header a:focus-visible{outline:3px solid #8bb9ed;outline-offset:2px}
+@media(prefers-reduced-motion:reduce){
+ .hero,.search,.moz-urgent-entry,.grid>.card{animation:none!important}
+ .card,.btn,header a,.filters input,.filters select{transition:none!important}
+ .grid>.card:hover,.btn:hover,header a:hover,.btn:active,header a:active{transform:none}
+}
+</style>
+
 </head>
 <body>
 <a class="skip-link" href="#main-content">Saltar para o conteúdo principal</a>
