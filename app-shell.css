@@ -1,1 +1,113 @@
 :root{color-scheme:light;--navy:#102b63;--blue:#1761b1;--ink:#17233b;--muted:#68778d;--line:#e1e8f1;--surface:#fff;--wash:#f3f6fb;--green:#14865b;--amber:#c68a16;--red:#b83c49;font-family:Inter,system-ui,-apple-system,"Segoe UI",sans-serif}*{box-sizing:border-box}body{margin:0;background:var(--wash);color:var(--ink);font:400 15px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif;padding-bottom:calc(86px + env(safe-area-inset-bottom))}button,input,select,textarea{font:inherit}button,a{-webkit-tap-highlight-color:transparent}a{color:var(--blue)}button{cursor:pointer}.app-topbar{position:sticky;top:0;z-index:20;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px max(16px,calc((100% - 960px)/2));background:#fff;border-bottom:1px solid var(--line)}.app-brand{display:flex;align-items:center;gap:10px;color:var(--ink);text-decoration:none}.brand-mark{width:40px;height:40px;display:grid;place-items:center;border-radius:13px;background:var(--navy);color:white;font-size:1.2rem;font-weight:900}.app-brand strong,.app-brand small{display:block}.app-brand strong{font-size:.96rem;letter-spacing:.02em}.app-brand small{color:var(--muted);font-size:.72rem}.app-top-actions{display:flex;align-items:center;gap:8px}.network-pill,.role-pill{display:inline-flex;align-items:center;padding:5px 9px;border-radius:999px;background:#edf2f8;color:#53657e;font-size:.72rem;font-weight:800}.network-pill.online{background:#e5f6ee;color:#13734e}.network-pill.offline{background:#fff3dc;color:#885b10}.install-button{border:0;border-radius:10px;padding:9px 12px;background:#e8f1ff;color:var(--navy);font-weight:850}.auth-panel,#signedInArea{width:min(100% - 28px,760px);margin:20px auto 28px}.auth-panel{display:grid;grid-template-columns:1fr minmax(260px,.8fr);gap:22px;align-items:center;padding:clamp(20px,5vw,34px);background:#fff;border:1px solid var(--line);border-radius:24px;box-shadow:0 12px 34px #102b630c}.auth-intro h1,.welcome-panel h1,.screen-heading h1{margin:8px 0;font-size:clamp(1.65rem,4vw,2.25rem);line-height:1.12;letter-spacing:-.04em}.auth-intro p,.screen-heading p,.welcome-panel p{color:var(--muted);margin:8px 0}.eyebrow{font-size:.68rem;letter-spacing:.14em;color:var(--blue);font-weight:900}.auth-form{display:grid;gap:12px;padding:18px;background:#f7f9fc;border:1px solid var(--line);border-radius:18px}.auth-form label,.booking-dialog label{display:grid;gap:6px;color:#43536b;font-size:.82rem;font-weight:800}.auth-form input,.booking-dialog input,.booking-dialog select,.booking-dialog textarea{width:100%;min-width:0;border:1px solid #d7e0eb;border-radius:10px;padding:11px 12px;background:#fff;color:var(--ink);outline:none}.auth-form input:focus,.booking-dialog input:focus,.booking-dialog select:focus,.booking-dialog textarea:focus{border-color:var(--blue);box-shadow:0 0 0 3px #1761b11b}.auth-mode{display:grid;grid-template-columns:1fr 1fr;gap:6px;padding:4px;background:#e9eef6;border-radius:12px}.auth-mode button{border:0;border-radius:9px;padding:9px;background:transparent;color:#5e6b80;font-weight:850}.auth-mode button.selected{background:#fff;color:var(--navy);box-shadow:0 2px 8px #102b6312}.primary-button,.secondary-button,.danger-button{width:100%;border:0;border-radius:12px;padding:12px 14px;background:var(--navy);color:#fff;font-weight:850}.secondary-button{margin-top:8px;background:#eaf1fb;color:var(--navy)}.danger-button{margin-top:14px;background:#fff0f1;color:#a12c3a}.text-button{border:0;background:transparent;color:var(--blue);font-size:.82rem;font-weight:850;padding:7px}.inline-message{min-height:18px;margin:0;color:var(--muted);font-size:.8rem}.inline-message.error{color:var(--red)}.inline-message.success{color:var(--green)}.auth-footnote{grid-column:1/-1;margin:0;color:var(--muted);font-size:.82rem}.app-screen{display:grid;gap:18px}.welcome-panel{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:24px;border-radius:22px;background:linear-gradient(125deg,#102b63,#1b5595);color:white;box-shadow:0 12px 30px #102b6320}.welcome-panel .eyebrow{color:#b9d8ff}.welcome-panel p{color:#dceaff}.welcome-symbol{font-size:3.5rem;color:#d9eaff}.quick-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.quick-grid button,.quick-grid a{display:grid;gap:5px;align-content:start;min-height:115px;padding:16px;border:1px solid var(--line);border-radius:17px;background:#fff;color:var(--ink);text-align:left;text-decoration:none}.quick-grid button>span,.quick-grid a>span{font-size:1.35rem;color:var(--blue)}.quick-grid strong{font-size:.88rem}.quick-grid small{font-size:.74rem;color:var(--muted)}.section-heading,.screen-heading{display:flex;align-items:center;justify-content:space-between;gap:10px}.section-heading h2,.app-card h2{margin:3px 0;font-size:1.08rem}.summary-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}.summary-grid article{padding:15px 12px;border:1px solid var(--line);border-radius:15px;background:#fff}.summary-grid strong,.summary-grid span{display:block}.summary-grid strong{font-size:1.45rem;color:var(--navy)}.summary-grid span{font-size:.72rem;color:var(--muted)}.app-card{padding:18px;border:1px solid var(--line);border-radius:18px;background:#fff}.app-card p{color:var(--muted);font-size:.85rem}.app-push-card{display:grid;gap:10px;border-color:#bfd3ed;background:linear-gradient(135deg,#edf5ff,#fff)}.app-push-card .primary-button{max-width:250px}.muted{color:var(--muted);font-size:.8rem}.screen-heading{display:block}.screen-heading h1{font-size:1.75rem}.search-field{display:flex;align-items:center;gap:8px;padding:5px 10px;border:1px solid var(--line);border-radius:14px;background:#fff}.search-field>span{font-size:1.2rem;color:var(--blue)}.search-field input{flex:1;min-width:0;border:0;outline:0;padding:10px 0;background:transparent;color:var(--ink)}.search-field button{border:0;background:transparent;color:var(--muted);font-size:1.3rem}.salon-results,.booking-lists,.notification-list{display:grid;gap:11px}.salon-card,.booking-card,.notification-card{padding:15px;border:1px solid var(--line);border-radius:16px;background:#fff}.salon-card-head,.booking-card-head,.notification-card-head{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}.salon-card h3,.booking-card h3,.notification-card h3{margin:0 0 4px;font-size:.98rem}.salon-location,.salon-description{margin:4px 0;color:var(--muted);font-size:.78rem}.service-chips{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0}.service-chip{padding:4px 8px;border-radius:999px;background:#eef4fb;color:#405675;font-size:.7rem}.salon-card .primary-button{margin-top:8px}.empty-state{padding:22px;text-align:center;border:1px dashed #cbd7e6;border-radius:15px;color:var(--muted);font-size:.84rem;background:#fff}.booking-card .status{display:inline-flex;padding:4px 8px;border-radius:999px;background:#edf2f8;color:#50627b;font-size:.7rem;font-weight:850}.status.accepted{background:#e5f6ee;color:#13734e}.status.rejected{background:#fff0f1;color:#a12c3a}.status.reschedule_proposed{background:#fff4de;color:#895d13}.booking-card p{margin:7px 0;color:var(--muted);font-size:.8rem}.booking-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}.booking-actions button{border:0;border-radius:9px;padding:9px 11px;background:#eaf1fb;color:var(--navy);font-size:.78rem;font-weight:850}.booking-actions .accept{background:#e5f6ee;color:#13734e}.booking-actions .reject{background:#fff0f1;color:#a12c3a}.proposal-form{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px;padding:10px;border:1px solid #f0d9a6;border-radius:12px;background:#fff9ec}.proposal-form label{display:grid;gap:4px;font-size:.72rem;font-weight:800;color:#755319}.proposal-form input{min-width:0;width:100%;padding:8px;border:1px solid #e6d4ad;border-radius:8px;background:#fff}.proposal-form button{grid-column:1/-1;border:0;border-radius:9px;padding:9px;background:#8a5a0a;color:white;font-weight:850}.notification-actions{display:flex;justify-content:space-between;align-items:center;gap:8px}.notification-card{border-left:4px solid #c7d5e7}.notification-card.unread{border-left-color:var(--blue);background:#f7faff}.notification-card p{margin:7px 0;color:#5d6b7f;font-size:.82rem}.notification-card time{font-size:.68rem;color:#8290a4}.notification-card button{border:0;background:transparent;color:var(--blue);font-size:.75rem;font-weight:850;padding:5px 0}.notification-dot{width:8px;height:8px;background:#e39a1b;border-radius:50%}.account-card{display:flex;align-items:center;gap:14px}.account-card p{margin:3px 0}.avatar{width:54px;height:54px;display:grid;place-items:center;border-radius:18px;background:#eaf1fb;color:var(--navy);font-size:1.4rem;font-weight:900}.app-tabbar{position:fixed;z-index:30;left:0;right:0;bottom:0;display:grid;grid-template-columns:repeat(5,1fr);gap:3px;padding:7px 8px calc(7px + env(safe-area-inset-bottom));background:#fff;border-top:1px solid var(--line);box-shadow:0 -8px 24px #102b630c}.app-tabbar button{position:relative;display:grid;justify-items:center;gap:2px;border:0;border-radius:11px;padding:6px 2px;background:transparent;color:#6d7a8d}.app-tabbar button span{font-size:1.2rem;line-height:1.2}.app-tabbar button small{font-size:.65rem;font-weight:800}.app-tabbar button.active{background:#edf4ff;color:var(--navy)}.app-tabbar button i{position:absolute;top:3px;right:calc(50% - 17px);width:7px;height:7px;border-radius:50%;background:#e49b22}.booking-dialog{width:min(100% - 24px,480px);max-height:90vh;overflow:auto;border:0;border-radius:22px;padding:20px;box-shadow:0 24px 80px #07162e55}.booking-dialog::backdrop{background:#091b35a8;backdrop-filter:blur(3px)}.booking-dialog form{display:grid;gap:12px}.dialog-heading{display:flex;align-items:flex-start;justify-content:space-between}.dialog-heading h2{margin:3px 0;font-size:1.3rem}.close-button{border:0;background:#eef2f7;color:#34445c;width:34px;height:34px;border-radius:50%;font-size:1.2rem}.form-pair{display:grid;grid-template-columns:1fr 1fr;gap:9px}.app-toast{position:fixed;z-index:50;left:50%;bottom:calc(90px + env(safe-area-inset-bottom));transform:translate(-50%,14px);opacity:0;pointer-events:none;width:min(90vw,440px);padding:12px 15px;border-radius:12px;background:#172b4d;color:white;font-size:.82rem;box-shadow:0 8px 24px #06152f40;transition:opacity .2s,transform .2s}.app-toast.show{opacity:1;transform:translate(-50%,0)}.app-footer{display:flex;justify-content:center;gap:10px;flex-wrap:wrap;padding:15px 12px 4px;color:#8793a4;font-size:.7rem}.app-footer a{color:var(--muted);text-decoration:none}.offline-hint{padding:0 4px}.app-screen[hidden],#authPanel[hidden],#signedInArea[hidden],#appTabBar[hidden]{display:none!important}@media(min-width:760px){body{padding-bottom:20px}.app-topbar{padding-left:max(28px,calc((100% - 960px)/2));padding-right:max(28px,calc((100% - 960px)/2))}#signedInArea{width:min(100% - 48px,900px);margin:28px auto;display:grid;grid-template-columns:1fr}.app-tabbar{position:sticky;bottom:0;width:min(100% - 48px,900px);margin:0 auto 16px;border:1px solid var(--line);border-radius:16px;box-shadow:0 5px 20px #102b630c}.app-toast{bottom:30px}.quick-grid{grid-template-columns:repeat(4,minmax(0,1fr))}.quick-grid button,.quick-grid a{min-height:130px}.app-push-card{grid-template-columns:1fr auto;align-items:center}.app-push-card .muted{grid-column:1/-1;margin:0}.app-footer{padding-bottom:18px}}@media(max-width:560px){.auth-panel{grid-template-columns:1fr;gap:16px}.auth-intro h1{font-size:1.8rem}.auth-footnote{grid-column:auto}.welcome-panel{padding:19px}.welcome-symbol{font-size:2.6rem}.summary-grid article{padding:12px 9px}.summary-grid strong{font-size:1.2rem}.notification-actions{align-items:flex-start;flex-direction:column}.app-card{padding:15px}}@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important}}
+/* Dedicated compact workspace styling for the MOZ SALÕES installed app.
+   Keep touch targets comfortable and preserve readable type on small screens. */
+:root{
+ --app-radius:16px;
+ --app-shadow:0 8px 22px rgba(16,43,99,.055);
+ --app-soft:#f6f8fc;
+}
+#signedInArea{width:min(100% - 24px,780px);margin:14px auto 24px}
+.app-screen{gap:14px}
+.welcome-panel{position:relative;overflow:hidden;min-height:142px;padding:20px 19px;border-radius:20px;background:linear-gradient(125deg,#102b63 0%,#174b91 70%,#2368a8 100%);box-shadow:0 12px 26px rgba(16,43,99,.14)}
+.welcome-panel:after{content:"";position:absolute;width:170px;height:170px;right:-62px;bottom:-96px;border:1px solid rgba(255,255,255,.18);border-radius:50%;box-shadow:0 0 0 22px rgba(255,255,255,.045),0 0 0 46px rgba(255,255,255,.035);pointer-events:none}
+.welcome-panel>div{position:relative;z-index:1;max-width:82%}
+.welcome-panel h1{font-size:clamp(1.35rem,5vw,1.8rem);line-height:1.15;letter-spacing:-.035em;margin:7px 0}
+.welcome-panel p{font-size:.82rem;line-height:1.45;margin:6px 0 0;max-width:36ch}
+.welcome-symbol{position:relative;z-index:1;font-size:2.55rem;opacity:.82}
+.quick-grid{gap:9px}
+.quick-grid button,.quick-grid a{position:relative;min-height:98px;padding:12px 13px;border-radius:15px;gap:4px;box-shadow:0 3px 12px rgba(16,43,99,.035);transition:transform .16s ease,border-color .16s ease,box-shadow .16s ease}
+.quick-grid button:active,.quick-grid a:active{transform:scale(.985)}
+.quick-grid button>span,.quick-grid a>span{display:grid;place-items:center;width:32px;height:32px;margin-bottom:2px;border-radius:10px;background:#edf4ff;font-size:1.12rem;color:#174f91}
+.quick-grid strong{font-size:.82rem;line-height:1.25}
+.quick-grid small{font-size:.7rem;line-height:1.35}
+.section-heading{align-items:center}
+.section-heading h2,.app-card h2{font-size:1rem;line-height:1.3;letter-spacing:-.015em}
+.section-heading .eyebrow{font-size:.62rem}
+.summary-grid{gap:8px}
+.summary-grid article{min-width:0;padding:12px 10px;border-radius:14px;box-shadow:0 3px 12px rgba(16,43,99,.035)}
+.summary-grid strong{font-size:1.28rem;line-height:1.2;letter-spacing:-.025em}
+.summary-grid span{font-size:.68rem;line-height:1.3;margin-top:4px}
+.app-card{padding:15px;border-radius:16px;box-shadow:var(--app-shadow)}
+.app-card p{font-size:.8rem;line-height:1.48;margin:7px 0}
+.app-card .primary-button,.app-card .secondary-button,.app-card .danger-button{min-height:44px;padding:10px 13px;border-radius:11px;font-size:.82rem}
+.app-push-card{gap:9px}
+.screen-heading h1{font-size:1.55rem;line-height:1.15;margin:6px 0}
+.screen-heading p{font-size:.82rem;line-height:1.45}
+.salon-card,.booking-card,.notification-card{padding:13px;border-radius:15px;box-shadow:0 3px 12px rgba(16,43,99,.035)}
+.salon-card h3,.booking-card h3,.notification-card h3{font-size:.9rem;line-height:1.3}
+.booking-card p,.notification-card p{font-size:.76rem;line-height:1.45}
+.booking-actions{gap:7px}
+.booking-actions button{min-height:42px;padding:9px 12px}
+.proposal-form{gap:9px;padding:11px;border-radius:13px}
+.proposal-form input{min-height:42px}
+.search-field{min-height:48px;border-radius:13px}
+.search-field input{font-size:.9rem}
+.app-tabbar{padding:7px 7px calc(7px + env(safe-area-inset-bottom));box-shadow:0 -7px 22px rgba(16,43,99,.09)}
+.app-tabbar button{min-height:48px;border-radius:12px;gap:3px}
+.app-tabbar button span{font-size:1.18rem}
+.app-tabbar button small{font-size:.66rem}
+.app-tabbar button.active{background:#eaf2ff;color:#123d78}
+.app-tabbar button:focus-visible,.quick-grid button:focus-visible,.quick-grid a:focus-visible{outline:3px solid #77a9e8;outline-offset:2px}
+.form-pair{gap:9px}
+.form-pair input,.form-pair select,.form-pair textarea{min-width:0;max-width:100%}
+#screen-tools .app-card{position:relative}
+#screen-tools .app-card>h2{margin:0 0 5px}
+#screen-tools .app-card .summary-grid{margin:12px 0}
+#screen-tools .app-card label{font-size:.76rem;line-height:1.35}
+#screen-tools .app-card input{width:100%;min-height:43px;padding:9px 10px;border:1px solid #d7e0eb;border-radius:10px;background:#fff;color:var(--ink)}
+#screen-tools .app-card input:focus{outline:2px solid #9bc4f2;outline-offset:1px}
+#screen-tools .app-card a.primary-button{display:flex;align-items:center;justify-content:center;text-decoration:none}
+body[data-workspace-role="owner"] .welcome-panel{background:linear-gradient(125deg,#0d285a,#16477f 68%,#1d6791)}
+body[data-workspace-role="owner"] #screen-home .quick-grid button:nth-child(4){border-color:#c9d9ed;background:linear-gradient(145deg,#f3f7fd,#fff)}
+body[data-workspace-role="owner"] #screen-home .summary-grid article{border-color:#d6e2f1}
+body[data-workspace-role="professional"] .welcome-panel{background:linear-gradient(125deg,#18335f,#275b8d)}
+.account-card{padding:14px}
+.avatar{width:48px;height:48px;border-radius:15px;font-size:1.2rem;flex:0 0 auto}
+button,.primary-button,.secondary-button,.danger-button{touch-action:manipulation}
+@media(max-width:380px){
+ body{font-size:14px}
+ #signedInArea{width:calc(100% - 20px);margin-top:10px}
+ .app-screen{gap:12px}
+ .welcome-panel{min-height:132px;padding:16px}
+ .welcome-panel>div{max-width:86%}
+ .welcome-panel h1{font-size:1.32rem}
+ .welcome-symbol{font-size:2rem}
+ .quick-grid{gap:7px}
+ .quick-grid button,.quick-grid a{min-height:92px;padding:10px;border-radius:13px}
+ .quick-grid strong{font-size:.77rem}
+ .quick-grid small{font-size:.66rem}
+ .summary-grid{gap:6px}
+ .summary-grid article{padding:10px 8px}
+ .summary-grid strong{font-size:1.12rem}
+ .summary-grid span{font-size:.63rem}
+ .app-card{padding:13px}
+ .app-tabbar{gap:1px;padding-left:4px;padding-right:4px}
+ .app-tabbar button small{font-size:.62rem}
+}
+@media(min-width:600px){
+ .quick-grid button,.quick-grid a{min-height:108px;padding:14px}
+ .app-screen{gap:16px}
+}
+@media(min-width:760px){
+ #signedInArea{width:min(100% - 48px,900px);margin:24px auto}
+ .welcome-panel{min-height:158px;padding:25px}
+ .quick-grid button,.quick-grid a{min-height:116px;padding:16px}
+ .app-card{padding:18px}
+}
+@media(prefers-reduced-motion:reduce){
+ .quick-grid button,.quick-grid a{transition:none}
+}
+
+/* App-only salon owner hub: dense information architecture, generous touch areas. */
+.owner-app-panel{display:grid;gap:10px;padding:14px;border:1px solid #d8e4f2;border-radius:17px;background:linear-gradient(145deg,#f8fbff,#fff);box-shadow:0 6px 18px rgba(16,43,99,.045)}
+.owner-app-panel .section-heading{margin:0}
+.owner-app-panel .section-heading h2{font-size:1rem}
+.owner-app-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.owner-app-action{display:grid;grid-template-columns:34px minmax(0,1fr);grid-template-rows:auto auto;align-items:center;column-gap:9px;min-width:0;min-height:72px;padding:10px;border:1px solid #e0e8f2;border-radius:13px;background:#fff;color:var(--ink);text-decoration:none;box-shadow:0 2px 8px rgba(16,43,99,.035)}
+.owner-app-action>span{grid-row:1/3;display:grid;place-items:center;width:32px;height:32px;border-radius:10px;background:#edf4ff;color:#174f91;font-size:1.08rem}
+.owner-app-action strong{align-self:end;font-size:.78rem;line-height:1.2;overflow-wrap:anywhere}
+.owner-app-action small{align-self:start;color:var(--muted);font-size:.66rem;line-height:1.25;margin-top:3px}
+.owner-app-action:active{background:#f5f9ff;border-color:#b9d0ed}
+.owner-app-action:focus-visible{outline:3px solid #77a9e8;outline-offset:2px}
+@media(min-width:560px){.owner-app-grid{grid-template-columns:repeat(3,minmax(0,1fr))}.owner-app-action{min-height:78px;padding:11px}}
+@media(max-width:380px){.owner-app-panel{padding:12px}.owner-app-grid{gap:7px}.owner-app-action{min-height:70px;padding:9px;grid-template-columns:30px minmax(0,1fr);column-gap:7px}.owner-app-action>span{width:29px;height:29px;font-size:1rem}.owner-app-action strong{font-size:.74rem}.owner-app-action small{font-size:.63rem}}
