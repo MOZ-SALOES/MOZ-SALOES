@@ -4,7 +4,7 @@
 const SUPABASE_URL='https://wxwbxvvjsgmsrukdfmzq.supabase.co';
 const SUPABASE_PUBLISHABLE_KEY='sb_publishable_W7Kyr0OpmOnGqApgnK8Oyg_uyT7RiXB';
 const $=id=>document.getElementById(id);
-const state={client:null,session:null,profile:null,salons:[],services:[],ownerSalons:[],notifications:[],bookings:[],mode:'login',channel:null,poll:null,installPrompt:null,activeTab:'home',offlineOnly:false,notificationBaseline:false};
+const state={client:null,session:null,profile:null,salons:[],services:[],ownerSalons:[],notifications:[],bookings:[],mode:'login',channel:null,poll:null,installPrompt:null,activeTab:'home',offlineOnly:false,notificationBaseline:false,bookingBaseline:false,appointmentChannels:[],recentAttention:new Map()};
 const safe=value=>String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const cacheKey=(kind,id)=>'moz-app:'+kind+':v1:'+id;
 function readStoredSession(){
@@ -25,11 +25,22 @@ function loadOfflineWorkspace(){
 }
 function animationsEnabled(){const uid=state.session?.user?.id||'guest';return localStorage.getItem('moz-app:animations:v1:'+uid)!=='false';}
 function applyAnimationPreference(){document.body.classList.toggle('motion-disabled',!animationsEnabled());const control=$('appAnimationsToggle');if(control)control.checked=animationsEnabled();}
-function animateArrival(selector){if(!animationsEnabled())return;document.querySelectorAll(selector).forEach(node=>{node.classList.remove('notification-arrival');void node.offsetWidth;node.classList.add('notification-arrival');});}
-function animateIncomingNotification(notification){
+function animateArrival(selector){
+ if(!animationsEnabled())return;
+ document.querySelectorAll(selector).forEach(node=>{node.classList.remove('notification-arrival');void node.offsetWidth;node.classList.add('notification-arrival');});
+}
+function signalOwnerAttention(kind,detail=''){
+ const now=Date.now(),last=state.recentAttention.get(kind)||0;
+ if(now-last<3500)return;
+ state.recentAttention.set(kind,now);
  animateArrival('[data-tab="notifications"], [data-go="notifications"]');
- if(String(notification?.notification_type||'').startsWith('appointment_'))animateArrival('[data-tab="bookings"], [data-go="bookings"]');
- if(notification?.title)toast('Nova notificação: '+notification.title);
+ if(kind==='booking')animateArrival('[data-tab="bookings"], [data-go="bookings"], #ownerAppPanel');
+ if(animationsEnabled()&&detail)toast(detail);
+}
+function animateIncomingNotification(notification){
+ const type=String(notification?.notification_type||'');
+ if(type.startsWith('appointment_')||type.includes('booking'))signalOwnerAttention('booking',notification?.title||'Novo movimento numa marcação.');
+ else signalOwnerAttention('notification',notification?.title||'Tens uma nova notificação.');
 }
 function toast(message){const node=$('appToast');node.textContent=message;node.classList.add('show');clearTimeout(toast.timer);toast.timer=setTimeout(()=>node.classList.remove('show'),3200);}
 function message(id,text,type=''){const node=$(id);if(node){node.textContent=text;node.className='inline-message'+(type?' '+type:'');}}
@@ -63,7 +74,7 @@ function showSignedIn(session){
  $('professionalToolsLink').hidden=!state.ownerSalons.length;$('ownerAppPanel').hidden=!state.ownerSalons.length;
 }
 async function refreshSession(session){
- if(!session){state.session=null;state.profile=null;state.ownerSalons=[];state.notifications=[];state.bookings=[];$('authPanel').hidden=false;$('signedInArea').hidden=true;$('appTabBar').hidden=true;if(state.channel){state.client.removeChannel(state.channel);state.channel=null;}if(state.poll){clearInterval(state.poll);state.poll=null;}return;}
+ if(!session){state.session=null;state.profile=null;state.ownerSalons=[];state.notifications=[];state.bookings=[];$('authPanel').hidden=false;$('signedInArea').hidden=true;$('appTabBar').hidden=true;if(state.channel){state.client.removeChannel(state.channel);state.channel=null;}state.appointmentChannels.forEach(channel=>state.client.removeChannel(channel));state.appointmentChannels=[];state.bookingBaseline=false;state.notificationBaseline=false;if(state.poll){clearInterval(state.poll);state.poll=null;}return;}
  try{await loadProfile(session);showSignedIn(session);await Promise.all([loadDirectory(),loadBookings(),loadNotifications()]);startLiveSync(session.user.id);const requestedTab=location.hash.replace(/^#/,'');if(['home','explore','bookings','notifications','tools','account'].includes(requestedTab))switchTab(requestedTab);}catch(error){toast('Não foi possível sincronizar a conta: '+(error.message||'erro'));showSignedIn(session);loadNotifications();}
 }
 async function loadDirectory(){
@@ -109,9 +120,17 @@ async function loadBookings(){
  const ownerQuery=state.ownerSalons.length?state.client.from('appointments').select('*').in('salon_id',state.ownerSalons.map(s=>s.id)).order('appointment_date').limit(100):Promise.resolve({data:[],error:null});
  const [customer,owner]=await Promise.all([customerQuery,ownerQuery]);
  if(customer.error)throw customer.error;if(owner.error)throw owner.error;
+ const previousOwner=new Map((state.bookings||[]).filter(a=>a._side==='owner').map(a=>[a.id,a]));
  const salonById=id=>state.salons.find(s=>s.id===id)?.name||state.ownerSalons.find(s=>s.id===id)?.name||'Salão';
  const serviceById=id=>state.services.find(s=>s.id===id)?.name||'Atendimento';
  state.bookings=[...(customer.data||[]).map(a=>({...a,_side:'customer',_salonName:salonById(a.salon_id),_serviceName:serviceById(a.service_id)})),...(owner.data||[]).map(a=>({...a,_side:'owner',_salonName:salonById(a.salon_id),_serviceName:serviceById(a.service_id)})).filter(a=>a.customer_id!==userId)];
+ if(state.bookingBaseline){
+  const newRequests=state.bookings.filter(a=>a._side==='owner'&&a.status==='pending'&&!previousOwner.has(a.id));
+  const changedRequests=state.bookings.filter(a=>a._side==='owner'&&previousOwner.has(a.id)&&previousOwner.get(a.id).status!==a.status);
+  if(newRequests.length)signalOwnerAttention('booking',newRequests.length===1?'Nova marcação recebida!':newRequests.length+' novas marcações recebidas!');
+  else if(changedRequests.length)signalOwnerAttention('booking','Uma marcação do teu salão foi actualizada.');
+ }
+ state.bookingBaseline=true;
  try{localStorage.setItem(cacheKey('bookings',userId),JSON.stringify(state.bookings));}catch{}
  renderBookings();renderHome();
 }
@@ -152,7 +171,9 @@ async function loadNotifications(){
   const queued=JSON.parse(localStorage.getItem(queueKey)||'[]');
   if(Array.isArray(queued)&&queued.length){const {error}=await state.client.from('user_notifications').update({read_at:new Date().toISOString()}).eq('recipient_id',uid).in('id',queued).is('read_at',null);if(!error)localStorage.removeItem(queueKey);}
   const {data,error}=await state.client.from('user_notifications').select('id,notification_type,title,message,metadata,read_at,created_at').eq('recipient_id',uid).order('created_at',{ascending:false}).limit(50);
-  if(error)throw error;state.notifications=data||[];localStorage.setItem(key,JSON.stringify(state.notifications));$('notificationSyncState').textContent='Actualizado agora';
+  if(error)throw error;
+  const previousIds=new Set((state.notifications||[]).map(n=>n.id));
+  state.notifications=data||[];localStorage.setItem(key,JSON.stringify(state.notifications));$('notificationSyncState').textContent='Actualizado agora';
   if(state.notificationBaseline){const incoming=state.notifications.filter(n=>!previousIds.has(n.id));incoming.slice(0,3).forEach(animateIncomingNotification);}
   state.notificationBaseline=true;
  }catch(error){try{state.notifications=JSON.parse(localStorage.getItem(key)||'[]');}catch{state.notifications=[];}$('notificationSyncState').textContent='A mostrar os avisos guardados';}
@@ -208,8 +229,24 @@ async function shareProfessionalProfile(){
 }
 function startLiveSync(uid){
  if(state.channel)state.client.removeChannel(state.channel);
- state.channel=state.client.channel('moz-app-notifications-'+uid).on('postgres_changes',{event:'*',schema:'public',table:'user_notifications',filter:'recipient_id=eq.'+uid},payload=>{loadNotifications();loadBookings();}).subscribe();
- if(state.poll)clearInterval(state.poll);state.poll=setInterval(()=>{if(navigator.onLine){loadNotifications();loadBookings();}},45000);
+ state.channel=state.client.channel('moz-app-notifications-'+uid).on('postgres_changes',{event:'*',schema:'public',table:'user_notifications',filter:'recipient_id=eq.'+uid},()=>{loadNotifications();loadBookings();}).subscribe();
+ (state.appointmentChannels||[]).forEach(channel=>state.client.removeChannel(channel));
+ state.appointmentChannels=[];
+ state.ownerSalons.forEach(salon=>{
+  const channel=state.client.channel('moz-app-appointments-'+salon.id)
+   .on('postgres_changes',{event:'INSERT',schema:'public',table:'appointments',filter:'salon_id=eq.'+salon.id},payload=>{
+    const appointment=payload.new||{};
+    if(appointment.customer_id===uid)return;
+    signalOwnerAttention('booking','Nova marcação recebida para '+salon.name+'!');
+    loadBookings();
+   })
+   .on('postgres_changes',{event:'UPDATE',schema:'public',table:'appointments',filter:'salon_id=eq.'+salon.id},payload=>{
+    if(payload.new?.customer_id!==uid){signalOwnerAttention('booking','Uma marcação do teu salão foi actualizada.');loadBookings();}
+   }).subscribe();
+  state.appointmentChannels.push(channel);
+ });
+ if(state.poll)clearInterval(state.poll);
+ state.poll=setInterval(()=>{if(navigator.onLine){loadNotifications();loadBookings();}},12000);
 }
 async function enableNotifications(){
  if(!state.client||!navigator.onLine){toast('Liga-te à Internet para configurar as notificações deste dispositivo.');return;}
