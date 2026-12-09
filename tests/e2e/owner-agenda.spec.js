@@ -51,3 +51,24 @@ test('agenda controls and business indicators fit narrow screens', async ({ page
   const overflow = await page.evaluate(() => document.documentElement.scrollWidth > document.documentElement.clientWidth);
   expect(overflow).toBe(false);
 });
+
+test('owner can export the selected agenda as a privacy-safe CSV', async ({ page }) => {
+  await openOwnerApp(page, [
+    { id: 'a1', _side: 'owner', customer_id: 'private-client-1', customer_phone: '841234567', salon_id: 'salon-agenda', appointment_date: '2026-12-10', appointment_time: '09:00:00', status: 'accepted', _salonName: 'Salão Agenda', _serviceName: 'Tranças' },
+    { id: 'a2', _side: 'owner', customer_id: 'private-client-2', customer_phone: '821234567', salon_id: 'salon-agenda', appointment_date: '2026-12-11', appointment_time: '10:00:00', status: 'pending', _salonName: 'Salão Agenda', _serviceName: 'Manicure' }
+  ]);
+  await page.locator('[data-tab="bookings"]').click();
+  await page.locator('#ownerAgendaDate').fill('2026-12-10');
+  const downloadPromise = page.waitForEvent('download');
+  await page.locator('#ownerAgendaExport').click();
+  const download = await downloadPromise;
+  expect(download.suggestedFilename()).toBe('moz-saloes-agenda-2026-12-10.csv');
+  const path = await download.path();
+  const fs = require('node:fs');
+  const csv = fs.readFileSync(path, 'utf8');
+  expect(csv).toContain('Tranças');
+  expect(csv).toContain('2026-12-10');
+  expect(csv).not.toContain('private-client-1');
+  expect(csv).not.toContain('841234567');
+  expect(csv).not.toContain('Manicure');
+});
