@@ -65,6 +65,8 @@
   <section id="screen-explore" class="app-screen" hidden>
    <div class="screen-heading"><span class="eyebrow">DESCOBRIR</span><h1>Encontra o teu próximo serviço.</h1><p>Pesquisa salões e profissionais activos em Moçambique.</p></div>
    <label class="search-field"><span aria-hidden="true">⌕</span><input id="salonSearch" type="search" placeholder="Nome, serviço, bairro ou província" autocomplete="off"><button id="clearSearch" type="button" aria-label="Limpar pesquisa">×</button></label>
+   <div class="salon-filters" aria-label="Filtros de pesquisa"><label>Província<select id="salonProvinceFilter"><option value="">Todas as províncias</option></select></label><label>Serviço<select id="salonServiceFilter"><option value="">Todos os serviços</option></select></label><label>Preço máximo (MT)<input id="salonMaxPriceFilter" type="number" min="0" step="1" inputmode="numeric" placeholder="Sem limite"></label></div>
+   <p id="salonFilterSummary" class="muted" role="status" aria-live="polite"></p>
    <div id="salonResults" class="salon-results"><div class="empty-state">A carregar salões…</div></div>
    <p class="muted offline-hint">Quando estiveres offline, podes consultar os perfis que já foram guardados neste dispositivo. Para enviar uma marcação é necessária ligação à Internet.</p>
   </section>
