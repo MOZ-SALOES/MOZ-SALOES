@@ -145,3 +145,19 @@ button,.primary-button,.secondary-button,.danger-button{touch-action:manipulatio
  .app-card,.salon-card,.booking-card,.notification-card,.owner-app-action,.quick-grid button,.quick-grid a,.app-tabbar button,.primary-button,.secondary-button,.danger-button{transition:none!important}
  .app-card:hover,.salon-card:hover,.booking-card:hover,.notification-card:hover,.owner-app-action:hover,.quick-grid button:hover,.quick-grid a:hover,.app-tabbar button:active,.primary-button:active,.secondary-button:active,.danger-button:active{transform:none}
 }
+
+/* Notification arrival feedback and per-user motion preference. */
+.app-tabbar button.notification-arrival,
+.quick-grid [data-go="notifications"].notification-arrival,
+.app-tabbar button[data-tab="bookings"].notification-arrival,
+.quick-grid [data-go="bookings"].notification-arrival{animation:mozNotificationArrival .95s cubic-bezier(.2,.85,.25,1) both}
+.app-tabbar button.notification-arrival span,
+.quick-grid button.notification-arrival>span{animation:mozNotificationIcon .95s cubic-bezier(.2,.85,.25,1) both}
+@keyframes mozNotificationArrival{0%,100%{box-shadow:0 0 0 0 rgba(23,97,177,0);transform:scale(1)}18%{box-shadow:0 0 0 7px rgba(23,97,177,.18);transform:scale(1.08)}42%{box-shadow:0 0 0 3px rgba(23,97,177,.12);transform:scale(.97)}68%{box-shadow:0 0 0 5px rgba(23,97,177,.1);transform:scale(1.035)}}
+@keyframes mozNotificationIcon{0%,100%{transform:rotate(0) scale(1)}20%{transform:rotate(-16deg) scale(1.28)}40%{transform:rotate(13deg) scale(1.16)}60%{transform:rotate(-7deg) scale(1.1)}80%{transform:rotate(3deg) scale(1.04)}}
+.motion-setting{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:14px 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line);cursor:pointer}
+.motion-setting span,.motion-setting strong,.motion-setting small{display:block}
+.motion-setting strong{font-size:.9rem}.motion-setting small{max-width:42ch;margin-top:3px;color:var(--muted);font-size:.75rem;line-height:1.4}
+.motion-setting input{width:22px;height:22px;flex:0 0 auto;accent-color:var(--blue)}
+body.motion-disabled *,body.motion-disabled *::before,body.motion-disabled *::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}
+@media(prefers-reduced-motion:reduce){.app-tabbar button.notification-arrival,.quick-grid [data-go="notifications"].notification-arrival,.app-tabbar button[data-tab="bookings"].notification-arrival,.quick-grid [data-go="bookings"].notification-arrival{animation:none!important}}
