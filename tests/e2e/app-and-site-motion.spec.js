@@ -1,13 +1,20 @@
 const { test, expect } = require('@playwright/test');
 
 test('app panels animate smoothly and disable motion when requested', async ({ page }) => {
-  await page.goto('/app.html');
-  const motion = await page.evaluate(() => {
-    const screen = document.querySelector('#screen-home');
-    const css = getComputedStyle(screen);
-    return { animationName: css.animationName, reduced: matchMedia('(prefers-reduced-motion: reduce)').matches };
+  await page.addInitScript(() => {
+    const user = { id: 'motion-owner', email: 'owner@example.com', user_metadata: { full_name: 'Dona do Salão' } };
+    localStorage.setItem('sb-wxwbxvvjsgmsrukdfmzq-auth-token', JSON.stringify({ user }));
+    localStorage.setItem('moz-app:profile:v1:motion-owner', JSON.stringify({ id: user.id, full_name: 'Dona do Salão', email: user.email, role: 'owner' }));
+    localStorage.setItem('moz-app:owner-salons:v1:motion-owner', JSON.stringify([{ id: 'salon-motion', name: 'Salão Movimento', status: 'active' }]));
+    localStorage.setItem('moz-app:bookings:v1:motion-owner', '[]');
+    localStorage.setItem('moz-app:notifications:v1:motion-owner', '[]');
   });
-  expect(motion.animationName).toContain('mozAppScreenEnter');
+  await page.route('https://cdn.jsdelivr.net/**', route => route.abort());
+  await page.route('https://unpkg.com/**', route => route.abort());
+  await page.goto('/app.html');
+  await expect(page.locator('#screen-home')).toBeVisible();
+  const animation = await page.locator('#screen-home').evaluate(node => getComputedStyle(node).animationName);
+  expect(animation).toContain('mozAppScreenEnter');
   await page.emulateMedia({ reducedMotion: 'reduce' });
   const reduced = await page.locator('#screen-home').evaluate(node => getComputedStyle(node).animationName);
   expect(reduced).toBe('none');
