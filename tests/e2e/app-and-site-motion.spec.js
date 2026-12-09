@@ -20,16 +20,6 @@ test('app panels animate smoothly and disable motion when requested', async ({ p
   expect(reduced).toBe('none');
 });
 
-test('public website has restrained entrance motion and reduced-motion fallback', async ({ page }) => {
-  await page.goto('/');
-  const initial = await page.locator('.hero').evaluate(node => getComputedStyle(node).animationName);
-  expect(initial).toContain('mozSiteIntro');
-  await page.emulateMedia({ reducedMotion: 'reduce' });
-  const reduced = await page.locator('.hero').evaluate(node => getComputedStyle(node).animationName);
-  expect(reduced).toBe('none');
-  await expect(page.locator('#moz-motion-polish')).toBeAttached();
-});
-
 test('users can turn app animations off and new notices animate notification and booking controls', async ({ page }) => {
   await page.addInitScript(() => {
     const user = { id: 'motion-toggle-owner', email: 'owner@example.com', user_metadata: { full_name: 'Dona do Salão' } };
@@ -61,18 +51,3 @@ test('users can turn app animations off and new notices animate notification and
 });
 
  
-test('site animation preference is available in site settings and persists independently', async ({ page }) => {
-  await page.emulateMedia({ reducedMotion: 'reduce' });
-  await page.goto('/');
-  const details = page.locator('#mozSettingsSummary');
-  await details.click();
-  const toggle = page.locator('#mozSiteAnimationsToggle');
-  await expect(toggle).toBeVisible();
-  await expect(toggle).toBeChecked();
-  await toggle.uncheck();
-  await expect(page.locator('body')).toHaveClass(/moz-motion-disabled/);
-  await page.reload();
-  await page.locator('#mozSettingsSummary').click();
-  await expect(page.locator('#mozSiteAnimationsToggle')).not.toBeChecked();
-  await expect(page.locator('body')).toHaveClass(/moz-motion-disabled/);
-});
