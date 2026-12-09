@@ -59,3 +59,19 @@ test('users can turn app animations off and new notices animate notification and
   await bookingTab.evaluate(node => node.classList.add('notification-arrival'));
   await expect.poll(() => bookingTab.evaluate(node => getComputedStyle(node).animationName)).toBe('mozNotificationArrival');
 });
+
+ 
+test('site animation preference is available in site settings and persists independently', async ({ page }) => {
+  await page.goto('/');
+  const details = page.locator('#mozSettingsSummary');
+  await details.click();
+  const toggle = page.locator('#mozSiteAnimationsToggle');
+  await expect(toggle).toBeVisible();
+  await expect(toggle).toBeChecked();
+  await toggle.uncheck();
+  await expect(page.locator('body')).toHaveClass(/moz-motion-disabled/);
+  await page.reload();
+  await page.locator('#mozSettingsSummary').click();
+  await expect(page.locator('#mozSiteAnimationsToggle')).not.toBeChecked();
+  await expect(page.locator('body')).toHaveClass(/moz-motion-disabled/);
+});
