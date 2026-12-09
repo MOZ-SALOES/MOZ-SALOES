@@ -173,3 +173,19 @@ body.motion-disabled *,body.motion-disabled *::before,body.motion-disabled *::af
 #salonFilterSummary{margin:3px 3px 0;font-size:.72rem}
 @media(max-width:520px){.salon-filters{grid-template-columns:1fr 1fr}.salon-filters label:last-child{grid-column:1/-1}}
 @media(max-width:350px){.salon-filters{grid-template-columns:1fr}.salon-filters label:last-child{grid-column:auto}}
+
+/* Owner agenda and privacy-safe business indicators. */
+.owner-metrics{gap:12px}
+.owner-metrics-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:10px}
+.owner-metrics-grid article{display:grid;gap:5px;min-width:0;padding:12px 10px;border:1px solid #e0e8f2;border-radius:13px;background:linear-gradient(145deg,#f8fbff,#fff)}
+.owner-metrics-grid strong{font-size:1.45rem;line-height:1.1;color:var(--navy);font-variant-numeric:tabular-nums}
+.owner-metrics-grid span{font-size:.69rem;line-height:1.3;color:var(--muted)}
+.owner-agenda-tools{gap:10px}
+.owner-agenda-controls{display:flex;align-items:end;gap:8px;flex-wrap:wrap}
+.owner-agenda-controls label{display:grid;gap:5px;flex:1 1 170px;font-size:.75rem;font-weight:800;color:var(--muted)}
+.owner-agenda-controls input{width:100%;min-height:43px;padding:9px;border:1px solid #d7e0eb;border-radius:10px;background:#fff;color:var(--ink);font:inherit}
+.owner-agenda-controls button{min-height:43px}
+#ownerAgendaSummary{margin:2px 0 0;font-size:.75rem}
+#ownerMetrics.notification-arrival,#ownerAgendaTools.notification-arrival{animation:mozNotificationArrival .95s cubic-bezier(.2,.85,.25,1) both}
+@media(max-width:420px){.owner-metrics-grid{gap:6px}.owner-metrics-grid article{padding:10px 7px}.owner-metrics-grid strong{font-size:1.2rem}.owner-metrics-grid span{font-size:.63rem}.owner-agenda-controls{display:grid;grid-template-columns:1fr 1fr}.owner-agenda-controls label{grid-column:1/-1}.owner-agenda-controls button{width:100%}}
+@media(prefers-reduced-motion:reduce){.owner-metrics.notification-arrival,.owner-agenda-tools.notification-arrival{animation:none!important}}
