@@ -4,7 +4,7 @@ const root=document.getElementById('adminApp');if(!root)return;
 const tabs=[['home','Resumo'],['notifications','Notificações'],['salons','Salões'],['users','Utilizadores'],['categories','Categorias'],['services','Serviços'],['reviews','Avaliações'],['reports','Denúncias'],['messages','Mensagens'],['settings','Configurações'],['logs','Actividades']];
 const names={profiles:'users',salons:'salons',salon_images:'salons',categories:'categories',services:'services',reviews:'reviews',reports:'reports',inquiries:'messages',admin_settings:'settings',audit_logs:'logs',admin_notifications:'notifications'};
 const tables=Object.keys(names),data={},state={tab:'home',user:null,attention:null};
-let adminRealtimeChannel=null,adminRealtimeTimer=null;
+let adminRealtimeChannel=null,adminRealtimeTimer=null,adminPollTimer=null;\nconst adminSeenNotificationIds=new Set();let adminNotificationBaseline=false;
 function adminAnimationsEnabled(){return localStorage.getItem('moz-admin:animations:v1:'+ (state.user?.id||'guest'))!=='false';}
 function animateAdminAttention(){
  if(!adminAnimationsEnabled())return;
@@ -14,17 +14,36 @@ function animateAdminAttention(){
  if(banner){banner.textContent=state.attention?.title||'Nova actividade administrativa';banner.hidden=false;banner.classList.remove('p-banner-arrival');void banner.offsetWidth;banner.classList.add('p-banner-arrival');}
  state.attention=null;
 }
-function scheduleAdminRealtimeReload(payload){
- const n=payload?.new,table=payload?.table;
- const isNewUnread=table==='admin_notifications'&&payload?.eventType==='INSERT'&&n?.recipient_id===state.user?.id&&!n?.read_at;
- if(isNewUnread){
-  state.attention={title:n.title||'Nova notificação administrativa',type:n.notification_type||''};
-  if(document.hidden&&'Notification' in window&&Notification.permission==='granted'){
-   try{new Notification(n.title||'MOZ SALÕES — Nova notificação',{body:n.message||'Tens uma nova actividade para consultar.'});}catch{}
-  }
+async function refreshAdminNotifications(){
+ if(!state.user||!navigator.onLine)return;
+ const {data:rows,error}=await db.from('admin_notifications').select('*').eq('recipient_id',state.user.id).order('created_at',{ascending:false}).limit(100);
+ if(error){console.warn('Não foi possível actualizar as notificações administrativas:',error);return;}
+ const notices=rows||[];
+ if(!adminNotificationBaseline){
+  notices.forEach(n=>adminSeenNotificationIds.add(n.id));adminNotificationBaseline=true;
+  data.admin_notifications=notices;return;
  }
+ const incoming=notices.filter(n=>n.id&&!adminSeenNotificationIds.has(n.id)&&!n.read_at);
+ notices.forEach(n=>adminSeenNotificationIds.add(n.id));
+ data.admin_notifications=notices;
+ if(incoming.length){
+  state.attention={title:incoming[0].title||'Nova actividade administrativa',type:incoming[0].notification_type||''};
+  render();animateAdminAttention();
+  if(document.hidden&&'Notification' in window&&Notification.permission==='granted'){
+   incoming.slice(0,3).forEach(n=>{try{new Notification(n.title||'MOZ SALÕES — Nova notificação',{body:n.message||'Tens uma nova actividade para consultar.'});}catch{}});
+  }
+ }else if(state.tab==='notifications'){render();}
+}
+function startAdminNotificationPolling(){
+ if(adminPollTimer)clearInterval(adminPollTimer);
+ adminPollTimer=setInterval(()=>refreshAdminNotifications().catch(error=>console.warn('Verificação de notificações administrativas:',error)),12000);
+}
+function scheduleAdminRealtimeReload(payload){
  clearTimeout(adminRealtimeTimer);
- adminRealtimeTimer=setTimeout(()=>load().then(()=>{if(isNewUnread)animateAdminAttention();}).catch(error=>console.warn('Actualização administrativa:',error)),250);
+ adminRealtimeTimer=setTimeout(()=>{
+  if(payload?.table==='admin_notifications')refreshAdminNotifications().catch(error=>console.warn('Notificações administrativas:',error));
+  else load().catch(error=>console.warn('Actualização administrativa:',error));
+ },250);
 }
 function connectAdminRealtime(){
  if(adminRealtimeChannel)return;
@@ -122,7 +141,7 @@ window.initAdminPanel=async()=>{
   if(profile?.role!=='admin'||String(profile?.email||'').toLowerCase()!==String(u.user.email||'').toLowerCase()){
    root.innerHTML='<div class="p-empty">Acesso recusado. Esta área é exclusiva da conta administrativa autorizada.</div>';return;
   }
-  state.user=u.user;await load();connectAdminRealtime();
+  state.user=u.user;await load();await refreshAdminNotifications();startAdminNotificationPolling();connectAdminRealtime();
  }catch(error){
   root.innerHTML='<div class="p-empty">Não foi possível abrir o painel administrativo. '+esc(error.message||'Erro de autorização ou ligação')+'<br>Actualiza a página e tenta novamente.</div>';
  }finally{state.loading=false;}
