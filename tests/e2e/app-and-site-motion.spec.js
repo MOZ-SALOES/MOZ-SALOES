@@ -62,6 +62,7 @@ test('users can turn app animations off and new notices animate notification and
 
  
 test('site animation preference is available in site settings and persists independently', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.goto('/');
   const details = page.locator('#mozSettingsSummary');
   await details.click();
