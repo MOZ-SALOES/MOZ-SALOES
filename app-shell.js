@@ -177,11 +177,11 @@ function renderHome(){
 function renderBookings(){
  const list=$('bookingLists');if(!list)return;
  if(!state.session){list.innerHTML='<div class="empty-state">Entra na tua conta para veres as marcações.</div>';return;}
- if(!state.bookings.length){list.innerHTML='<div class="empty-state">Ainda não tens marcações. Descobre um salão e envia o teu primeiro pedido.</div>';return;}
- const customer=state.bookings.filter(a=>a._side==='customer');
- const allOwner=state.bookings.filter(a=>a._side==='owner');
  const agendaTools=$('ownerAgendaTools'),agendaDate=$('ownerAgendaDate');
  if(agendaTools)agendaTools.hidden=!state.ownerSalons.length;
+ if(!state.bookings.length){list.innerHTML='<div class="empty-state">Ainda não tens marcações. Descobre um salão e envia o teu primeiro pedido.</div>';if($('ownerAgendaSummary'))$('ownerAgendaSummary').textContent='Ainda sem marcações registadas.';return;}
+ const customer=state.bookings.filter(a=>a._side==='customer');
+ const allOwner=state.bookings.filter(a=>a._side==='owner');
  const selectedDate=agendaDate?.value||'';
  const owner=selectedDate?allOwner.filter(a=>a.appointment_date===selectedDate):allOwner;
  const agendaSummary=$('ownerAgendaSummary');
