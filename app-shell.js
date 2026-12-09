@@ -208,7 +208,6 @@ async function shareProfessionalProfile(){
 }
 function startLiveSync(uid){
  if(state.channel)state.client.removeChannel(state.channel);
- state.notificationBaseline=false;
  state.channel=state.client.channel('moz-app-notifications-'+uid).on('postgres_changes',{event:'*',schema:'public',table:'user_notifications',filter:'recipient_id=eq.'+uid},payload=>{loadNotifications();loadBookings();}).subscribe();
  if(state.poll)clearInterval(state.poll);state.poll=setInterval(()=>{if(navigator.onLine){loadNotifications();loadBookings();}},45000);
 }
