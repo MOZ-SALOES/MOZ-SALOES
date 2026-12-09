@@ -12,6 +12,7 @@ function animateAdminAttention(){
  [bell,nav].filter(Boolean).forEach(node=>{node.classList.remove('p-attention');void node.offsetWidth;node.classList.add('p-attention');});
  const banner=$('adminAttentionBanner');
  if(banner){banner.textContent=state.attention?.title||'Nova actividade administrativa';banner.hidden=false;banner.classList.remove('p-banner-arrival');void banner.offsetWidth;banner.classList.add('p-banner-arrival');}
+ state.attention=null;
 }
 function scheduleAdminRealtimeReload(payload){
  const n=payload?.new,table=payload?.table;
@@ -72,7 +73,7 @@ function logs(){return table(['Data','Acção','Secção','Detalhes'],list('audi
 function notifications(){const a=list('admin_notifications');return '<div class="p-box"><div class="p-notification-tools"><b>'+unreadCount()+' notificação(ões) por ler</b><div><button data-do="enable-browser-notifications">Activar alertas neste dispositivo</button> <button data-do="mark-all-read">Marcar todas como lidas</button></div></div><p class="p-muted">As notificações ficam guardadas na base de dados mesmo quando estás sem Internet. Ao reconectar, esta lista é sincronizada automaticamente.</p></div>'+(a.length?table(['Notificação','Tipo','Data','Estado','Acção'],a.map(x=>'<tr><td><b>'+esc(x.title)+'</b><small>'+esc(x.message)+'</small></td><td>'+pill(({user_registered:'Novo utilizador',salon_registered:'Nova inscrição',service_added:'Novo serviço',appointment_new:'Nova marcação',appointment_accepted:'Marcação aceite',appointment_rejected:'Marcação recusada'}[x.notification_type]||x.notification_type))+'</td><td>'+dt(x.created_at)+'</td><td>'+pill(x.read_at?'Lida':'Por ler')+'</td><td><button data-do="mark-read" data-id="'+x.id+'" '+(x.read_at?'disabled':'')+'>Marcar lida</button> <button data-do="delete-notification" data-id="'+x.id+'">Eliminar</button></td></tr>').join('')):empty('Ainda não existem notificações.'));}
 const renderers={home,notifications,salons,users,categories,services,reviews,reports,messages,settings,logs};
 function render(){const t=tabs.find(x=>x[0]===state.tab)||tabs[0];root.innerHTML='<style>'+css+'</style><div class="p-shell"><aside class="p-side"><b>MOZ SALÕES <small>ADMINISTRAÇÃO</small></b><nav>'+tabs.map(x=>'<button data-tab="'+x[0]+'" class="'+(x[0]===state.tab?'on':'')+'">'+x[1]+'</button>').join('')+'</nav><small class="p-user">'+esc(state.user?.email||'')+'</small></aside><section class="p-main"><div class="p-head"><div><small>PAINEL ADMINISTRATIVO</small><h2>'+t[1]+'</h2></div><div class="p-head-actions"><button data-do="open-notifications" class="p-bell" aria-label="Abrir notificações">🔔 Notificações <span>'+unreadCount()+'</span></button><button data-do="refresh">Actualizar</button> <button id="pLogout">Terminar sessão</button></div></div><div id="adminAttentionBanner" class="p-attention-banner" hidden></div><div id="notice" hidden></div><div class="p-body">'+(renderers[state.tab]||home)()+'</div></section></div>';
- if(state.attention)animateAdminAttention();
+
  root.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{state.tab=b.dataset.tab;render();});
  root.querySelectorAll('[data-do]').forEach(b=>b.onclick=()=>act(b.dataset.do,b.dataset));
  $('pLogout').onclick=()=>db.auth.signOut();
