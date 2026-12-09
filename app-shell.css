@@ -113,24 +113,35 @@ button,.primary-button,.secondary-button,.danger-button{touch-action:manipulatio
 @media(max-width:380px){.owner-app-panel{padding:12px}.owner-app-grid{gap:7px}.owner-app-action{min-height:70px;padding:9px;grid-template-columns:30px minmax(0,1fr);column-gap:7px}.owner-app-action>span{width:29px;height:29px;font-size:1rem}.owner-app-action strong{font-size:.74rem}.owner-app-action small{font-size:.63rem}}
 
 
-/* Motion system: restrained, fast and accessible on low-end mobile devices. */
-@keyframes mozAppScreenEnter{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
-@keyframes mozAppCardEnter{from{opacity:0;transform:translateY(7px)}to{opacity:1;transform:translateY(0)}}
-@keyframes mozAppSoftPop{0%{transform:scale(.985)}65%{transform:scale(1.012)}100%{transform:scale(1)}}
-.app-screen:not([hidden]){animation:mozAppScreenEnter .24s ease-out both}
-.app-screen:not([hidden])>.app-card,.app-screen:not([hidden])>.owner-app-panel,.app-screen:not([hidden])>.quick-grid,.app-screen:not([hidden])>.summary-grid,.app-screen:not([hidden])>.salon-results,.app-screen:not([hidden])>.booking-lists,.app-screen:not([hidden])>.notification-list{animation:mozAppCardEnter .28s ease-out both}
-.app-screen:not([hidden])>.app-card:nth-child(2){animation-delay:.025s}
-.app-screen:not([hidden])>.app-card:nth-child(3){animation-delay:.05s}
-.app-screen:not([hidden])>.app-card:nth-child(4){animation-delay:.075s}
-.app-screen:not([hidden])>.app-card:nth-child(5){animation-delay:.1s}
-.app-card,.salon-card,.booking-card,.notification-card,.owner-app-action,.quick-grid button,.quick-grid a,.app-tabbar button,.primary-button,.secondary-button,.danger-button{transition:transform .16s ease,box-shadow .18s ease,border-color .18s ease,background-color .18s ease}
-.app-card:hover,.salon-card:hover,.booking-card:hover,.notification-card:hover{box-shadow:0 8px 22px rgba(16,43,99,.075)}
-.owner-app-action:hover,.quick-grid button:hover,.quick-grid a:hover{transform:translateY(-2px);border-color:#bfd3ed;box-shadow:0 7px 17px rgba(16,43,99,.08)}
-.app-tabbar button:active,.primary-button:active,.secondary-button:active,.danger-button:active{transform:scale(.975)}
-.app-tabbar button.active{animation:mozAppSoftPop .22s ease-out}
-.app-toast.show{animation:mozAppScreenEnter .2s ease-out both}
+
+/* Functional motion language: different feedback for navigation, actions and outcomes. */
+@keyframes mozAppScreenEnter{0%{opacity:0;transform:translate3d(0,20px,0) scale(.975);filter:blur(2px)}70%{opacity:1;transform:translate3d(0,-2px,0) scale(1.006);filter:blur(0)}100%{opacity:1;transform:translate3d(0,0,0) scale(1)}}
+@keyframes mozAppCardEnter{0%{opacity:0;transform:translate3d(0,16px,0) scale(.96)}75%{opacity:1;transform:translate3d(0,-2px,0) scale(1.012)}100%{opacity:1;transform:translate3d(0,0,0) scale(1)}}
+@keyframes mozAppToastEnter{0%{opacity:0;transform:translate(-50%,24px) scale(.9)}70%{opacity:1;transform:translate(-50%,-3px) scale(1.025)}100%{opacity:1;transform:translate(-50%,0) scale(1)}}
+@keyframes mozBookingSuccess{0%{transform:scale(.94);box-shadow:0 0 0 0 rgba(31,145,91,0)}55%{transform:scale(1.025);box-shadow:0 0 0 8px rgba(31,145,91,.14)}100%{transform:scale(1);box-shadow:0 0 0 0 rgba(31,145,91,0)}}
+@keyframes mozAppTabSelect{0%{transform:translateY(5px) scale(.88)}65%{transform:translateY(-2px) scale(1.08)}100%{transform:translateY(0) scale(1)}}
+@keyframes mozAppDialogEnter{0%{opacity:0;transform:translateY(28px) scale(.92)}75%{opacity:1;transform:translateY(-3px) scale(1.01)}100%{opacity:1;transform:translateY(0) scale(1)}}
+.app-screen:not([hidden]){animation:mozAppScreenEnter .46s cubic-bezier(.2,.85,.25,1) both}
+.app-screen:not([hidden])>.app-card,.app-screen:not([hidden])>.owner-app-panel,.app-screen:not([hidden])>.quick-grid,.app-screen:not([hidden])>.summary-grid,.app-screen:not([hidden])>.salon-results,.app-screen:not([hidden])>.booking-lists,.app-screen:not([hidden])>.notification-list{animation:mozAppCardEnter .48s cubic-bezier(.2,.85,.25,1) both}
+.app-screen:not([hidden])>.app-card:nth-child(2){animation-delay:.045s}
+.app-screen:not([hidden])>.app-card:nth-child(3){animation-delay:.09s}
+.app-screen:not([hidden])>.app-card:nth-child(4){animation-delay:.135s}
+.app-screen:not([hidden])>.app-card:nth-child(5){animation-delay:.18s}
+.app-card,.salon-card,.booking-card,.notification-card,.owner-app-action,.quick-grid button,.quick-grid a,.app-tabbar button,.primary-button,.secondary-button,.danger-button{transition:transform .22s cubic-bezier(.2,.85,.25,1),box-shadow .22s ease,border-color .2s ease,background-color .2s ease}
+.app-card:hover,.salon-card:hover,.booking-card:hover,.notification-card:hover{transform:translateY(-3px);box-shadow:0 12px 28px rgba(16,43,99,.12)}
+.owner-app-action:hover,.quick-grid button:hover,.quick-grid a:hover{transform:translateY(-4px) scale(1.025);border-color:#9dbde5;box-shadow:0 12px 24px rgba(16,43,99,.13)}
+.app-tabbar button:active,.primary-button:active,.secondary-button:active,.danger-button:active{transform:scale(.94)}
+.app-tabbar button.active{animation:mozAppTabSelect .34s cubic-bezier(.2,.85,.25,1)}
+.app-toast.show{animation:mozAppToastEnter .42s cubic-bezier(.2,.85,.25,1) both}
+.booking-dialog[open]{animation:mozAppDialogEnter .4s cubic-bezier(.2,.85,.25,1) both}
+.booking-dialog[open]::backdrop{animation:mozAppBackdrop .3s ease-out both}
+@keyframes mozAppBackdrop{from{background:transparent;backdrop-filter:blur(0)}to{background:#091b35a8;backdrop-filter:blur(3px)}}
+.booking-card .status.accepted{animation:mozBookingSuccess .65s ease-out}
+.booking-card .status.rejected,.booking-card .status.cancelled{animation:mozAppCardEnter .3s ease-out}
+.notification-card.unread{animation:mozAppCardEnter .42s ease-out both}
+@media(hover:none){.app-card:hover,.salon-card:hover,.booking-card:hover,.notification-card:hover,.owner-app-action:hover,.quick-grid button:hover,.quick-grid a:hover{transform:none}}
 @media(prefers-reduced-motion:reduce){
- .app-screen:not([hidden]),.app-screen:not([hidden])>.app-card,.app-screen:not([hidden])>.owner-app-panel,.app-screen:not([hidden])>.quick-grid,.app-screen:not([hidden])>.summary-grid,.app-screen:not([hidden])>.salon-results,.app-screen:not([hidden])>.booking-lists,.app-screen:not([hidden])>.notification-list,.app-tabbar button.active,.app-toast.show{animation:none!important}
+ .app-screen:not([hidden]),.app-screen:not([hidden])>.app-card,.app-screen:not([hidden])>.owner-app-panel,.app-screen:not([hidden])>.quick-grid,.app-screen:not([hidden])>.summary-grid,.app-screen:not([hidden])>.salon-results,.app-screen:not([hidden])>.booking-lists,.app-screen:not([hidden])>.notification-list,.app-tabbar button.active,.app-toast.show,.booking-dialog[open],.booking-dialog[open]::backdrop,.booking-card .status.accepted,.booking-card .status.rejected,.booking-card .status.cancelled,.notification-card.unread{animation:none!important}
  .app-card,.salon-card,.booking-card,.notification-card,.owner-app-action,.quick-grid button,.quick-grid a,.app-tabbar button,.primary-button,.secondary-button,.danger-button{transition:none!important}
- .owner-app-action:hover,.quick-grid button:hover,.quick-grid a:hover,.app-tabbar button:active,.primary-button:active,.secondary-button:active,.danger-button:active{transform:none}
+ .app-card:hover,.salon-card:hover,.booking-card:hover,.notification-card:hover,.owner-app-action:hover,.quick-grid button:hover,.quick-grid a:hover,.app-tabbar button:active,.primary-button:active,.secondary-button:active,.danger-button:active{transform:none}
 }
