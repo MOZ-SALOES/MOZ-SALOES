@@ -179,10 +179,10 @@ function exportOwnerAgenda(){
  const rows=(state.bookings||[]).filter(a=>a._side==='owner'&&(!selectedDate||a.appointment_date===selectedDate))
   .sort((a,b)=>(a.appointment_date+a.appointment_time).localeCompare(b.appointment_date+b.appointment_time));
  if(!rows.length){toast('Não há marcações para exportar neste período.');return;}
- const cell=value=>'"'+String(value??'').replace(/"/g,'""').replace(/[\\r\\n]+/g,' ')+'"';
+ const cell=value=>'"'+String(value??'').replace(/"/g,'""').replaceAll(String.fromCharCode(13),' ').replaceAll(String.fromCharCode(10),' ')+'"';
  const header=['Data','Hora','Salão','Serviço','Estado','Resposta do salão'];
  const lines=[header,...rows.map(a=>[a.appointment_date,String(a.appointment_time||'').slice(0,5),a._salonName||'Salão',a._serviceName||'Atendimento',statusLabel(a.status),a.owner_response||''])];
- const csv='\\uFEFF'+lines.map(row=>row.map(cell).join(';')).join('\\r\\n');
+ const csv=String.fromCharCode(65279)+lines.map(row=>row.map(cell).join(';')).join(String.fromCharCode(13,10));
  const blob=new Blob([csv],{type:'text/csv;charset=utf-8;'});
  const url=URL.createObjectURL(blob),link=document.createElement('a');
  link.href=url;link.download='moz-saloes-agenda-'+(selectedDate||localDate())+'.csv';
