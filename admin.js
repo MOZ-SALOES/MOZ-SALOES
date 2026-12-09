@@ -4,7 +4,8 @@ const root=document.getElementById('adminApp');if(!root)return;
 const tabs=[['home','Resumo'],['notifications','Notificações'],['salons','Salões'],['users','Utilizadores'],['categories','Categorias'],['services','Serviços'],['reviews','Avaliações'],['reports','Denúncias'],['messages','Mensagens'],['settings','Configurações'],['logs','Actividades']];
 const names={profiles:'users',salons:'salons',salon_images:'salons',categories:'categories',services:'services',reviews:'reviews',reports:'reports',inquiries:'messages',admin_settings:'settings',audit_logs:'logs',admin_notifications:'notifications'};
 const tables=Object.keys(names),data={},state={tab:'home',user:null,attention:null};
-let adminRealtimeChannel=null,adminRealtimeTimer=null,adminPollTimer=null;\nconst adminSeenNotificationIds=new Set();let adminNotificationBaseline=false;
+let adminRealtimeChannel=null,adminRealtimeTimer=null,adminPollTimer=null;
+const adminSeenNotificationIds=new Set();let adminNotificationBaseline=false;
 function adminAnimationsEnabled(){return localStorage.getItem('moz-admin:animations:v1:'+ (state.user?.id||'guest'))!=='false';}
 function animateAdminAttention(){
  if(!adminAnimationsEnabled())return;
