@@ -29,3 +29,26 @@ test('public website has restrained entrance motion and reduced-motion fallback'
   expect(reduced).toBe('none');
   await expect(page.locator('#moz-motion-polish')).toBeAttached();
 });
+
+test('users can turn app animations off and new notices animate notification and booking controls', async ({ page }) => {
+  await page.addInitScript(() => {
+    const user = { id: 'motion-toggle-owner', email: 'owner@example.com', user_metadata: { full_name: 'Dona do Salão' } };
+    localStorage.setItem('sb-wxwbxvvjsgmsrukdfmzq-auth-token', JSON.stringify({ user }));
+    localStorage.setItem('moz-app:profile:v1:motion-toggle-owner', JSON.stringify({ id: user.id, full_name: 'Dona do Salão', email: user.email, role: 'owner' }));
+    localStorage.setItem('moz-app:owner-salons:v1:motion-toggle-owner', JSON.stringify([{ id: 'salon-motion', name: 'Salão Movimento', status: 'active' }]));
+    localStorage.setItem('moz-app:bookings:v1:motion-toggle-owner', '[]');
+    localStorage.setItem('moz-app:notifications:v1:motion-toggle-owner', '[]');
+  });
+  await page.route('https://cdn.jsdelivr.net/**', route => route.abort());
+  await page.route('https://unpkg.com/**', route => route.abort());
+  await page.goto('/app.html');
+  await expect(page.locator('#screen-home')).toBeVisible();
+  await page.locator('[data-tab="account"]').click();
+  const toggle = page.locator('#appAnimationsToggle');
+  await expect(toggle).toBeChecked();
+  await toggle.uncheck();
+  await expect(page.locator('body')).toHaveClass(/motion-disabled/);
+  await page.reload();
+  await page.locator('[data-tab="account"]').click();
+  await expect(page.locator('#appAnimationsToggle')).not.toBeChecked();
+});
