@@ -34,7 +34,7 @@ function signalOwnerAttention(kind,detail=''){
  if(now-last<3500)return;
  state.recentAttention.set(kind,now);
  animateArrival('[data-tab="notifications"], [data-go="notifications"]');
- if(kind==='booking')animateArrival('[data-tab="bookings"], [data-go="bookings"], #ownerAppPanel');
+ if(kind==='booking')animateArrival('[data-tab="bookings"], [data-go="bookings"], #ownerAppPanel, #ownerMetrics, #ownerAgendaTools, #bookingLists');
  if(animationsEnabled()&&detail)toast(detail);
 }
 function animateIncomingNotification(notification){
@@ -159,6 +159,18 @@ function renderHome(){
  $('summaryBookings').textContent=String(bookings.length);
  $('summaryPending').textContent=String(bookings.filter(a=>a.status==='pending'||a.status==='reschedule_proposed').length);
  $('summaryNotifications').textContent='';$('summaryNotifications').hidden=true;
+ const metrics=$('ownerMetrics');
+ if(metrics){
+  const isOwner=state.ownerSalons.length>0;metrics.hidden=!isOwner;
+  if(isOwner){
+   const ownerBookings=bookings.filter(a=>a._side==='owner');
+   const customerCounts=new Map();
+   ownerBookings.forEach(a=>{if(a.customer_id)customerCounts.set(a.customer_id,(customerCounts.get(a.customer_id)||0)+1);});
+   $('ownerMetricTotal').textContent=String(ownerBookings.length);
+   $('ownerMetricConfirmed').textContent=String(ownerBookings.filter(a=>a.status==='accepted'||a.status==='completed').length);
+   $('ownerMetricReturning').textContent=String([...customerCounts.values()].filter(count=>count>1).length);
+  }
+ }
  const upcoming=bookings.filter(a=>a.appointment_date>=localDate()&&!['rejected','cancelled','completed'].includes(a.status)).sort((a,b)=>(a.appointment_date+a.appointment_time).localeCompare(b.appointment_date+b.appointment_time)).slice(0,3);
  $('homeAppointments').innerHTML=upcoming.length?upcoming.map(a=>'<article class="booking-card"><div class="booking-card-head"><div><h3>'+safe(a._salonName||'Salão')+'</h3><p>'+safe(prettyDate(a.appointment_date,a.appointment_time))+'</p></div><span class="status '+safe(a.status)+'">'+safe(statusLabel(a.status))+'</span></div></article>').join(''):'<div class="empty-state">Ainda não tens próximas marcações.</div>';
 }
@@ -166,7 +178,17 @@ function renderBookings(){
  const list=$('bookingLists');if(!list)return;
  if(!state.session){list.innerHTML='<div class="empty-state">Entra na tua conta para veres as marcações.</div>';return;}
  if(!state.bookings.length){list.innerHTML='<div class="empty-state">Ainda não tens marcações. Descobre um salão e envia o teu primeiro pedido.</div>';return;}
- const customer=state.bookings.filter(a=>a._side==='customer'),owner=state.bookings.filter(a=>a._side==='owner');
+ const customer=state.bookings.filter(a=>a._side==='customer');
+ const allOwner=state.bookings.filter(a=>a._side==='owner');
+ const agendaTools=$('ownerAgendaTools'),agendaDate=$('ownerAgendaDate');
+ if(agendaTools)agendaTools.hidden=!state.ownerSalons.length;
+ const selectedDate=agendaDate?.value||'';
+ const owner=selectedDate?allOwner.filter(a=>a.appointment_date===selectedDate):allOwner;
+ const agendaSummary=$('ownerAgendaSummary');
+ if(agendaSummary&&state.ownerSalons.length){
+  const dayLabel=selectedDate?new Date(selectedDate+'T12:00:00').toLocaleDateString('pt-MZ',{dateStyle:'full'}):'Todos os dias';
+  agendaSummary.textContent=dayLabel+' · '+owner.length+' marcação(ões)'+(owner.length?' · '+owner.filter(a=>a.status==='pending').length+' pendente(s)':'');
+ }
  const card=a=>{
   const owner=a._side==='owner',status=a.status;
   const canWrite=navigator.onLine&&!!state.client&&!state.offlineOnly;
@@ -298,6 +320,9 @@ $('shareProfessionalProfile').addEventListener('click',shareProfessionalProfile)
 $('salonSearch').addEventListener('input',renderSalons);$('salonProvinceFilter').addEventListener('change',renderSalons);$('salonServiceFilter').addEventListener('change',renderSalons);$('salonMaxPriceFilter').addEventListener('input',renderSalons);$('clearSearch').addEventListener('click',()=>{$('salonSearch').value='';$('salonProvinceFilter').value='';$('salonServiceFilter').value='';$('salonMaxPriceFilter').value='';renderSalons();});
 $('salonResults').addEventListener('click',e=>{const b=e.target.closest('[data-book-salon]');if(b)openBooking(b.dataset.bookSalon);});
 $('closeBooking').addEventListener('click',()=>$('bookingDialog').close());$('appBookingForm').addEventListener('submit',sendBooking);
+$('ownerAgendaDate').addEventListener('change',renderBookings);
+$('ownerAgendaToday').addEventListener('click',()=>{$('ownerAgendaDate').value=localDate();renderBookings();animateArrival('#ownerAgendaTools');});
+$('ownerAgendaAll').addEventListener('click',()=>{$('ownerAgendaDate').value='';renderBookings();animateArrival('#ownerAgendaTools');});
 $('bookingLists').addEventListener('click',async e=>{const b=e.target.closest('[data-owner-action],[data-customer-action]');if(!b)return;b.disabled=true;try{if(b.dataset.ownerAction)await ownerDecision(b.dataset.id,b.dataset.ownerAction);else await customerProposal(b.dataset.id,b.dataset.customerAction);}catch(error){toast(error.message||'Não foi possível responder.');b.disabled=false;}});
 $('bookingLists').addEventListener('submit',async e=>{const form=e.target.closest('[data-proposal-form]');if(!form)return;e.preventDefault();const data=new FormData(form),date=data.get('date'),time=data.get('time');if(!date||date<localDate()||!time){toast('Indica uma data e hora válidas.');return;}const b=form.querySelector('button');b.disabled=true;try{const {error}=await state.client.from('appointments').update({status:'reschedule_proposed',proposed_appointment_date:date,proposed_appointment_time:time,owner_response:'O salão propôs outro horário.'}).eq('id',form.dataset.proposalForm).eq('status','pending');if(error)throw error;toast('Proposta enviada ao cliente.');await loadBookings();}catch(error){toast('Não foi possível enviar a proposta: '+error.message);b.disabled=false;}});
 $('appNotifications').addEventListener('click',e=>{const b=e.target.closest('[data-read-notification]');if(b)markNotification(b.dataset.readNotification);});
