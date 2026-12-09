@@ -186,7 +186,7 @@ function exportOwnerAgenda(){
  const blob=new Blob([csv],{type:'text/csv;charset=utf-8;'});
  const url=URL.createObjectURL(blob),link=document.createElement('a');
  link.href=url;link.download='moz-saloes-agenda-'+(selectedDate||localDate())+'.csv';
- document.body.appendChild(link);link.click();link.remove();URL.revokeObjectURL(url);
+ document.body.appendChild(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);
  toast(rows.length+' marcação(ões) exportadas. Dados pessoais dos clientes não são incluídos.');
 }
 function renderBookings(){
