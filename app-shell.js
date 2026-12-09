@@ -87,12 +87,32 @@ async function loadDirectory(){
  try{localStorage.setItem('moz-app:directory:v1',JSON.stringify(state.salons));localStorage.setItem('moz-app:services:v1',JSON.stringify(state.services));}catch{}
  renderSalons();
 }
+function syncSalonFilters(){
+ const province=$('salonProvinceFilter'),service=$('salonServiceFilter');if(!province||!service)return;
+ const provinces=[...new Set(state.salons.map(s=>String(s.province||'').trim()).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'pt'));
+ const serviceNames=[...new Set(state.services.map(s=>String(s.name||'').trim()).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'pt'));
+ const provinceKey=provinces.join('|'),serviceKey=serviceNames.join('|');
+ if(province.dataset.optionsKey!==provinceKey){const selected=province.value;province.innerHTML='<option value="">Todas as províncias</option>'+provinces.map(v=>'<option value="'+safe(v)+'">'+safe(v)+'</option>').join('');province.dataset.optionsKey=provinceKey;if(provinces.includes(selected))province.value=selected;}
+ if(service.dataset.optionsKey!==serviceKey){const selected=service.value;service.innerHTML='<option value="">Todos os serviços</option>'+serviceNames.map(v=>'<option value="'+safe(v)+'">'+safe(v)+'</option>').join('');service.dataset.optionsKey=serviceKey;if(serviceNames.includes(selected))service.value=selected;}
+}
 function renderSalons(){
  const list=$('salonResults');if(!list)return;
+ syncSalonFilters();
  if(!state.salons.length){list.innerHTML='<div class="empty-state">Ainda não há perfis guardados. Liga-te à Internet para actualizar a pesquisa.</div>';return;}
  const q=String($('salonSearch')?.value||'').trim().toLocaleLowerCase('pt');
- const matches=state.salons.filter(s=>[s.name,s.description,s.province,s.district,s.city,s.neighborhood,s.address,...state.services.filter(v=>v.salon_id===s.id).map(v=>v.name)].filter(Boolean).join(' ').toLocaleLowerCase('pt').includes(q));
- list.innerHTML=matches.length?matches.map(s=>{const services=state.services.filter(v=>v.salon_id===s.id).slice(0,4);return '<article class="salon-card"><div class="salon-card-head"><div><h3>'+safe(s.name)+'</h3><p class="salon-location">⌖ '+safe([s.neighborhood,s.city,s.district,s.province].filter(Boolean).join(', ')||'Moçambique')+'</p></div><span class="role-pill">'+(s.provider_type==='independent'?'Profissional':'Salão')+'</span></div><p class="salon-description">'+safe(s.description||'Perfil de beleza no MOZ SALÕES.')+'</p><div class="service-chips">'+(services.map(v=>'<span class="service-chip">'+safe(v.name)+(v.price!==null&&v.price!==undefined?' · '+safe(v.price)+' MT':'')+'</span>').join('')||'<span class="service-chip">Serviços por consulta</span>')+'</div><button class="primary-button" type="button" data-book-salon="'+safe(s.id)+'">Pedir marcação</button></article>';}).join(''):'<div class="empty-state">Não encontrámos resultados para essa pesquisa.</div>';
+ const province=$('salonProvinceFilter')?.value||'',serviceName=$('salonServiceFilter')?.value||'';
+ const rawMax=$('salonMaxPriceFilter')?.value||'',maxPrice=rawMax===''?null:Number(rawMax);
+ const filtered=state.salons.filter(s=>{
+  const services=state.services.filter(v=>v.salon_id===s.id);
+  const text=[s.name,s.description,s.province,s.district,s.city,s.neighborhood,s.address,...services.map(v=>v.name)].filter(Boolean).join(' ').toLocaleLowerCase('pt');
+  if(q&&!text.includes(q))return false;
+  if(province&&s.province!==province)return false;
+  if(serviceName&&!services.some(v=>String(v.name||'').toLocaleLowerCase('pt')===serviceName.toLocaleLowerCase('pt')))return false;
+  if(maxPrice!==null&&(!Number.isFinite(maxPrice)||maxPrice<0||!services.some(v=>v.price!==null&&v.price!==undefined&&Number(v.price)<=maxPrice)))return false;
+  return true;
+ });
+ const summary=$('salonFilterSummary');if(summary)summary.textContent=filtered.length+' de '+state.salons.length+' perfis encontrados';
+ list.innerHTML=filtered.length?filtered.map(s=>{let services=state.services.filter(v=>v.salon_id===s.id);if(serviceName)services=services.filter(v=>String(v.name||'').toLocaleLowerCase('pt')===serviceName.toLocaleLowerCase('pt'));if(maxPrice!==null)services=services.filter(v=>v.price!==null&&v.price!==undefined&&Number(v.price)<=maxPrice);services=services.slice(0,4);return '<article class="salon-card"><div class="salon-card-head"><div><h3>'+safe(s.name)+'</h3><p class="salon-location">⌖ '+safe([s.neighborhood,s.city,s.district,s.province].filter(Boolean).join(', ')||'Moçambique')+'</p></div><span class="role-pill">'+(s.provider_type==='independent'?'Profissional':'Salão')+'</span></div><p class="salon-description">'+safe(s.description||'Perfil de beleza no MOZ SALÕES.')+'</p><div class="service-chips">'+(services.map(v=>'<span class="service-chip">'+safe(v.name)+(v.price!==null&&v.price!==undefined?' · '+safe(v.price)+' MT':'')+'</span>').join('')||'<span class="service-chip">Serviços por consulta</span>')+'</div><button class="primary-button" type="button" data-book-salon="'+safe(s.id)+'">Pedir marcação</button></article>';}).join(''):'<div class="empty-state">Não encontrámos resultados com estes critérios. Experimenta retirar um filtro.</div>';
 }
 function openBooking(salonId){
  if(!state.session){toast('Entra na tua conta para pedir uma marcação.');$('authPanel').hidden=false;$('authPanel').scrollIntoView({behavior:'smooth'});return;}
@@ -275,7 +295,7 @@ $('taskForm').addEventListener('submit',e=>{e.preventDefault();const text=$('tas
 $('taskList').addEventListener('change',e=>{const id=e.target.dataset.taskToggle;if(!id)return;let tasks=[];try{tasks=JSON.parse(localStorage.getItem(taskStorageKey())||'[]');}catch{}saveTasks(tasks.map(t=>t.id===id?{...t,done:e.target.checked}:t));renderTasks();});
 $('taskList').addEventListener('click',e=>{const b=e.target.closest('[data-task-delete]');if(!b)return;let tasks=[];try{tasks=JSON.parse(localStorage.getItem(taskStorageKey())||'[]');}catch{}saveTasks(tasks.filter(t=>t.id!==b.dataset.taskDelete));renderTasks();});
 $('shareProfessionalProfile').addEventListener('click',shareProfessionalProfile);
-$('salonSearch').addEventListener('input',renderSalons);$('clearSearch').addEventListener('click',()=>{$('salonSearch').value='';renderSalons();});
+$('salonSearch').addEventListener('input',renderSalons);$('salonProvinceFilter').addEventListener('change',renderSalons);$('salonServiceFilter').addEventListener('change',renderSalons);$('salonMaxPriceFilter').addEventListener('input',renderSalons);$('clearSearch').addEventListener('click',()=>{$('salonSearch').value='';$('salonProvinceFilter').value='';$('salonServiceFilter').value='';$('salonMaxPriceFilter').value='';renderSalons();});
 $('salonResults').addEventListener('click',e=>{const b=e.target.closest('[data-book-salon]');if(b)openBooking(b.dataset.bookSalon);});
 $('closeBooking').addEventListener('click',()=>$('bookingDialog').close());$('appBookingForm').addEventListener('submit',sendBooking);
 $('bookingLists').addEventListener('click',async e=>{const b=e.target.closest('[data-owner-action],[data-customer-action]');if(!b)return;b.disabled=true;try{if(b.dataset.ownerAction)await ownerDecision(b.dataset.id,b.dataset.ownerAction);else await customerProposal(b.dataset.id,b.dataset.customerAction);}catch(error){toast(error.message||'Não foi possível responder.');b.disabled=false;}});
