@@ -21,10 +21,10 @@ footer{max-width:1120px;margin:25px auto;padding:0 18px 35px;color:#77859a;font-
 </style>
 </head>
 <body>
-<header><a class="brand" href="./index.html">MOZ <span>SALÕES</span></a><nav style="display:flex;gap:14px;flex-wrap:wrap"><a href="./ecossistema.html">Ecossistema</a><a href="./oportunidades.html">Patrocinar / investir</a><a href="./desenvolvedores.html">Desenvolvedores</a><a href="./index.html#mozPartners">Directório</a></nav></header>
+<header><a class="brand" href="./index.html">MOZ <span>SALÕES</span></a><nav style="display:flex;gap:14px;flex-wrap:wrap"><a href="./ecossistema.html">Ecossistema</a><a href="./oportunidades.html">Patrocinar / investir</a><a href="./index.html#mozPartners">Directório</a></nav></header>
 <main>
-<section class="hero"><div class="eyebrow">MOZ SALÕES · Área experimental</div><h1>Desenha uma activação com objectivos, entregáveis e resultados claros.</h1><p>Planeia uma campanha de marca, uma iniciativa de formação ou uma experiência para a comunidade. Define o formato, o território, o calendário e o orçamento indicativo antes de iniciar uma conversa comercial.</p></section>
-<div class="notice"><strong>Modo de demonstração:</strong> esta ferramenta permite desenhar e pré-visualizar uma campanha. Não publica anúncios, não reserva posições, não recolhe pagamentos e não estima alcance, impressões ou resultados. Qualquer activação depende de análise, disponibilidade e acordo formal.</div>
+<section class="hero"><div class="eyebrow">MOZ SALÕES · Planeamento de campanhas</div><h1>Desenha uma activação com objectivos, entregáveis e resultados claros.</h1><p>Planeia uma campanha de marca, uma iniciativa de formação ou uma experiência para a comunidade. Define o formato, o território, o calendário e o orçamento indicativo antes de iniciar uma conversa comercial.</p></section>
+<div class="notice"><strong>Como funciona:</strong> prepara uma proposta com os objectivos, formato, território, calendário e orçamento indicativo. A equipa avalia a adequação, a disponibilidade e as condições comerciais antes de confirmar qualquer activação.</div>
 <div class="layout">
 <section class="panel" aria-labelledby="builderTitle">
 <h2 id="builderTitle">Construtor de proposta de campanha</h2>
@@ -63,7 +63,7 @@ footer{max-width:1120px;margin:25px auto;padding:0 18px 35px;color:#77859a;font-
 </form>
 </section>
 <aside class="panel" aria-labelledby="previewTitle">
-<h2 id="previewTitle">Pré-visualização</h2><p class="muted">Exemplo visual de um espaço comercial identificado. Não representa uma campanha activa.</p>
+<h2 id="previewTitle">Pré-visualização</h2><p class="muted">Pré-visualização da apresentação proposta para revisão antes do envio à equipa.</p>
 <div class="ad-preview" id="adPreview"><div class="ad-preview-top"><span>MOZ SALÕES · Directório</span><span class="preview-label">Patrocinado</span></div><div class="ad-preview-body"><span class="muted" id="previewCompany">Empresa / organização</span><h3 id="previewHeadline">O título da tua campanha aparece aqui</h3><p id="previewMessage">A descrição da campanha será apresentada nesta área, com linguagem clara e transparente.</p><span class="ad-preview-cta" id="previewCta">Saber mais</span></div></div>
 <div class="summary"><strong>Resumo da proposta</strong><ul id="summaryList"><li>Formato: faixa patrocinada no directório</li><li>Objectivo: reconhecimento de marca</li><li>Território: por definir</li></ul></div>
 <div class="actions"><button class="btn" type="button" id="generateBtn">Gerar resumo para contacto</button><button class="btn secondary" type="button" id="copyBtn" disabled>Copiar resumo</button></div>
@@ -73,11 +73,11 @@ footer{max-width:1120px;margin:25px auto;padding:0 18px 35px;color:#77859a;font-
 </div>
 <section class="more" aria-label="Outras formas de colaboração">
 <article><h3>Parceiros tecnológicos</h3><p>Apresenta ferramentas, alojamento, segurança, acessibilidade ou capacidade de desenvolvimento. As integrações são avaliadas antes de serem activadas.</p></article>
-<article><h3>Programadores e colaboradores</h3><p>Consulta o <a href="https://github.com/MOZ-SALOES/MOZ-SALOES" target="_blank" rel="noopener noreferrer">repositório público no GitHub</a>, acompanha o código e propõe melhorias através de issues e pull requests.</p></article>
+<article><h3>Cooperação tecnológica</h3><p>Empresas e instituições podem apresentar propostas de serviços, integração, segurança, acessibilidade e suporte tecnológico através dos canais institucionais do MOZ SALÕES.</p></article>
 <article><h3>Licenciamento e aquisição</h3><p>Propostas de licenciamento, cooperação estratégica ou aquisição exigem análise técnica, jurídica e comercial. Esta página não constitui uma oferta de venda.</p></article>
 </section>
 </main>
-<footer><span>MOZ SALÕES · Laboratório de parcerias</span><span>Sem pagamentos, publicação ou recolha automática de dados nesta demonstração.</span></footer>
+<footer><span>MOZ SALÕES · Parcerias e campanhas</span><span>Cada campanha está sujeita a análise, disponibilidade e acordo formal.</span></footer>
 <script>
 (() => {
  const form=document.getElementById('campaignForm');
@@ -109,7 +109,7 @@ footer{max-width:1120px;margin:25px auto;padding:0 18px 35px;color:#77859a;font-
   if(!form.reportValidity())return;
   const d=collect();
   if(d.start&&d.end&&d.end<d.start){$('formMessage').textContent='A data de fim não pode ser anterior à data de início.';return;}
-  $('formMessage').textContent='Pré-visualização actualizada. Ainda não existe publicação nem reserva.';
+  $('formMessage').textContent='Pré-visualização actualizada. A proposta fica pronta para análise da equipa.';
   render();
  });
  $('generateBtn').addEventListener('click',()=>{
