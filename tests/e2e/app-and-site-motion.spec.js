@@ -51,4 +51,11 @@ test('users can turn app animations off and new notices animate notification and
   await page.reload();
   await page.locator('[data-tab="account"]').click();
   await expect(page.locator('#appAnimationsToggle')).not.toBeChecked();
+  await page.locator('#appAnimationsToggle').check();
+  const notificationTab = page.locator('[data-tab="notifications"]');
+  await notificationTab.evaluate(node => node.classList.add('notification-arrival'));
+  await expect.poll(() => notificationTab.evaluate(node => getComputedStyle(node).animationName)).toBe('mozNotificationArrival');
+  const bookingTab = page.locator('[data-tab="bookings"]');
+  await bookingTab.evaluate(node => node.classList.add('notification-arrival'));
+  await expect.poll(() => bookingTab.evaluate(node => getComputedStyle(node).animationName)).toBe('mozNotificationArrival');
 });
