@@ -5,14 +5,16 @@
   const controls = {
     theme: document.getElementById('mozThemeSelect'),
     textSize: document.getElementById('mozTextSizeSelect'),
+    contrast: document.getElementById('mozContrastSelect'),
     motion: document.getElementById('mozMotionToggle'),
     status: document.getElementById('mozPreferencesStatus')
   };
   if (!controls.theme || !controls.textSize || !controls.motion) return;
 
-  const defaults = { theme: 'system', textSize: 'normal', motion: true };
+  const defaults = { theme: 'system', textSize: 'normal', contrast: 'normal', motion: true };
   const validTheme = value => ['system', 'light', 'dark'].includes(value);
   const validTextSize = value => ['normal', 'large'].includes(value);
+  const validContrast = value => ['normal', 'high'].includes(value);
   let preferences = { ...defaults };
   try {
     const saved = JSON.parse(localStorage.getItem(KEY) || 'null');
@@ -20,6 +22,7 @@
       preferences = {
         theme: validTheme(saved.theme) ? saved.theme : defaults.theme,
         textSize: validTextSize(saved.textSize) ? saved.textSize : defaults.textSize,
+        contrast: validContrast(saved.contrast) ? saved.contrast : defaults.contrast,
         motion: typeof saved.motion === 'boolean' ? saved.motion : defaults.motion
       };
     }
@@ -36,10 +39,12 @@
       : preferences.theme;
     root.dataset.mozTheme = theme;
     root.dataset.mozTextSize = preferences.textSize;
+    root.dataset.mozContrast = preferences.contrast;
     root.dataset.mozMotion = preferences.motion && !(reducedMotion && reducedMotion.matches) ? 'on' : 'off';
     root.style.colorScheme = theme;
     controls.theme.value = preferences.theme;
     controls.textSize.value = preferences.textSize;
+    if (controls.contrast) controls.contrast.value = preferences.contrast;
     controls.motion.checked = preferences.motion;
     if (controls.status) {
       controls.status.textContent = 'Definições guardadas neste dispositivo.';
@@ -62,6 +67,10 @@
   });
   controls.textSize.addEventListener('change', () => {
     preferences.textSize = validTextSize(controls.textSize.value) ? controls.textSize.value : defaults.textSize;
+    save();
+  });
+  if (controls.contrast) controls.contrast.addEventListener('change', () => {
+    preferences.contrast = validContrast(controls.contrast.value) ? controls.contrast.value : defaults.contrast;
     save();
   });
   controls.motion.addEventListener('change', () => {
