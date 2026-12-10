@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="pt-MZ">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#102b63">
+<meta name="description" content="Painel público de impacto MOZ SALÕES: indicadores agregados e actualizados do directório de beleza em Moçambique.">
+<link rel="canonical" href="https://moz-saloes.github.io/MOZ-SALOES/moz-dados-impacto.html">
+<link rel="icon" href="./favicon.svg"><link rel="manifest" href="./manifest.webmanifest">
+<meta property="og:title" content="MOZ SALÕES — Dados e impacto público">
+<meta property="og:description" content="Indicadores públicos e agregados sobre salões, profissionais independentes, serviços e presença provincial em Moçambique.">
+<title>Dados e impacto público — MOZ SALÕES</title>
+<style>
+:root{font-family:Inter,system-ui,-apple-system,"Segoe UI",sans-serif;color:#17233b;background:#f4f7fb;--navy:#102b63;--blue:#1d5da8;--teal:#087e78;--muted:#64748b;--line:#dce5f0;--white:#fff}
+*{box-sizing:border-box}body{margin:0}a{color:inherit}button{font:inherit}
+header{background:var(--navy);color:#fff;padding:14px max(18px,calc((100% - 1120px)/2));display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap}
+.brand{text-decoration:none;font-weight:950;letter-spacing:.03em}.brand span{color:#8fc5ff}.nav{display:flex;gap:8px;flex-wrap:wrap}.nav a{color:#fff;text-decoration:none;border:1px solid #ffffff50;border-radius:9px;padding:8px 11px;font-size:.86rem}
+main{max-width:1120px;margin:24px auto;padding:0 16px 50px}
+.hero{border-radius:23px;padding:clamp(25px,5vw,48px);color:#fff;background:radial-gradient(circle at 90% 15%,#2c8c9a 0,transparent 32%),linear-gradient(125deg,#102b63,#174f88 65%,#087e78);position:relative;overflow:hidden}
+.eyebrow{font-size:.75rem;font-weight:900;letter-spacing:.13em;text-transform:uppercase;opacity:.86}
+.hero h1{font-size:clamp(2rem,5vw,3.2rem);line-height:1.04;max-width:760px;margin:14px 0}
+.hero p{max-width:760px;color:#e4effb;line-height:1.7;margin:0}
+.hero-actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:22px}.btn{display:inline-flex;align-items:center;justify-content:center;padding:10px 14px;border-radius:10px;text-decoration:none;font-weight:850;background:#fff;color:var(--navy)}
+.section{margin:28px 0}.section-head{display:flex;justify-content:space-between;align-items:end;gap:12px;flex-wrap:wrap;margin-bottom:14px}.section-head h2{font-size:clamp(1.35rem,3vw,1.8rem);margin:0}.section-head p{max-width:670px;color:var(--muted);line-height:1.55;margin:5px 0 0}
+.statusline{display:flex;align-items:center;gap:9px;color:var(--muted);font-size:.86rem;flex-wrap:wrap}.dot{width:9px;height:9px;border-radius:50%;background:#94a3b8;display:inline-block}.dot.ok{background:#16a36a}.dot.err{background:#d97706}
+.refresh{border:1px solid var(--line);background:#fff;border-radius:9px;padding:9px 12px;color:#17477d;font-weight:800;cursor:pointer}.refresh:disabled{opacity:.55;cursor:wait}
+.metrics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}.metric{background:#fff;border:1px solid var(--line);border-radius:15px;padding:18px;min-height:128px;box-shadow:0 5px 18px #122b4a08}.metric .label{display:block;color:var(--muted);font-size:.82rem;line-height:1.4}.metric strong{display:block;font-size:clamp(1.8rem,4vw,2.5rem);letter-spacing:-.04em;color:var(--navy);margin-top:10px;font-variant-numeric:tabular-nums}.metric small{display:block;color:var(--muted);font-size:.75rem;margin-top:4px}
+.panel{background:#fff;border:1px solid var(--line);border-radius:16px;padding:18px;box-shadow:0 5px 18px #122b4a08}.province-list{display:grid;gap:13px}.province-row{display:grid;grid-template-columns:minmax(100px,150px) 1fr 48px;gap:12px;align-items:center;font-size:.87rem}.province-name{font-weight:800}.track{height:11px;background:#edf2f8;border-radius:99px;overflow:hidden}.bar{height:100%;width:0;background:linear-gradient(90deg,#1d5da8,#0b9187);border-radius:99px;transition:width .7s ease}.province-count{text-align:right;font-variant-numeric:tabular-nums;font-weight:850;color:var(--navy)}
+.activity-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.activity{padding:17px;border-radius:14px;background:#fff;border:1px solid var(--line)}.activity strong{font-size:1.8rem;color:var(--navy);display:block;font-variant-numeric:tabular-nums}.activity span{font-size:.86rem;color:var(--muted);line-height:1.45}
+.note{background:#eaf2fb;border:1px solid #d6e5f6;color:#29496d;padding:16px;border-radius:13px;line-height:1.6;font-size:.87rem}.error{background:#fff7ed;border:1px solid #fed7aa;color:#9a3412;padding:14px;border-radius:12px;line-height:1.5}.empty{padding:22px;text-align:center;color:var(--muted);background:#fff;border:1px dashed var(--line);border-radius:13px}
+footer{border-top:1px solid var(--line);padding:20px 16px;text-align:center;color:var(--muted);font-size:.8rem}
+@media(max-width:760px){.metrics{grid-template-columns:repeat(2,minmax(0,1fr))}.province-row{grid-template-columns:95px 1fr 34px;gap:8px}.metric{padding:15px;min-height:118px}}
+@media(max-width:420px){.activity-grid{grid-template-columns:1fr}.nav a{font-size:.78rem;padding:7px 9px}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<header><a class="brand" href="./index.html">MOZ <span>SALÕES</span></a><nav class="nav" aria-label="Navegação principal"><a href="./moz-parceiros.html">Parcerias</a><a href="./moz-impacto.html">MOZ IMPACTO</a><a href="./app.html">Aplicação</a></nav></header>
+<main>
+<section class="hero">
+ <div class="eyebrow">Transparência · Indicadores públicos</div>
+ <h1>O impacto começa com dados que podemos comprovar.</h1>
+ <p>Um retrato agregado da rede MOZ SALÕES: estabelecimentos e profissionais independentes publicados, serviços activos, presença provincial e evolução recente do directório.</p>
+ <div class="hero-actions"><a class="btn" href="./moz-parceiros.html#proposta">Propor uma parceria</a></div>
+</section>
+<section class="section" aria-labelledby="metricsTitle">
+ <div class="section-head"><div><h2 id="metricsTitle">A rede em números</h2><p>Contagem de registos activos e visíveis publicamente, consultados directamente no directório.</p></div><button class="refresh" id="refreshMetrics" type="button">Actualizar dados</button></div>
+ <div class="statusline" role="status" aria-live="polite"><span id="connectionDot" class="dot"></span><span id="dataStatus">A preparar consulta aos dados públicos…</span><span id="updatedAt"></span></div>
+ <div id="loadError" class="error" hidden></div>
+ <div class="metrics" id="metricsGrid" aria-live="polite" style="margin-top:14px">
+  <article class="metric"><span class="label">Salões activos</span><strong>—</strong><small>A carregar dados</small></article>
+  <article class="metric"><span class="label">Profissionais independentes</span><strong>—</strong><small>A carregar dados</small></article>
+  <article class="metric"><span class="label">Serviços activos</span><strong>—</strong><small>A carregar dados</small></article>
+  <article class="metric"><span class="label">Províncias com presença</span><strong>—</strong><small>A carregar dados</small></article>
+ </div>
+</section>
+<section class="section">
+ <div class="section-head"><div><h2>Presença por província</h2><p>Distribuição dos perfis activos publicados, distinguindo salões e profissionais independentes.</p></div></div>
+ <div class="panel"><div id="provinceList" class="province-list"><div class="empty">A carregar distribuição provincial…</div></div></div>
+</section>
+<section class="section">
+ <div class="section-head"><div><h2>Actividade dos últimos 30 dias</h2><p>Novos perfis e serviços publicados recentemente. Estes indicadores medem actualização do directório, não visitas ou marcações.</p></div></div>
+ <div class="activity-grid" id="activityGrid">
+  <article class="activity"><strong>—</strong><span>Novos perfis activos</span></article>
+  <article class="activity"><strong>—</strong><span>Novos serviços activos</span></article>
+ </div>
+</section>
+<section class="section">
+ <div class="note"><strong>Como ler estes números:</strong> os indicadores são calculados a partir de registos activos que as políticas públicas do directório permitem consultar. Profissionais independentes correspondem a perfis com essa modalidade declarada. A distribuição provincial usa a província indicada no perfil. Os últimos 30 dias são calculados a partir da data de criação dos registos. Não são expostos nomes, contactos, identificadores de clientes, marcações privadas, receitas ou dados pessoais. Se a fonte estiver indisponível, o painel informa o erro em vez de apresentar zeros.</div>
+</section>
+</main>
+<footer>MOZ SALÕES · Dados agregados do directório público · <a href="./index.html">Voltar ao directório</a></footer>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" onerror="this.onerror=null;this.src='https://unpkg.com/@supabase/supabase-js@2'"></script>
+<script>
+(()=>{'use strict';
+const URL='https://wxwbxvvjsgmsrukdfmzq.supabase.co';
+const KEY='sb_publishable_W7Kyr0OpmOnGqApgnK8Oyg_uyT7RiXB';
+const $=id=>document.getElementById(id);
+const fmt=n=>Number(n||0).toLocaleString('pt-MZ');
+const dateFmt=d=>new Intl.DateTimeFormat('pt-MZ',{dateStyle:'medium',timeStyle:'short'}).format(d);
+const esc=s=>String(s||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let client=null,busy=false;
+function setStatus(text,kind){$('dataStatus').textContent=text;$('connectionDot').className='dot'+(kind?' '+kind:'');}
+async function allRows(table,columns,configure){
+ const size=500,rows=[];let start=0;
+ for(let page=0;page<100;page++){
+  let q=client.from(table).select(columns);
+  if(configure)q=configure(q);
+  const {data,error}=await q.order('id',{ascending:true}).range(start,start+size-1);
+  if(error)throw new Error('Fonte '+table+': '+error.message);
+  if(!Array.isArray(data))throw new Error('A fonte '+table+' devolveu uma resposta inesperada.');
+  rows.push(...data);
+  if(data.length<size)return rows;
+  start+=size;
+ }
+ throw new Error('O volume de registos excede o limite seguro desta consulta. Tente novamente mais tarde.');
+}
+function renderMetrics(salons,services,reviews){
+ const now=Date.now(),cutoff=now-30*24*60*60*1000;
+ const activeSalons=salons.filter(x=>x.provider_type==='salon');
+ const independent=salons.filter(x=>x.provider_type==='independent');
+ const provinces=new Map();
+ const salonProvince=new Map();
+ salons.forEach(s=>{
+  const name=(s.province||'Província não indicada').trim()||'Província não indicada';
+  if(!provinces.has(name))provinces.set(name,{salons:0,independent:0,services:0,total:0});
+  const row=provinces.get(name);row.total++;
+  if(s.provider_type==='independent')row.independent++;else row.salons++;
+  salonProvince.set(s.id,name);
+ });
+ services.forEach(service=>{const province=salonProvince.get(service.salon_id);if(province&&provinces.has(province))provinces.get(province).services++;});
+ const newProfiles=salons.filter(x=>x.created_at&&Date.parse(x.created_at)>=cutoff).length;
+ const newServices=services.filter(x=>x.created_at&&Date.parse(x.created_at)>=cutoff).length;
+ const provinceRows=[...provinces.entries()].sort((a,b)=>b[1].total-a[1].total||a[0].localeCompare(b[0],'pt'));
+ const provinceCount=provinces.size;
+ $('metricsGrid').innerHTML=[
+  ['Salões activos',activeSalons.length,'Perfis físicos publicados'],
+  ['Profissionais independentes',independent.length,'Perfis independentes activos'],
+  ['Serviços activos',services.length,'Associados a perfis activos'],
+  ['Províncias com presença',provinceCount,'Com pelo menos um perfil activo']
+ ].map(([label,value,note])=>'<article class="metric"><span class="label">'+label+'</span><strong>'+fmt(value)+'</strong><small>'+note+'</small></article>').join('');
+ const max=Math.max(1,...provinceRows.map(x=>x[1].total));
+ $('provinceList').innerHTML=provinceRows.length?provinceRows.map(([name,row])=>'<div class="province-row"><span class="province-name">'+esc(name)+'</span><div class="track" role="img" aria-label="'+esc(name)+': '+fmt(row.total)+' perfis"><div class="bar" style="width:'+Math.round(row.total/max*100)+'%"></div></div><span class="province-count">'+fmt(row.total)+'</span></div>').join(''):'<div class="empty">Ainda não existem perfis activos publicados.</div>';
+ $('activityGrid').innerHTML='<article class="activity"><strong>'+fmt(newProfiles)+'</strong><span>Novos perfis activos nos últimos 30 dias</span></article><article class="activity"><strong>'+fmt(newServices)+'</strong><span>Novos serviços activos nos últimos 30 dias</span></article>';
+}
+async function load(){
+ if(busy)return;busy=true;$('refreshMetrics').disabled=true;$('loadError').hidden=true;setStatus('A consultar os registos públicos…','');
+ try{
+  if(!window.supabase?.createClient)throw new Error('Não foi possível carregar o módulo de dados. Verifique a ligação e tente novamente.');
+  if(!client)client=window.supabase.createClient(URL,KEY,{auth:{persistSession:false,autoRefreshToken:false,detectSessionInUrl:false,storage:{getItem:()=>null,setItem:()=>{},removeItem:()=>{}}}});
+  const [salons,services]=await Promise.all([
+   allRows('salons','id,province,provider_type,created_at',q=>q.eq('status','active')),
+   allRows('services','id,salon_id,created_at',q=>q.eq('active',true))
+  ]);
+  renderMetrics(salons,services,[]);
+  setStatus('Dados públicos carregados com sucesso.','ok');
+  $('updatedAt').textContent='· Actualizado em '+dateFmt(new Date());
+ }catch(error){
+  setStatus('Não foi possível confirmar os dados.','err');
+  $('loadError').hidden=false;$('loadError').textContent=error.message||'Erro ao consultar o directório.';
+  $('metricsGrid').innerHTML='<div class="empty" style="grid-column:1/-1">Indicadores temporariamente indisponíveis. Nenhum valor foi estimado.</div>';
+  $('provinceList').innerHTML='<div class="empty">A distribuição provincial não está disponível neste momento.</div>';
+  $('activityGrid').innerHTML='<div class="empty" style="grid-column:1/-1">A actividade recente não está disponível.</div>';
+ }finally{$('refreshMetrics').disabled=false;busy=false;}
+}
+$('refreshMetrics').addEventListener('click',load);
+load();
+})();
+</script>
+</body></html>

@@ -185,6 +185,16 @@ function calculateStock(){
  const daily=Math.max(0,Number($('stockDaily').value)||0),lead=Math.max(0,Number($('stockLead').value)||0),safety=Math.max(0,Number($('stockSafety').value)||0);
  $('stockResult').textContent='Ponto de reposição: '+Math.ceil(daily*lead+safety)+' unidades';
 }
+async function sharePlatform(){
+ const url=new URL('./index.html',location.href).href;
+ const payload={title:'MOZ SALÕES',text:'Descobre salões, profissionais e oportunidades no sector da beleza em Moçambique.',url};
+ try{
+  if(navigator.share)await navigator.share(payload);
+  else if(navigator.clipboard?.writeText){await navigator.clipboard.writeText(url);$('appSharePlatformStatus').textContent='Link copiado. Partilha-o com a tua rede.';return;}
+  else{$('appSharePlatformStatus').textContent=url;return;}
+  $('appSharePlatformStatus').textContent='Obrigado por ajudares a divulgar o MOZ SALÕES.';
+ }catch(error){if(error.name!=='AbortError')$('appSharePlatformStatus').textContent='Não foi possível partilhar agora. Tenta novamente.';}
+}
 async function shareProfessionalProfile(){
  const salon=state.ownerSalons.find(s=>s.status==='active')||state.ownerSalons[0];
  if(!salon){$('shareProfileStatus').textContent='Ainda não tens um perfil registado. Podes criar um no site público.';return;}
@@ -227,6 +237,7 @@ $('calculateCommission').addEventListener('click',calculateCommission);$('calcul
 $('taskForm').addEventListener('submit',e=>{e.preventDefault();const text=$('taskInput').value.trim();if(!text)return;let tasks=[];try{tasks=JSON.parse(localStorage.getItem(taskStorageKey())||'[]');}catch{}tasks.unshift({id:String(Date.now()),text,done:false});saveTasks(tasks);$('taskInput').value='';renderTasks();});
 $('taskList').addEventListener('change',e=>{const id=e.target.dataset.taskToggle;if(!id)return;let tasks=[];try{tasks=JSON.parse(localStorage.getItem(taskStorageKey())||'[]');}catch{}saveTasks(tasks.map(t=>t.id===id?{...t,done:e.target.checked}:t));renderTasks();});
 $('taskList').addEventListener('click',e=>{const b=e.target.closest('[data-task-delete]');if(!b)return;let tasks=[];try{tasks=JSON.parse(localStorage.getItem(taskStorageKey())||'[]');}catch{}saveTasks(tasks.filter(t=>t.id!==b.dataset.taskDelete));renderTasks();});
+$('appSharePlatform').addEventListener('click',sharePlatform);
 $('shareProfessionalProfile').addEventListener('click',shareProfessionalProfile);
 $('salonSearch').addEventListener('input',renderSalons);$('clearSearch').addEventListener('click',()=>{$('salonSearch').value='';renderSalons();});
 $('salonResults').addEventListener('click',e=>{const b=e.target.closest('[data-book-salon]');if(b)openBooking(b.dataset.bookSalon);});
