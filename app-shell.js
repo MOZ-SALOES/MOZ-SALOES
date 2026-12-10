@@ -385,5 +385,6 @@ window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();state.insta
 $('installApp').addEventListener('click',async()=>{if(state.installPrompt){state.installPrompt.prompt();await state.installPrompt.userChoice;state.installPrompt=null;$('installApp').hidden=true;}else toast('No iPhone: Partilhar → Adicionar ao ecrã principal. No Android: menu do Chrome → Instalar aplicação.');});
 window.addEventListener('appinstalled',()=>{$('installApp').hidden=true;toast('MOZ SALÕES instalado neste dispositivo.');});
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&state.session){loadNotifications();loadBookings();}});
+const systemThemeQuery=window.matchMedia?.('(prefers-color-scheme: dark)');systemThemeQuery?.addEventListener?.('change',()=>{if(readPreference('theme','system')==='system')applyGeneralPreferences();});
 setAuthMode('login');applyGeneralPreferences();init();
 })();
