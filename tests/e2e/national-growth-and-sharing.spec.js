@@ -7,7 +7,9 @@ test('dedicated app offers a working native share entry point for organic discov
   const app = await (await page.request.get('/app-shell.js')).text();
   expect(app).toContain('async function sharePlatform()');
   expect(app).toContain('navigator.share');
-  expect(app).toContain("navigator.clipboard?.writeText(url)");
+  // The implementation feature-detects the Clipboard API, then calls writeText.
+  expect(app).toContain('navigator.clipboard?.writeText');
+  expect(app).toContain('navigator.clipboard.writeText(url)');
   expect(app).toContain("appSharePlatform').addEventListener('click',sharePlatform)");
 });
 
