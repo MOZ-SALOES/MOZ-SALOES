@@ -9,15 +9,18 @@ test('site appearance preferences are available, applied and persisted', async (
 
   await page.locator('#mozThemeSelect').selectOption('dark');
   await page.locator('#mozTextSizeSelect').selectOption('large');
+  await page.locator('#mozContrastSelect').selectOption('high');
   await page.locator('#mozMotionToggle').uncheck();
 
   await expect(page.locator('html')).toHaveAttribute('data-moz-theme', 'dark');
   await expect(page.locator('html')).toHaveAttribute('data-moz-text-size', 'large');
+  await expect(page.locator('html')).toHaveAttribute('data-moz-contrast', 'high');
   await expect(page.locator('html')).toHaveAttribute('data-moz-motion', 'off');
 
   await page.reload();
   await expect(page.locator('#mozThemeSelect')).toHaveValue('dark');
   await expect(page.locator('#mozTextSizeSelect')).toHaveValue('large');
+  await expect(page.locator('#mozContrastSelect')).toHaveValue('high');
   await expect(page.locator('#mozMotionToggle')).not.toBeChecked();
   await expect(page.locator('html')).toHaveAttribute('data-moz-theme', 'dark');
   await expect(page.locator('html')).toHaveAttribute('data-moz-text-size', 'large');
@@ -39,6 +42,7 @@ test('site preference controls remain usable on narrow mobile screens', async ({
   await page.locator('#mozSettingsSummary').click();
   await expect(page.locator('#mozThemeSelect')).toBeVisible();
   await expect(page.locator('#mozTextSizeSelect')).toBeVisible();
+  await expect(page.locator('#mozContrastSelect')).toBeVisible();
   await expect(page.locator('#mozMotionToggle')).toBeVisible();
   const dimensions = await page.evaluate(() => ({
     viewport: document.documentElement.clientWidth,
