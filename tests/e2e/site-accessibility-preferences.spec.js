@@ -41,6 +41,8 @@ test('site automatic theme follows the device preference', async ({ page }) => {
 test('site preference controls remain usable on narrow mobile screens', async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 740 });
   await page.goto('/');
+  await page.locator('#enterMozSite').click();
+  await expect(page.locator('#mozIntro')).toBeHidden();
   await page.locator('#mozSettingsSummary').click();
   await expect(page.locator('#mozThemeSelect')).toBeVisible();
   await expect(page.locator('#mozTextSizeSelect')).toBeVisible();
