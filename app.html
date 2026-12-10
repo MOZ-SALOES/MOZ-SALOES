@@ -63,6 +63,15 @@
    </section>
    <div class="section-heading"><div><span class="eyebrow">RESUMO</span><h2>O que precisa da tua atenção</h2></div><button class="text-button" id="refreshHome" type="button">Actualizar</button></div>
    <div class="summary-grid"><article><strong id="summaryBookings">—</strong><span>Marcações</span></article><article><strong id="summaryPending">—</strong><span>A aguardar resposta</span></article><article><strong id="summaryNotifications" hidden>—</strong><span>Avisos recentes</span></article></div>
+   <section id="ownerMetrics" class="owner-metrics app-card" hidden aria-label="Indicadores do salão">
+    <div class="section-heading"><div><span class="eyebrow">VISÃO DO NEGÓCIO</span><h2>Movimento do salão</h2></div><span class="role-pill">Dados das marcações</span></div>
+    <div class="owner-metrics-grid">
+     <article><strong id="ownerMetricTotal">0</strong><span>Pedidos recebidos</span></article>
+     <article><strong id="ownerMetricConfirmed">0</strong><span>Confirmadas</span></article>
+     <article><strong id="ownerMetricReturning">0</strong><span>Clientes recorrentes</span></article>
+    </div>
+    <p class="muted">Indicadores calculados apenas com as marcações disponíveis nesta aplicação. Não representam receitas nem substituem relatórios completos.</p>
+   </section>
    <section class="app-card"><div class="section-heading"><h2>Próximas marcações</h2><button class="text-button" type="button" data-go="bookings">Ver todas</button></div><div id="homeAppointments" class="empty-state">A carregar a tua actividade…</div></section>
    <section class="app-card app-push-card"><div><span class="eyebrow">NÃO PERCAS NOVIDADES</span><h2>Recebe avisos no dispositivo</h2><p>Autoriza as notificações para saberes quando uma marcação é aceite, recusada ou recebe uma proposta de novo horário.</p></div><button class="primary-button" id="enableAppNotifications" type="button">Activar notificações</button><p id="ownerNotificationState" class="muted" role="status" aria-live="polite">As notificações ficam também guardadas nesta aplicação.</p></section>
   </section>
@@ -70,12 +79,20 @@
   <section id="screen-explore" class="app-screen" hidden>
    <div class="screen-heading"><span class="eyebrow">DESCOBRIR</span><h1>Encontra o teu próximo serviço.</h1><p>Pesquisa salões e profissionais activos em Moçambique.</p></div>
    <label class="search-field"><span aria-hidden="true">⌕</span><input id="salonSearch" type="search" placeholder="Nome, serviço, bairro ou província" autocomplete="off"><button id="clearSearch" type="button" aria-label="Limpar pesquisa">×</button></label>
+   <div class="salon-filters" aria-label="Filtros de pesquisa"><label>Província<select id="salonProvinceFilter"><option value="">Todas as províncias</option></select></label><label>Serviço<select id="salonServiceFilter"><option value="">Todos os serviços</option></select></label><label>Preço máximo (MT)<input id="salonMaxPriceFilter" type="number" min="0" step="1" inputmode="numeric" placeholder="Sem limite"></label></div>
+   <p id="salonFilterSummary" class="muted" role="status" aria-live="polite"></p>
    <div id="salonResults" class="salon-results"><div class="empty-state">A carregar salões…</div></div>
    <p class="muted offline-hint">Quando estiveres offline, podes consultar os perfis que já foram guardados neste dispositivo. Para enviar uma marcação é necessária ligação à Internet.</p>
   </section>
 
   <section id="screen-bookings" class="app-screen" hidden>
    <div class="screen-heading"><span class="eyebrow">ATENDIMENTO</span><h1>As tuas marcações.</h1><p>Acompanha pedidos, confirmações e propostas de novos horários.</p></div>
+   <section id="ownerAgendaTools" class="app-card owner-agenda-tools" hidden>
+    <div class="section-heading"><div><span class="eyebrow">ORGANIZAÇÃO</span><h2>Agenda do salão</h2></div><span class="role-pill">Agenda</span></div>
+    <p class="muted">Consulta os pedidos por dia. A agenda utiliza as marcações já existentes, sem criar registos paralelos.</p>
+    <div class="owner-agenda-controls"><label>Escolher dia<input id="ownerAgendaDate" type="date"></label><button id="ownerAgendaToday" class="secondary-button" type="button">Hoje</button><button id="ownerAgendaAll" class="text-button" type="button">Ver todas</button><button id="ownerAgendaExport" class="secondary-button" type="button">Exportar agenda (CSV)</button></div>
+    <p id="ownerAgendaSummary" class="muted" role="status" aria-live="polite"></p>
+   </section>
    <div id="bookingLists" class="booking-lists"><div class="empty-state">A carregar marcações…</div></div>
   </section>
 
@@ -96,9 +113,9 @@
   </section>
 
   <section id="screen-account" class="app-screen" hidden>
-   <div class="screen-heading"><span class="eyebrow">A TUA CONTA</span><h1>O teu perfil.</h1><p>Controla a tua sessão e as preferências da aplicação.</p></div>
+   <div class="screen-heading"><span class="eyebrow">DEFINIÇÕES</span><h1>Conta e preferências.</h1><p>Personaliza a experiência da aplicação e controla os efeitos visuais.</p></div>
    <article class="app-card account-card"><div class="avatar" id="accountAvatar">M</div><div><strong id="accountName">Utilizador</strong><p id="accountEmail" class="muted"></p><span id="accountRole" class="role-pill">Conta MOZ SALÕES</span></div></article>
-   <article class="app-card"><h2>Aplicação e privacidade</h2><p class="muted">As notificações e marcações sincronizam com a tua conta quando existe Internet. Os avisos já sincronizados podem ser consultados offline neste dispositivo.</p><button class="secondary-button" id="accountEnableNotifications" type="button">Configurar notificações</button><button class="secondary-button" id="openWebsite" type="button">Abrir site completo</button><button class="danger-button" id="signOut" type="button">Terminar sessão</button></article>
+   <article class="app-card"><h2>Personalização</h2><p class="muted">Adapta a apresentação e os efeitos da aplicação ao teu gosto. As opções ficam guardadas neste dispositivo para a tua conta.</p><label class="preference-setting" for="appThemeSelect"><span><strong>Tema da aplicação</strong><small>Escolhe claro, escuro ou acompanha o tema do dispositivo.</small></span><select id="appThemeSelect"><option value="system">Automático</option><option value="light">Claro</option><option value="dark">Escuro</option></select></label><label class="preference-setting" for="appTextSize"><span><strong>Tamanho do texto</strong><small>Aumenta a leitura sem ampliar os controlos de forma excessiva.</small></span><select id="appTextSize"><option value="normal">Normal</option><option value="large">Grande</option></select></label><label class="preference-setting" for="appContrastSelect"><span><strong>Contraste</strong><small>Reforça a distinção entre texto, controlos e fundos para facilitar a leitura.</small></span><select id="appContrastSelect"><option value="normal">Normal</option><option value="high">Reforçado</option></select></label><label class="motion-setting"><span><strong>Animações do aplicativo</strong><small>Activa ou desactiva os efeitos visuais, incluindo os alertas de novas notificações e marcações.</small></span><input id="appAnimationsToggle" type="checkbox" checked></label><label class="motion-setting"><span><strong>Vibração nos avisos</strong><small>Vibra brevemente quando chega uma nova notificação ou actualização de marcação. Só funciona em dispositivos compatíveis.</small></span><input id="appHapticsToggle" type="checkbox"></label></article><article class="app-card"><h2>Notificações e conta</h2><p class="muted">As notificações e marcações sincronizam com a tua conta quando existe Internet. Os avisos já sincronizados podem ser consultados offline neste dispositivo.</p><button class="secondary-button" id="accountEnableNotifications" type="button">Configurar notificações</button><button class="secondary-button" id="openWebsite" type="button">Abrir site completo</button><button class="danger-button" id="signOut" type="button">Terminar sessão</button></article>
   </section>
  </section>
 </main>

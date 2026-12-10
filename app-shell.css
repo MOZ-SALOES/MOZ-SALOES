@@ -111,3 +111,100 @@ button,.primary-button,.secondary-button,.danger-button{touch-action:manipulatio
 .owner-app-action:focus-visible{outline:3px solid #77a9e8;outline-offset:2px}
 @media(min-width:560px){.owner-app-grid{grid-template-columns:repeat(3,minmax(0,1fr))}.owner-app-action{min-height:78px;padding:11px}}
 @media(max-width:380px){.owner-app-panel{padding:12px}.owner-app-grid{gap:7px}.owner-app-action{min-height:70px;padding:9px;grid-template-columns:30px minmax(0,1fr);column-gap:7px}.owner-app-action>span{width:29px;height:29px;font-size:1rem}.owner-app-action strong{font-size:.74rem}.owner-app-action small{font-size:.63rem}}
+
+
+
+/* Functional motion language: different feedback for navigation, actions and outcomes. */
+@keyframes mozAppScreenEnter{0%{opacity:0;transform:translate3d(0,20px,0) scale(.975);filter:blur(2px)}70%{opacity:1;transform:translate3d(0,-2px,0) scale(1.006);filter:blur(0)}100%{opacity:1;transform:translate3d(0,0,0) scale(1)}}
+@keyframes mozAppCardEnter{0%{opacity:0;transform:translate3d(0,16px,0) scale(.96)}75%{opacity:1;transform:translate3d(0,-2px,0) scale(1.012)}100%{opacity:1;transform:translate3d(0,0,0) scale(1)}}
+@keyframes mozAppToastEnter{0%{opacity:0;transform:translate(-50%,24px) scale(.9)}70%{opacity:1;transform:translate(-50%,-3px) scale(1.025)}100%{opacity:1;transform:translate(-50%,0) scale(1)}}
+@keyframes mozBookingSuccess{0%{transform:scale(.94);box-shadow:0 0 0 0 rgba(31,145,91,0)}55%{transform:scale(1.025);box-shadow:0 0 0 8px rgba(31,145,91,.14)}100%{transform:scale(1);box-shadow:0 0 0 0 rgba(31,145,91,0)}}
+@keyframes mozAppTabSelect{0%{transform:translateY(5px) scale(.88)}65%{transform:translateY(-2px) scale(1.08)}100%{transform:translateY(0) scale(1)}}
+@keyframes mozAppDialogEnter{0%{opacity:0;transform:translateY(28px) scale(.92)}75%{opacity:1;transform:translateY(-3px) scale(1.01)}100%{opacity:1;transform:translateY(0) scale(1)}}
+.app-screen:not([hidden]){animation:mozAppScreenEnter .46s cubic-bezier(.2,.85,.25,1) both}
+.app-screen:not([hidden])>.app-card,.app-screen:not([hidden])>.owner-app-panel,.app-screen:not([hidden])>.quick-grid,.app-screen:not([hidden])>.summary-grid,.app-screen:not([hidden])>.salon-results,.app-screen:not([hidden])>.booking-lists,.app-screen:not([hidden])>.notification-list{animation:mozAppCardEnter .48s cubic-bezier(.2,.85,.25,1) both}
+.app-screen:not([hidden])>.app-card:nth-child(2){animation-delay:.045s}
+.app-screen:not([hidden])>.app-card:nth-child(3){animation-delay:.09s}
+.app-screen:not([hidden])>.app-card:nth-child(4){animation-delay:.135s}
+.app-screen:not([hidden])>.app-card:nth-child(5){animation-delay:.18s}
+.app-card,.salon-card,.booking-card,.notification-card,.owner-app-action,.quick-grid button,.quick-grid a,.app-tabbar button,.primary-button,.secondary-button,.danger-button{transition:transform .22s cubic-bezier(.2,.85,.25,1),box-shadow .22s ease,border-color .2s ease,background-color .2s ease}
+.app-card:hover,.salon-card:hover,.booking-card:hover,.notification-card:hover{transform:translateY(-3px);box-shadow:0 12px 28px rgba(16,43,99,.12)}
+.owner-app-action:hover,.quick-grid button:hover,.quick-grid a:hover{transform:translateY(-4px) scale(1.025);border-color:#9dbde5;box-shadow:0 12px 24px rgba(16,43,99,.13)}
+.app-tabbar button:active,.primary-button:active,.secondary-button:active,.danger-button:active{transform:scale(.94)}
+.app-tabbar button.active{animation:mozAppTabSelect .34s cubic-bezier(.2,.85,.25,1)}
+.app-toast.show{animation:mozAppToastEnter .42s cubic-bezier(.2,.85,.25,1) both}
+.booking-dialog[open]{animation:mozAppDialogEnter .4s cubic-bezier(.2,.85,.25,1) both}
+.booking-dialog[open]::backdrop{animation:mozAppBackdrop .3s ease-out both}
+@keyframes mozAppBackdrop{from{background:transparent;backdrop-filter:blur(0)}to{background:#091b35a8;backdrop-filter:blur(3px)}}
+.booking-card .status.accepted{animation:mozBookingSuccess .65s ease-out}
+.booking-card .status.rejected,.booking-card .status.cancelled{animation:mozAppCardEnter .3s ease-out}
+.notification-card.unread{animation:mozAppCardEnter .42s ease-out both}
+@media(hover:none){.app-card:hover,.salon-card:hover,.booking-card:hover,.notification-card:hover,.owner-app-action:hover,.quick-grid button:hover,.quick-grid a:hover{transform:none}}
+@media(prefers-reduced-motion:reduce){
+ .app-screen:not([hidden]),.app-screen:not([hidden])>.app-card,.app-screen:not([hidden])>.owner-app-panel,.app-screen:not([hidden])>.quick-grid,.app-screen:not([hidden])>.summary-grid,.app-screen:not([hidden])>.salon-results,.app-screen:not([hidden])>.booking-lists,.app-screen:not([hidden])>.notification-list,.app-tabbar button.active,.app-toast.show,.booking-dialog[open],.booking-dialog[open]::backdrop,.booking-card .status.accepted,.booking-card .status.rejected,.booking-card .status.cancelled,.notification-card.unread{animation:none!important}
+ .app-card,.salon-card,.booking-card,.notification-card,.owner-app-action,.quick-grid button,.quick-grid a,.app-tabbar button,.primary-button,.secondary-button,.danger-button{transition:none!important}
+ .app-card:hover,.salon-card:hover,.booking-card:hover,.notification-card:hover,.owner-app-action:hover,.quick-grid button:hover,.quick-grid a:hover,.app-tabbar button:active,.primary-button:active,.secondary-button:active,.danger-button:active{transform:none}
+}
+
+/* Notification arrival feedback and per-user motion preference. */
+.app-tabbar button.notification-arrival,
+.quick-grid [data-go="notifications"].notification-arrival,
+.app-tabbar button[data-tab="bookings"].notification-arrival,
+.quick-grid [data-go="bookings"].notification-arrival,
+#ownerAppPanel.notification-arrival,
+#bookingLists.notification-arrival{animation:mozNotificationArrival .95s cubic-bezier(.2,.85,.25,1) both}
+.app-tabbar button.notification-arrival span,
+.quick-grid button.notification-arrival>span{animation:mozNotificationIcon .95s cubic-bezier(.2,.85,.25,1) both}
+@keyframes mozNotificationArrival{0%,100%{box-shadow:0 0 0 0 rgba(23,97,177,0);transform:scale(1)}18%{box-shadow:0 0 0 7px rgba(23,97,177,.18);transform:scale(1.08)}42%{box-shadow:0 0 0 3px rgba(23,97,177,.12);transform:scale(.97)}68%{box-shadow:0 0 0 5px rgba(23,97,177,.1);transform:scale(1.035)}}
+@keyframes mozNotificationIcon{0%,100%{transform:rotate(0) scale(1)}20%{transform:rotate(-16deg) scale(1.28)}40%{transform:rotate(13deg) scale(1.16)}60%{transform:rotate(-7deg) scale(1.1)}80%{transform:rotate(3deg) scale(1.04)}}
+.motion-setting{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:14px 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line);cursor:pointer}
+.motion-setting span,.motion-setting strong,.motion-setting small{display:block}
+.motion-setting strong{font-size:.9rem}.motion-setting small{max-width:42ch;margin-top:3px;color:var(--muted);font-size:.75rem;line-height:1.4}
+.motion-setting input{width:22px;height:22px;flex:0 0 auto;accent-color:var(--blue)}
+body.motion-disabled *,body.motion-disabled *::before,body.motion-disabled *::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}
+@media(prefers-reduced-motion:reduce){.app-tabbar button.notification-arrival,.quick-grid [data-go="notifications"].notification-arrival,.app-tabbar button[data-tab="bookings"].notification-arrival,.quick-grid [data-go="bookings"].notification-arrival{animation:none!important}}
+
+
+/* App discovery filters: compact, touch-friendly controls for mobile and desktop. */
+.salon-filters{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:10px 0 4px;padding:11px;border:1px solid var(--line);border-radius:14px;background:#fff}
+.salon-filters label{display:grid;gap:5px;min-width:0;color:var(--muted);font-size:.7rem;font-weight:800}
+.salon-filters select,.salon-filters input{width:100%;min-width:0;min-height:42px;padding:8px 9px;border:1px solid #d7e0eb;border-radius:9px;background:#fff;color:var(--ink);font:inherit;font-size:.78rem}
+.salon-filters select:focus-visible,.salon-filters input:focus-visible{outline:2px solid #8bb9ec;outline-offset:2px}
+#salonFilterSummary{margin:3px 3px 0;font-size:.72rem}
+@media(max-width:520px){.salon-filters{grid-template-columns:1fr 1fr}.salon-filters label:last-child{grid-column:1/-1}}
+@media(max-width:350px){.salon-filters{grid-template-columns:1fr}.salon-filters label:last-child{grid-column:auto}}
+
+/* Owner agenda and privacy-safe business indicators. */
+.owner-metrics{gap:12px}
+.owner-metrics-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:10px}
+.owner-metrics-grid article{display:grid;gap:5px;min-width:0;padding:12px 10px;border:1px solid #e0e8f2;border-radius:13px;background:linear-gradient(145deg,#f8fbff,#fff)}
+.owner-metrics-grid strong{font-size:1.45rem;line-height:1.1;color:var(--navy);font-variant-numeric:tabular-nums}
+.owner-metrics-grid span{font-size:.69rem;line-height:1.3;color:var(--muted)}
+.owner-agenda-tools{gap:10px}
+.owner-agenda-controls{display:flex;align-items:end;gap:8px;flex-wrap:wrap}
+.owner-agenda-controls label{display:grid;gap:5px;flex:1 1 170px;font-size:.75rem;font-weight:800;color:var(--muted)}
+.owner-agenda-controls input{width:100%;min-height:43px;padding:9px;border:1px solid #d7e0eb;border-radius:10px;background:#fff;color:var(--ink);font:inherit}
+.owner-agenda-controls button{min-height:43px}
+#ownerAgendaSummary{margin:2px 0 0;font-size:.75rem}
+#ownerMetrics.notification-arrival,#ownerAgendaTools.notification-arrival{animation:mozNotificationArrival .95s cubic-bezier(.2,.85,.25,1) both}
+@media(max-width:420px){.owner-metrics-grid{gap:6px}.owner-metrics-grid article{padding:10px 7px}.owner-metrics-grid strong{font-size:1.2rem}.owner-metrics-grid span{font-size:.63rem}.owner-agenda-controls{display:grid;grid-template-columns:1fr 1fr}.owner-agenda-controls label{grid-column:1/-1}.owner-agenda-controls button{width:100%}}
+@media(prefers-reduced-motion:reduce){.owner-metrics.notification-arrival,.owner-agenda-tools.notification-arrival{animation:none!important}}
+
+/* User-controlled appearance preferences. */
+.preference-setting{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:13px 0;border-top:1px solid var(--line)}
+.preference-setting span,.preference-setting strong,.preference-setting small{display:block}
+.preference-setting strong{font-size:.88rem}.preference-setting small{max-width:42ch;margin-top:3px;color:var(--muted);font-size:.74rem;line-height:1.4}
+.preference-setting select{width:min(44%,190px);min-height:42px;padding:8px 10px;border:1px solid #d7e0eb;border-radius:10px;background:#fff;color:var(--ink);font:inherit;font-size:.8rem}
+body.text-large{font-size:17px}body.text-large .app-card p,body.text-large .booking-card p,body.text-large .notification-card p,body.text-large .salon-location,body.text-large .salon-description{font-size:1rem;line-height:1.55}body.text-large .app-tabbar button small{font-size:.72rem}
+body[data-theme="dark"]{--ink:#e8eef8;--muted:#a8b5c8;--line:#34445b;--surface:#1c2a3d;--wash:#101a29;color-scheme:dark;background:var(--wash);color:var(--ink)}
+body[data-theme="dark"] .app-topbar,body[data-theme="dark"] .app-tabbar,body[data-theme="dark"] .app-card,body[data-theme="dark"] .salon-card,body[data-theme="dark"] .booking-card,body[data-theme="dark"] .notification-card,body[data-theme="dark"] .quick-grid button,body[data-theme="dark"] .quick-grid a,body[data-theme="dark"] .summary-grid article,body[data-theme="dark"] .empty-state{background:#1c2a3d;color:var(--ink);border-color:var(--line)}
+body[data-theme="dark"] .app-brand,body[data-theme="dark"] .app-tabbar button{color:var(--ink)}
+body[data-theme="dark"] .app-tabbar button.active,body[data-theme="dark"] .secondary-button,body[data-theme="dark"] .avatar,body[data-theme="dark"] .service-chip{background:#263c59;color:#d9e8ff}
+body[data-theme="dark"] .search-field,body[data-theme="dark"] .search-field input,body[data-theme="dark"] .preference-setting select,body[data-theme="dark"] .auth-form,body[data-theme="dark"] .auth-panel{background:#172438;color:var(--ink);border-color:var(--line)}
+body[data-theme="dark"] .search-field input,body[data-theme="dark"] .preference-setting select{color:var(--ink)}
+body[data-theme="dark"] .notification-card.unread{background:#21344d}
+body[data-theme="dark"] .notification-card p,body[data-theme="dark"] .auth-form label,body[data-theme="dark"] .booking-dialog label{color:#c1ccdc}
+@media(max-width:420px){.preference-setting{align-items:flex-start;flex-direction:column}.preference-setting select{width:100%;max-width:none}}
+
+/* Optional high-contrast mode for improved readability. */
+body[data-contrast="high"]{--ink:#000;--muted:#242424;--line:#555}body[data-contrast="high"] .app-card,body[data-contrast="high"] .salon-card,body[data-contrast="high"] .booking-card,body[data-contrast="high"] .notification-card,body[data-contrast="high"] .quick-grid button,body[data-contrast="high"] .quick-grid a,body[data-contrast="high"] .summary-grid article,body[data-contrast="high"] .empty-state{border-width:2px;border-color:#555}body[data-contrast="high"] .muted,body[data-contrast="high"] .app-card p,body[data-contrast="high"] .salon-location,body[data-contrast="high"] .salon-description{color:#242424}body[data-theme="dark"][data-contrast="high"]{--ink:#fff;--muted:#f0f0f0;--line:#c5d2e3}body[data-theme="dark"][data-contrast="high"] .muted,body[data-theme="dark"][data-contrast="high"] .app-card p,body[data-theme="dark"][data-contrast="high"] .salon-location,body[data-theme="dark"][data-contrast="high"] .salon-description{color:#f0f0f0}body[data-theme="dark"][data-contrast="high"] .app-card,body[data-theme="dark"][data-contrast="high"] .salon-card,body[data-theme="dark"][data-contrast="high"] .booking-card,body[data-theme="dark"][data-contrast="high"] .notification-card,body[data-theme="dark"][data-contrast="high"] .quick-grid button,body[data-theme="dark"][data-contrast="high"] .quick-grid a,body[data-theme="dark"][data-contrast="high"] .summary-grid article,body[data-theme="dark"][data-contrast="high"] .empty-state{border-width:2px;border-color:#c5d2e3}

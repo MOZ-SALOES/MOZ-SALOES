@@ -6,7 +6,7 @@ test('customer acquisition kit is discoverable and included in offline shell and
   const hub = await page.request.get('/ferramentas-profissionais.html');
   expect(await hub.text()).toContain('Kit para atrair clientes');
   const worker = await (await page.request.get('/sw.js')).text();
-  expect(worker).toContain("moz-saloes-shell-v40");
+  expect(worker).toContain("moz-saloes-shell-v41");
   expect(worker).toContain("'./kit-captacao-clientes.html'");
   const sitemap = await (await page.request.get('/sitemap.xml')).text();
   expect(sitemap).toContain('/kit-captacao-clientes.html');
