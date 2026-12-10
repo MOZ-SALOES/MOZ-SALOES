@@ -95,7 +95,7 @@ function syncSalonFilters(){
  if(province.dataset.optionsKey!==provinceKey){const selected=province.value;province.innerHTML='<option value="">Todas as províncias</option>'+provinces.map(v=>'<option value="'+safe(v)+'">'+safe(v)+'</option>').join('');province.dataset.optionsKey=provinceKey;if(provinces.includes(selected))province.value=selected;}
  if(service.dataset.optionsKey!==serviceKey){const selected=service.value;service.innerHTML='<option value="">Todos os serviços</option>'+serviceNames.map(v=>'<option value="'+safe(v)+'">'+safe(v)+'</option>').join('');service.dataset.optionsKey=serviceKey;if(serviceNames.includes(selected))service.value=selected;}
 }
-function normalizeSearchText(value){return String(value??'').normalize('NFD').replace(/[\\u0300-\\u036f]/g,'').toLocaleLowerCase('pt-MZ').trim();}
+function normalizeSearchText(value){return String(value??'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLocaleLowerCase('pt-MZ').trim();}
 function scheduleSalonRender(){
  clearTimeout(state.salonSearchTimer);
  state.salonSearchTimer=setTimeout(()=>{state.salonSearchTimer=null;renderSalons();},120);
