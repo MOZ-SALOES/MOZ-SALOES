@@ -77,3 +77,28 @@ test('salon search is accent-insensitive, responsive and combines service and pr
   await expect(page.locator('#salonResults h3')).toHaveText('Éclat Beleza');
   await expect(page.locator('#salonFilterSummary')).toHaveText('1 de 2 perfis encontrados');
 });
+
+test('general preferences change theme, text size and optional haptic setting persist', async ({ page }) => {
+  await page.addInitScript(() => {
+    const user = { id: 'preferences-owner', email: 'owner@example.com', user_metadata: { full_name: 'Dona do Salão' } };
+    localStorage.setItem('sb-wxwbxvvjsgmsrukdfmzq-auth-token', JSON.stringify({ user }));
+    localStorage.setItem('moz-app:profile:v1:preferences-owner', JSON.stringify({ id: user.id, full_name: 'Dona do Salão', email: user.email, role: 'owner' }));
+    localStorage.setItem('moz-app:owner-salons:v1:preferences-owner', JSON.stringify([{ id: 'salon-preferences', name: 'Salão Preferências', status: 'active' }]));
+    localStorage.setItem('moz-app:bookings:v1:preferences-owner', '[]');
+    localStorage.setItem('moz-app:notifications:v1:preferences-owner', '[]');
+  });
+  await page.route('https://cdn.jsdelivr.net/**', route => route.abort());
+  await page.route('https://unpkg.com/**', route => route.abort());
+  await page.goto('/app.html');
+  await page.locator('[data-tab="account"]').click();
+  await page.locator('#appThemeSelect').selectOption('dark');
+  await expect(page.locator('body')).toHaveAttribute('data-theme', 'dark');
+  await page.locator('#appTextSize').selectOption('large');
+  await expect(page.locator('body')).toHaveClass(/text-large/);
+  await page.locator('#appHapticsToggle').check();
+  await page.reload();
+  await page.locator('[data-tab="account"]').click();
+  await expect(page.locator('#appThemeSelect')).toHaveValue('dark');
+  await expect(page.locator('#appTextSize')).toHaveValue('large');
+  await expect(page.locator('#appHapticsToggle')).toBeChecked();
+});
