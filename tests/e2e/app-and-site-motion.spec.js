@@ -78,8 +78,10 @@ test('salon search is accent-insensitive, responsive and combines service and pr
   await expect(page.locator('#salonFilterSummary')).toHaveText('1 de 2 perfis encontrados');
 });
 
-test('general preferences change theme, text size and optional haptic setting persist', async ({ page }) => {
+test('general preferences change theme, text size and haptics default on, preview and persist', async ({ page }) => {
   await page.addInitScript(() => {
+    window.__vibrationCalls = [];
+    Object.defineProperty(navigator, 'vibrate', { configurable: true, value: pattern => { window.__vibrationCalls.push(pattern); return true; } });
     const user = { id: 'preferences-owner', email: 'owner@example.com', user_metadata: { full_name: 'Dona do Salão' } };
     localStorage.setItem('sb-wxwbxvvjsgmsrukdfmzq-auth-token', JSON.stringify({ user }));
     localStorage.setItem('moz-app:profile:v1:preferences-owner', JSON.stringify({ id: user.id, full_name: 'Dona do Salão', email: user.email, role: 'owner' }));
@@ -97,7 +99,10 @@ test('general preferences change theme, text size and optional haptic setting pe
   await expect(page.locator('body')).toHaveClass(/text-large/);
   await page.locator('#appContrastSelect').selectOption('high');
   await expect(page.locator('body')).toHaveAttribute('data-contrast', 'high');
+  await expect(page.locator('#appHapticsToggle')).toBeChecked();
+  await page.locator('#appHapticsToggle').uncheck();
   await page.locator('#appHapticsToggle').check();
+  await expect.poll(() => page.evaluate(() => window.__vibrationCalls.length)).toBeGreaterThan(0);
   await page.reload();
   await page.locator('[data-tab="account"]').click();
   await expect(page.locator('#appThemeSelect')).toHaveValue('dark');
