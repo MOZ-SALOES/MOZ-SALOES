@@ -1,11 +1,40 @@
 const { test, expect } = require('@playwright/test');
 
-test('public impact dashboard shows aggregated live directory indicators', async ({ page }) => {
-  await page.route('https://cdn.jsdelivr.net/**', route => route.fulfill({
+async function mockSupabase(page, shouldFail = false) {
+  await page.route('**/*supabase-js@2*', route => route.fulfill({
     status: 200,
     contentType: 'application/javascript',
-    body: `window.supabase={createClient:()=>({from:(table)=>({select(){return this;},eq(){return this;},order(){return this;},range(){const recent=new Date(Date.now()-86400000).toISOString();const data=table==='salons'?[{id:'s1',province:'Maputo Cidade',provider_type:'salon',created_at:recent},{id:'s2',province:'Maputo Cidade',provider_type:'independent',created_at:'2026-01-01T00:00:00Z'},{id:'s3',province:'Sofala',provider_type:'salon',created_at:'2026-01-01T00:00:00Z'}]:[{id:'v1',salon_id:'s1',created_at:recent},{id:'v2',salon_id:'s1',created_at:'2026-01-01T00:00:00Z'},{id:'v3',salon_id:'s2',created_at:recent}];return Promise.resolve({data,error:null});}})});}`
+    body: shouldFail
+      ? `window.supabase = { createClient: () => ({ from: () => ({
+          select() { return this; },
+          eq() { return this; },
+          order() { return this; },
+          range() { return Promise.resolve({ data: null, error: { message: 'permission denied' } }); }
+        }) }) };`
+      : `window.supabase = { createClient: () => ({ from: (table) => ({
+          select() { return this; },
+          eq() { return this; },
+          order() { return this; },
+          range() {
+            const recent = new Date(Date.now() - 86400000).toISOString();
+            const salons = [
+              { id: 's1', province: 'Maputo Cidade', provider_type: 'salon', created_at: recent },
+              { id: 's2', province: 'Maputo Cidade', provider_type: 'independent', created_at: '2026-01-01T00:00:00Z' },
+              { id: 's3', province: 'Sofala', provider_type: 'salon', created_at: '2026-01-01T00:00:00Z' }
+            ];
+            const services = [
+              { id: 'v1', salon_id: 's1', created_at: recent },
+              { id: 'v2', salon_id: 's1', created_at: '2026-01-01T00:00:00Z' },
+              { id: 'v3', salon_id: 's2', created_at: recent }
+            ];
+            return Promise.resolve({ data: table === 'salons' ? salons : services, error: null });
+          }
+        }) }) };`
   }));
+}
+
+test('public impact dashboard shows aggregated live directory indicators', async ({ page }) => {
+  await mockSupabase(page);
   await page.goto('/moz-dados-impacto.html');
   await expect(page.locator('#dataStatus')).toContainText('carregados com sucesso');
   await expect(page.locator('#metricsGrid')).toContainText('Salões activos');
@@ -19,11 +48,7 @@ test('public impact dashboard shows aggregated live directory indicators', async
 });
 
 test('impact dashboard does not invent zero values when public data is unavailable', async ({ page }) => {
-  await page.route('https://cdn.jsdelivr.net/**', route => route.fulfill({
-    status: 200,
-    contentType: 'application/javascript',
-    body: `window.supabase={createClient:()=>({from:()=>({select(){return this;},eq(){return this;},order(){return this;},range(){return Promise.resolve({data:null,error:{message:'permission denied'}});}})})};`
-  }));
+  await mockSupabase(page, true);
   await page.goto('/moz-dados-impacto.html');
   await expect(page.locator('#dataStatus')).toContainText('Não foi possível confirmar');
   await expect(page.locator('#loadError')).toContainText('permission denied');
