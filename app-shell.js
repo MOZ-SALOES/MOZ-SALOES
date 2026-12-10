@@ -23,6 +23,11 @@ function loadOfflineWorkspace(){
   loadDirectory();switchTab('explore');
  }
 }
+function preferenceKey(name){const uid=state.session?.user?.id||'guest';return 'moz-app:'+name+':v1:'+uid;}
+function readPreference(name,fallback){try{const value=localStorage.getItem(preferenceKey(name));return value===null?fallback:value;}catch{return fallback;}}
+function applyGeneralPreferences(){const theme=readPreference('theme','system'),textSize=readPreference('text-size','normal');const dark=theme==='dark'||(theme==='system'&&window.matchMedia?.('(prefers-color-scheme: dark)').matches);document.body.dataset.theme=dark?'dark':'light';document.documentElement.style.colorScheme=dark?'dark':'light';document.body.classList.toggle('text-large',textSize==='large');const themeControl=$('appThemeSelect'),sizeControl=$('appTextSize'),hapticsControl=$('appHapticsToggle');if(themeControl)themeControl.value=theme;if(sizeControl)sizeControl.value=textSize;if(hapticsControl)hapticsControl.checked=readPreference('haptics','false')==='true';}
+function hapticsEnabled(){return readPreference('haptics','false')==='true';}
+function signalHaptic(){if(hapticsEnabled()&&typeof navigator.vibrate==='function'){try{navigator.vibrate([35,25,35]);}catch{}}}
 function animationsEnabled(){const uid=state.session?.user?.id||'guest';return localStorage.getItem('moz-app:animations:v1:'+uid)!=='false';}
 function applyAnimationPreference(){document.body.classList.toggle('motion-disabled',!animationsEnabled());const control=$('appAnimationsToggle');if(control)control.checked=animationsEnabled();}
 function animateArrival(selector){
@@ -38,6 +43,7 @@ function signalOwnerAttention(kind,detail=''){
  if(animationsEnabled()&&detail)toast(detail);
 }
 function animateIncomingNotification(notification){
+ signalHaptic();
  const type=String(notification?.notification_type||'');
  if(type.startsWith('appointment_')||type.includes('booking'))signalOwnerAttention('booking',notification?.title||'Novo movimento numa marcação.');
  else signalOwnerAttention('notification',notification?.title||'Tens uma nova notificação.');
@@ -369,6 +375,9 @@ $('markAllRead').addEventListener('click',async()=>{
  renderNotifications();
 });
 $('enableAppNotifications').addEventListener('click',enableNotifications);$('accountEnableNotifications').addEventListener('click',enableNotifications);
+$('appThemeSelect').addEventListener('change',event=>{try{localStorage.setItem(preferenceKey('theme'),event.target.value);}catch{}applyGeneralPreferences();toast('Tema actualizado.');});
+$('appTextSize').addEventListener('change',event=>{try{localStorage.setItem(preferenceKey('text-size'),event.target.value);}catch{}applyGeneralPreferences();toast(event.target.value==='large'?'Texto aumentado.':'Texto normal.');});
+$('appHapticsToggle').addEventListener('change',event=>{try{localStorage.setItem(preferenceKey('haptics'),String(event.target.checked));}catch{}applyGeneralPreferences();toast(event.target.checked?'Vibração activada.':'Vibração desactivada.');});
 $('appAnimationsToggle').addEventListener('change',event=>{const uid=state.session?.user?.id||'guest';try{localStorage.setItem('moz-app:animations:v1:'+uid,String(event.target.checked));}catch{}applyAnimationPreference();toast(event.target.checked?'Animações activadas.':'Animações desactivadas.');});
 $('refreshHome').addEventListener('click',async()=>{await Promise.all([loadDirectory(),loadBookings(),loadNotifications()]);toast('Informações actualizadas.');});
 $('openWebsite').addEventListener('click',()=>location.href='./');$('signOut').addEventListener('click',async()=>{const uid=state.session?.user?.id;if(!state.client){try{navigator.serviceWorker?.ready.then(reg=>reg.pushManager?.getSubscription()).then(sub=>sub?.unsubscribe()).catch(()=>{});}catch{}if(uid){['notifications','bookings','read-queue','profile','owner-salons','tasks'].forEach(kind=>localStorage.removeItem(cacheKey(kind,uid)));}localStorage.removeItem('sb-wxwbxvvjsgmsrukdfmzq-auth-token');state.session=null;state.profile=null;state.ownerSalons=[];state.notifications=[];state.bookings=[];state.offlineOnly=false;$('authPanel').hidden=false;$('signedInArea').hidden=true;$('appTabBar').hidden=true;toast('Sessão removida deste dispositivo. Liga-te à Internet para voltar a entrar.');return;}try{const reg=await navigator.serviceWorker?.ready;const sub=await reg?.pushManager?.getSubscription();if(sub){await state.client.functions.invoke('manage-push-subscription',{body:{action:'remove',subscription:sub.toJSON()}}).catch(()=>{});await sub.unsubscribe();}}catch(error){console.warn('Não foi possível remover a subscrição push deste dispositivo:',error);}const {error}=await state.client.auth.signOut();if(error){toast(error.message);return;}if(uid){['notifications','bookings','read-queue','profile','owner-salons','tasks'].forEach(kind=>localStorage.removeItem(cacheKey(kind,uid)));}toast('Sessão terminada.');});
@@ -376,5 +385,5 @@ window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();state.insta
 $('installApp').addEventListener('click',async()=>{if(state.installPrompt){state.installPrompt.prompt();await state.installPrompt.userChoice;state.installPrompt=null;$('installApp').hidden=true;}else toast('No iPhone: Partilhar → Adicionar ao ecrã principal. No Android: menu do Chrome → Instalar aplicação.');});
 window.addEventListener('appinstalled',()=>{$('installApp').hidden=true;toast('MOZ SALÕES instalado neste dispositivo.');});
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&state.session){loadNotifications();loadBookings();}});
-setAuthMode('login');init();
+setAuthMode('login');applyGeneralPreferences();init();
 })();
