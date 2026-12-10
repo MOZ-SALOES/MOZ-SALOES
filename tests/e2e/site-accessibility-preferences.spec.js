@@ -2,6 +2,8 @@ const { test, expect } = require('@playwright/test');
 
 test('site appearance preferences are available, applied and persisted', async ({ page }) => {
   await page.goto('/');
+  await page.locator('#enterMozSite').click();
+  await expect(page.locator('#mozIntro')).toBeHidden();
   await page.locator('#mozSettingsSummary').click();
   await expect(page.locator('#mozThemeSelect')).toBeVisible();
   await expect(page.locator('#mozTextSizeSelect')).toBeAttached();
