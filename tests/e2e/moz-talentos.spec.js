@@ -66,7 +66,7 @@ test('MOZ Talentos is discoverable and included in offline navigation and sitema
   await page.locator('#mozToolsMenu > summary').click();
   await expect(page.locator('#mozToolsMenu a[href="./moz-talentos.html"]')).toBeVisible();
   const worker = await (await page.request.get('/sw.js')).text();
-  expect(worker).toContain('moz-saloes-shell-v40');
+  expect(worker).toContain('moz-saloes-shell-v41');
   expect(worker).toContain("'./moz-talentos.html'");
   const sitemap = await (await page.request.get('/sitemap.xml')).text();
   expect(sitemap).toContain('/moz-talentos.html');
