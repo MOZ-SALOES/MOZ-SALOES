@@ -397,6 +397,15 @@ html[data-moz-theme="dark"] footer{color:#9cabc0}
 html[data-moz-theme="dark"] .moz-urgent-entry{background:linear-gradient(115deg,#172943,#151f30);border-color:#344b69}
 html[data-moz-theme="dark"] .moz-urgent-entry h2{color:#c6ddff}
 html[data-moz-theme="dark"] .moz-urgent-entry p{color:#b2bfd2}
+
+.moz-site-preference-group select:focus-visible,.moz-site-preference-toggle input:focus-visible,.moz-site-preference-reset:focus-visible,.moz-language-settings>summary:focus-visible{outline:3px solid #f59e0b;outline-offset:3px}
+.moz-site-preference-reset{width:100%;min-height:40px;margin-top:12px;padding:9px 12px;border:1px solid #9fb5d0;border-radius:9px;background:#f1f6fc;color:#173d70;font:inherit;font-size:.8rem;font-weight:800;cursor:pointer}
+.moz-site-preference-reset:hover{background:#e4effc;border-color:#1761b1}
+html[data-moz-theme="dark"] .moz-site-preference-reset{background:#1c2b42;color:#e5edf8;border-color:#526783}
+html[data-moz-theme="dark"] .moz-site-preference-reset:hover{background:#263a57}
+html[data-moz-contrast="high"] .moz-site-preference-reset{border-width:2px;border-color:var(--moz-contrast-line)}
+html[data-moz-contrast="high"] a,html[data-moz-contrast="high"] button,html[data-moz-contrast="high"] input,html[data-moz-contrast="high"] select,html[data-moz-contrast="high"] textarea{outline-offset:3px}
+@media(max-width:620px){.moz-language-panel{max-width:min(92vw,360px);max-height:min(72vh,560px);overflow-y:auto;overscroll-behavior:contain}.moz-site-preference-group select{min-width:0}}
 </style>
 </head>
 <body>
