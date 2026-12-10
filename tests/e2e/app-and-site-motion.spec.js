@@ -50,4 +50,30 @@ test('users can turn app animations off and new notices animate notification and
   await expect.poll(() => bookingTab.evaluate(node => getComputedStyle(node).animationName)).toBe('mozNotificationArrival');
 });
 
- 
+test('salon search is accent-insensitive, responsive and combines service and price filters', async ({ page }) => {
+  await page.addInitScript(() => {
+    localStorage.setItem('moz-app:directory:v1', JSON.stringify([
+      { id: 'salon-eclat', name: 'Éclat Beleza', province: 'Maputo', district: 'KaMpfumo', neighborhood: 'Polana', description: 'Espaço de beleza e cuidados pessoais', provider_type: 'salon' },
+      { id: 'salon-brilho', name: 'Brilho Studio', province: 'Gaza', district: 'Xai-Xai', neighborhood: 'Centro', description: 'Serviços profissionais de beleza', provider_type: 'salon' }
+    ]));
+    localStorage.setItem('moz-app:services:v1', JSON.stringify([
+      { id: 'service-eclat', salon_id: 'salon-eclat', name: 'Manicure', price: 500, active: true },
+      { id: 'service-brilho', salon_id: 'salon-brilho', name: 'Manicure', price: 900, active: true }
+    ]));
+  });
+  await page.route('https://cdn.jsdelivr.net/**', route => route.abort());
+  await page.route('https://unpkg.com/**', route => route.abort());
+  await page.goto('/app.html');
+  await page.locator('[data-tab="explore"]').click();
+
+  await page.locator('#salonSearch').fill('eclat');
+  await expect(page.locator('#salonResults .salon-card')).toHaveCount(1);
+  await expect(page.locator('#salonResults h3')).toHaveText('Éclat Beleza');
+
+  await page.locator('#clearSearch').click();
+  await page.locator('#salonServiceFilter').selectOption({ label: 'Manicure' });
+  await page.locator('#salonMaxPriceFilter').fill('600');
+  await expect(page.locator('#salonResults .salon-card')).toHaveCount(1);
+  await expect(page.locator('#salonResults h3')).toHaveText('Éclat Beleza');
+  await expect(page.locator('#salonFilterSummary')).toHaveText('1 de 2 perfis encontrados');
+});
