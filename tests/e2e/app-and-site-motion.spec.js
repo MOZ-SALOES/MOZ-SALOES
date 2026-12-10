@@ -95,10 +95,14 @@ test('general preferences change theme, text size and optional haptic setting pe
   await expect(page.locator('body')).toHaveAttribute('data-theme', 'dark');
   await page.locator('#appTextSize').selectOption('large');
   await expect(page.locator('body')).toHaveClass(/text-large/);
+  await page.locator('#appContrastSelect').selectOption('high');
+  await expect(page.locator('body')).toHaveAttribute('data-contrast', 'high');
   await page.locator('#appHapticsToggle').check();
   await page.reload();
   await page.locator('[data-tab="account"]').click();
   await expect(page.locator('#appThemeSelect')).toHaveValue('dark');
   await expect(page.locator('#appTextSize')).toHaveValue('large');
+  await expect(page.locator('#appContrastSelect')).toHaveValue('high');
+  await expect(page.locator('body')).toHaveAttribute('data-contrast', 'high');
   await expect(page.locator('#appHapticsToggle')).toBeChecked();
 });
