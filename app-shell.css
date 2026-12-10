@@ -189,3 +189,19 @@ body.motion-disabled *,body.motion-disabled *::before,body.motion-disabled *::af
 #ownerMetrics.notification-arrival,#ownerAgendaTools.notification-arrival{animation:mozNotificationArrival .95s cubic-bezier(.2,.85,.25,1) both}
 @media(max-width:420px){.owner-metrics-grid{gap:6px}.owner-metrics-grid article{padding:10px 7px}.owner-metrics-grid strong{font-size:1.2rem}.owner-metrics-grid span{font-size:.63rem}.owner-agenda-controls{display:grid;grid-template-columns:1fr 1fr}.owner-agenda-controls label{grid-column:1/-1}.owner-agenda-controls button{width:100%}}
 @media(prefers-reduced-motion:reduce){.owner-metrics.notification-arrival,.owner-agenda-tools.notification-arrival{animation:none!important}}
+
+/* User-controlled appearance preferences. */
+.preference-setting{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:13px 0;border-top:1px solid var(--line)}
+.preference-setting span,.preference-setting strong,.preference-setting small{display:block}
+.preference-setting strong{font-size:.88rem}.preference-setting small{max-width:42ch;margin-top:3px;color:var(--muted);font-size:.74rem;line-height:1.4}
+.preference-setting select{width:min(44%,190px);min-height:42px;padding:8px 10px;border:1px solid #d7e0eb;border-radius:10px;background:#fff;color:var(--ink);font:inherit;font-size:.8rem}
+body.text-large{font-size:17px}body.text-large .app-card p,body.text-large .booking-card p,body.text-large .notification-card p,body.text-large .salon-location,body.text-large .salon-description{font-size:1rem;line-height:1.55}body.text-large .app-tabbar button small{font-size:.72rem}
+body[data-theme="dark"]{--ink:#e8eef8;--muted:#a8b5c8;--line:#34445b;--surface:#1c2a3d;--wash:#101a29;color-scheme:dark;background:var(--wash);color:var(--ink)}
+body[data-theme="dark"] .app-topbar,body[data-theme="dark"] .app-tabbar,body[data-theme="dark"] .app-card,body[data-theme="dark"] .salon-card,body[data-theme="dark"] .booking-card,body[data-theme="dark"] .notification-card,body[data-theme="dark"] .quick-grid button,body[data-theme="dark"] .quick-grid a,body[data-theme="dark"] .summary-grid article,body[data-theme="dark"] .empty-state{background:#1c2a3d;color:var(--ink);border-color:var(--line)}
+body[data-theme="dark"] .app-brand,body[data-theme="dark"] .app-tabbar button{color:var(--ink)}
+body[data-theme="dark"] .app-tabbar button.active,body[data-theme="dark"] .secondary-button,body[data-theme="dark"] .avatar,body[data-theme="dark"] .service-chip{background:#263c59;color:#d9e8ff}
+body[data-theme="dark"] .search-field,body[data-theme="dark"] .search-field input,body[data-theme="dark"] .preference-setting select,body[data-theme="dark"] .auth-form,body[data-theme="dark"] .auth-panel{background:#172438;color:var(--ink);border-color:var(--line)}
+body[data-theme="dark"] .search-field input,body[data-theme="dark"] .preference-setting select{color:var(--ink)}
+body[data-theme="dark"] .notification-card.unread{background:#21344d}
+body[data-theme="dark"] .notification-card p,body[data-theme="dark"] .auth-form label,body[data-theme="dark"] .booking-dialog label{color:#c1ccdc}
+@media(max-width:420px){.preference-setting{align-items:flex-start;flex-direction:column}.preference-setting select{width:100%;max-width:none}}
