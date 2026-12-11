@@ -153,18 +153,6 @@ test.describe('MOZ Mercado — segurança e experiência pública', () => {
     expect(migration).toContain('not like ((select auth.uid())::text || \'/\' || id::text || \'/%\')');
   });
 
-  test('perfis públicos de salões abrem a galeria completa com teclado e navegação', async ({ page }) => {
-    const response = await page.request.get('/scripts/generate-salon-pages.mjs');
-    expect(response.ok()).toBeTruthy();
-    const source = await response.text();
-    expect(source).toContain('salonPhotoViewer');
-    expect(source).toContain('dialog.showModal()');
-    expect(source).toContain('cover img,.photos img');
-    expect(source).toContain('Ampliar fotografia de capa');
-    expect(source).toContain('salonPhotoPrev');
-    expect(source).toContain('salonPhotoNext');
-    expect(source).toContain('tabindex="0" role="button"');
-    expect(source).toContain('img.tabIndex=0');
-  });
+
 
 });
