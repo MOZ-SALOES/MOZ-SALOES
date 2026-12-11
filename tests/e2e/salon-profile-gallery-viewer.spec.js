@@ -35,5 +35,5 @@ test('salon profile gallery changes do not modify the dedicated app or booking f
   const homeHtml = await booking.text();
   expect(appHtml).toContain('app-shell.js');
   expect(homeHtml).toContain('id="ownerPortfolioForm"');
-  expect(homeHtml).toContain('id="ownerPostsForm"');
+  expect(homeHtml).toContain('id="ownerPortfolioFile"');
 });
