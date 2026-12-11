@@ -208,3 +208,42 @@ body[data-theme="dark"] .notification-card p,body[data-theme="dark"] .auth-form 
 
 /* Optional high-contrast mode for improved readability. */
 body[data-contrast="high"]{--ink:#000;--muted:#242424;--line:#555}body[data-contrast="high"] .app-card,body[data-contrast="high"] .salon-card,body[data-contrast="high"] .booking-card,body[data-contrast="high"] .notification-card,body[data-contrast="high"] .quick-grid button,body[data-contrast="high"] .quick-grid a,body[data-contrast="high"] .summary-grid article,body[data-contrast="high"] .empty-state{border-width:2px;border-color:#555}body[data-contrast="high"] .muted,body[data-contrast="high"] .app-card p,body[data-contrast="high"] .salon-location,body[data-contrast="high"] .salon-description{color:#242424}body[data-theme="dark"][data-contrast="high"]{--ink:#fff;--muted:#f0f0f0;--line:#c5d2e3}body[data-theme="dark"][data-contrast="high"] .muted,body[data-theme="dark"][data-contrast="high"] .app-card p,body[data-theme="dark"][data-contrast="high"] .salon-location,body[data-theme="dark"][data-contrast="high"] .salon-description{color:#f0f0f0}body[data-theme="dark"][data-contrast="high"] .app-card,body[data-theme="dark"][data-contrast="high"] .salon-card,body[data-theme="dark"][data-contrast="high"] .booking-card,body[data-theme="dark"][data-contrast="high"] .notification-card,body[data-theme="dark"][data-contrast="high"] .quick-grid button,body[data-theme="dark"][data-contrast="high"] .quick-grid a,body[data-theme="dark"][data-contrast="high"] .summary-grid article,body[data-theme="dark"][data-contrast="high"] .empty-state{border-width:2px;border-color:#c5d2e3}
+
+/* Direct entry to the dedicated settings screen; remains visible for guest users. */
+.settings-shortcut{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:38px;padding:7px 10px;border:1px solid #cbd8e8;border-radius:10px;background:#f5f8fc;color:#173d70;font:inherit;font-size:.78rem;font-weight:800;cursor:pointer;white-space:nowrap}
+.settings-shortcut:hover{background:#e8f0fa;border-color:#8da9ca}
+.settings-shortcut:focus-visible{outline:3px solid #f59e0b;outline-offset:3px}
+body[data-theme="dark"] .settings-shortcut{background:#263c59;color:#e8eef8;border-color:#526783}
+body[data-theme="dark"] .settings-shortcut:hover{background:#314b6d}
+@media(max-width:420px){.app-top-actions{gap:6px}.settings-shortcut{min-height:36px;padding:6px 8px;font-size:.72rem}.settings-shortcut span{display:inline}}
+
+/* Small-screen hardening: keep the header within the viewport and controls reachable above the tab bar. */
+@media(max-width:420px){
+ .app-topbar{gap:6px;padding-left:8px;padding-right:8px;min-width:0}
+ .app-brand{gap:7px;min-width:0;flex:1 1 auto}
+ .brand-mark{width:34px;height:34px;flex:0 0 34px;border-radius:10px}
+ .app-brand strong{font-size:.82rem;white-space:nowrap}
+ .app-brand small{display:none}
+ .app-top-actions{gap:6px;flex:0 0 auto;min-width:0}
+ .network-pill{width:10px;height:10px;min-width:10px;padding:0;overflow:hidden;font-size:0;line-height:0;border-radius:50%;flex:0 0 10px}
+ .settings-shortcut{min-height:36px;padding:6px 8px;font-size:.72rem}
+}
+@media(max-width:350px){
+ .app-topbar{padding-left:7px;padding-right:7px}
+ .app-brand strong{font-size:.76rem}
+ .settings-shortcut{gap:4px;padding:6px;font-size:.68rem}
+}
+@media(max-width:759px){
+ #appTabBar{position:fixed!important;left:0;right:0;bottom:0;z-index:1000;pointer-events:auto}
+ #appTabBar button{position:relative;z-index:1;pointer-events:auto}
+ #signedInArea{padding-bottom:18px}
+ #screen-account{padding-bottom:110px}
+ #screen-account .motion-setting,
+ #screen-account .preference-setting{scroll-margin-block:24px 120px}
+ #screen-account .motion-setting input{position:relative;z-index:2;min-width:24px;min-height:24px;touch-action:manipulation}
+}
+@media(max-width:420px){
+ #signedInArea,.app-screen,.app-card,.owner-app-panel,.owner-app-grid,.owner-metrics-grid{min-width:0;max-width:100%}
+ .owner-app-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .owner-agenda-controls{min-width:0}
+}
