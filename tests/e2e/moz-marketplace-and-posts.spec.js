@@ -137,6 +137,10 @@ test.describe('MOZ Mercado — segurança e experiência pública', () => {
     expect(html).toContain('files.length>8');
     expect(html).toContain('image_paths:paths.slice(1)');
     expect(html).toContain('openProductGallery');
+    expect(html).toContain('data-seller-store');
+    expect(html).toContain('openSellerStore');
+    expect(html).toContain('Produtos de '+ '');
+    expect(html).toContain('closeSellerStore');
     expect(html).toContain('photoViewerNext');
     expect(html).toContain('row.photoUrls.slice(1)');
     const migrationResponse = await page.request.get('/supabase/migrations/20261211230000_marketplace_multiple_product_photos.sql');
