@@ -399,5 +399,5 @@ $('installApp').addEventListener('click',async()=>{if(state.installPrompt){state
 window.addEventListener('appinstalled',()=>{$('installApp').hidden=true;toast('MOZ SALÕES instalado neste dispositivo.');});
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&state.session){loadNotifications();loadBookings();}});
 const systemThemeQuery=window.matchMedia?.('(prefers-color-scheme: dark)');systemThemeQuery?.addEventListener?.('change',()=>{if(readPreference('theme','system')==='system')applyGeneralPreferences();});
-setAuthMode('login');applyGeneralPreferences();init();
+setAuthMode('login');applyGeneralPreferences();applyAnimationPreference();init();
 })();
