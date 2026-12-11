@@ -3,7 +3,7 @@ const vm = require('node:vm');
 
 test.describe('MOZ Mercado — segurança e experiência pública', () => {
   test('apresenta catálogo, filtros, comparação e proximidade em mobile', async ({ page }) => {
-    await page.setViewportSize({ width: 360, height: 800 });
+    await page.setViewportSize({ width: 320, height: 800 });
     await page.goto('/moz-mercado.html');
     await expect(page).toHaveTitle(/MOZ MERCADO/i);
     await expect(page.locator('h1')).toContainText('Preços comparados');
@@ -13,6 +13,10 @@ test.describe('MOZ Mercado — segurança e experiência pública', () => {
     await expect(page.locator('#sort')).toBeVisible();
     await expect(page.locator('#nearMe')).toBeVisible();
     await expect(page.locator('#compareBox')).toBeHidden();
+    await expect(page.locator('#sellerStoreViewer')).toBeAttached();
+    await expect(page.locator('#sellerStoreViewer')).toBeHidden();
+    await expect(page.locator('#productPhotoViewer')).toBeAttached();
+    await expect(page.locator('#productPhotoViewer')).toBeHidden();
     const overflow = await page.locator('body').evaluate(el => ({
       client: document.documentElement.clientWidth,
       scroll: document.documentElement.scrollWidth
