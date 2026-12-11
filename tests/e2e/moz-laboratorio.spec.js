@@ -18,18 +18,15 @@ test('MOZ LABORATORIO publishes 100 searchable innovation challenges', async ({ 
   await expect(page.locator('#count')).toContainText('2 de 100');
 });
 
-test('MOZ LABORATORIO is linked across the ecosystem and cached for offline use', async ({ page }) => {
-  await page.goto('/index.html');
-  await expect(page.locator('a[href="./moz-laboratorio.html"]').first()).toBeAttached();
-  await page.goto('/ecossistema.html');
-  await expect(page.locator('a[href="./moz-laboratorio.html"]').first()).toBeVisible();
-  await page.goto('/desenvolvedores.html');
-  await expect(page.locator('a[href="./moz-laboratorio.html"]').first()).toBeVisible();
-  await page.goto('/oportunidades.html');
-  await expect(page.locator('a[href="./moz-laboratorio.html"]').first()).toBeVisible();
-  await page.goto('/moz-impacto.html');
-  await expect(page.locator('a[href="./moz-laboratorio.html"]').first()).toBeVisible();
-
+test('MOZ LABORATORIO remains directly accessible but is not exposed as a technical navigation entry', async ({ page }) => {
+  const publicPages = ['/index.html','/ecossistema.html','/desenvolvedores.html','/oportunidades.html','/moz-impacto.html'];
+  for (const route of publicPages) {
+    await page.goto(route);
+    await expect(page.locator('a[href="./moz-laboratorio.html"]'), route).toHaveCount(0);
+    await expect(page.locator('a[href*="github.com"]'), route).toHaveCount(0);
+  }
+  const pageResponse = await page.request.get('/moz-laboratorio.html');
+  expect(pageResponse.ok()).toBeTruthy();
   const worker = await (await page.request.get('/sw.js')).text();
   expect(worker).toContain("const CACHE_NAME='moz-saloes-shell-v41'");
   expect(worker).toContain("'./moz-laboratorio.html'");
