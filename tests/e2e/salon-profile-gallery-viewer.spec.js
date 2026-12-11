@@ -20,6 +20,9 @@ test('profile photo viewer supports keyboard navigation, focus control and reduc
   const source = await response.text();
   expect(source).toContain('event.key==="ArrowLeft"');
   expect(source).toContain('event.key==="ArrowRight"');
+  expect(source).toContain('touchstart');
+  expect(source).toContain('touchend');
+  expect(source).toContain('findIndex(item=>item.src===photo.src)');
   expect(source).toContain('event.key==="Tab"');
   expect(source).toContain('dialog.addEventListener("cancel"');
   expect(source).toContain('prefers-reduced-motion:reduce');
