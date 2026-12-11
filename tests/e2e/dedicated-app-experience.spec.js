@@ -79,7 +79,7 @@ test('PWA installation launches the dedicated app and offline cache includes its
   expect(manifest.start_url).toBe('./app.html');
   expect(manifest.display).toBe('standalone');
   const worker = await (await page.request.get('/sw.js')).text();
-  expect(worker).toContain('moz-saloes-shell-v41');
+  expect(worker).toContain('moz-saloes-shell-v42');
   expect(worker).toContain("'./app.html'");
   expect(worker).toContain("'./app-shell.js'");
   expect(worker).toContain("'./app-shell.css'");
