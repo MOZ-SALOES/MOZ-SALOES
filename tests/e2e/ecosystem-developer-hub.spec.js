@@ -122,8 +122,9 @@ test('anchor salon programme links to working tools and discloses current limita
   await page.locator('article.card').filter({hasText:'Atendimento e experiência do cliente'}).locator('input[type=radio]').nth(1).check();
   await page.locator('article.card').filter({hasText:'Atendimento e experiência do cliente'}).getByRole('button',{name:'Verificar resposta'}).click();
   await expect(page.locator('#progressText')).toContainText('1 de 5 módulos concluídos');
-  await page.goto('/desenvolvedores.html#desafios-tecnicos');
-  await expect(page.locator('#desafios-tecnicos')).toContainText('Indicadores e relatórios');
+  await page.goto('/desenvolvedores.html');
+  await expect(page.locator('.section')).toContainText('Áreas de colaboração');
+  await expect(page.locator('.section')).toContainText('Segurança e privacidade');
 });
 
 
