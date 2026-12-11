@@ -155,8 +155,6 @@ $('listingForm').addEventListener('submit',async e=>{
    setMessage($('formStatus'),'Anúncio enviado. Ficará visível ao público apenas depois da revisão da administração.');
    await loadSeller();
   }catch(error){if(uploadedPaths.length)await client.storage.from(BUCKET).remove(uploadedPaths);setMessage($('formStatus'),'Não foi possível enviar: '+error.message,true);}
-  finally{button.disabled=false;}
- });
  finally{button.disabled=false;}
 });
 async function loadModeration(){
@@ -164,7 +162,7 @@ async function loadModeration(){
  if(error){$('moderationQueue').textContent=error.message;return;}
  const rows=data||[];
  await Promise.all(rows.map(async row=>{row.photoPaths=[row.image_path,...(Array.isArray(row.image_paths)?row.image_paths:[])].filter(Boolean);row.photoUrls=await Promise.all(row.photoPaths.map(path=>signedImage(path).catch(()=>'')));row.signedUrl=row.photoUrls[0]||'';}));
- $('moderationQueue').innerHTML=rows.map(row=>'<article class="admin-card"><img src="'+esc(row.signedUrl)+'" alt="Fotografia submetida para revisão"><div><h3>'+esc(row.title)+(row.brand?' · '+esc(row.brand):'')+'</h3><p>'+esc(row.category)+' · '+money(row.price_mzn)+'</p><p>'+esc(row.description)+'</p><p>Vendedor: '+esc(row.salons?.name||'—')+' · '+esc([row.neighborhood,row.district,row.province].join(', '))+'</p><div class="admin-actions"><button class="btn" data-approve="'+esc(row.id)+'">Aprovar</button><button class="btn danger" data-reject="'+esc(row.id)+'">Rejeitar</button></div></div></article>').join('')||'<div class="empty">Não existem anúncios pendentes.</div>';
+ $('moderationQueue').innerHTML=rows.map(row=>'<article class="admin-card"><div><img src="'+esc(row.signedUrl)+'" alt="Fotografia submetida para revisão">'+row.photoUrls.slice(1).map((url,index)=>'<img src="'+esc(url)+'" alt="Fotografia adicional '+(index+2)+'" style="width:58px;height:58px;object-fit:cover;margin:4px">').join('')+'</div><div><h3>'+esc(row.title)+(row.brand?' · '+esc(row.brand):'')+'</h3><p>'+esc(row.category)+' · '+money(row.price_mzn)+'</p><p>'+esc(row.description)+'</p><p>Vendedor: '+esc(row.salons?.name||'—')+' · '+esc([row.neighborhood,row.district,row.province].join(', '))+'</p><div class="admin-actions"><button class="btn" data-approve="'+esc(row.id)+'">Aprovar</button><button class="btn danger" data-reject="'+esc(row.id)+'">Rejeitar</button></div></div></article>').join('')||'<div class="empty">Não existem anúncios pendentes.</div>';
  const {data:reports}=await client.from('beauty_marketplace_reports').select('id,listing_id,reason,details,created_at').eq('status','pending').order('created_at',{ascending:true}).limit(80);
  $('reportQueue').innerHTML=(reports||[]).map(r=>'<p>Denúncia: '+esc(r.reason)+' — '+esc(r.details||'Sem detalhes')+' <button class="btn secondary" data-report-done="'+esc(r.id)+'">Marcar analisada</button> <button class="btn danger" data-report-hide="'+esc(r.id)+'" data-listing="'+esc(r.listing_id)+'">Ocultar anúncio</button></p>').join('')||'<p class="muted">Sem denúncias pendentes.</p>';
 }
