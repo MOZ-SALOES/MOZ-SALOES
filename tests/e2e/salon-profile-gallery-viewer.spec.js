@@ -26,6 +26,8 @@ test('profile photo viewer supports keyboard navigation, focus control and reduc
   expect(source).toContain('event.key==="Tab"');
   expect(source).toContain('dialog.addEventListener("cancel"');
   expect(source).toContain('prefers-reduced-motion:reduce');
+  expect(source).toContain('moz-saloes-site-preferences-v1');
+  expect(source).toContain('preferences.motion===false');
 });
 
 test('salon profile gallery changes do not modify the dedicated app or booking flow', async ({ page }) => {
