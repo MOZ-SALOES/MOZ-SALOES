@@ -134,6 +134,21 @@ test.describe('MOZ Mercado — segurança e experiência pública', () => {
     expect(appToolsCards.some(text => text.includes('MOZ MERCADO'))).toBeTruthy();
     expect(appToolsCards.some(text => text.includes('Publicações do teu salão'))).toBeTruthy();
   });
+  test('pré-visualiza várias fotografias e rejeita mais de oito imagens', async ({ page }) => {
+    await page.goto('/moz-mercado.html');
+    const png = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+jB3sAAAAASUVORK5CYII=', 'base64');
+    const files = [1, 2, 3].map(number => ({ name: 'produto-' + number + '.png', mimeType: 'image/png', buffer: png }));
+    await page.locator('#productImage').setInputFiles(files);
+    await expect(page.locator('#imagePreview figure')).toHaveCount(3);
+    await expect(page.locator('#imagePreview figcaption').first()).toHaveText('Fotografia de capa');
+    await expect(page.locator('#imagePreview figcaption').nth(1)).toHaveText('Fotografia 2');
+    await page.locator('#productImage').setInputFiles(Array.from({ length: 9 }, (_, index) => ({
+      name: 'produto-' + index + '.png', mimeType: 'image/png', buffer: png
+    })));
+    await expect(page.locator('#formStatus')).toContainText('até 8 fotografias');
+    await expect(page.locator('#imagePreview figure')).toHaveCount(0);
+  });
+
   test('produtos suportam galerias até oito fotografias e revisão de todas as imagens', async ({ page }) => {
     await page.goto('/moz-mercado.html');
     const html = await (await page.request.get('/moz-mercado.html')).text();
