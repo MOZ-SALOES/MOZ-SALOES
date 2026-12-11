@@ -159,6 +159,8 @@ test.describe('MOZ Mercado — segurança e experiência pública', () => {
     const source = await response.text();
     expect(source).toContain('salonPhotoViewer');
     expect(source).toContain('dialog.showModal()');
+    expect(source).toContain('cover img,.photos img');
+    expect(source).toContain('Ampliar fotografia de capa');
     expect(source).toContain('salonPhotoPrev');
     expect(source).toContain('salonPhotoNext');
     expect(source).toContain('tabindex="0" role="button"');
