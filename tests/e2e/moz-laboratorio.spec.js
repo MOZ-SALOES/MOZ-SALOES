@@ -31,7 +31,7 @@ test('MOZ LABORATORIO is linked across the ecosystem and cached for offline use'
   await expect(page.locator('a[href="./moz-laboratorio.html"]').first()).toBeVisible();
 
   const worker = await (await page.request.get('/sw.js')).text();
-  expect(worker).toContain("const CACHE_NAME='moz-saloes-shell-v41'");
+  expect(worker).toContain("const CACHE_NAME='moz-saloes-shell-v42'");
   expect(worker).toContain("'./moz-laboratorio.html'");
   const sitemap = await (await page.request.get('/sitemap.xml')).text();
   expect(sitemap).toContain('/moz-laboratorio.html');
