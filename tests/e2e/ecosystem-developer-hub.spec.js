@@ -9,20 +9,18 @@ test('ecosystem hub presents distinct commercial and strategic collaboration pat
   await expect(page.locator('body')).toContainText('Investimento, integração ou aquisição');
   await expect(page.locator('body')).toContainText('Não se vendem listas de clientes');
   await expect(page.locator('a[href="./saloes-parceiros.html"]')).toBeVisible();
-  await expect(page.getByRole('navigation', { name: 'Navegação principal' }).getByRole('link', { name: 'Desenvolvedores' })).toBeVisible();
+  await expect(page.getByRole('navigation', { name: 'Navegação principal' }).getByRole('link', { name: 'Desenvolvedores' })).toHaveCount(0);
   await expect(page.getByRole('link', { name: 'Iniciar conversa estratégica' })).toHaveAttribute('href', /mailto:mozdigitalmarket@gmail.com/);
 });
 
-test('developer portal accurately discloses current API limitations', async ({ page }) => {
+test('institutional technology page explains cooperation without exposing repository access', async ({ page }) => {
   await page.goto('/desenvolvedores.html');
-  await expect(page).toHaveTitle(/Desenvolvedores e Integrações/i);
-  await expect(page.locator('body')).toContainText('Não existe API pública geral');
-  await expect(page.locator('body')).toContainText('não disponibiliza uma API pública de produção');
-  await expect(page.locator('body')).toContainText('Não uses endpoints internos nem copies chaves do frontend');
-  await expect(page.locator('a[href="https://github.com/MOZ-SALOES/MOZ-SALOES"]')).toBeVisible();
-  await expect(page.locator('#desafios-tecnicos')).toContainText('Operações de grandes salões');
-  await expect(page.locator('#desafios-tecnicos')).toContainText('Agenda e capacidade');
-  await expect(page.locator('a[href="./saloes-parceiros.html"]')).toBeVisible();
+  await expect(page).toHaveTitle(/Cooperação Tecnológica/i);
+  await expect(page.locator('h1')).toContainText('Tecnologia e cooperação');
+  await expect(page.locator('body')).toContainText('segurança, acessibilidade, integração e capacitação');
+  await expect(page.locator('a[href="./moz-parceiros.html#proposta"]')).toBeVisible();
+  await expect(page.locator('a[href*="github.com"]')).toHaveCount(0);
+  await expect(page.locator('#desafios-tecnicos')).toHaveCount(0);
 });
 
 test('homepage exposes ecosystem and developer portals through the tools menu and journey guide', async ({ page }) => {
@@ -31,7 +29,8 @@ test('homepage exposes ecosystem and developer portals through the tools menu an
   await expect(page.locator('#mozIntro')).toBeHidden();
   await page.locator('#mozToolsMenu > summary').click();
   await expect(page.locator('#mozToolsMenu a[href="./ecossistema.html"]')).toBeVisible();
-  await expect(page.locator('#mozToolsMenu a[href="./desenvolvedores.html"]')).toBeVisible();
+  await expect(page.locator('#mozToolsMenu a[href="./desenvolvedores.html"]')).toHaveCount(0);
+  await expect(page.locator('#mozToolsMenu a[href="./moz-laboratorio.html"]')).toHaveCount(0);
 });
 
 test('ecosystem pages are included in the PWA shell cache', async ({ page }) => {
@@ -107,8 +106,8 @@ test('anchor salon programme links to working tools and discloses current limita
   await page.locator('#exportTeam').click();
 
   await page.goto('/desenvolvedores.html');
-  await expect(page.locator('body')).toContainText('Base funcional para experimentar');
-  await expect(page.locator('a[href="./gestao-salao.html"]')).toBeVisible();
+  await expect(page.locator('body')).toContainText('Tecnologia e cooperação para fortalecer o sector.');
+  await expect(page.locator('a[href*="github.com"]')).toHaveCount(0);
   await page.goto('/fidelizacao.html');
   await expect(page).toHaveTitle(/Fidelização de clientes/i);
   await page.locator('#customerCode').fill('CLIENTE-TESTE');
