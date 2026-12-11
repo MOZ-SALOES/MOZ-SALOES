@@ -216,3 +216,34 @@ body[data-contrast="high"]{--ink:#000;--muted:#242424;--line:#555}body[data-cont
 body[data-theme="dark"] .settings-shortcut{background:#263c59;color:#e8eef8;border-color:#526783}
 body[data-theme="dark"] .settings-shortcut:hover{background:#314b6d}
 @media(max-width:420px){.app-top-actions{gap:6px}.settings-shortcut{min-height:36px;padding:6px 8px;font-size:.72rem}.settings-shortcut span{display:inline}}
+
+/* Small-screen hardening: keep the header within the viewport and controls reachable above the tab bar. */
+@media(max-width:420px){
+ .app-topbar{gap:6px;padding-left:8px;padding-right:8px;min-width:0}
+ .app-brand{gap:7px;min-width:0;flex:1 1 auto}
+ .brand-mark{width:34px;height:34px;flex:0 0 34px;border-radius:10px}
+ .app-brand strong{font-size:.82rem;white-space:nowrap}
+ .app-brand small{display:none}
+ .app-top-actions{gap:6px;flex:0 0 auto;min-width:0}
+ .network-pill{width:10px;height:10px;min-width:10px;padding:0;overflow:hidden;font-size:0;line-height:0;border-radius:50%;flex:0 0 10px}
+ .settings-shortcut{min-height:36px;padding:6px 8px;font-size:.72rem}
+}
+@media(max-width:350px){
+ .app-topbar{padding-left:7px;padding-right:7px}
+ .app-brand strong{font-size:.76rem}
+ .settings-shortcut{gap:4px;padding:6px;font-size:.68rem}
+}
+@media(max-width:759px){
+ #appTabBar{position:fixed!important;left:0;right:0;bottom:0;z-index:1000;pointer-events:auto}
+ #appTabBar button{position:relative;z-index:1;pointer-events:auto}
+ #signedInArea{padding-bottom:18px}
+ #screen-account{padding-bottom:110px}
+ #screen-account .motion-setting,
+ #screen-account .preference-setting{scroll-margin-block:24px 120px}
+ #screen-account .motion-setting input{position:relative;z-index:2;min-width:24px;min-height:24px;touch-action:manipulation}
+}
+@media(max-width:420px){
+ #signedInArea,.app-screen,.app-card,.owner-app-panel,.owner-app-grid,.owner-metrics-grid{min-width:0;max-width:100%}
+ .owner-app-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .owner-agenda-controls{min-width:0}
+}
