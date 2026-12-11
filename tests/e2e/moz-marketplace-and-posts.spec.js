@@ -30,7 +30,9 @@ test.describe('MOZ Mercado — segurança e experiência pública', () => {
     await expect(page.locator('#sellerNeighborhood')).toHaveAttribute('required', '');
     await expect(page.locator('#confirmBeauty')).toHaveAttribute('required', '');
     await expect(page.locator('#productImage')).toHaveAttribute('accept', 'image/jpeg,image/png,image/webp');
-    await expect(page.locator('#productImage')).toHaveJSProperty('multiple', false);
+    await expect(page.locator('#productImage')).toHaveJSProperty('multiple', true);
+    await expect(page.locator('#productImage')).toHaveAttribute('multiple', '');
+    await expect(page.locator('#productImage')).toHaveAttribute('accept', 'image/jpeg,image/png,image/webp');
     await expect(page.locator('#description')).toHaveAttribute('maxlength', '1200');
   });
 
@@ -128,4 +130,35 @@ test.describe('MOZ Mercado — segurança e experiência pública', () => {
     expect(appToolsCards.some(text => text.includes('MOZ MERCADO'))).toBeTruthy();
     expect(appToolsCards.some(text => text.includes('Publicações do teu salão'))).toBeTruthy();
   });
+  test('produtos suportam galerias até oito fotografias e revisão de todas as imagens', async ({ page }) => {
+    await page.goto('/moz-mercado.html');
+    const html = await (await page.request.get('/moz-mercado.html')).text();
+    expect(html).toContain('multiple required');
+    expect(html).toContain('files.length>8');
+    expect(html).toContain('image_paths:paths.slice(1)');
+    expect(html).toContain('openProductGallery');
+    expect(html).toContain('photoViewerNext');
+    expect(html).toContain('row.photoUrls.slice(1)');
+    const migrationResponse = await page.request.get('/supabase/migrations/20261211230000_marketplace_multiple_product_photos.sql');
+    expect(migrationResponse.ok()).toBeTruthy();
+    const migration = await migrationResponse.text();
+    expect(migration).toContain('add column if not exists image_paths text[]');
+    expect(migration).toContain('cardinality(image_paths)<=7');
+    expect(migration).toContain('storage.objects.name=any(l.image_paths)');
+    expect(migration).toContain('image_paths, province');
+    expect(migration).toContain('not like ((select auth.uid())::text || \'/\' || id::text || \'/%\')');
+  });
+
+  test('perfis públicos de salões abrem a galeria completa com teclado e navegação', async ({ page }) => {
+    const response = await page.request.get('/scripts/generate-salon-pages.mjs');
+    expect(response.ok()).toBeTruthy();
+    const source = await response.text();
+    expect(source).toContain('salonPhotoViewer');
+    expect(source).toContain('dialog.showModal()');
+    expect(source).toContain('salonPhotoPrev');
+    expect(source).toContain('salonPhotoNext');
+    expect(source).toContain('tabindex="0" role="button"');
+    expect(source).toContain('img.tabIndex=0');
+  });
+
 });
