@@ -11,7 +11,7 @@ test('MOZ EQUIPA is discoverable and included in SEO and offline shell', async (
   await expect(page.locator('a[href="./moz-equipa.html"]')).toContainText('MOZ EQUIPA');
   const sw = await page.request.get('/sw.js');
   const worker = await sw.text();
-  expect(worker).toContain('moz-saloes-shell-v41');
+  expect(worker).toContain('moz-saloes-shell-v42');
   expect(worker).toContain("'./moz-equipa.html'");
   const sitemap = await page.request.get('/sitemap.xml');
   expect(await sitemap.text()).toContain('/moz-equipa.html');
