@@ -4,7 +4,7 @@
 const SUPABASE_URL='https://wxwbxvvjsgmsrukdfmzq.supabase.co';
 const SUPABASE_PUBLISHABLE_KEY='sb_publishable_W7Kyr0OpmOnGqApgnK8Oyg_uyT7RiXB';
 const $=id=>document.getElementById(id);
-const state={client:null,session:null,profile:null,salons:[],services:[],ownerSalons:[],notifications:[],bookings:[],mode:'login',channel:null,poll:null,installPrompt:null,activeTab:'home',offlineOnly:false,notificationBaseline:false,bookingBaseline:false,appointmentChannels:[],recentAttention:new Map(),salonSearchTimer:null};
+const state={client:null,session:null,profile:null,salons:[],services:[],ownerSalons:[],notifications:[],bookings:[],mode:'login',channel:null,poll:null,installPrompt:null,activeTab:'home',offlineOnly:false,notificationBaseline:false,bookingBaseline:false,appointmentChannels:[],pollBusy:false,recentAttention:new Map(),salonSearchTimer:null};
 const safe=value=>String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const cacheKey=(kind,id)=>'moz-app:'+kind+':v1:'+id;
 function readStoredSession(){
@@ -84,13 +84,25 @@ async function refreshSession(session){
  try{await loadProfile(session);showSignedIn(session);await Promise.all([loadDirectory(),loadBookings(),loadNotifications()]);startLiveSync(session.user.id);const requestedTab=location.hash.replace(/^#/,'');if(['home','explore','bookings','notifications','tools','account'].includes(requestedTab))switchTab(requestedTab);}catch(error){toast('Não foi possível sincronizar a conta: '+(error.message||'erro'));showSignedIn(session);loadNotifications();}
 }
 async function loadDirectory(){
- if(!navigator.onLine||!state.client){try{state.salons=JSON.parse(localStorage.getItem('moz-app:directory:v1')||'[]');state.services=JSON.parse(localStorage.getItem('moz-app:services:v1')||'[]');}catch{state.salons=[];state.services=[];}renderSalons();return;}
- const [{data:salons,error:salonError},{data:services,error:serviceError}]=await Promise.all([
-  state.client.from('salons').select('id,name,description,phone,whatsapp,province,district,city,neighborhood,address,provider_type,status').eq('status','active').order('name').limit(100),
-  state.client.from('services').select('id,salon_id,name,price,description,active').eq('active',true).limit(300)
- ]);
- if(salonError)throw salonError;if(serviceError)throw serviceError;state.salons=salons||[];state.services=services||[];
- try{localStorage.setItem('moz-app:directory:v1',JSON.stringify(state.salons));localStorage.setItem('moz-app:services:v1',JSON.stringify(state.services));}catch{}
+ const directoryKey='moz-app:directory:v1',servicesKey='moz-app:services:v1',updatedKey='moz-app:directory-updated:v1';
+ const readCache=()=>{try{state.salons=JSON.parse(localStorage.getItem(directoryKey)||'[]');state.services=JSON.parse(localStorage.getItem(servicesKey)||'[]');return state.salons.length>0||state.services.length>0;}catch{state.salons=[];state.services=[];return false;}};
+ const hasCache=readCache(),lastUpdate=Number(localStorage.getItem(updatedKey)||0);
+ // Directory content changes infrequently; reuse the local copy for five minutes to
+ // avoid repeated large REST responses during tab changes and app resume.
+ if(hasCache&&Date.now()-lastUpdate<300000){renderSalons();return;}
+ if(!navigator.onLine||!state.client){renderSalons();return;}
+ try{
+  const [{data:salons,error:salonError},{data:services,error:serviceError}]=await Promise.all([
+   state.client.from('salons').select('id,name,description,phone,whatsapp,province,district,city,neighborhood,address,provider_type,status').eq('status','active').order('name').limit(100),
+   state.client.from('services').select('id,salon_id,name,price,description,active').eq('active',true).limit(300)
+  ]);
+  if(salonError)throw salonError;if(serviceError)throw serviceError;
+  state.salons=salons||[];state.services=services||[];
+  try{localStorage.setItem(directoryKey,JSON.stringify(state.salons));localStorage.setItem(servicesKey,JSON.stringify(state.services));localStorage.setItem(updatedKey,String(Date.now()));}catch{}
+ }catch(error){
+  if(!hasCache)throw error;
+  console.warn('A actualizar o directório mais tarde; a usar a última cópia guardada:',error);
+ }
  renderSalons();
 }
 function syncSalonFilters(){
@@ -336,7 +348,7 @@ function startLiveSync(uid){
   state.appointmentChannels.push(channel);
  });
  if(state.poll)clearInterval(state.poll);
- state.poll=setInterval(()=>{if(navigator.onLine){loadNotifications();loadBookings();}},12000);
+ state.poll=setInterval(async()=>{if(!navigator.onLine||state.pollBusy)return;state.pollBusy=true;try{await Promise.all([loadNotifications(),loadBookings()]);}finally{state.pollBusy=false;}},45000);
 }
 async function enableNotifications(){
  if(!state.client||!navigator.onLine){toast('Liga-te à Internet para configurar as notificações deste dispositivo.');return;}
@@ -350,6 +362,9 @@ function isInstalledApp(){return window.matchMedia('(display-mode: standalone)')
 async function init(){
  setNetwork();$('installApp').hidden=isInstalledApp();window.addEventListener('online',()=>{setNetwork();if(state.offlineOnly){location.reload();return;}if(state.session){loadDirectory();loadBookings();loadNotifications();}});window.addEventListener('offline',setNetwork);
  if('serviceWorker'in navigator){navigator.serviceWorker.register('./sw.js').catch(()=>{});}
+ // Playwright serves the app locally on this dedicated port. Never let CI/browser tests
+ // authenticate against or generate REST/Realtime traffic for the production Supabase project.
+ if(location.hostname==='127.0.0.1'&&location.port==='4173'){loadOfflineWorkspace();return;}
  if(!window.supabase?.createClient){loadOfflineWorkspace();toast('Modo offline: a mostrar os dados já guardados neste dispositivo.');return;}
  state.client=window.supabaseClient=window.supabase.createClient(SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
  const {data}=await state.client.auth.getSession();await refreshSession(data?.session||null);
