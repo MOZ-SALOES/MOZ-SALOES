@@ -84,13 +84,25 @@ async function refreshSession(session){
  try{await loadProfile(session);showSignedIn(session);await Promise.all([loadDirectory(),loadBookings(),loadNotifications()]);startLiveSync(session.user.id);const requestedTab=location.hash.replace(/^#/,'');if(['home','explore','bookings','notifications','tools','account'].includes(requestedTab))switchTab(requestedTab);}catch(error){toast('Não foi possível sincronizar a conta: '+(error.message||'erro'));showSignedIn(session);loadNotifications();}
 }
 async function loadDirectory(){
- if(!navigator.onLine||!state.client){try{state.salons=JSON.parse(localStorage.getItem('moz-app:directory:v1')||'[]');state.services=JSON.parse(localStorage.getItem('moz-app:services:v1')||'[]');}catch{state.salons=[];state.services=[];}renderSalons();return;}
- const [{data:salons,error:salonError},{data:services,error:serviceError}]=await Promise.all([
-  state.client.from('salons').select('id,name,description,phone,whatsapp,province,district,city,neighborhood,address,provider_type,status').eq('status','active').order('name').limit(100),
-  state.client.from('services').select('id,salon_id,name,price,description,active').eq('active',true).limit(300)
- ]);
- if(salonError)throw salonError;if(serviceError)throw serviceError;state.salons=salons||[];state.services=services||[];
- try{localStorage.setItem('moz-app:directory:v1',JSON.stringify(state.salons));localStorage.setItem('moz-app:services:v1',JSON.stringify(state.services));}catch{}
+ const directoryKey='moz-app:directory:v1',servicesKey='moz-app:services:v1',updatedKey='moz-app:directory-updated:v1';
+ const readCache=()=>{try{state.salons=JSON.parse(localStorage.getItem(directoryKey)||'[]');state.services=JSON.parse(localStorage.getItem(servicesKey)||'[]');return state.salons.length>0||state.services.length>0;}catch{state.salons=[];state.services=[];return false;}};
+ const hasCache=readCache(),lastUpdate=Number(localStorage.getItem(updatedKey)||0);
+ // Directory content changes infrequently; reuse the local copy for five minutes to
+ // avoid repeated large REST responses during tab changes and app resume.
+ if(hasCache&&Date.now()-lastUpdate<300000){renderSalons();return;}
+ if(!navigator.onLine||!state.client){renderSalons();return;}
+ try{
+  const [{data:salons,error:salonError},{data:services,error:serviceError}]=await Promise.all([
+   state.client.from('salons').select('id,name,description,phone,whatsapp,province,district,city,neighborhood,address,provider_type,status').eq('status','active').order('name').limit(100),
+   state.client.from('services').select('id,salon_id,name,price,description,active').eq('active',true).limit(300)
+  ]);
+  if(salonError)throw salonError;if(serviceError)throw serviceError;
+  state.salons=salons||[];state.services=services||[];
+  try{localStorage.setItem(directoryKey,JSON.stringify(state.salons));localStorage.setItem(servicesKey,JSON.stringify(state.services));localStorage.setItem(updatedKey,String(Date.now()));}catch{}
+ }catch(error){
+  if(!hasCache)throw error;
+  console.warn('A actualizar o directório mais tarde; a usar a última cópia guardada:',error);
+ }
  renderSalons();
 }
 function syncSalonFilters(){
