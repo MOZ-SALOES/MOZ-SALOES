@@ -4,7 +4,7 @@
 const SUPABASE_URL='https://wxwbxvvjsgmsrukdfmzq.supabase.co';
 const SUPABASE_PUBLISHABLE_KEY='sb_publishable_W7Kyr0OpmOnGqApgnK8Oyg_uyT7RiXB';
 const $=id=>document.getElementById(id);
-const state={client:null,session:null,profile:null,salons:[],services:[],ownerSalons:[],notifications:[],bookings:[],mode:'login',channel:null,poll:null,installPrompt:null,activeTab:'home',offlineOnly:false,notificationBaseline:false,bookingBaseline:false,appointmentChannels:[],recentAttention:new Map(),salonSearchTimer:null};
+const state={client:null,session:null,profile:null,salons:[],services:[],ownerSalons:[],notifications:[],bookings:[],mode:'login',channel:null,poll:null,installPrompt:null,activeTab:'home',offlineOnly:false,notificationBaseline:false,bookingBaseline:false,appointmentChannels:[],pollBusy:false,recentAttention:new Map(),salonSearchTimer:null};
 const safe=value=>String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const cacheKey=(kind,id)=>'moz-app:'+kind+':v1:'+id;
 function readStoredSession(){
@@ -336,7 +336,7 @@ function startLiveSync(uid){
   state.appointmentChannels.push(channel);
  });
  if(state.poll)clearInterval(state.poll);
- state.poll=setInterval(()=>{if(navigator.onLine){loadNotifications();loadBookings();}},12000);
+ state.poll=setInterval(async()=>{if(!navigator.onLine||state.pollBusy)return;state.pollBusy=true;try{await Promise.all([loadNotifications(),loadBookings()]);}finally{state.pollBusy=false;}},45000);
 }
 async function enableNotifications(){
  if(!state.client||!navigator.onLine){toast('Liga-te à Internet para configurar as notificações deste dispositivo.');return;}
@@ -350,6 +350,9 @@ function isInstalledApp(){return window.matchMedia('(display-mode: standalone)')
 async function init(){
  setNetwork();$('installApp').hidden=isInstalledApp();window.addEventListener('online',()=>{setNetwork();if(state.offlineOnly){location.reload();return;}if(state.session){loadDirectory();loadBookings();loadNotifications();}});window.addEventListener('offline',setNetwork);
  if('serviceWorker'in navigator){navigator.serviceWorker.register('./sw.js').catch(()=>{});}
+ // Playwright serves the app locally on this dedicated port. Never let CI/browser tests
+ // authenticate against or generate REST/Realtime traffic for the production Supabase project.
+ if(location.hostname==='127.0.0.1'&&location.port==='4173'){loadOfflineWorkspace();return;}
  if(!window.supabase?.createClient){loadOfflineWorkspace();toast('Modo offline: a mostrar os dados já guardados neste dispositivo.');return;}
  state.client=window.supabaseClient=window.supabase.createClient(SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
  const {data}=await state.client.auth.getSession();await refreshSession(data?.session||null);

@@ -4,18 +4,12 @@ on:
   push:
     branches: [main]
     paths:
-      - '*.html'
-      - '*.js'
-      - 'favicon.svg'
-      - 'manifest.webmanifest'
-      - 'sw.js'
-      - 'offline.html'
-      - 'robots.txt'
-      - '404.html'
-      - 'sitemap.xml'
       - 'scripts/generate-salon-pages.mjs'
       - '.github/workflows/salon-seo-pages.yml'
   workflow_dispatch:
+  # Rebuild public salon pages once daily, not on every frontend code change.
+  schedule:
+    - cron: '17 4 * * *'
 
 permissions:
   contents: read
