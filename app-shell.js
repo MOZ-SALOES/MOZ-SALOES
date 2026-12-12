@@ -350,6 +350,9 @@ function isInstalledApp(){return window.matchMedia('(display-mode: standalone)')
 async function init(){
  setNetwork();$('installApp').hidden=isInstalledApp();window.addEventListener('online',()=>{setNetwork();if(state.offlineOnly){location.reload();return;}if(state.session){loadDirectory();loadBookings();loadNotifications();}});window.addEventListener('offline',setNetwork);
  if('serviceWorker'in navigator){navigator.serviceWorker.register('./sw.js').catch(()=>{});}
+ // Playwright serves the app locally on this dedicated port. Never let CI/browser tests
+ // authenticate against or generate REST/Realtime traffic for the production Supabase project.
+ if(location.hostname==='127.0.0.1'&&location.port==='4173'){loadOfflineWorkspace();return;}
  if(!window.supabase?.createClient){loadOfflineWorkspace();toast('Modo offline: a mostrar os dados já guardados neste dispositivo.');return;}
  state.client=window.supabaseClient=window.supabase.createClient(SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
  const {data}=await state.client.auth.getSession();await refreshSession(data?.session||null);
