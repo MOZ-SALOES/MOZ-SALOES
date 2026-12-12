@@ -4,7 +4,7 @@
 const SUPABASE_URL='https://wxwbxvvjsgmsrukdfmzq.supabase.co';
 const SUPABASE_PUBLISHABLE_KEY='sb_publishable_W7Kyr0OpmOnGqApgnK8Oyg_uyT7RiXB';
 const $=id=>document.getElementById(id);
-const state={client:null,session:null,profile:null,salons:[],services:[],ownerSalons:[],notifications:[],bookings:[],mode:'login',channel:null,poll:null,installPrompt:null,activeTab:'home',offlineOnly:false,notificationBaseline:false,bookingBaseline:false,appointmentChannels:[],recentAttention:new Map(),salonSearchTimer:null};
+const state={client:null,session:null,profile:null,salons:[],services:[],ownerSalons:[],notifications:[],bookings:[],mode:'login',channel:null,poll:null,installPrompt:null,activeTab:'home',offlineOnly:false,notificationBaseline:false,bookingBaseline:false,appointmentChannels:[],pollBusy:false,recentAttention:new Map(),salonSearchTimer:null};
 const safe=value=>String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const cacheKey=(kind,id)=>'moz-app:'+kind+':v1:'+id;
 function readStoredSession(){
@@ -336,7 +336,7 @@ function startLiveSync(uid){
   state.appointmentChannels.push(channel);
  });
  if(state.poll)clearInterval(state.poll);
- state.poll=setInterval(()=>{if(navigator.onLine){loadNotifications();loadBookings();}},12000);
+ state.poll=setInterval(async()=>{if(!navigator.onLine||state.pollBusy)return;state.pollBusy=true;try{await Promise.all([loadNotifications(),loadBookings()]);}finally{state.pollBusy=false;}},45000);
 }
 async function enableNotifications(){
  if(!state.client||!navigator.onLine){toast('Liga-te à Internet para configurar as notificações deste dispositivo.');return;}
