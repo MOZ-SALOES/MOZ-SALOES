@@ -617,10 +617,10 @@ async function optimisePortfolioImage(file){
  if(!('createImageBitmap' in window))return file;
  let bitmap;try{bitmap=await createImageBitmap(file);}catch{return file;}
  try{
-  const maxSide=1600,scale=Math.min(1,maxSide/Math.max(bitmap.width,bitmap.height)),canvas=document.createElement('canvas');
+  const maxSide=1200,scale=Math.min(1,maxSide/Math.max(bitmap.width,bitmap.height)),canvas=document.createElement('canvas');
   canvas.width=Math.max(1,Math.round(bitmap.width*scale));canvas.height=Math.max(1,Math.round(bitmap.height*scale));
   const ctx=canvas.getContext('2d');if(!ctx)return file;ctx.drawImage(bitmap,0,0,canvas.width,canvas.height);
-  const blob=await new Promise(resolve=>canvas.toBlob(resolve,'image/webp',.82));if(!blob)return file;
+  const blob=await new Promise(resolve=>canvas.toBlob(resolve,'image/webp',.68));if(!blob)return file;
   return new File([blob],file.name.replace(/\.[^.]+$/,'')+'.webp',{type:'image/webp',lastModified:Date.now()});
  }finally{bitmap.close?.();}
 }
@@ -644,7 +644,7 @@ $('ownerPortfolioForm').addEventListener('submit',async e=>{
    status.textContent='A optimizar e publicar '+(index+1)+' de '+files.length+'…';
    const prepared=await optimisePortfolioImage(file);if(prepared.size>5*1024*1024)throw new Error('Uma fotografia continua acima de 5 MB depois da optimização.');
    const ext=prepared.type==='image/webp'?'webp':prepared.type==='image/png'?'png':'jpg',path=ownerSession.user.id+'/'+id+'/'+crypto.randomUUID()+'.'+ext;
-   const {data:up,error:upErr}=await supabaseClient.storage.from('salon-images').upload(path,prepared,{contentType:prepared.type,upsert:false});if(upErr)throw upErr;
+   const {data:up,error:upErr}=await supabaseClient.storage.from('salon-images').upload(path,prepared,{contentType:prepared.type,cacheControl:'31536000',upsert:false});if(upErr)throw upErr;
    const imageCaption=transform
     ? '[[MOZ_TRANSFORM_V1|'+encodeURIComponent(transformTitle).replace(/\|/g,'%7C')+'|'+transformationId+'|'+(index+1)+'|'+encodeURIComponent(stageCaptions[index]).replace(/\|/g,'%7C')+']]'
     : caption;
@@ -1736,7 +1736,7 @@ function render(){
   const profileExtras=[(s.experience_years!==null&&s.experience_years!==undefined?Number(s.experience_years)+' anos de experiência':''),(s.specialties||[]).join(' · '),(s.languages||[]).length?'Idiomas: '+s.languages.join(', '):'',s.certificates?'Formação: '+s.certificates:''].filter(Boolean).join(' · ');
   const salonHours=(hoursBySalon.get(s.id)||[]).slice().sort((a,b)=>a.weekday-b.weekday);const hoursText=salonHours.length?'Horário: '+salonHours.map(h=>['Dom','Seg','Ter','Qua','Qui','Sex','Sáb'][h.weekday]+' '+(h.closed?'folga':String(h.opens_at).slice(0,5)+'–'+String(h.closes_at).slice(0,5))).join(' · '):'';
   const galleryRows=(imagesBySalon.get(s.id)||[]).filter(x=>x.image_path);
-  const extraGallery=galleryRows.slice(1).map((x,index)=>{const u=String(x.image_path).startsWith('http')?x.image_path:supabaseClient.storage.from('salon-images').getPublicUrl(x.image_path).data.publicUrl;return '<img src="'+safe(u)+'" alt="'+safe((x.caption||'Trabalho do salão')+' — fotografia '+(index+2))+'" loading="lazy" decoding="async" tabindex="0">';}).join('');
+  const extraGallery=galleryRows.slice(1,3).map((x,index)=>{const u=String(x.image_path).startsWith('http')?x.image_path:supabaseClient.storage.from('salon-images').getPublicUrl(x.image_path).data.publicUrl;return '<img src="'+safe(u)+'" alt="'+safe((x.caption||'Trabalho do salão')+' — fotografia '+(index+2))+'" loading="lazy" decoding="async" tabindex="0">';}).join('');
   const phone=salonWhatsAppNumber(s);
   const whatsapp=phone?'<a class="whatsapp" href="https://wa.me/'+phone+'?text='+encodeURIComponent('Olá! Encontrei o vosso perfil no MOZ SALÕES e gostaria de obter mais informações.')+'" target="_blank" rel="noopener noreferrer">WhatsApp</a>':'';
   const call=normalizeMozPhone(s.phone)?'<a href="tel:+'+normalizeMozPhone(s.phone)+'">Ligar</a>':'';
