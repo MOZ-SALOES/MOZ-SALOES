@@ -1,17 +1,15 @@
-const CACHE_NAME='moz-saloes-shell-v42';
+const CACHE_NAME='moz-saloes-shell-v43';
+const IMAGE_CACHE_NAME='moz-saloes-public-images-v1';
+const MAX_CACHED_IMAGES=100;
 const OFFLINE_URL='./offline.html';
 const CORE_FILES=['./','./index.html','./app.js','./push-config.js','./push-notifications.js','./comparador.js','./manifest.webmanifest','./favicon.svg','./criador-cartazes.html','./calculadora-precos.html','./ecossistema.html','./desenvolvedores.html','./saloes-parceiros.html','./agora.html','./parcerias.html','./oportunidades.html','./crescer.html','./moz-parceiros.html','./moz-impacto.html','./moz-laboratorio.html','./moz-produtos.html','./moz-fornecedores.html','./moz-talentos.html','./moz-emprego.html','./transformacoes.html','./ferramentas-profissionais.html','./moz-cresce.html','./moz-eventos.html','./moz-equipa.html','./moz-caixa.html','./moz-rede-clientes.html','./moz-cresce-suite.js','./kit-captacao-clientes.html','./meu-plano.html','./inspiracoes.html','./caderno-inspiracoes.html','./gerador-qr.html','./gestao-salao.html','./fidelizacao.html','./academia.html','./campanhas.html','./ofertas.html','./qrcode.js','./moz-divulga.html','./app.html','./app-shell.js','./app-shell.css','./app.webmanifest',OFFLINE_URL];
-
-// A falha de uma página secundária não deve impedir a instalação do modo offline.
 const ESSENTIAL_FILES=['./','./index.html','./app.js','./push-config.js','./push-notifications.js','./comparador.js','./manifest.webmanifest','./favicon.svg',OFFLINE_URL];
 const OPTIONAL_FILES=CORE_FILES.filter(file=>!ESSENTIAL_FILES.includes(file));
 
 self.addEventListener('install',event=>{
  event.waitUntil(
   caches.open(CACHE_NAME)
-   // O shell essencial continua obrigatório: sem ele não há fallback offline fiável.
    .then(cache=>cache.addAll(ESSENTIAL_FILES).then(()=>cache))
-   // Cada página complementar é isolada; uma falha não cancela as restantes nem a instalação.
    .then(cache=>Promise.allSettled(OPTIONAL_FILES.map(file=>cache.add(file))))
    .then(()=>self.skipWaiting())
  );
@@ -37,10 +35,35 @@ self.addEventListener('fetch',event=>{
  if(request.method!=='GET')return;
 
  const url=new URL(request.url);
+
+ // Fotografias públicas dos salões: cache local persistente para evitar descarregar
+ // repetidamente os mesmos ficheiros da Supabase em cada visita.
+ // Os caminhos são imutáveis (UUID); não interceptar APIs, autenticação ou uploads.
+ if(
+  request.destination==='image' &&
+  url.hostname==='wxwbxvvjsgmsrukdfmzq.supabase.co' &&
+  /^\/storage\/v1\/object\/public\/salon-images\//.test(url.pathname)
+ ){
+  event.respondWith((async()=>{
+   const cache=await caches.open(IMAGE_CACHE_NAME);
+   const cached=await cache.match(request);
+   if(cached)return cached;
+   const response=await fetch(request);
+   if(response.ok && (response.type==='cors'||response.type==='basic')){
+    await cache.put(request,response.clone());
+    const keys=await cache.keys();
+    if(keys.length>MAX_CACHED_IMAGES){
+     await Promise.all(keys.slice(0,keys.length-MAX_CACHED_IMAGES).map(key=>cache.delete(key)));
+    }
+   }
+   return response;
+  })());
+  return;
+ }
+
  if(url.origin!==self.location.origin)return;
  if(!url.pathname.startsWith(new URL('./',self.registration.scope).pathname))return;
 
- // Navegação online-primeiro, com fallback para conteúdo guardado.
  if(request.mode==='navigate'){
   event.respondWith(
    fetch(request,{cache:'no-store'}).then(async response=>{
@@ -49,7 +72,6 @@ self.addEventListener('fetch',event=>{
      const scopePath=new URL('./',self.registration.scope).pathname;
      const isHome=url.pathname===scopePath||url.pathname===new URL('./index.html',self.registration.scope).pathname;
      const cache=await caches.open(CACHE_NAME);
-     // Aguarda a persistência para impedir que uma navegação imediata perca a página inicial.
      const writes=[];
      if(!url.search)writes.push(cache.put(request,copy.clone()));
      if(isHome)writes.push(cache.put('./index.html',copy.clone()));
@@ -66,8 +88,6 @@ self.addEventListener('fetch',event=>{
   return;
  }
 
- // Recursos estáticos do próprio domínio: cache-first e actualização em segundo plano.
- // Pedidos Supabase e outros domínios permanecem sempre fora desta cache.
  const isStaticAsset=/\.(?:webmanifest|svg|png|jpe?g|webp|gif|css|js|woff2?|ttf|otf)$/i.test(url.pathname);
  if(isStaticAsset){
   event.respondWith((async()=>{
