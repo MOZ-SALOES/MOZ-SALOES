@@ -55,18 +55,33 @@ function switchTab(tab){state.activeTab=tab;document.querySelectorAll('.app-scre
 function renderSocialFeed(){
  const list=$('socialFeedList');if(!list)return;
  const posts=state.feedPosts||[];
+ list.replaceChildren();
  if(!posts.length){
-  list.innerHTML='<div class="empty-state">Ainda não há publicações da comunidade. Quando os salões e profissionais partilharem os seus trabalhos, vão aparecer aqui.</div>';
-  $('loadMoreFeed').hidden=true;return;
+  const empty=document.createElement('div');empty.className='empty-state';empty.textContent='Ainda não há publicações da comunidade. Quando os salões e profissionais partilharem os seus trabalhos, vão aparecer aqui.';
+  list.appendChild(empty);$('loadMoreFeed').hidden=true;return;
  }
- list.innerHTML=posts.map(post=>{
+ for(const post of posts){
   const salon=state.salons.find(item=>item.id===post.salon_id)||{};
   const name=post.salon_name||salon.name||'Salão MOZ SALÕES';
   const locationText=post.location||[salon.neighborhood,salon.city,salon.district,salon.province].filter(Boolean).join(', ');
   const date=post.created_at?new Date(post.created_at).toLocaleDateString('pt-MZ',{day:'2-digit',month:'short',year:'numeric'}):'';
-  const image=post.image_url||'';
-  return '<article class="social-post-card"><header class="social-post-author"><div class="avatar">'+safe((name[0]||'M').toUpperCase())+'</div><div><strong>'+safe(name)+'</strong><small>'+safe(locationText||'Moçambique')+(date?' · '+safe(date):'')+'</small></div></header><p class="social-post-caption">'+safe(post.caption)+'</p>'+(image?'<img class="social-post-image" src="'+safe(image)+'" alt="Trabalho publicado por '+safe(name)+'" loading="lazy" decoding="async">':'')+'<footer class="social-post-actions"><span>Partilhado no MOZ SALÕES</span><button type="button" data-feed-share="'+safe(post.id)+'">Partilhar</button></footer></article>';
- }).join('');
+  const card=document.createElement('article');card.className='social-post-card';
+  const header=document.createElement('header');header.className='social-post-author';
+  const avatar=document.createElement('div');avatar.className='avatar';avatar.textContent=(name[0]||'M').toUpperCase();
+  const identity=document.createElement('div');
+  const author=document.createElement('strong');author.textContent=name;
+  const meta=document.createElement('small');meta.textContent=(locationText||'Moçambique')+(date?' · '+date:'');
+  identity.append(author,meta);header.append(avatar,identity);
+  const caption=document.createElement('p');caption.className='social-post-caption';caption.textContent=post.caption||'';
+  card.append(header,caption);
+  if(post.image_url){
+   const image=document.createElement('img');image.className='social-post-image';image.src=post.image_url;image.alt='Trabalho publicado por '+name;image.loading='lazy';image.decoding='async';card.appendChild(image);
+  }
+  const footer=document.createElement('footer');footer.className='social-post-actions';
+  const label=document.createElement('span');label.textContent='Partilhado no MOZ SALÕES';
+  const share=document.createElement('button');share.type='button';share.dataset.feedShare=String(post.id);share.textContent='Partilhar';
+  footer.append(label,share);card.appendChild(footer);list.appendChild(card);
+ }
  $('loadMoreFeed').hidden=!state.feedHasMore;
 }
 async function loadSocialFeed({force=false,append=false}={}){
@@ -81,7 +96,7 @@ async function loadSocialFeed({force=false,append=false}={}){
   renderSocialFeed();return;
  }
  state.feedLoading=true;$('refreshFeed').disabled=true;$('loadMoreFeed').disabled=true;
- if(!state.feedPosts.length)$('socialFeedList').innerHTML='<div class="empty-state">A carregar publicações…</div>';
+ if(!state.feedPosts.length){const loading=document.createElement('div');loading.className='empty-state';loading.textContent='A carregar publicações…';$('socialFeedList').replaceChildren(loading);}
  try{
   let request=state.client.from('salon_posts').select('id,salon_id,image_path,caption,created_at').order('created_at',{ascending:false}).order('id',{ascending:false}).limit(6);
   if(append&&state.feedPosts.length){
