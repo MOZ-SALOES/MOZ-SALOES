@@ -107,6 +107,7 @@ async function load({append=false,force=false}={}){
  if(busy)return;
  if(!append&&!force&&cached()&&Date.now()-(Number(JSON.parse(localStorage.getItem(CACHE)||'{}').savedAt)||0)<300000){setStatus(feedMode==='salons'?'A mostrar salões activos para descobrir.':'A mostrar publicações recentes.');return;}
  if(!navigator.onLine||!client){setStatus(posts.length?'Sem ligação · a mostrar a última cópia guardada.':'Liga-te à Internet para carregar a comunidade.');render();return;}
+ if(!append&&feedMode==='salons')feedMode='posts';
  busy=true;refresh.disabled=true;more.disabled=true;setStatus('A carregar a comunidade…');
  try{
   let data=[],error=null;
