@@ -86,3 +86,56 @@ test('PWA installation launches the dedicated app and offline cache includes its
   const homepage = await (await page.request.get('/')).text();
   expect(homepage).toContain('href="./app.html" id="openDedicatedApp"');
 });
+
+test('social feed renders cached community posts offline without adding database traffic', async ({ page }) => {
+  await page.addInitScript(() => {
+    const user = { id: 'feed-customer', email: 'cliente@example.com', user_metadata: { full_name: 'Cliente Feed' } };
+    localStorage.setItem('sb-wxwbxvvjsgmsrukdfmzq-auth-token', JSON.stringify({ user }));
+    localStorage.setItem('moz-app:profile:v1:feed-customer', JSON.stringify({ id: user.id, full_name: 'Cliente Feed', email: user.email, role: 'customer' }));
+    localStorage.setItem('moz-app:owner-salons:v1:feed-customer', '[]');
+    localStorage.setItem('moz-app:public-feed:v1', JSON.stringify({
+      updatedAt: Date.now(),
+      posts: [{
+        id: 'cached-social-post',
+        salon_id: 'cached-social-salon',
+        salon_name: 'Salão da Comunidade',
+        location: 'Matola, Maputo',
+        caption: 'Novo trabalho partilhado com a comunidade.',
+        created_at: '2026-12-13T10:00:00Z',
+        image_url: ''
+      }]
+    }));
+  });
+  await page.route('https://cdn.jsdelivr.net/**', route => route.abort());
+  await page.route('https://unpkg.com/**', route => route.abort());
+  await page.goto('/app.html');
+  await expect(page.locator('#screen-home')).toBeVisible();
+  await expect(page.locator('#socialFeedTitle')).toContainText('Publicações recentes');
+  await expect(page.locator('#socialFeedList')).toContainText('Salão da Comunidade');
+  await expect(page.locator('#socialFeedList')).toContainText('Novo trabalho partilhado');
+  await expect(page.locator('#socialFeedCompose')).toBeHidden();
+  const app = await (await page.request.get('/app-shell.js')).text();
+  expect(app).toContain("from('salon_posts')");
+  expect(app).toContain("limit(6)");
+  expect(app).toContain("moz-app:public-feed:v1");
+  expect(app).toContain('compressSocialImage');
+  expect(app).toContain("toBlob(resolve,'image/webp',0.82)");
+});
+
+test('active salon owners can open the in-app social post composer', async ({ page }) => {
+  await page.addInitScript(() => {
+    const user = { id: 'feed-owner', email: 'owner@example.com', user_metadata: { full_name: 'Dona do Salão' } };
+    localStorage.setItem('sb-wxwbxvvjsgmsrukdfmzq-auth-token', JSON.stringify({ user }));
+    localStorage.setItem('moz-app:profile:v1:feed-owner', JSON.stringify({ id: user.id, full_name: 'Dona do Salão', email: user.email, role: 'owner' }));
+    localStorage.setItem('moz-app:owner-salons:v1:feed-owner', JSON.stringify([
+      { id: 'owner-salon', owner_id: user.id, name: 'Salão da Dona', status: 'active' }
+    ]));
+  });
+  await page.route('https://cdn.jsdelivr.net/**', route => route.abort());
+  await page.route('https://unpkg.com/**', route => route.abort());
+  await page.goto('/app.html');
+  await expect(page.locator('#socialFeedCompose')).toBeVisible();
+  await page.locator('#openSocialPost').click();
+  await expect(page.locator('#socialPostDialog')).toBeVisible();
+  await expect(page.locator('#socialPostSalon')).toHaveValue('owner-salon');
+});
