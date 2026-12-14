@@ -144,3 +144,30 @@ test('active salon owners can open the in-app social post composer', async ({ pa
   await expect(page.locator('#socialPostDialog')).toBeVisible();
   await expect(page.locator('#socialPostSalon')).toHaveValue('owner-salon');
 });
+
+test('social navigation remains clear, accessible and within the viewport on mobile and desktop', async ({ page }) => {
+  await page.addInitScript(() => {
+    const user = { id: 'nav-user', email: 'nav@example.com', user_metadata: { full_name: 'Utilizador MOZ' } };
+    localStorage.setItem('sb-wxwbxvvjsgmsrukdfmzq-auth-token', JSON.stringify({ user }));
+    localStorage.setItem('moz-app:profile:v1:nav-user', JSON.stringify({ id: user.id, full_name: 'Utilizador MOZ', email: user.email, role: 'customer' }));
+    localStorage.setItem('moz-app:owner-salons:v1:nav-user', '[]');
+  });
+  await page.route('https://cdn.jsdelivr.net/**', route => route.abort());
+  await page.route('https://unpkg.com/**', route => route.abort());
+  for (const viewport of [{ width: 390, height: 844 }, { width: 1280, height: 900 }]) {
+    await page.setViewportSize(viewport);
+    await page.goto('/app.html');
+    const nav = page.locator('#appTabBar');
+    await expect(nav).toBeVisible();
+    for (const [tab, label] of [['home', 'Início'], ['explore', 'Descobrir'], ['bookings', 'Marcações'], ['notifications', 'Avisos'], ['account', 'Conta']]) {
+      await expect(nav.locator('[data-tab="' + tab + '"]')).toHaveAccessibleName(label);
+      await expect(nav.locator('[data-tab="' + tab + '"]')).toBeVisible();
+    }
+    const bounds = await nav.boundingBox();
+    expect(bounds.x).toBeGreaterThanOrEqual(0);
+    expect(bounds.x + bounds.width).toBeLessThanOrEqual(viewport.width + 1);
+    await nav.locator('[data-tab="explore"]').click();
+    await expect(page.locator('#screen-explore')).toBeVisible();
+    await expect(nav.locator('[data-tab="explore"]')).toHaveAttribute('aria-current', 'page');
+  }
+});
