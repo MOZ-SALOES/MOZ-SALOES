@@ -355,6 +355,25 @@ body.owner-workspace[data-owner-theme="dark"] #ownerDashboard .owner-insight-box
 body.owner-workspace[data-owner-theme="dark"] #ownerDashboard .owner-management-metric{background:#202f47;border-color:#3a4c66;color:#e6edf7}
 body.owner-workspace .owner-management-shortcut-grid button[data-owner-favorite="true"]{border-color:var(--owner-panel-accent);background:color-mix(in srgb,var(--owner-panel-accent) 10%,white)}
 @media(max-width:620px){.owner-brand-colors{grid-template-columns:repeat(2,minmax(0,1fr))}.owner-brand-controls{grid-template-columns:1fr}.owner-panel-options{grid-template-columns:1fr}.owner-brand-preview{align-items:flex-start;flex-direction:column}.owner-brand-preview button{width:100%}}
+
+/* Navegação principal em múltiplas linhas: mantém todos os controlos acessíveis em 320px. */
+@media(max-width:480px){
+ header{width:100%;max-width:100%;min-width:0;flex-wrap:wrap;align-items:flex-start}
+ header>div:first-child{width:100%;max-width:100%;min-width:0;flex:1 1 100%}
+ header .main-nav{width:100%;max-width:100%;min-width:0;display:flex;justify-content:flex-start;align-items:center;flex-wrap:wrap;gap:6px;overflow:visible}
+ header .main-nav>a:not(.publish-salon-link){flex:0 1 auto;min-width:0;white-space:normal;padding:7px 9px}
+ header .main-nav>a.publish-salon-link{flex:0 1 auto;min-width:0;white-space:normal;padding:8px 10px}
+ header .main-nav>details{flex:0 1 auto;min-width:0}
+ header .main-nav .moz-tools-menu,header .main-nav .moz-language-settings{flex:0 1 auto;min-width:0}
+ header .main-nav .moz-language-settings>summary{white-space:nowrap}
+ .moz-language-panel{left:auto;right:0;width:min(260px,calc(100vw - 24px));max-width:calc(100vw - 24px)}
+}
+@media(max-width:760px){
+ main#main-content{position:relative;z-index:0}
+ .mobile-quick-nav{position:fixed!important;left:0!important;right:0!important;bottom:0!important;z-index:2147483000!important;width:100%!important;max-width:100vw!important;isolation:isolate;pointer-events:auto}
+ .mobile-quick-nav a,.mobile-quick-nav button{pointer-events:auto}
+}
+
 </style>
 <meta name="google-site-verification" content="jJiRy8TwcHnRaLS71cvnFGQlY7TaxPSs7dK4Y-Etd_E" />
 <style>
