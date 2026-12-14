@@ -369,3 +369,13 @@ body[data-theme="dark"] .app-tabbar button.active{background:#30466c;color:#dbea
  .app-tabbar button{min-height:50px}
 }
 @media(prefers-reduced-motion:reduce){.social-post-card,.quick-grid button,.quick-grid a,.app-tabbar button{transition:none!important}}
+
+
+/* Navegação dedicada: geometria explícita para evitar deslocamento em ecrãs estreitos. */
+@media(max-width:759px){
+ #appTabBar.app-tabbar{position:fixed!important;left:50%!important;right:auto!important;bottom:max(8px,env(safe-area-inset-bottom));transform:translateX(-50%)!important;width:calc(100% - 16px)!important;max-width:620px;margin:0!important;z-index:1000;pointer-events:auto}
+ #appTabBar.app-tabbar button{min-width:0;pointer-events:auto}
+}
+@media(min-width:760px){
+ #appTabBar.app-tabbar{position:sticky!important;left:auto!important;right:auto!important;bottom:14px;transform:none!important;width:min(calc(100% - 48px),680px)!important;max-width:680px;margin:0 auto 18px!important}
+}
