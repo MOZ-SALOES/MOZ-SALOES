@@ -89,16 +89,17 @@ test('community discovers active salon profiles when no social posts exist yet',
       createClient: () => ({
         from: table => {
           queried.push(table);
+          let cursorRequested = false;
           const query = {
             select() { return this; },
             eq() { return this; },
             order() { return this; },
             limit() { return this; },
-            or() { return this; },
+            or() { cursorRequested = true; return this; },
             then(resolve, reject) {
               let data = [];
               if (table === 'salons') {
-                const firstPage = queried.filter(value => value === 'salons').length === 1;
+                const firstPage = !cursorRequested;
                 data = firstPage
                   ? Array.from({ length: 6 }, (_, index) => ({
                       id: 'salon-' + index,
@@ -143,8 +144,11 @@ test('community discovers active salon profiles when no social posts exist yet',
   await expect(page.locator('.card')).toHaveCount(7);
   await expect(page.locator('.card').last()).toContainText('Salão activo 6');
   await expect(page.locator('#more')).toBeHidden();
+  await page.locator('#refresh').click();
+  await expect(page.locator('.card')).toHaveCount(6);
+  await expect(page.locator('#feedStatus')).toContainText('6 salões activos');
   const cache = await page.evaluate(() => JSON.parse(localStorage.getItem('moz-community-feed:v1')));
   expect(cache.mode).toBe('salons');
-  expect(cache.posts).toHaveLength(7);
-  expect(await page.evaluate(() => window.__communityTables)).toEqual(['salon_posts', 'salons', 'salons']);
+  expect(cache.posts).toHaveLength(6);
+  expect(await page.evaluate(() => window.__communityTables)).toEqual(['salon_posts', 'salons', 'salons', 'salon_posts', 'salons']);
 });
