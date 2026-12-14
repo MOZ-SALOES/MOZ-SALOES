@@ -1,6 +1,8 @@
 const { test, expect } = require('@playwright/test');
 
 test('public community renders real salon posts, paginates on demand and caches the result', async ({ page }) => {
+  await page.route('https://cdn.jsdelivr.net/**', route => route.abort());
+  await page.route('https://unpkg.com/**', route => route.abort());
   await page.addInitScript(() => {
     let calls = 0;
     window.__socialQueryCount = 0;
