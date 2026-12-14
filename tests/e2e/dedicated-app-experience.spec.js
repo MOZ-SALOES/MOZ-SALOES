@@ -119,7 +119,10 @@ test('social feed renders cached community posts offline without adding database
   expect(app).toContain("limit(6)");
   expect(app).toContain("moz-app:public-feed:v1");
   expect(app).toContain('compressSocialImage');
-  expect(app).toContain("toBlob(resolve,'image/webp',0.82)");
+  expect(app).toContain("toBlob(resolve,'image/webp',attempt.quality)");
+  expect(app).toContain("typeof window.createImageBitmap==='function'");
+  expect(app).toContain("new Image()");
+  expect(app).toContain("2*1024*1024");
 });
 
 test('active salon owners can open the in-app social post composer', async ({ page }) => {
