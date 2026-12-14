@@ -130,6 +130,7 @@ test('navigating to another page never overwrites the cached homepage', async ({
   });
   await page.reload();
   await page.waitForFunction(() => Boolean(navigator.serviceWorker.controller));
+  await page.goto('/'); // Cache a homepage navigation after the worker controls this page.
   await page.goto('/ecossistema.html');
   const workerSource = await (await page.request.get('/sw.js')).text();
   const cacheName = workerSource.match(/const CACHE_NAME='([^']+)'/)?.[1];
