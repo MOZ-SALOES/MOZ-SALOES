@@ -1,0 +1,78 @@
+const { test, expect } = require('@playwright/test');
+
+test('public community renders real salon posts, paginates on demand and caches the result', async ({ page }) => {
+  await page.addInitScript(() => {
+    let calls = 0;
+    window.__socialQueryCount = 0;
+    window.supabase = {
+      createClient: () => ({
+        from: () => {
+          calls += 1;
+          window.__socialQueryCount = calls;
+          const query = {
+            select() { return this; },
+            order() { return this; },
+            limit() { return this; },
+            or() { return this; },
+            then(resolve, reject) {
+              const first = calls === 1;
+              const rows = first
+                ? Array.from({ length: 6 }, (_, index) => ({
+                    id: 'post-' + index,
+                    caption: 'Trabalho da comunidade ' + index,
+                    created_at: '2026-12-14T10:0' + index + ':00Z',
+                    image_path: 'owner/salon/posts/' + index + '.webp',
+                    salons: { name: 'Salão Comunidade', province: 'Maputo', district: 'KaMpfumo' }
+                  }))
+                : [{
+                    id: 'post-6',
+                    caption: 'Mais um trabalho da comunidade',
+                    created_at: '2026-12-14T09:00:00Z',
+                    image_path: 'owner/salon/posts/6.webp',
+                    salons: { name: 'Salão Comunidade', province: 'Maputo', district: 'KaMpfumo' }
+                  }];
+              return Promise.resolve({ data: rows, error: null }).then(resolve, reject);
+            }
+          };
+          return query;
+        },
+        storage: { from: () => ({ getPublicUrl: path => ({ data: { publicUrl: 'https://images.example.test/' + path } }) }) }
+      })
+    };
+  });
+  await page.goto('/comunidade.html');
+  await expect(page.locator('.card')).toHaveCount(6);
+  await expect(page.locator('.card').first()).toContainText('Trabalho da comunidade 0');
+  await expect(page.locator('.card').first()).toContainText('Salão Comunidade');
+  await expect(page.locator('#more')).toBeVisible();
+  await expect(page.locator('#feedStatus')).toContainText('6 publicação');
+  await page.locator('#more').click();
+  await expect(page.locator('.card')).toHaveCount(7);
+  await expect(page.locator('.card').last()).toContainText('Mais um trabalho da comunidade');
+  await expect(page.locator('#more')).toBeHidden();
+  await expect.poll(() => page.evaluate(() => window.__socialQueryCount)).toBe(2);
+  const cache = await page.evaluate(() => JSON.parse(localStorage.getItem('moz-community-feed:v1')));
+  expect(cache.posts).toHaveLength(7);
+  expect(cache.hasMore).toBe(false);
+});
+
+test('official homepage and PWA expose the community and account registration entry points', async ({ page }) => {
+  await page.goto('/');
+  await expect(page.locator('header .main-nav a[href="./comunidade.html"]')).toBeVisible();
+  const worker = await (await page.request.get('/sw.js')).text();
+  expect(worker).toContain("'./comunidade.html'");
+  const sitemap = await (await page.request.get('/sitemap.xml')).text();
+  expect(sitemap).toContain('/comunidade.html');
+  await page.goto('/comunidade.html');
+  await expect(page.locator('a[href="./app.html?mode=register"]').first()).toBeVisible();
+});
+
+test('community registration link opens the app in create-account mode', async ({ page }) => {
+  await page.route('https://cdn.jsdelivr.net/**', route => route.abort());
+  await page.route('https://unpkg.com/**', route => route.abort());
+  await page.goto('/app.html?mode=register');
+  await expect(page.locator('#authPanel')).toBeVisible();
+  await expect(page.locator('#registerMode')).toHaveClass(/selected/);
+  await expect(page.locator('#fullNameWrap')).toBeVisible();
+  await expect(page.locator('#authSubmit')).toHaveText('Criar conta');
+});
