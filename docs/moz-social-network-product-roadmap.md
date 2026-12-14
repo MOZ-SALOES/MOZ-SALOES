@@ -29,7 +29,36 @@ O produto deve ser útil mesmo com poucos utilizadores, funcionar bem em Android
 7. Sem Realtime ou polling permanente para o feed; carregar por página e por acção.
 8. Não alterar produção, aplicar migrações ou publicar sem revisão e aprovação explícitas.
 9. Cada nova entidade exposta no Data API terá RLS, políticas mínimas, índices justificados e testes com utilizadores diferentes.
-10. O site público continua a ser a porta de descoberta e SEO; a PWA continua a ser a experiência social e de trabalho.
+10. Site público e PWA são duas portas da mesma rede social: partilham autenticação, perfis, publicações e interacções, mas mantêm interfaces adequadas ao contexto. O site oferece descoberta, páginas públicas, SEO e participação no navegador; a PWA oferece experiência instalada, atalhos e notificações quando disponíveis. Não duplicar tabelas, feed, pedidos ou uploads entre os dois.
+
+## Experiência social partilhada no site e na aplicação
+
+O site não deve ser apenas uma montra que encaminha toda a participação para a PWA. Deve permitir descobrir e usar as funcionalidades sociais essenciais directamente no navegador, incluindo em telemóveis, sem exigir instalação.
+
+### Capacidades partilhadas
+- Uma conta Supabase Auth e um único perfil social por pessoa.
+- As mesmas publicações, reacções, comentários, seguidores e regras de privacidade.
+- Criar e editar perfil, publicar, seguir, gostar, comentar, guardar e denunciar através de interfaces web responsivas.
+- URLs públicas para perfis e publicações, com metadados sociais e indexação apenas do conteúdo público.
+- A PWA pode oferecer notificações push e atalhos instalados, mas não uma base de dados ou feed paralelo.
+
+### Limites para proteger a quota
+- Uma consulta paginada por abertura do feed; seis itens iniciais e carregar mais apenas por acção.
+- Cache partilhada por conteúdo público com validade curta e tamanho máximo; dados privados nunca entram nessa cache.
+- Sem polling, sem Realtime para o feed e sem consultas por cartão.
+- Imagens optimizadas no dispositivo, miniaturas para listagens e originais apenas na página de detalhe quando necessário.
+- Interacções optimistas apenas quando a operação pode ser revertida com segurança; contagens confirmadas pelo servidor.
+- O site e a PWA não devem carregar o mesmo feed em paralelo nem fazer refresh automático ao alternar entre separadores.
+- Métricas de tráfego e tamanho de respostas devem ser verificadas antes de activar cada funcionalidade.
+
+### Ordem para o site
+1. Entrada, registo e perfil público responsivo.
+2. Feed público e publicação autorizada, com perfil de cliente/profissional sem salão.
+3. Seguir, gostar, comentários e guardados.
+4. Pesquisa e descoberta nacional/internacional, com localização e filtros paginados.
+5. Denúncias, bloqueios e moderação antes de abrir a participação a grande escala.
+
+A mesma funcionalidade só é considerada entregue quando funciona no site e na PWA, usa as mesmas regras RLS e passa testes desktop, mobile e de utilização com contas diferentes.
 
 ## Experiência de inscrição e primeiros passos
 
