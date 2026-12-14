@@ -73,7 +73,7 @@ async function loadSocialFeed({force=false,append=false}={}){
  if(state.feedLoading)return;
  const key='moz-app:public-feed:v1';
  if(!append&&!state.feedLoaded){
-  try{const cached=JSON.parse(localStorage.getItem(key)||'null');if(cached&&Array.isArray(cached.posts)){state.feedPosts=cached.posts;state.feedUpdatedAt=Number(cached.updatedAt)||0;state.feedLoaded=true;state.feedHasMore=false;renderSocialFeed();}}catch{}
+  try{const cached=JSON.parse(localStorage.getItem(key)||'null');if(cached&&Array.isArray(cached.posts)){state.feedPosts=cached.posts;state.feedUpdatedAt=Number(cached.updatedAt)||0;state.feedLoaded=true;state.feedHasMore=typeof cached.hasMore==='boolean'?cached.hasMore:cached.posts.length>=6;renderSocialFeed();}}catch{}
  }
  if(!force&&!append&&state.feedLoaded&&Date.now()-state.feedUpdatedAt<300000){renderSocialFeed();return;}
  if(!navigator.onLine||!state.client||state.offlineOnly){
@@ -95,7 +95,7 @@ async function loadSocialFeed({force=false,append=false}={}){
   });
   state.feedPosts=append?[...state.feedPosts,...page]:page;
   state.feedHasMore=page.length===6;state.feedUpdatedAt=Date.now();state.feedLoaded=true;
-  try{localStorage.setItem(key,JSON.stringify({updatedAt:state.feedUpdatedAt,posts:state.feedPosts}));}catch{}
+  try{localStorage.setItem(key,JSON.stringify({updatedAt:state.feedUpdatedAt,posts:state.feedPosts,hasMore:state.feedHasMore}));}catch{}
   $('socialFeedStatus').textContent='Publicações carregadas · actualização manual ou ao abrir o Início.';
  }catch(error){
   $('socialFeedStatus').textContent=state.feedPosts.length?'Não foi possível actualizar. A mostrar a última cópia guardada.':'Não foi possível carregar as publicações. Tenta novamente.';
@@ -484,7 +484,7 @@ $('openSocialPost').addEventListener('click',()=>{
 $('closeSocialPost').addEventListener('click',()=>$('socialPostDialog').close());
 $('socialPostFile').addEventListener('change',()=>{
  if(state.feedPreviewUrl)URL.revokeObjectURL(state.feedPreviewUrl);
- state.feedPreviewUrl=null;$('socialPostPreview').innerHTML='';$('socialPostPreview').hidden=true;
+ state.feedPreviewUrl=null;$('socialPostPreview').replaceChildren();$('socialPostPreview').hidden=true;
  const file=$('socialPostFile').files?.[0];if(!file)return;
  if(!['image/jpeg','image/png','image/webp'].includes(file.type)||file.size>5*1024*1024){$('socialPostStatus').textContent='Escolhe uma fotografia JPG, PNG ou WebP até 5 MB.';$('socialPostFile').value='';return;}
  state.feedPreviewUrl=URL.createObjectURL(file);
@@ -543,7 +543,7 @@ $('socialPostForm').addEventListener('submit',async event=>{
   if(uploadError)throw uploadError;
   const {error:insertError}=await state.client.from('salon_posts').insert({salon_id:salon.id,image_path:path,caption});
   if(insertError)throw insertError;
-  $('socialPostDialog').close();$('socialPostForm').reset();$('socialPostPreview').innerHTML='';$('socialPostPreview').hidden=true;
+  $('socialPostDialog').close();$('socialPostForm').reset();$('socialPostPreview').replaceChildren();$('socialPostPreview').hidden=true;
   if(state.feedPreviewUrl)URL.revokeObjectURL(state.feedPreviewUrl);state.feedPreviewUrl=null;
   await loadSocialFeed({force:true});toast('Publicação partilhada com a comunidade.');
  }catch(error){
