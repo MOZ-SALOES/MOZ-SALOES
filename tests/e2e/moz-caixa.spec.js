@@ -8,7 +8,7 @@ test('MOZ CAIXA is linked, indexed and cached by the PWA', async ({ page }) => {
   await expect(page.locator('#entryForm')).toBeVisible();
   const worker = await (await page.request.get('/sw.js')).text();
   expect(worker).toContain("'./moz-caixa.html'");
-  expect(worker).toContain('moz-saloes-shell-v43');
+  expect(worker).toMatch(/moz-saloes-shell-v\d+/);
   const sitemap = await (await page.request.get('/sitemap.xml')).text();
   expect(sitemap).toContain('/moz-caixa.html');
 });

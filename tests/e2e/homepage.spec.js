@@ -105,7 +105,7 @@ test('service worker versions static cache and excludes cross-origin APIs', asyn
   const response = await page.request.get('/sw.js');
   expect(response.ok()).toBeTruthy();
   const source = await response.text();
-  expect(source).toContain("const CACHE_NAME='moz-saloes-shell-v43'");
+  expect(source).toMatch(/const CACHE_NAME='moz-saloes-shell-v\d+'/);
   expect(source).toContain("'./agora.html','./parcerias.html'");
   expect(source).toContain('cache.put(request,copy.clone())');
   expect(source).toContain("if(isHome)writes.push(cache.put('./index.html',copy.clone()))");
@@ -130,12 +130,16 @@ test('navigating to another page never overwrites the cached homepage', async ({
   });
   await page.reload();
   await page.waitForFunction(() => Boolean(navigator.serviceWorker.controller));
+  await page.goto('/'); // Cache a homepage navigation after the worker controls this page.
   await page.goto('/ecossistema.html');
-  const cachedHomepage = await page.evaluate(async () => {
-    const cache = await caches.open('moz-saloes-shell-v43');
+  const workerSource = await (await page.request.get('/sw.js')).text();
+  const cacheName = workerSource.match(/const CACHE_NAME='([^']+)'/)?.[1];
+  expect(cacheName).toMatch(/^moz-saloes-shell-v\d+$/);
+  const cachedHomepage = await page.evaluate(async name => {
+    const cache = await caches.open(name);
     const response = await cache.match('./index.html');
     return response ? response.text() : '';
-  });
+  }, cacheName);
   expect(cachedHomepage).toContain('id="q"');
 });
 

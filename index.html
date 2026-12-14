@@ -355,6 +355,8 @@ body.owner-workspace[data-owner-theme="dark"] #ownerDashboard .owner-insight-box
 body.owner-workspace[data-owner-theme="dark"] #ownerDashboard .owner-management-metric{background:#202f47;border-color:#3a4c66;color:#e6edf7}
 body.owner-workspace .owner-management-shortcut-grid button[data-owner-favorite="true"]{border-color:var(--owner-panel-accent);background:color-mix(in srgb,var(--owner-panel-accent) 10%,white)}
 @media(max-width:620px){.owner-brand-colors{grid-template-columns:repeat(2,minmax(0,1fr))}.owner-brand-controls{grid-template-columns:1fr}.owner-panel-options{grid-template-columns:1fr}.owner-brand-preview{align-items:flex-start;flex-direction:column}.owner-brand-preview button{width:100%}}
+
+
 </style>
 <meta name="google-site-verification" content="jJiRy8TwcHnRaLS71cvnFGQlY7TaxPSs7dK4Y-Etd_E" />
 <style>
@@ -415,6 +417,105 @@ html[data-moz-theme="dark"] .moz-site-preference-reset:hover{background:#263a57}
 html[data-moz-contrast="high"] .moz-site-preference-reset{border-width:2px;border-color:var(--moz-contrast-line)}
 html[data-moz-contrast="high"] a,html[data-moz-contrast="high"] button,html[data-moz-contrast="high"] input,html[data-moz-contrast="high"] select,html[data-moz-contrast="high"] textarea{outline-offset:3px}
 @media(max-width:620px){.moz-language-panel{max-width:min(92vw,360px);max-height:min(72vh,560px);overflow-y:auto;overscroll-behavior:contain}.moz-site-preference-group select{min-width:0}}
+
+/* MOZ SOCIAL WEB — navigation and discovery visual refresh */
+header{position:sticky;top:0;z-index:1200;min-height:78px;padding-top:12px;padding-bottom:12px;background:rgba(12,37,83,.96);backdrop-filter:blur(18px);box-shadow:0 8px 26px #071b3a20}
+header>div:first-child{flex:0 0 auto}
+.brand{font-size:1.22rem;letter-spacing:.055em}
+.tag{font-size:.76rem;letter-spacing:.01em}
+.main-nav{gap:7px}
+.main-nav>a:not(.publish-salon-link){display:inline-flex;align-items:center;justify-content:center;min-height:42px;padding:9px 14px;border:1px solid #ffffff25;border-radius:999px;background:#ffffff0b;color:#f5f8ff;font-size:.82rem;font-weight:800;transition:background .18s ease,border-color .18s ease,transform .18s ease}
+.main-nav>a:not(.publish-salon-link):hover,.main-nav>a:not(.publish-salon-link):focus-visible{background:#ffffff1c;border-color:#ffffff70;transform:translateY(-1px);outline:none}
+.main-nav>a[href="./comunidade.html"]{background:linear-gradient(110deg,#ffffff24,#ffffff12);border-color:#ffffff65;box-shadow:inset 0 1px #ffffff30}
+.main-nav>a.publish-salon-link{min-height:44px;display:inline-flex;align-items:center;justify-content:center;padding:10px 17px;border-radius:999px;background:#fff;color:#123d78;font-weight:900;box-shadow:0 6px 18px #061a3938}
+.moz-tools-menu>summary{border-radius:999px;background:#ffffff12;border-color:#ffffff40;color:#fff}
+.moz-tools-menu[open]>summary{background:#fff;color:#173d70}
+main{margin-top:26px}
+.hero{position:relative;isolation:isolate;overflow:hidden;border:1px solid #315b96;border-radius:28px;background:radial-gradient(circle at 85% 12%,#4f83c9 0,transparent 27%),linear-gradient(120deg,#0d2454 0%,#174b91 58%,#2165aa 100%);box-shadow:0 18px 46px #102b6326}
+.hero:after{content:"";position:absolute;z-index:-1;right:-75px;bottom:-190px;width:360px;height:360px;border:1px solid #ffffff30;border-radius:50%;box-shadow:0 0 0 35px #ffffff0b,0 0 0 75px #ffffff08}
+.hero h1{letter-spacing:-.045em}
+.search{border-radius:20px;box-shadow:0 16px 38px #102b6319}
+.journey-card,.featured-category,.salon-card,.app-card{border-radius:20px;box-shadow:0 8px 24px #102b630c}
+.mobile-quick-nav{border:1px solid #e0e7f1;border-bottom:0;border-radius:20px 20px 0 0;background:rgba(255,255,255,.94);backdrop-filter:blur(18px);box-shadow:0 -10px 32px #102b631c}
+.mobile-quick-nav a,.mobile-quick-nav button{min-height:48px;border-radius:13px;color:#586b86;font-size:.68rem;transition:background .18s ease,color .18s ease}
+.mobile-quick-nav .nav-icon{display:grid;place-items:center;width:30px;height:27px;border-radius:9px;background:#f0f4fa;color:#345d91;font-size:1.1rem}
+.mobile-quick-nav a[href="./comunidade.html"],.mobile-quick-nav a[href*="comunidade"]{background:#edf4ff;color:#174b91}
+.mobile-quick-nav a[href="./comunidade.html"] .nav-icon,.mobile-quick-nav a[href*="comunidade"] .nav-icon{background:#dceaff;color:#174b91}
+.mobile-quick-nav .nav-register{background:linear-gradient(120deg,#174b91,#2873c8);color:#fff}
+.mobile-quick-nav .nav-register .nav-icon{background:#ffffff20;color:#fff}
+@media(max-width:760px){
+ header{position:sticky;align-items:center;min-height:68px;padding:10px 12px;gap:8px}
+ .brand{font-size:1rem}
+ .tag{font-size:.68rem}
+ header .main-nav{gap:6px}
+ header .main-nav>a:not(.publish-salon-link){min-height:36px;padding:7px 10px;font-size:.73rem}
+ header .main-nav>a.publish-salon-link{min-height:38px;padding:8px 11px;font-size:.74rem}
+ .moz-tools-menu>summary{min-height:36px;padding:7px 10px;font-size:.73rem}
+ main{margin-top:18px}
+ .hero{border-radius:22px}
+ .mobile-quick-nav{left:8px;right:8px;bottom:0;border-radius:19px 19px 0 0}
+}
+@media(max-width:480px){
+ header{flex-wrap:wrap}
+ header>div:first-child{max-width:calc(100% - 4px)}
+ header .main-nav{width:100%;display:flex;justify-content:space-between;flex-wrap:nowrap;overflow:visible}
+ header .main-nav>a:not(.publish-salon-link){flex:1 1 auto;white-space:nowrap}
+ header .main-nav .moz-tools-menu{flex:0 0 auto}
+ header .main-nav>a.publish-salon-link{flex:1 1 auto}
+ .moz-tools-panel{left:0;right:auto}
+ .mobile-quick-nav{left:0;right:0;border-radius:18px 18px 0 0}
+}
+@media(prefers-reduced-motion:reduce){.main-nav>a,.mobile-quick-nav a,.mobile-quick-nav button{transition:none!important}}
+/* Abertura: só o botão de entrada recebe interacções; o overlay decorativo não bloqueia o conteúdo. */
+#mozIntro{pointer-events:none;width:100vw;max-width:100vw;min-width:0;box-sizing:border-box}
+#mozIntro .intro-enter{position:relative;z-index:2;pointer-events:auto;touch-action:manipulation}
+#mozIntro .intro-content{width:min(calc(100vw - 32px),560px);min-width:0;max-width:100%;box-sizing:border-box}
+#mozIntro .intro-name{max-width:100%;overflow-wrap:anywhere}
+@media(max-width:480px){
+ #mozIntro{width:100vw;max-width:100vw;padding:12px;box-sizing:border-box}
+ #mozIntro .intro-content{width:100%;min-width:0;padding:12px;max-width:100%}
+ #mozIntro .intro-name{font-size:clamp(1.45rem,7vw,2.4rem);letter-spacing:.015em;overflow-wrap:anywhere}
+ #mozIntro .intro-tagline{max-width:100%;font-size:clamp(.95rem,4vw,1.2rem)}
+ #mozIntro .intro-enter{min-height:48px;padding:13px 18px}
+}
+.skip-link{max-width:calc(100vw - 20px);box-sizing:border-box;overflow-wrap:anywhere}
+.moz-language-panel{width:min(260px,calc(100vw - 24px));min-width:0;max-width:calc(100vw - 24px);box-sizing:border-box}
+@media(max-width:760px){
+ .mobile-quick-nav{z-index:100001;width:100%;max-width:100vw;box-sizing:border-box;pointer-events:auto}
+ .mobile-quick-nav a,.mobile-quick-nav button{min-width:0;max-width:100%;overflow-wrap:anywhere;pointer-events:auto}
+}
+/* Evitar larguras intrínsecas superiores ao viewport sem ocultar overflow real. */
+html,body{max-width:100%}
+body{min-width:0}
+@media(max-width:480px){
+ main,footer{width:100%;max-width:100%;min-width:0}
+ header,header>div:first-child,.main-nav{min-width:0;max-width:100%}
+ .main-nav>a,.main-nav>details{min-width:0}
+ .main-nav>a{overflow-wrap:anywhere}
+}
+
+
+/* Regras finais de responsividade: aplicadas depois de todos os estilos do site. */
+@media(max-width:480px){
+ header{width:100%;max-width:100%;min-width:0;flex-wrap:wrap;align-items:flex-start;gap:8px;padding:10px 12px}
+ header>div:first-child{width:100%;max-width:100%;min-width:0;flex:0 0 100%}
+ header .main-nav{width:100%;max-width:100%;min-width:0;display:flex;justify-content:flex-start;align-items:center;flex-wrap:wrap;gap:6px;overflow:visible}
+ header .main-nav>a:not(.publish-salon-link){flex:0 1 auto;min-width:0;max-width:100%;white-space:normal;overflow-wrap:anywhere;padding:7px 9px}
+ header .main-nav>a.publish-salon-link{flex:0 1 auto;min-width:0;max-width:100%;white-space:normal;overflow-wrap:anywhere;padding:8px 10px}
+ header .main-nav>details{flex:0 1 auto;min-width:0;max-width:100%}
+ header .main-nav .moz-tools-menu,header .main-nav .moz-language-settings{flex:0 1 auto;min-width:0;max-width:100%}
+ header .main-nav .moz-language-settings>summary{white-space:nowrap}
+ .moz-language-panel{left:auto;right:0;width:min(260px,calc(100vw - 24px));max-width:calc(100vw - 24px)}
+}
+@media(max-width:760px){
+ main#main-content{position:relative!important;z-index:0!important}
+ .mobile-quick-nav{position:fixed!important;left:0!important;right:0!important;bottom:0!important;z-index:2147483647!important;width:100%!important;max-width:100vw!important;isolation:isolate;pointer-events:auto!important}
+ .mobile-quick-nav *{pointer-events:auto}
+}
+#mozIntro{width:100vw;max-width:100vw;min-width:0;box-sizing:border-box}
+#mozIntro .intro-content{width:min(calc(100vw - 32px),560px);min-width:0;max-width:100%;box-sizing:border-box}
+#mozIntro .intro-name{max-width:100%;overflow-wrap:anywhere}
+.skip-link{max-width:calc(100vw - 20px);box-sizing:border-box;overflow-wrap:anywhere}
 </style>
 </head>
 <body>
@@ -437,7 +538,7 @@ html[data-moz-contrast="high"] a,html[data-moz-contrast="high"] button,html[data
 
 <header>
  <div><div class="brand">MOZ <span>SALÕES</span> 🇲🇿</div><div class="tag">Directório digital de salões de Moçambique</div></div>
- <nav class="main-nav" aria-label="Navegação principal"><a href="#saloes">Explorar salões</a><a href="#mozHelp">Ajuda</a><details class="moz-tools-menu" id="mozToolsMenu"><summary>Mais ferramentas ⌄</summary><div class="moz-tools-panel"><section><h3>Para clientes</h3><a href="./agora.html">Atendimento agora</a><a href="./ofertas.html">Radar de promoções</a><a href="./calculadora-precos.html">Calculadora de preços</a><a href="./meu-plano.html">Meu plano de beleza</a><a href="./inspiracoes.html">Galeria de inspirações</a><a href="./caderno-inspiracoes.html">Caderno pessoal de inspirações</a></section><section><h3>Para profissionais</h3><a href="./moz-produtos.html">MOZ Produtos · Comparar compras</a><a href="./moz-fornecedores.html">MOZ Fornecedores · Agenda comercial</a><a href="./moz-talentos.html">MOZ TALENTOS · Profissionais</a><a href="./moz-emprego.html">MOZ EMPREGO · Vagas e candidaturas</a><a href="./transformacoes.html">MOZ TRANSFORMAÇÃO · Galeria de trabalhos</a><a href="./ferramentas-profissionais.html">Central de ferramentas profissionais</a><a href="./moz-cresce.html">MOZ CRESCE · Central de crescimento do salão</a><a href="./moz-eventos.html">MOZ EVENTOS · Propostas para grupos</a><a href="./moz-equipa.html">MOZ EQUIPA · Turnos e equipa</a><a href="./kit-captacao-clientes.html">Kit para atrair clientes</a><a href="./campanhas.html">Estúdio de campanhas</a><a href="./moz-divulga.html">MOZ DIVULGA — Estúdio de criação e publicação</a><a href="./app.html" id="openDedicatedApp">Aplicação MOZ SALÕES</a><a href="./gerador-qr.html">Gerador de QR Code</a><a href="./gestao-salao.html">Gestão prática do salão</a><a href="./fidelizacao.html">Fidelização de clientes</a><a href="./academia.html">Academia da Beleza</a><a href="#owner" id="publishSalonNav" class="publish-salon-link">＋ Registar serviços</a></section><section><h3>Ecossistema</h3><a href="./ecossistema.html">Ecossistema MOZ SALÕES</a><a href="./oportunidades.html">Patrocínios e oportunidades</a><a href="./moz-impacto.html">MOZ IMPACTO · Programas para parceiros</a><a href="./moz-dados-impacto.html">Dados e impacto público</a><a href="./parcerias.html">Laboratório de campanhas</a><a href="./desenvolvedores.html">Portal de desenvolvedores</a><a href="./moz-laboratorio.html">MOZ LABORATÓRIO · 100+ desafios</a><a href="./saloes-parceiros.html">Programa para grandes salões</a><a href="#mozPartners">Parcerias institucionais</a></section></div></details><details class="moz-language-settings"><summary id="mozSettingsSummary">⚙ Definições</summary><div class="moz-language-panel"><label for="mozLanguageSelect" id="mozLanguageLabel">Idioma / Language</label><select id="mozLanguageSelect"><option value="pt">Português</option><option value="en">English</option></select><small id="mozLanguageHint">A preferência fica guardada neste dispositivo.</small>
+ <nav class="main-nav" aria-label="Navegação principal"><a href="./comunidade.html">Comunidade</a><a href="#saloes">Explorar salões</a><a href="#mozHelp">Ajuda</a><details class="moz-tools-menu" id="mozToolsMenu"><summary>Mais ferramentas ⌄</summary><div class="moz-tools-panel"><section><h3>Para clientes</h3><a href="./comunidade.html">Comunidade MOZ SALÕES</a><a href="./agora.html">Atendimento agora</a><a href="./ofertas.html">Radar de promoções</a><a href="./calculadora-precos.html">Calculadora de preços</a><a href="./meu-plano.html">Meu plano de beleza</a><a href="./inspiracoes.html">Galeria de inspirações</a><a href="./caderno-inspiracoes.html">Caderno pessoal de inspirações</a></section><section><h3>Para profissionais</h3><a href="./moz-produtos.html">MOZ Produtos · Comparar compras</a><a href="./moz-fornecedores.html">MOZ Fornecedores · Agenda comercial</a><a href="./moz-talentos.html">MOZ TALENTOS · Profissionais</a><a href="./moz-emprego.html">MOZ EMPREGO · Vagas e candidaturas</a><a href="./transformacoes.html">MOZ TRANSFORMAÇÃO · Galeria de trabalhos</a><a href="./ferramentas-profissionais.html">Central de ferramentas profissionais</a><a href="./moz-cresce.html">MOZ CRESCE · Central de crescimento do salão</a><a href="./moz-eventos.html">MOZ EVENTOS · Propostas para grupos</a><a href="./moz-equipa.html">MOZ EQUIPA · Turnos e equipa</a><a href="./kit-captacao-clientes.html">Kit para atrair clientes</a><a href="./campanhas.html">Estúdio de campanhas</a><a href="./moz-divulga.html">MOZ DIVULGA — Estúdio de criação e publicação</a><a href="./app.html" id="openDedicatedApp">Aplicação MOZ SALÕES</a><a href="./gerador-qr.html">Gerador de QR Code</a><a href="./gestao-salao.html">Gestão prática do salão</a><a href="./fidelizacao.html">Fidelização de clientes</a><a href="./academia.html">Academia da Beleza</a><a href="#owner" id="publishSalonNav" class="publish-salon-link">＋ Registar serviços</a></section><section><h3>Ecossistema</h3><a href="./ecossistema.html">Ecossistema MOZ SALÕES</a><a href="./oportunidades.html">Patrocínios e oportunidades</a><a href="./moz-impacto.html">MOZ IMPACTO · Programas para parceiros</a><a href="./moz-dados-impacto.html">Dados e impacto público</a><a href="./parcerias.html">Laboratório de campanhas</a><a href="./desenvolvedores.html">Portal de desenvolvedores</a><a href="./moz-laboratorio.html">MOZ LABORATÓRIO · 100+ desafios</a><a href="./saloes-parceiros.html">Programa para grandes salões</a><a href="#mozPartners">Parcerias institucionais</a></section></div></details><details class="moz-language-settings"><summary id="mozSettingsSummary">⚙ Definições</summary><div class="moz-language-panel"><label for="mozLanguageSelect" id="mozLanguageLabel">Idioma / Language</label><select id="mozLanguageSelect"><option value="pt">Português</option><option value="en">English</option></select><small id="mozLanguageHint">A preferência fica guardada neste dispositivo.</small>
 <div class="moz-site-preference-group"><label for="mozThemeSelect">Aparência</label><select id="mozThemeSelect"><option value="system">Automática (dispositivo)</option><option value="light">Clara</option><option value="dark">Escura</option></select></div>
 <div class="moz-site-preference-group"><label for="mozTextSizeSelect">Tamanho do texto</label><select id="mozTextSizeSelect"><option value="normal">Normal</option><option value="large">Grande</option></select></div>
 <div class="moz-site-preference-group"><label for="mozContrastSelect">Contraste</label><select id="mozContrastSelect"><option value="normal">Normal</option><option value="high">Reforçado</option></select></div>

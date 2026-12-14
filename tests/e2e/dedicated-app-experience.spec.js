@@ -79,10 +79,95 @@ test('PWA installation launches the dedicated app and offline cache includes its
   expect(manifest.start_url).toBe('./app.html');
   expect(manifest.display).toBe('standalone');
   const worker = await (await page.request.get('/sw.js')).text();
-  expect(worker).toContain('moz-saloes-shell-v43');
+  expect(worker).toContain('moz-saloes-shell-v44');
   expect(worker).toContain("'./app.html'");
   expect(worker).toContain("'./app-shell.js'");
   expect(worker).toContain("'./app-shell.css'");
   const homepage = await (await page.request.get('/')).text();
   expect(homepage).toContain('href="./app.html" id="openDedicatedApp"');
+});
+
+test('social feed renders cached community posts offline without adding database traffic', async ({ page }) => {
+  await page.addInitScript(() => {
+    const user = { id: 'feed-customer', email: 'cliente@example.com', user_metadata: { full_name: 'Cliente Feed' } };
+    localStorage.setItem('sb-wxwbxvvjsgmsrukdfmzq-auth-token', JSON.stringify({ user }));
+    localStorage.setItem('moz-app:profile:v1:feed-customer', JSON.stringify({ id: user.id, full_name: 'Cliente Feed', email: user.email, role: 'customer' }));
+    localStorage.setItem('moz-app:owner-salons:v1:feed-customer', '[]');
+    localStorage.setItem('moz-app:public-feed:v1', JSON.stringify({
+      updatedAt: Date.now(),
+      hasMore: true,
+      posts: [{
+        id: 'cached-social-post',
+        salon_id: 'cached-social-salon',
+        salon_name: 'Salão da Comunidade',
+        location: 'Matola, Maputo',
+        caption: 'Novo trabalho partilhado com a comunidade.',
+        created_at: '2026-12-13T10:00:00Z',
+        image_url: ''
+      }]
+    }));
+  });
+  await page.route('https://cdn.jsdelivr.net/**', route => route.abort());
+  await page.route('https://unpkg.com/**', route => route.abort());
+  await page.goto('/app.html');
+  await expect(page.locator('#screen-home')).toBeVisible();
+  await expect(page.locator('#socialFeedTitle')).toContainText('Publicações recentes');
+  await expect(page.locator('#socialFeedList')).toContainText('Salão da Comunidade');
+  await expect(page.locator('#socialFeedList')).toContainText('Novo trabalho partilhado');
+  await expect(page.locator('#loadMoreFeed')).toBeVisible();
+  await expect(page.locator('#socialFeedCompose')).toBeHidden();
+  const app = await (await page.request.get('/app-shell.js')).text();
+  expect(app).toContain("from('salon_posts')");
+  expect(app).toContain("limit(6)");
+  expect(app).toContain("moz-app:public-feed:v1");
+  expect(app).toContain('compressSocialImage');
+  expect(app).toContain("toBlob(resolve,'image/webp',attempt.quality)");
+  expect(app).toContain("typeof window.createImageBitmap==='function'");
+  expect(app).toContain("new Image()");
+  expect(app).toContain("2*1024*1024");
+});
+
+test('active salon owners can open the in-app social post composer', async ({ page }) => {
+  await page.addInitScript(() => {
+    const user = { id: 'feed-owner', email: 'owner@example.com', user_metadata: { full_name: 'Dona do Salão' } };
+    localStorage.setItem('sb-wxwbxvvjsgmsrukdfmzq-auth-token', JSON.stringify({ user }));
+    localStorage.setItem('moz-app:profile:v1:feed-owner', JSON.stringify({ id: user.id, full_name: 'Dona do Salão', email: user.email, role: 'owner' }));
+    localStorage.setItem('moz-app:owner-salons:v1:feed-owner', JSON.stringify([
+      { id: 'owner-salon', owner_id: user.id, name: 'Salão da Dona', status: 'active' }
+    ]));
+  });
+  await page.route('https://cdn.jsdelivr.net/**', route => route.abort());
+  await page.route('https://unpkg.com/**', route => route.abort());
+  await page.goto('/app.html');
+  await expect(page.locator('#socialFeedCompose')).toBeVisible();
+  await page.locator('#openSocialPost').click();
+  await expect(page.locator('#socialPostDialog')).toBeVisible();
+  await expect(page.locator('#socialPostSalon')).toHaveValue('owner-salon');
+});
+
+test('social navigation remains clear, accessible and within the viewport on mobile and desktop', async ({ page }) => {
+  await page.addInitScript(() => {
+    const user = { id: 'nav-user', email: 'nav@example.com', user_metadata: { full_name: 'Utilizador MOZ' } };
+    localStorage.setItem('sb-wxwbxvvjsgmsrukdfmzq-auth-token', JSON.stringify({ user }));
+    localStorage.setItem('moz-app:profile:v1:nav-user', JSON.stringify({ id: user.id, full_name: 'Utilizador MOZ', email: user.email, role: 'customer' }));
+    localStorage.setItem('moz-app:owner-salons:v1:nav-user', '[]');
+  });
+  await page.route('https://cdn.jsdelivr.net/**', route => route.abort());
+  await page.route('https://unpkg.com/**', route => route.abort());
+  for (const viewport of [{ width: 390, height: 844 }, { width: 1280, height: 900 }]) {
+    await page.setViewportSize(viewport);
+    await page.goto('/app.html');
+    const nav = page.locator('#appTabBar');
+    await expect(nav).toBeVisible();
+    for (const [tab, label] of [['home', 'Início'], ['explore', 'Descobrir'], ['bookings', 'Marcações'], ['notifications', 'Avisos'], ['account', 'Conta']]) {
+      await expect(nav.locator('[data-tab="' + tab + '"]')).toHaveAccessibleName(label);
+      await expect(nav.locator('[data-tab="' + tab + '"]')).toBeVisible();
+    }
+    const bounds = await nav.boundingBox();
+    expect(bounds.x).toBeGreaterThanOrEqual(0);
+    expect(bounds.x + bounds.width).toBeLessThanOrEqual(viewport.width + 1);
+    await nav.locator('[data-tab="explore"]').click();
+    await expect(page.locator('#screen-explore')).toBeVisible();
+    await expect(nav.locator('[data-tab="explore"]')).toHaveAttribute('aria-current', 'page');
+  }
 });

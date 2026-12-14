@@ -4,7 +4,7 @@
 const SUPABASE_URL='https://wxwbxvvjsgmsrukdfmzq.supabase.co';
 const SUPABASE_PUBLISHABLE_KEY='sb_publishable_W7Kyr0OpmOnGqApgnK8Oyg_uyT7RiXB';
 const $=id=>document.getElementById(id);
-const state={client:null,session:null,profile:null,salons:[],services:[],ownerSalons:[],notifications:[],bookings:[],mode:'login',channel:null,poll:null,installPrompt:null,activeTab:'home',offlineOnly:false,notificationBaseline:false,bookingBaseline:false,appointmentChannels:[],pollBusy:false,recentAttention:new Map(),salonSearchTimer:null};
+const state={client:null,session:null,profile:null,salons:[],services:[],ownerSalons:[],notifications:[],bookings:[],mode:'login',channel:null,poll:null,installPrompt:null,activeTab:'home',offlineOnly:false,notificationBaseline:false,bookingBaseline:false,appointmentChannels:[],pollBusy:false,recentAttention:new Map(),salonSearchTimer:null,feedPosts:[],feedUpdatedAt:0,feedLoaded:false,feedLoading:false,feedHasMore:false,feedPreviewUrl:null};
 const safe=value=>String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const cacheKey=(kind,id)=>'moz-app:'+kind+':v1:'+id;
 function readStoredSession(){
@@ -17,7 +17,7 @@ function loadOfflineWorkspace(){
   try{state.profile=JSON.parse(localStorage.getItem(cacheKey('profile',session.user.id))||'null');state.ownerSalons=JSON.parse(localStorage.getItem(cacheKey('owner-salons',session.user.id))||'[]');}catch{state.profile=null;state.ownerSalons=[];}
   if(!state.profile)state.profile={id:session.user.id,full_name:session.user.user_metadata?.full_name||'',email:session.user.email,role:'customer'};
   showSignedIn(session);loadDirectory();loadBookings();loadNotifications();
-  const tab=location.hash.replace(/^#/,'');if(['home','explore','bookings','notifications','tools','account'].includes(tab))switchTab(tab);
+  const tab=location.hash.replace(/^#/,'');switchTab(['home','explore','bookings','notifications','tools','account'].includes(tab)?tab:'home');
  }else{
   $('authPanel').hidden=false;$('signedInArea').hidden=false;$('appTabBar').hidden=false;
   loadDirectory();switchTab('explore');
@@ -51,7 +51,74 @@ function animateIncomingNotification(notification){
 function toast(message){const node=$('appToast');node.textContent=message;node.classList.add('show');clearTimeout(toast.timer);toast.timer=setTimeout(()=>node.classList.remove('show'),3200);}
 function message(id,text,type=''){const node=$(id);if(node){node.textContent=text;node.className='inline-message'+(type?' '+type:'');}}
 function setNetwork(){const node=$('networkState');node.textContent=navigator.onLine?'Online':'Offline';node.className='network-pill '+(navigator.onLine?'online':'offline');}
-function switchTab(tab){state.activeTab=tab;document.querySelectorAll('.app-screen').forEach(n=>n.hidden=n.id!=='screen-'+tab);document.querySelectorAll('[data-tab]').forEach(b=>{const active=b.dataset.tab===tab;b.classList.toggle('active',active);if(active)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current');});if(tab==='notifications')loadNotifications();if(tab==='bookings')loadBookings();if(tab==='explore')renderSalons();if(tab==='home')renderHome();if(tab==='tools')renderTasks();}
+function switchTab(tab){state.activeTab=tab;document.querySelectorAll('.app-screen').forEach(n=>n.hidden=n.id!=='screen-'+tab);document.querySelectorAll('[data-tab]').forEach(b=>{const active=b.dataset.tab===tab;b.classList.toggle('active',active);if(active)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current');});if(tab==='notifications')loadNotifications();if(tab==='bookings')loadBookings();if(tab==='explore')renderSalons();if(tab==='home'){renderHome();loadSocialFeed();}if(tab==='tools')renderTasks();}
+function renderSocialFeed(){
+ const list=$('socialFeedList');if(!list)return;
+ const posts=state.feedPosts||[];
+ list.replaceChildren();
+ if(!posts.length){
+  const empty=document.createElement('div');empty.className='empty-state';empty.textContent='Ainda não há publicações da comunidade. Quando os salões e profissionais partilharem os seus trabalhos, vão aparecer aqui.';
+  list.appendChild(empty);$('loadMoreFeed').hidden=true;return;
+ }
+ for(const post of posts){
+  const salon=state.salons.find(item=>item.id===post.salon_id)||{};
+  const name=post.salon_name||salon.name||'Salão MOZ SALÕES';
+  const locationText=post.location||[salon.neighborhood,salon.city,salon.district,salon.province].filter(Boolean).join(', ');
+  const date=post.created_at?new Date(post.created_at).toLocaleDateString('pt-MZ',{day:'2-digit',month:'short',year:'numeric'}):'';
+  const card=document.createElement('article');card.className='social-post-card';
+  const header=document.createElement('header');header.className='social-post-author';
+  const avatar=document.createElement('div');avatar.className='avatar';avatar.textContent=(name[0]||'M').toUpperCase();
+  const identity=document.createElement('div');
+  const author=document.createElement('strong');author.textContent=name;
+  const meta=document.createElement('small');meta.textContent=(locationText||'Moçambique')+(date?' · '+date:'');
+  identity.append(author,meta);header.append(avatar,identity);
+  const caption=document.createElement('p');caption.className='social-post-caption';caption.textContent=post.caption||'';
+  card.append(header,caption);
+  if(post.image_url){
+   const image=document.createElement('img');image.className='social-post-image';image.src=post.image_url;image.alt='Trabalho publicado por '+name;image.loading='lazy';image.decoding='async';card.appendChild(image);
+  }
+  const footer=document.createElement('footer');footer.className='social-post-actions';
+  const label=document.createElement('span');label.textContent='Partilhado no MOZ SALÕES';
+  const share=document.createElement('button');share.type='button';share.dataset.feedShare=String(post.id);share.textContent='Partilhar';
+  footer.append(label,share);card.appendChild(footer);list.appendChild(card);
+ }
+ $('loadMoreFeed').hidden=!state.feedHasMore;
+}
+async function loadSocialFeed({force=false,append=false}={}){
+ if(state.feedLoading)return;
+ const key='moz-app:public-feed:v1';
+ if(!append&&!state.feedLoaded){
+  try{const cached=JSON.parse(localStorage.getItem(key)||'null');if(cached&&Array.isArray(cached.posts)){state.feedPosts=cached.posts;state.feedUpdatedAt=Number(cached.updatedAt)||0;state.feedLoaded=true;state.feedHasMore=typeof cached.hasMore==='boolean'?cached.hasMore:cached.posts.length>=6;renderSocialFeed();}}catch{}
+ }
+ if(!force&&!append&&state.feedLoaded&&Date.now()-state.feedUpdatedAt<300000){renderSocialFeed();return;}
+ if(!navigator.onLine||!state.client||state.offlineOnly){
+  $('socialFeedStatus').textContent=state.feedPosts.length?'Offline · a mostrar publicações guardadas neste dispositivo.':'Liga-te à Internet para consultar as publicações.';
+  renderSocialFeed();return;
+ }
+ state.feedLoading=true;$('refreshFeed').disabled=true;$('loadMoreFeed').disabled=true;
+ if(!state.feedPosts.length){const loading=document.createElement('div');loading.className='empty-state';loading.textContent='A carregar publicações…';$('socialFeedList').replaceChildren(loading);}
+ try{
+  let request=state.client.from('salon_posts').select('id,salon_id,image_path,caption,created_at').order('created_at',{ascending:false}).order('id',{ascending:false}).limit(6);
+  if(append&&state.feedPosts.length){
+   const last=state.feedPosts[state.feedPosts.length-1];
+   request=request.or('created_at.lt.'+last.created_at+',and(created_at.eq.'+last.created_at+',id.lt.'+last.id+')');
+  }
+  const {data,error}=await request;if(error)throw error;
+  const page=(data||[]).map(post=>{
+   const salon=state.salons.find(item=>item.id===post.salon_id)||{};
+   return {...post,salon_name:salon.name||'Salão MOZ SALÕES',location:[salon.neighborhood,salon.city,salon.district,salon.province].filter(Boolean).join(', '),image_url:state.client.storage.from('salon-images').getPublicUrl(post.image_path).data.publicUrl};
+  });
+  state.feedPosts=append?[...state.feedPosts,...page]:page;
+  state.feedHasMore=page.length===6;state.feedUpdatedAt=Date.now();state.feedLoaded=true;
+  try{localStorage.setItem(key,JSON.stringify({updatedAt:state.feedUpdatedAt,posts:state.feedPosts,hasMore:state.feedHasMore}));}catch{}
+  $('socialFeedStatus').textContent='Publicações carregadas · actualização manual ou ao abrir o Início.';
+ }catch(error){
+  $('socialFeedStatus').textContent=state.feedPosts.length?'Não foi possível actualizar. A mostrar a última cópia guardada.':'Não foi possível carregar as publicações. Tenta novamente.';
+  console.warn('Feed social indisponível:',error.message);
+ }finally{
+  state.feedLoading=false;$('refreshFeed').disabled=false;$('loadMoreFeed').disabled=false;renderSocialFeed();
+ }
+}
 function updateNotificationDot(){const dot=$('notificationDot');if(dot)dot.hidden=!(state.notifications||[]).some(n=>!n.read_at);const summary=$('summaryNotifications');if(summary){summary.hidden=true;summary.textContent='';}}
 function statusLabel(s){return ({pending:'A aguardar resposta',reschedule_proposed:'Novo horário proposto',accepted:'Confirmada',rejected:'Recusada',cancelled:'Cancelada',completed:'Concluída'})[s]||s;}
 function normalizePhone(value){let d=String(value||'').replace(/\D/g,'');if(d.startsWith('00'))d=d.slice(2);if(d.startsWith('258'))d=d.slice(3);if(d.length===10&&d.startsWith('0'))d=d.slice(1);if(d.length===9&&d.startsWith('8'))d='258'+d;return /^2588[2-7]\d{7}$/.test(d)?d:'';}
@@ -76,12 +143,16 @@ function showSignedIn(session){
  state.session=session;applyGeneralPreferences();applyAnimationPreference();document.body.dataset.workspaceRole=state.ownerSalons.length?'owner':(state.profile?.role==='provider'?'professional':'customer');$('authPanel').hidden=true;$('signedInArea').hidden=false;$('appTabBar').hidden=false;
  const name=state.profile?.full_name||session.user.user_metadata?.full_name||session.user.email?.split('@')[0]||'Utilizador';
  $('welcomeTitle').textContent='Olá, '+name.split(' ')[0]+'.';$('accountName').textContent=name;$('accountEmail').textContent=session.user.email||'';$('accountAvatar').textContent=(name[0]||'M').toUpperCase();$('accountRole').textContent=state.ownerSalons.length?'Área profissional':'Conta de cliente';
- $('welcomeText').textContent=state.ownerSalons.length?'Acompanha o teu salão, os clientes e os pedidos de atendimento.':'Descobre serviços, acompanha as tuas marcações e recebe novidades.';
+ $('welcomeText').textContent=state.ownerSalons.length?'Acompanha a comunidade, divulga o teu trabalho e gere os teus clientes.':'Descobre trabalhos, profissionais e novidades da comunidade.';
+ $('socialFeedCompose').hidden=!state.ownerSalons.some(salon=>salon.status==='active');
+ if(! $('socialFeedCompose').hidden){
+  $('socialPostSalon').innerHTML=state.ownerSalons.filter(salon=>salon.status==='active').map(salon=>'<option value="'+safe(salon.id)+'">'+safe(salon.name)+'</option>').join('');
+ }
  $('professionalToolsLink').hidden=!state.ownerSalons.length;$('ownerAppPanel').hidden=!state.ownerSalons.length;
 }
 async function refreshSession(session){
  if(!session){state.session=null;state.profile=null;state.ownerSalons=[];state.notifications=[];state.bookings=[];$('authPanel').hidden=false;$('signedInArea').hidden=true;$('appTabBar').hidden=true;if(state.channel){state.client.removeChannel(state.channel);state.channel=null;}state.appointmentChannels.forEach(channel=>state.client.removeChannel(channel));state.appointmentChannels=[];state.bookingBaseline=false;state.notificationBaseline=false;if(state.poll){clearInterval(state.poll);state.poll=null;}return;}
- try{await loadProfile(session);showSignedIn(session);await Promise.all([loadDirectory(),loadBookings(),loadNotifications()]);startLiveSync(session.user.id);const requestedTab=location.hash.replace(/^#/,'');if(['home','explore','bookings','notifications','tools','account'].includes(requestedTab))switchTab(requestedTab);}catch(error){toast('Não foi possível sincronizar a conta: '+(error.message||'erro'));showSignedIn(session);loadNotifications();}
+ try{await loadProfile(session);showSignedIn(session);await Promise.all([loadDirectory(),loadBookings(),loadNotifications()]);startLiveSync(session.user.id);const requestedTab=location.hash.replace(/^#/,'');switchTab(['home','explore','bookings','notifications','tools','account'].includes(requestedTab)?requestedTab:'home');}catch(error){toast('Não foi possível sincronizar a conta: '+(error.message||'erro'));showSignedIn(session);loadNotifications();}
 }
 async function loadDirectory(){
  const directoryKey='moz-app:directory:v1',servicesKey='moz-app:services:v1',updatedKey='moz-app:directory-updated:v1';
@@ -360,7 +431,7 @@ async function enableNotifications(){
 }
 function isInstalledApp(){return window.matchMedia('(display-mode: standalone)').matches||window.matchMedia('(display-mode: fullscreen)').matches||navigator.standalone===true;}
 async function init(){
- setNetwork();$('installApp').hidden=isInstalledApp();window.addEventListener('online',()=>{setNetwork();if(state.offlineOnly){location.reload();return;}if(state.session){loadDirectory();loadBookings();loadNotifications();}});window.addEventListener('offline',setNetwork);
+ setNetwork();$('installApp').hidden=isInstalledApp();window.addEventListener('online',()=>{setNetwork();if(state.offlineOnly){location.reload();return;}if(state.session){loadDirectory();loadBookings();loadNotifications();if(state.activeTab==='home')loadSocialFeed({force:true});}});window.addEventListener('offline',setNetwork);
  if('serviceWorker'in navigator){navigator.serviceWorker.register('./sw.js').catch(()=>{});}
  // Playwright serves the app locally on this dedicated port. Never let CI/browser tests
  // authenticate against or generate REST/Realtime traffic for the production Supabase project.
@@ -371,6 +442,7 @@ async function init(){
  state.client.auth.onAuthStateChange((event,session)=>{if(event==='SIGNED_IN'||event==='SIGNED_OUT'||event==='TOKEN_REFRESHED')setTimeout(()=>refreshSession(session),0);});
 }
 $('loginMode').addEventListener('click',()=>setAuthMode('login'));$('registerMode').addEventListener('click',()=>setAuthMode('register'));
+if(new URLSearchParams(location.search).get('mode')==='register')setAuthMode('register');
 $('authForm').addEventListener('submit',async e=>{e.preventDefault();if(!navigator.onLine||!state.client){message('authMessage','Precisas de uma ligação activa para entrar ou criar uma conta.','error');return;}const email=$('email').value.trim().toLowerCase(),password=$('password').value,fullName=$('fullName').value.trim();if(password.length<8){message('authMessage','A palavra-passe deve ter pelo menos 8 caracteres.','error');return;}if(state.mode==='register'&&!fullName){message('authMessage','Indica o teu nome completo.','error');return;}$('authSubmit').disabled=true;try{if(state.mode==='register'){const {data,error}=await state.client.auth.signUp({email,password,options:{data:{full_name:fullName},emailRedirectTo:location.origin+location.pathname}});if(error)throw error;if(!data.session){message('authMessage','Conta criada. Confirma o email e depois entra na aplicação.','success');return;}toast('Conta criada. A preparar a tua aplicação…');}else{const {data,error}=await state.client.auth.signInWithPassword({email,password});if(error)throw error;if(!data.session)throw new Error('A autenticação não devolveu uma sessão.');toast('Sessão iniciada. A preparar a tua aplicação…');}}catch(error){message('authMessage',error.message||'Não foi possível autenticar.','error');}finally{$('authSubmit').disabled=false;}});
 $('forgotPassword').addEventListener('click',async()=>{if(!state.client||!navigator.onLine){message('authMessage','Precisas de uma ligação activa para recuperar a palavra-passe.','error');return;}const email=$('email').value.trim().toLowerCase();if(!email){message('authMessage','Introduz o teu email primeiro.','error');return;}const {error}=await state.client.auth.resetPasswordForEmail(email,{redirectTo:location.origin+location.pathname});message('authMessage',error?'Não foi possível enviar a recuperação: '+error.message:'Se a conta existir, receberás instruções para recuperar a palavra-passe.',error?'error':'success');});
 document.querySelectorAll('[data-tab]').forEach(b=>b.addEventListener('click',()=>switchTab(b.dataset.tab)));
@@ -407,12 +479,99 @@ $('appContrastSelect').addEventListener('change',event=>{try{localStorage.setIte
 $('appTextSize').addEventListener('change',event=>{try{localStorage.setItem(preferenceKey('text-size'),event.target.value);}catch{}applyGeneralPreferences();toast(event.target.value==='large'?'Texto aumentado.':'Texto normal.');});
 $('appHapticsToggle').addEventListener('change',event=>{try{localStorage.setItem(preferenceKey('haptics'),String(event.target.checked));}catch{}applyGeneralPreferences();if(event.target.checked)signalHaptic();toast(event.target.checked?'Vibração activada.':'Vibração desactivada.');});
 $('appAnimationsToggle').addEventListener('change',event=>{const uid=state.session?.user?.id||'guest';try{localStorage.setItem('moz-app:animations:v1:'+uid,String(event.target.checked));}catch{}applyAnimationPreference();toast(event.target.checked?'Animações activadas.':'Animações desactivadas.');});
-$('refreshHome').addEventListener('click',async()=>{await Promise.all([loadDirectory(),loadBookings(),loadNotifications()]);toast('Informações actualizadas.');});
+$('refreshHome').addEventListener('click',async()=>{await Promise.all([loadDirectory(),loadBookings(),loadNotifications(),loadSocialFeed({force:true})]);toast('Informações actualizadas.');});
+$('refreshFeed').addEventListener('click',()=>loadSocialFeed({force:true}));
+$('loadMoreFeed').addEventListener('click',()=>loadSocialFeed({append:true}));
+$('socialFeedList').addEventListener('click',async event=>{
+ const button=event.target.closest('[data-feed-share]');if(!button)return;
+ const post=state.feedPosts.find(item=>item.id===button.dataset.feedShare);if(!post)return;
+ const salon=state.salons.find(item=>item.id===post.salon_id);
+ const text=(salon?.name||post.salon_name||'Salão')+' — '+post.caption;
+ try{
+  if(navigator.share)await navigator.share({title:'MOZ SALÕES',text,url:location.href});
+  else if(navigator.clipboard?.writeText){await navigator.clipboard.writeText(text+' '+location.href);toast('Texto da publicação copiado.');}
+  else toast('A partilha não está disponível neste navegador.');
+ }catch(error){if(error.name!=='AbortError')toast('Não foi possível partilhar agora.');}
+});
+$('openSocialPost').addEventListener('click',()=>{
+ if(!state.ownerSalons.some(salon=>salon.status==='active')){toast('É necessário ter um salão activo para publicar.');return;}
+ $('socialPostStatus').textContent='';$('socialPostSalon').value=state.ownerSalons.find(salon=>salon.status==='active').id;$('socialPostDialog').showModal();
+});
+$('closeSocialPost').addEventListener('click',()=>$('socialPostDialog').close());
+$('socialPostFile').addEventListener('change',()=>{
+ if(state.feedPreviewUrl)URL.revokeObjectURL(state.feedPreviewUrl);
+ state.feedPreviewUrl=null;$('socialPostPreview').replaceChildren();$('socialPostPreview').hidden=true;
+ const file=$('socialPostFile').files?.[0];if(!file)return;
+ if(!['image/jpeg','image/png','image/webp'].includes(file.type)||file.size>5*1024*1024){$('socialPostStatus').textContent='Escolhe uma fotografia JPG, PNG ou WebP até 5 MB.';$('socialPostFile').value='';return;}
+ state.feedPreviewUrl=URL.createObjectURL(file);
+ const image=document.createElement('img');image.src=state.feedPreviewUrl;image.alt='Pré-visualização da publicação';$('socialPostPreview').appendChild(image);$('socialPostPreview').hidden=false;$('socialPostStatus').textContent='';
+});
+async function compressSocialImage(file){
+ let source=null,release=()=>{};
+ if(typeof window.createImageBitmap==='function'){
+  try{source=await window.createImageBitmap(file);release=()=>source.close?.();}catch{}
+ }
+ if(!source){
+  const objectUrl=URL.createObjectURL(file),image=new Image();
+  try{
+   source=await new Promise((resolve,reject)=>{
+    image.onload=()=>resolve(image);
+    image.onerror=()=>reject(new Error('Não foi possível ler a fotografia escolhida.'));
+    image.src=objectUrl;
+   });
+   release=()=>URL.revokeObjectURL(objectUrl);
+  }catch(error){URL.revokeObjectURL(objectUrl);throw error;}
+ }
+ try{
+  const width=source.width||source.naturalWidth,height=source.height||source.naturalHeight;
+  if(!width||!height)throw new Error('A fotografia não tem dimensões válidas.');
+  const attempts=[{maxSide:1600,quality:0.82},{maxSide:1600,quality:0.68},{maxSide:1280,quality:0.62}];
+  let blob=null;
+  for(const attempt of attempts){
+   const scale=Math.min(1,attempt.maxSide/Math.max(width,height));
+   const canvas=document.createElement('canvas');
+   canvas.width=Math.max(1,Math.round(width*scale));canvas.height=Math.max(1,Math.round(height*scale));
+   const context=canvas.getContext('2d');
+   if(!context)throw new Error('Este navegador não conseguiu optimizar a fotografia.');
+   context.drawImage(source,0,0,canvas.width,canvas.height);
+   blob=await new Promise(resolve=>canvas.toBlob(resolve,'image/webp',attempt.quality));
+   if(!blob||blob.type!=='image/webp')throw new Error('Este navegador não suporta a compressão WebP necessária para publicar.');
+   if(blob.size<=2*1024*1024)break;
+  }
+  if(!blob||blob.size>2*1024*1024)throw new Error('A fotografia continua demasiado pesada. Escolhe uma imagem mais leve.');
+  return new File([blob],'moz-saloes-post.webp',{type:'image/webp',lastModified:Date.now()});
+ }finally{release();}
+}
+$('socialPostForm').addEventListener('submit',async event=>{
+ event.preventDefault();
+ if(!state.client||!navigator.onLine||state.offlineOnly){$('socialPostStatus').textContent='Liga-te à Internet para publicar.';return;}
+ const salon=state.ownerSalons.find(item=>item.id===$('socialPostSalon').value&&item.status==='active');
+ const original=$('socialPostFile').files?.[0],caption=$('socialPostCaption').value.trim();
+ if(!salon||!original||!caption){$('socialPostStatus').textContent='Escolhe um salão activo, uma fotografia e escreve uma legenda.';return;}
+ if(original.size>5*1024*1024||!['image/jpeg','image/png','image/webp'].includes(original.type)){$('socialPostStatus').textContent='A fotografia deve ser JPG, PNG ou WebP até 5 MB.';return;}
+ const button=$('publishSocialPost');button.disabled=true;$('socialPostStatus').textContent='A optimizar a fotografia…';let path=null;
+ try{
+  const image=await compressSocialImage(original);
+  const extension=image.type==='image/webp'?'webp':(image.type==='image/png'?'png':'jpg');
+  path=state.session.user.id+'/'+salon.id+'/posts/'+crypto.randomUUID()+'.'+extension;
+  $('socialPostStatus').textContent='A publicar…';
+  const {error:uploadError}=await state.client.storage.from('salon-images').upload(path,image,{cacheControl:'31536000',upsert:false,contentType:image.type});
+  if(uploadError)throw uploadError;
+  const {error:insertError}=await state.client.from('salon_posts').insert({salon_id:salon.id,image_path:path,caption});
+  if(insertError)throw insertError;
+  $('socialPostDialog').close();$('socialPostForm').reset();$('socialPostPreview').replaceChildren();$('socialPostPreview').hidden=true;
+  if(state.feedPreviewUrl)URL.revokeObjectURL(state.feedPreviewUrl);state.feedPreviewUrl=null;
+  await loadSocialFeed({force:true});toast('Publicação partilhada com a comunidade.');
+ }catch(error){
+  if(path)await state.client.storage.from('salon-images').remove([path]).catch(()=>{});
+  $('socialPostStatus').textContent='Não foi possível publicar: '+(error.message||'erro desconhecido');
+ }finally{button.disabled=false;}
+});
 $('openWebsite').addEventListener('click',()=>location.href='./');$('signOut').addEventListener('click',async()=>{const uid=state.session?.user?.id;if(!state.client){try{navigator.serviceWorker?.ready.then(reg=>reg.pushManager?.getSubscription()).then(sub=>sub?.unsubscribe()).catch(()=>{});}catch{}if(uid){['notifications','bookings','read-queue','profile','owner-salons','tasks'].forEach(kind=>localStorage.removeItem(cacheKey(kind,uid)));}localStorage.removeItem('sb-wxwbxvvjsgmsrukdfmzq-auth-token');state.session=null;state.profile=null;state.ownerSalons=[];state.notifications=[];state.bookings=[];state.offlineOnly=false;$('authPanel').hidden=false;$('signedInArea').hidden=true;$('appTabBar').hidden=true;toast('Sessão removida deste dispositivo. Liga-te à Internet para voltar a entrar.');return;}try{const reg=await navigator.serviceWorker?.ready;const sub=await reg?.pushManager?.getSubscription();if(sub){await state.client.functions.invoke('manage-push-subscription',{body:{action:'remove',subscription:sub.toJSON()}}).catch(()=>{});await sub.unsubscribe();}}catch(error){console.warn('Não foi possível remover a subscrição push deste dispositivo:',error);}const {error}=await state.client.auth.signOut();if(error){toast(error.message);return;}if(uid){['notifications','bookings','read-queue','profile','owner-salons','tasks'].forEach(kind=>localStorage.removeItem(cacheKey(kind,uid)));}toast('Sessão terminada.');});
 window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();state.installPrompt=e;$('installApp').hidden=false;});
 $('installApp').addEventListener('click',async()=>{if(state.installPrompt){state.installPrompt.prompt();await state.installPrompt.userChoice;state.installPrompt=null;$('installApp').hidden=true;}else toast('No iPhone: Partilhar → Adicionar ao ecrã principal. No Android: menu do Chrome → Instalar aplicação.');});
 window.addEventListener('appinstalled',()=>{$('installApp').hidden=true;toast('MOZ SALÕES instalado neste dispositivo.');});
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&state.session){loadNotifications();loadBookings();}});
 const systemThemeQuery=window.matchMedia?.('(prefers-color-scheme: dark)');systemThemeQuery?.addEventListener?.('change',()=>{if(readPreference('theme','system')==='system')applyGeneralPreferences();});
-setAuthMode('login');applyGeneralPreferences();applyAnimationPreference();init();
+setAuthMode(new URLSearchParams(location.search).get('mode')==='register'?'register':'login');applyGeneralPreferences();applyAnimationPreference();init();
 })();

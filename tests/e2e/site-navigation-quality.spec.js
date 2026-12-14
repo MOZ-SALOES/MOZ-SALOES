@@ -59,18 +59,38 @@ test('homepage and dedicated app do not introduce horizontal page overflow at co
     for (const width of widths) {
       await page.setViewportSize({ width, height: 900 });
       await page.goto(route);
-      const dimensions = await page.evaluate(() => ({
-        viewport: document.documentElement.clientWidth,
-        document: document.documentElement.scrollWidth,
-        body: document.body.scrollWidth
-      }));
+      const dimensions = await page.evaluate(() => {
+        const viewport = document.documentElement.clientWidth;
+        const offenders = [...document.querySelectorAll('body *')].map(element => {
+          const rect = element.getBoundingClientRect();
+          const style = getComputedStyle(element);
+          return {
+            element: element.tagName.toLowerCase(),
+            id: element.id || '',
+            className: typeof element.className === 'string' ? element.className : '',
+            left: Math.round(rect.left),
+            right: Math.round(rect.right),
+            width: Math.round(rect.width),
+            position: style.position,
+            minWidth: style.minWidth
+          };
+        }).filter(item => item.width > viewport + 1 || item.right > viewport + 1 || item.left < -1)
+          .sort((a, b) => b.right - a.right)
+          .slice(0, 12);
+        return {
+          viewport,
+          document: document.documentElement.scrollWidth,
+          body: document.body.scrollWidth,
+          offenders
+        };
+      });
       expect(
         dimensions.document,
-        `${route} tem overflow horizontal em ${width}px (documento: ${dimensions.document}px)`
+        `${route} tem overflow horizontal em ${width}px (documento: ${dimensions.document}px; elementos: ${JSON.stringify(dimensions.offenders)})`
       ).toBeLessThanOrEqual(dimensions.viewport);
       expect(
         dimensions.body,
-        `${route} tem overflow horizontal no body em ${width}px (body: ${dimensions.body}px)`
+        `${route} tem overflow horizontal no body em ${width}px (body: ${dimensions.body}px; elementos: ${JSON.stringify(dimensions.offenders)})`
       ).toBeLessThanOrEqual(dimensions.viewport);
     }
   }
