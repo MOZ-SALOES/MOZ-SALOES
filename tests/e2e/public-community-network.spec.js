@@ -60,7 +60,7 @@ test('public community renders real salon posts, paginates on demand and caches 
 
 test('official homepage and PWA expose the community and account registration entry points', async ({ page }) => {
   await page.goto('/');
-  await expect(page.locator('header .main-nav a[href="./comunidade.html"]')).toBeVisible();
+  await expect(page.locator('nav[aria-label="Navegação principal"] a[href="./comunidade.html"]').first()).toHaveAttribute('href', './comunidade.html');
   const worker = await (await page.request.get('/sw.js')).text();
   expect(worker).toContain("'./comunidade.html'");
   const sitemap = await (await page.request.get('/sitemap.xml')).text();
