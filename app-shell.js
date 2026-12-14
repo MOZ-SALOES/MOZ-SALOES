@@ -491,14 +491,40 @@ $('socialPostFile').addEventListener('change',()=>{
  const image=document.createElement('img');image.src=state.feedPreviewUrl;image.alt='Pré-visualização da publicação';$('socialPostPreview').appendChild(image);$('socialPostPreview').hidden=false;$('socialPostStatus').textContent='';
 });
 async function compressSocialImage(file){
- if(!('createImageBitmap'in window))return file;
- const bitmap=await createImageBitmap(file),maxSide=1600,scale=Math.min(1,maxSide/Math.max(bitmap.width,bitmap.height));
- const canvas=document.createElement('canvas');canvas.width=Math.max(1,Math.round(bitmap.width*scale));canvas.height=Math.max(1,Math.round(bitmap.height*scale));
- const context=canvas.getContext('2d');if(!context){bitmap.close?.();return file;}
- context.drawImage(bitmap,0,0,canvas.width,canvas.height);bitmap.close?.();
- const blob=await new Promise(resolve=>canvas.toBlob(resolve,'image/webp',0.82));
- if(!blob)return file;
- return new File([blob],'moz-saloes-post.webp',{type:'image/webp',lastModified:Date.now()});
+ let source=null,release=()=>{};
+ if(typeof window.createImageBitmap==='function'){
+  try{source=await window.createImageBitmap(file);release=()=>source.close?.();}catch{}
+ }
+ if(!source){
+  const objectUrl=URL.createObjectURL(file),image=new Image();
+  try{
+   source=await new Promise((resolve,reject)=>{
+    image.onload=()=>resolve(image);
+    image.onerror=()=>reject(new Error('Não foi possível ler a fotografia escolhida.'));
+    image.src=objectUrl;
+   });
+   release=()=>URL.revokeObjectURL(objectUrl);
+  }catch(error){URL.revokeObjectURL(objectUrl);throw error;}
+ }
+ try{
+  const width=source.width||source.naturalWidth,height=source.height||source.naturalHeight;
+  if(!width||!height)throw new Error('A fotografia não tem dimensões válidas.');
+  const attempts=[{maxSide:1600,quality:0.82},{maxSide:1600,quality:0.68},{maxSide:1280,quality:0.62}];
+  let blob=null;
+  for(const attempt of attempts){
+   const scale=Math.min(1,attempt.maxSide/Math.max(width,height));
+   const canvas=document.createElement('canvas');
+   canvas.width=Math.max(1,Math.round(width*scale));canvas.height=Math.max(1,Math.round(height*scale));
+   const context=canvas.getContext('2d');
+   if(!context)throw new Error('Este navegador não conseguiu optimizar a fotografia.');
+   context.drawImage(source,0,0,canvas.width,canvas.height);
+   blob=await new Promise(resolve=>canvas.toBlob(resolve,'image/webp',attempt.quality));
+   if(!blob||blob.type!=='image/webp')throw new Error('Este navegador não suporta a compressão WebP necessária para publicar.');
+   if(blob.size<=2*1024*1024)break;
+  }
+  if(!blob||blob.size>2*1024*1024)throw new Error('A fotografia continua demasiado pesada. Escolhe uma imagem mais leve.');
+  return new File([blob],'moz-saloes-post.webp',{type:'image/webp',lastModified:Date.now()});
+ }finally{release();}
 }
 $('socialPostForm').addEventListener('submit',async event=>{
  event.preventDefault();
