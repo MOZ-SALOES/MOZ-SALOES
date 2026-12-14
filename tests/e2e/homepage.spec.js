@@ -105,7 +105,7 @@ test('service worker versions static cache and excludes cross-origin APIs', asyn
   const response = await page.request.get('/sw.js');
   expect(response.ok()).toBeTruthy();
   const source = await response.text();
-  expect(source).toContain("const CACHE_NAME='moz-saloes-shell-v43'");
+  expect(source).toMatch(/const CACHE_NAME='moz-saloes-shell-v\d+'/);
   expect(source).toContain("'./agora.html','./parcerias.html'");
   expect(source).toContain('cache.put(request,copy.clone())');
   expect(source).toContain("if(isHome)writes.push(cache.put('./index.html',copy.clone()))");

@@ -282,3 +282,6 @@ body[data-theme="dark"] .settings-shortcut:hover{background:#314b6d}
  .social-feed-compose .primary-button{width:100%}
  .social-post-image{max-height:430px}
 }
+
+/* Keep the native hidden state even when the composer has a flex layout. */
+.social-feed-compose[hidden]{display:none!important}
