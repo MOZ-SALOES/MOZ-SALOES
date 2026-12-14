@@ -95,6 +95,7 @@ test('social feed renders cached community posts offline without adding database
     localStorage.setItem('moz-app:owner-salons:v1:feed-customer', '[]');
     localStorage.setItem('moz-app:public-feed:v1', JSON.stringify({
       updatedAt: Date.now(),
+      hasMore: true,
       posts: [{
         id: 'cached-social-post',
         salon_id: 'cached-social-salon',
@@ -113,6 +114,7 @@ test('social feed renders cached community posts offline without adding database
   await expect(page.locator('#socialFeedTitle')).toContainText('Publicações recentes');
   await expect(page.locator('#socialFeedList')).toContainText('Salão da Comunidade');
   await expect(page.locator('#socialFeedList')).toContainText('Novo trabalho partilhado');
+  await expect(page.locator('#loadMoreFeed')).toBeVisible();
   await expect(page.locator('#socialFeedCompose')).toBeHidden();
   const app = await (await page.request.get('/app-shell.js')).text();
   expect(app).toContain("from('salon_posts')");
