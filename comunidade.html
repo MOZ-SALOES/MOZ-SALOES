@@ -39,6 +39,34 @@ footer{background:#102b63;color:#dceaff;padding:22px max(18px,calc((100% - 1120p
 @media(max-width:820px){.feed{grid-template-columns:repeat(2,minmax(0,1fr))}.hero{grid-template-columns:1fr}.hero-art{max-width:360px}.join-panel{align-items:flex-start;flex-direction:column}}
 @media(max-width:540px){.feed{grid-template-columns:1fr}.photo{aspect-ratio:4/3}.nav{width:100%}.nav a{flex:1;text-align:center}.hero{border-radius:18px}.intro{align-items:flex-start;flex-direction:column}}
 @media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;animation:none!important;transition:none!important}}
+
+/* Consistent premium social shell across MOZ SALÕES web experiences */
+.top{position:sticky;top:0;z-index:30;min-height:70px;padding-top:10px;padding-bottom:10px;background:rgba(12,37,83,.96);backdrop-filter:blur(18px);box-shadow:0 8px 26px #071b3a20}
+.brand{font-size:1.08rem;letter-spacing:.055em}
+.nav{gap:7px}
+.nav a{display:inline-flex;align-items:center;justify-content:center;min-height:42px;padding:9px 15px;border:1px solid #ffffff35;border-radius:999px;background:#ffffff0b;font-weight:800;transition:background .18s ease,border-color .18s ease}
+.nav a[href="#publicacoes"]{background:#ffffff22;border-color:#ffffff70}
+.nav a:hover,.nav a:focus-visible{background:#ffffff22;border-color:#ffffff80;outline:none}
+.nav .join{background:#fff;color:#102b63;border-color:#fff;box-shadow:0 5px 16px #071a3b38}
+main{margin-top:24px}
+.hero{isolation:isolate;border:1px solid #315b96;border-radius:28px;background:radial-gradient(circle at 85% 12%,#4f83c9 0,transparent 27%),linear-gradient(120deg,#0d2454 0%,#174b91 58%,#2165aa 100%);box-shadow:0 18px 46px #102b6326}
+.hero:after{content:"";position:absolute;z-index:-1;right:-70px;bottom:-185px;width:350px;height:350px;border:1px solid #ffffff35;border-radius:50%;box-shadow:0 0 0 35px #ffffff0b,0 0 0 75px #ffffff08}
+.hero h1{letter-spacing:-.05em}
+.tile{border:1px solid #ffffff60;box-shadow:0 16px 30px #071a3d40}
+.intro{margin-top:36px}
+.intro h2{letter-spacing:-.03em}
+.card{border-radius:21px;box-shadow:0 9px 28px #102b6310;transition:transform .18s ease,box-shadow .18s ease}
+.card:hover{transform:translateY(-3px);box-shadow:0 16px 34px #102b6319}
+.photo{aspect-ratio:4/4.5}
+.body{padding:17px}
+.author .avatar{border:2px solid #dceaff;background:linear-gradient(145deg,#edf4ff,#e8e4ff)}
+.join-panel{border-radius:23px;background:linear-gradient(115deg,#eaf2fc,#f3f0ff);box-shadow:0 8px 24px #102b630b}
+.join-panel .cta{border-radius:999px;box-shadow:0 6px 16px #1761b12b}
+.controls button{border-radius:999px;box-shadow:0 5px 14px #1761b12b}
+@media(max-width:760px){.top{min-height:64px;padding:9px 14px}.nav a{min-height:38px;padding:8px 11px;font-size:.8rem}main{margin-top:17px}.hero{border-radius:22px}}
+@media(max-width:540px){.top{gap:8px}.nav{justify-content:space-between;gap:6px}.nav a{flex:1;white-space:nowrap;padding:8px 6px;font-size:.74rem}.hero{border-radius:20px}.photo{aspect-ratio:4/3}.card:hover{transform:none}}
+@media(prefers-reduced-motion:reduce){.nav a,.card{transition:none!important}}
+
 </style>
 </head>
 <body>
