@@ -78,3 +78,73 @@ test('community registration link opens the app in create-account mode', async (
   await expect(page.locator('#fullNameWrap')).toBeVisible();
   await expect(page.locator('#authSubmit')).toHaveText('Criar conta');
 });
+
+test('community discovers active salon profiles when no social posts exist yet', async ({ page }) => {
+  await page.route('https://cdn.jsdelivr.net/**', route => route.abort());
+  await page.route('https://unpkg.com/**', route => route.abort());
+  await page.addInitScript(() => {
+    const queried = [];
+    window.__communityTables = queried;
+    window.supabase = {
+      createClient: () => ({
+        from: table => {
+          queried.push(table);
+          const query = {
+            select() { return this; },
+            eq() { return this; },
+            order() { return this; },
+            limit() { return this; },
+            or() { return this; },
+            then(resolve, reject) {
+              let data = [];
+              if (table === 'salons') {
+                const firstPage = queried.filter(value => value === 'salons').length === 1;
+                data = firstPage
+                  ? Array.from({ length: 6 }, (_, index) => ({
+                      id: 'salon-' + index,
+                      name: 'Salão activo ' + index,
+                      description: 'Especialista em beleza na comunidade.',
+                      created_at: '2026-12-14T08:0' + index + ':00Z',
+                      province: 'Maputo',
+                      district: 'KaMpfumo',
+                      city: 'Maputo',
+                      neighborhood: 'Central',
+                      specialties: ['Tranças', 'Manicure'],
+                      salon_images: index < 2 ? [{ image_path: 'salon-' + index + '/portfolio.webp', sort_order: 0 }] : []
+                    }))
+                  : [{
+                      id: 'salon-6',
+                      name: 'Salão activo 6',
+                      description: 'Mais um perfil para descobrir.',
+                      created_at: '2026-12-14T07:00:00Z',
+                      province: 'Maputo',
+                      district: 'KaMpfumo',
+                      city: 'Maputo',
+                      neighborhood: 'Central',
+                      specialties: ['Pedicure'],
+                      salon_images: []
+                    }];
+              }
+              return Promise.resolve({ data, error: null }).then(resolve, reject);
+            }
+          };
+          return query;
+        },
+        storage: { from: () => ({ getPublicUrl: path => ({ data: { publicUrl: 'https://images.example.test/' + path } }) }) }
+      })
+    };
+  });
+  await page.goto('/comunidade.html');
+  await expect(page.locator('.card')).toHaveCount(6);
+  await expect(page.locator('.card').first()).toContainText('Salão activo 0');
+  await expect(page.locator('.card').first()).toContainText('Perfil público do directório');
+  await expect(page.locator('#feedStatus')).toContainText('6 salões activos');
+  await page.locator('#more').click();
+  await expect(page.locator('.card')).toHaveCount(7);
+  await expect(page.locator('.card').last()).toContainText('Salão activo 6');
+  await expect(page.locator('#more')).toBeHidden();
+  const cache = await page.evaluate(() => JSON.parse(localStorage.getItem('moz-community-feed:v1')));
+  expect(cache.mode).toBe('salons');
+  expect(cache.posts).toHaveLength(7);
+  expect(await page.evaluate(() => window.__communityTables)).toEqual(['salon_posts', 'salons', 'salons']);
+});
