@@ -18,7 +18,7 @@ A experiência social deve ser nativa no comportamento (feed, perfis, seguir, pu
 - O site público `index.html` mantém a experiência e metadados próprios, separados da aplicação.
 - A PR #120 foi integrada e modernizou a aplicação dedicada sem redesenhar o site público.
 - As PRs #133, #134 e #135 foram integradas e já tratam optimização e cache de imagens; a nova experiência não deve duplicar esses mecanismos.
-- A PR #73, ainda aberta na consulta, propõe publicações de salões e MOZ MERCADO, mas não deve ser assumida como integrada em `main` nem como prova de que o esquema correspondente está activo na produção. A PR #130 também está aberta e propõe uma evolução do mercado. Ambas precisam de reconciliação antes de qualquer dependência.
+- A PR #73 permanece aberta, mas a auditoria de leitura à produção confirmou que `public.salon_posts` existe, tem RLS activo e está vazia (0 registos). As funções de gestão de publicações dos salões já existem no `app.js` do site. A galeria não deve ser duplicada; a aplicação dedicada passa a consumir a mesma tabela. A PR #130 continua separada e trata apenas da galeria de fotografias do MOZ MERCADO.
 - Na aplicação actual não foi encontrado um feed social transversal com seguir, gostos, comentários, stories ou mensagens entre membros. Não apresentar estas funções como existentes.
 
 ## Princípios de arquitectura
@@ -66,10 +66,12 @@ A experiência social deve ser nativa no comportamento (feed, perfis, seguir, pu
 - Fechar o contrato de dados do feed e as regras de moderação antes de escrever queries.
 
 ### Fase 1 — experiência social PWA (primeiro incremento)
-- Transformar o ecrã Início da aplicação em feed visual, mantendo Marcações, Avisos, Descobrir e ferramentas.
-- Construir estados vazios úteis, cartões de publicação e perfis de autor.
-- Se existir uma fonte de publicações já validada e autorizada, reutilizá-la; caso contrário, manter o feed informativo sem fingir que existem publicações.
-- Não adicionar novas queries de polling, subscrições Realtime, migrações ou uploads até o contrato de dados estar aprovado.
+- **Implementado nesta branch:** feed visual no ecrã Início, mantendo Marcações, Avisos, Descobrir e ferramentas.
+- **Implementado nesta branch:** cartões de publicação, autor/salão, localização, data, partilha nativa, estado vazio e paginação manual de seis publicações.
+- **Implementado nesta branch:** cache local de cinco minutos e leitura offline do último feed guardado; sem polling, sem Realtime e sem consultas ao mudar repetidamente de separador dentro da janela de cache.
+- **Implementado nesta branch:** compositor de publicações para proprietários com salão activo, reutilizando `salon_posts` e o bucket público `salon-images`, com compressão local para WebP (máximo 1600 px, qualidade 0,82) antes do upload. A operação respeita as políticas RLS existentes e remove o ficheiro se a inserção da publicação falhar.
+- Auditoria de leitura confirmou que `salon_posts` está vazia em produção neste momento; por isso, o feed apresenta um estado vazio verdadeiro até os proprietários partilharem conteúdo.
+- Não foram criadas migrações, tabelas, políticas, funções, Realtime subscriptions ou serviços pagos.
 
 ### Fase 2 — interacções mínimas
 - Implementar publicar/seguir/gostar/comentar apenas após confirmar esquema, RLS, índices e limites de armazenamento.
@@ -102,6 +104,13 @@ A experiência social deve ser nativa no comportamento (feed, perfis, seguir, pu
 - Restringir tipo/tamanho de ficheiros e validar propriedade no servidor.
 - Nenhum segredo, service_role ou token Meta no frontend.
 - Conteúdo público só deve ser indexado se o autor o tornou público e a página respeitar as regras de privacidade.
+
+## Estado da implementação nesta branch
+
+- Alterações limitadas a `app.html`, `app-shell.js`, `app-shell.css`, `sw.js` e ao teste E2E da aplicação dedicada.
+- A versão do cache do shell foi incrementada para `moz-saloes-shell-v44` para entregar os novos ficheiros da PWA.
+- A implementação permanece isolada na branch desta PR; não foi publicada no site oficial nem alterou a produção Supabase.
+- A criação de publicações está limitada a proprietários de salões activos. Gostos, comentários, seguidores, stories e mensagens ainda não estão implementados e não são apresentados como se existissem.
 
 ## Critérios de aceitação antes de qualquer publicação
 
