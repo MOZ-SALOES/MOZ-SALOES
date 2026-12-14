@@ -464,6 +464,29 @@ main{margin-top:26px}
  .mobile-quick-nav{left:0;right:0;border-radius:18px 18px 0 0}
 }
 @media(prefers-reduced-motion:reduce){.main-nav>a,.mobile-quick-nav a,.mobile-quick-nav button{transition:none!important}}
+/* Abertura acessível: elementos decorativos nunca bloqueiam o botão de entrada. */
+#mozIntro .intro-glow,
+#mozIntro .intro-mark,
+#mozIntro .intro-name,
+#mozIntro .intro-tagline{pointer-events:none}
+#mozIntro .intro-enter{position:relative;z-index:2;pointer-events:auto;touch-action:manipulation}
+#mozIntro .intro-content{width:min(100%,560px);max-width:100%;box-sizing:border-box}
+@media(max-width:480px){
+ #mozIntro{padding:16px;box-sizing:border-box}
+ #mozIntro .intro-content{padding:16px;max-width:100%}
+ #mozIntro .intro-name{font-size:clamp(1.65rem,8vw,2.6rem);letter-spacing:.045em}
+ #mozIntro .intro-enter{min-height:48px;padding:13px 22px}
+}
+/* Evitar que componentes largos provoquem deslocamento da página em ecrãs estreitos. */
+html,body{max-width:100%;overflow-x:clip}
+body{min-width:0}
+*,*::before,*::after{box-sizing:border-box}
+@media(max-width:480px){
+ main,footer{width:100%;max-width:100%;min-width:0}
+ header,header>div:first-child,.main-nav{min-width:0;max-width:100%}
+ .main-nav>a,.main-nav>details{min-width:0}
+ .main-nav>a{overflow-wrap:anywhere}
+}
 
 </style>
 </head>
