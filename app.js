@@ -62,6 +62,14 @@ function salonPhoto(s){const row=state.images.find(x=>x.salon_id===s.id&&x.image
 function safe(value){
  return String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 }
+function formatServiceDuration(value){
+ const minutes=Number(value);
+ if(!Number.isInteger(minutes)||minutes<5||minutes>1440)return 'Duração por confirmar';
+ const hours=Math.floor(minutes/60),remaining=minutes%60;
+ if(!hours)return minutes+' min';
+ if(!remaining)return hours+' '+(hours===1?'hora':'horas');
+ return hours+' '+(hours===1?'hora':'horas')+' e '+remaining+' min';
+}
 function adminMessage(message,type='info'){
  const box=$('adminMessage');box.textContent=message;
  box.className='admin-message'+(type==='error'?' error':type==='success'?' success':'');box.hidden=false;
@@ -789,7 +797,7 @@ async function refreshOwnerServiceList(){
  const {data:services,error}=await supabaseClient.from('services').select('id,salon_id,name,price_mzn,price_type,duration_minutes,procedure_details,active').in('salon_id',ids).order('name');if(error)throw error;
  ownerServiceCountsBySalon={};(services||[]).forEach(s=>{ownerServiceCountsBySalon[s.salon_id]=(ownerServiceCountsBySalon[s.salon_id]||0)+1;});
  const names=new Map((salons||[]).map(s=>[s.id,s.name]));
- $('ownerServiceList').innerHTML=(services||[]).map(s=>'<div class="owner-row"><div><strong>'+safe(s.name)+'</strong><div class="owner-muted">'+safe(names.get(s.salon_id)||'')+' · '+safe(s.price_mzn===null?'Preço sob consulta':(s.price_type==='from'?'Desde ':'')+Number(s.price_mzn).toLocaleString('pt-MZ')+' MT')+' · '+(s.duration_minutes?s.duration_minutes+' min · ':'')+safe(s.procedure_details?.description||'Sem descrição adicional')+' · '+(s.active?'Publicado':'Inactivo')+'</div></div><div class="owner-actions"><button class="btn" type="button" data-owner-service-edit="'+safe(s.id)+'">Editar</button><button class="btn" type="button" data-owner-service-delete="'+safe(s.id)+'" style="background:#64748b">Remover</button></div></div>').join('')||'<span class="owner-muted">Ainda não adicionaste serviços.</span>';
+ $('ownerServiceList').innerHTML=(services||[]).map(s=>'<div class="owner-row"><div><strong>'+safe(s.name)+'</strong><div class="owner-muted">'+safe(names.get(s.salon_id)||'')+' · '+safe(s.price_mzn===null?'Preço sob consulta':(s.price_type==='from'?'Desde ':'')+Number(s.price_mzn).toLocaleString('pt-MZ')+' MT')+' · '+(s.duration_minutes?formatServiceDuration(s.duration_minutes)+' · ':'')+safe(s.procedure_details?.description||'Sem descrição adicional')+' · '+(s.active?'Publicado':'Inactivo')+'</div></div><div class="owner-actions"><button class="btn" type="button" data-owner-service-edit="'+safe(s.id)+'">Editar</button><button class="btn" type="button" data-owner-service-delete="'+safe(s.id)+'" style="background:#64748b">Remover</button></div></div>').join('')||'<span class="owner-muted">Ainda não adicionaste serviços.</span>';
  updateOwnerServiceCapacity();updateOwnerGrowthKit();
 }
 $('ownerServiceForm').addEventListener('submit',async event=>{
@@ -1097,7 +1105,7 @@ function updateBookingTransparency(){
  const service=state.services.find(x=>x.id===$('bookingService').value&&x.salon_id===bookingSalonId);
  const price=service&&service.price_mzn!==null&&Number.isFinite(Number(service.price_mzn))?(service.price_type==='from'?'A partir de ':'')+Number(service.price_mzn).toLocaleString('pt-MZ')+' MT':service?.price_type==='variable'?'Preço variável — confirma directamente com o profissional.':'Preço não publicado — confirma directamente com o profissional.';
  const date=$('bookingDate').value||'Data por escolher',time=$('bookingTime').value||'Hora por escolher';
- const duration=service?.duration_minutes?' · Duração estimada: '+service.duration_minutes+' min':'';const details=service?.procedure_details?.description?' · '+service.procedure_details.description:'';summary.textContent=(salon?salon.name+' · ':'')+(service?service.name+' · ':'Serviço por confirmar · ')+price+duration+details+' · '+date+' às '+time+'. O pedido fica pendente até o profissional aceitar.';
+ const duration=service?.duration_minutes?' · Duração estimada: '+formatServiceDuration(service.duration_minutes):'';const details=service?.procedure_details?.description?' · '+service.procedure_details.description:'';summary.textContent=(salon?salon.name+' · ':'')+(service?service.name+' · ':'Serviço por confirmar · ')+price+duration+details+' · '+date+' às '+time+'. O pedido fica pendente até o profissional aceitar.';
 }
 $('bookingService').addEventListener('change',updateBookingTransparency);
 $('bookingDate').addEventListener('change',updateBookingTransparency);
@@ -1109,7 +1117,7 @@ function showBookingForm(salonId){
  bookingSalonId=salon.id;pendingBookingSalonId=salon.id;
  $('bookingSalonName').textContent='Marcação para '+(salon?.name||'o salão')+'. O pedido só fica confirmado depois da aceitação do proprietário.';
  const select=$('bookingService');select.innerHTML='<option value="">Escolher serviço (opcional)</option>';
- uniquePublishedServices(state.services.filter(x=>x.salon_id===salonId)).forEach(x=>{const o=document.createElement('option');o.value=x.id;o.textContent=x.name+(x.price_mzn!==null?' — '+(x.price_type==='from'?'desde ':'')+Number(x.price_mzn).toLocaleString('pt-MZ')+' MT':x.price_type==='variable'?' — preço variável':'')+(x.duration_minutes?' · '+x.duration_minutes+' min':'');select.appendChild(o);});
+ uniquePublishedServices(state.services.filter(x=>x.salon_id===salonId)).forEach(x=>{const o=document.createElement('option');o.value=x.id;o.textContent=x.name+(x.price_mzn!==null?' — '+(x.price_type==='from'?'desde ':'')+Number(x.price_mzn).toLocaleString('pt-MZ')+' MT':x.price_type==='variable'?' — preço variável':'')+(x.duration_minutes?' · '+formatServiceDuration(x.duration_minutes):'');select.appendChild(o);});
  const d=new Date();$('bookingDate').min=new Date(d.getTime()-d.getTimezoneOffset()*60000).toISOString().slice(0,10);
  $('bookingPhone').value=ownerSession?.user?.phone||'';updateBookingTransparency();$('bookingSection').hidden=false;$('bookingMessage').hidden=true;
  $('bookingSection').scrollIntoView({behavior:'smooth',block:'start'});
@@ -1735,7 +1743,7 @@ function render(){
    const wa=salonWhatsAppNumber(s)?'<a href="https://wa.me/'+salonWhatsAppNumber(s)+'?text='+encodeURIComponent('Olá! Vi a promoção '+p.name+' no MOZ SALÕES e gostaria de aproveitar.')+'" target="_blank" rel="noopener noreferrer" data-promotion-whatsapp="'+safe(p.id)+'">WhatsApp</a>':'';
    return '<section class="public-promo"><div class="public-promo-head"><span>✦ PROMOÇÃO ACTIVA</span><strong>'+safe(offer)+'</strong></div><h4>'+safe(p.name)+'</h4><p>'+safe(p.promo_text||p.description||'')+'</p>'+code+(p.terms?'<small>Condições: '+safe(p.terms)+'</small>':'')+'<div class="public-promo-progress"><div><span>Termina em '+days+' dia(s) e '+hours+' hora(s)</span><strong>Tempo decorrido '+Math.round(progress)+'%</strong></div><span class="public-promo-track"><i style="width:'+progress.toFixed(1)+'%"></i></span><small>De '+safe(new Date(p.starts_at).toLocaleDateString('pt-MZ'))+' até '+safe(new Date(p.ends_at).toLocaleDateString('pt-MZ'))+'</small></div><div class="public-promo-actions">'+wa+'<button type="button" data-book-salon="'+safe(s.id)+'" data-promotion-booking="'+safe(p.id)+'" data-promotion-service="'+safe(p.service_id||'')+'">Marcar com esta oferta</button></div></section>';
   }).join('');
-  const serviceLines=services.length?services.map(x=>'<div class="service-line"><span>'+safe(x.name)+(x.duration_minutes?'<small class="service-duration"> · '+Number(x.duration_minutes)+' min</small>':'<small class="service-duration"> · duração por confirmar</small>')+(x.procedure_details?.description?'<small class="service-description">'+safe(x.procedure_details.description)+'</small>':'')+'</span><strong>'+(x.price_mzn!==null&&Number.isFinite(Number(x.price_mzn))?(x.price_type==='from'?'Desde ':'')+Number(x.price_mzn).toLocaleString('pt-MZ')+' MT':x.price_type==='variable'?'Preço variável':'Preço sob consulta')+'</strong></div>').join(''):'<div class="muted">Serviços ainda não publicados.</div>';
+  const serviceLines=services.length?services.map(x=>'<div class="service-line"><span>'+safe(x.name)+(x.duration_minutes?'<small class="service-duration"> · '+safe(formatServiceDuration(x.duration_minutes))+'</small>':'<small class="service-duration"> · duração por confirmar</small>')+(x.procedure_details?.description?'<small class="service-description">'+safe(x.procedure_details.description)+'</small>':'')+'</span><strong>'+(x.price_mzn!==null&&Number.isFinite(Number(x.price_mzn))?(x.price_type==='from'?'Desde ':'')+Number(x.price_mzn).toLocaleString('pt-MZ')+' MT':x.price_type==='variable'?'Preço variável':'Preço sob consulta')+'</strong></div>').join(''):'<div class="muted">Serviços ainda não publicados.</div>';
   const prices=services.filter(x=>x.price_mzn!==null).map(x=>Number(x.price_mzn)).filter(Number.isFinite);
   const price=prices.length?'A partir de '+Math.min(...prices).toLocaleString('pt-MZ')+' MT':'Preços sob consulta';
   const place=[s.neighborhood,s.city,s.district,s.province].filter(Boolean).join(', ');
