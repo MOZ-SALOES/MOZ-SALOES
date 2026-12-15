@@ -206,6 +206,7 @@ footer{max-width:1180px;margin:25px auto;padding:0 18px 38px;display:flex;justif
  const client=window.supabase?.createClient?window.supabase.createClient(SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY,{auth:{persistSession:false,autoRefreshToken:false,detectSessionInUrl:false,storage:{getItem:()=>null,setItem:()=>{},removeItem:()=>{}}}}):null;
  const form=document.getElementById('interestForm');
  const status=document.getElementById('formStatus');
+ let generatedSponsorStarter='';
  const sponsorButtons=[...document.querySelectorAll('[data-sponsor-area]')];
  sponsorButtons.forEach(button=>button.addEventListener('click',()=>{
   const area=button.dataset.sponsorArea;
@@ -215,7 +216,10 @@ footer{max-width:1180px;margin:25px auto;padding:0 18px 38px;display:flex;justif
   if(![...scope.options].some(option=>option.value===area))return;
   scope.value=area;
   interestType.value='Patrocínio';
-  if(!proposalField.value.trim())proposalField.value='Pretendemos explorar uma parceria na área de '+area+'. A nossa contribuição, objectivos, território e entregáveis possíveis são: ';
+  if(!proposalField.value.trim()||proposalField.value===generatedSponsorStarter){
+   generatedSponsorStarter='Pretendemos explorar uma parceria na área de '+area+'. A nossa contribuição, objectivos, território e entregáveis possíveis são: ';
+   proposalField.value=generatedSponsorStarter;
+  }
   status.textContent='Área seleccionada: '+area+'. Completa os dados e envia a manifestação para análise.';
   document.getElementById('contacto').scrollIntoView({behavior:'smooth',block:'start'});
   proposalField.focus({preventScroll:true});
