@@ -212,7 +212,7 @@ async function sendPartnerProposal(){
  }
 }
 $('submitPartnerProposal').addEventListener('click',sendPartnerProposal);
-$('impactForm').addEventListener('input',()=>{proposalText='';['copyProposal','printProposal','emailProposal','submitPartnerProposal'].forEach(id=>$(id).disabled=true);$('submissionStatus').textContent='Os dados foram alterados. Gere novamente a nota conceptual antes de enviar.';});
+$('impactForm').addEventListener('input',event=>{if(event.target.id==='impactConsent')return;proposalText='';['copyProposal','printProposal','emailProposal','submitPartnerProposal'].forEach(id=>$(id).disabled=true);$('submissionStatus').textContent='Os dados foram alterados. Gere novamente a nota conceptual antes de enviar.';});
 document.querySelectorAll('[data-program]').forEach(button=>button.addEventListener('click',()=>{
  $('program').value=button.dataset.program;
  $('proposta').scrollIntoView({behavior:'smooth',block:'start'});
