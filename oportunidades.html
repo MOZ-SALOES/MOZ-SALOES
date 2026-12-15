@@ -31,7 +31,7 @@ footer{max-width:1180px;margin:25px auto;padding:0 18px 38px;display:flex;justif
 @media(max-width:850px){.path-grid,.sponsor-grid,.product-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.banner,.buy-grid,.contact-layout{grid-template-columns:1fr}.value-grid{grid-template-columns:repeat(2,1fr)}.process{grid-template-columns:repeat(3,1fr)}}
 @media(max-width:580px){header{align-items:flex-start;flex-direction:column}.nav{gap:10px}.path-grid,.sponsor-grid,.product-grid,.value-grid,.checklist,.process,.fields,.guardrails ul{grid-template-columns:1fr}.section-head{align-items:flex-start;flex-direction:column}.hero{border-radius:17px}.form-actions .btn{width:100%}}
 
-.visual-example{margin:18px 0 28px;border:1px solid #dfe7f1;border-radius:16px;overflow:hidden;background:#fff;box-shadow:0 5px 20px #102b630b}.visual-example img{display:block;width:100%;height:clamp(170px,28vw,290px);object-fit:cover}.visual-example figcaption{padding:11px 15px;color:#536781;font-size:.84rem;line-height:1.5}.visual-example img[hidden]{display:none}
+.visual-example{margin:18px 0 28px;border:1px solid #dfe7f1;border-radius:16px;overflow:hidden;background:#fff;box-shadow:0 5px 20px #102b630b}.visual-example img{display:block;width:100%;height:clamp(170px,28vw,290px);object-fit:cover}.visual-example figcaption{padding:11px 15px;color:#536781;font-size:.84rem;line-height:1.5}.visual-example img[hidden]{display:none}.visual-example.image-unavailable{min-height:190px;display:grid;align-content:center;background:linear-gradient(135deg,#e4edf8,#c6d9ef)}.visual-example.image-unavailable:after{content:'MOZ SALÕES · imagem ilustrativa';display:block;padding:35px 18px;text-align:center;color:#244d7e;font-weight:850;letter-spacing:.04em}
 @media(max-width:560px){.visual-example{margin:14px 0 22px;border-radius:12px}.visual-example img{height:190px}}
 @media(prefers-reduced-motion:reduce){.visual-example img{transition:none}}
 </style>
@@ -221,6 +221,17 @@ imary" href="#patrocinar">Explorar patrocínios</a><a class="btn ghost" href="#a
   window.location.href='mailto:mozdigitalmarket@gmail.com?subject='+subject+'&body='+body;
  });
  form.addEventListener('reset',function(){status.textContent='';});
+})();
+</script>
+<script>
+(function(){
+ var figure=document.querySelector('figure.visual-example');
+ if(!figure)return;
+ var img=figure.querySelector('img');
+ if(!img)return;
+ function fallback(){figure.classList.add('image-unavailable');img.hidden=true;}
+ img.addEventListener('error',fallback,{once:true});
+ if(img.complete && img.naturalWidth===0) fallback();
 })();
 </script>
 </body>
