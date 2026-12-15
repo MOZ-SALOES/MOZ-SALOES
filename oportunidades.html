@@ -178,20 +178,27 @@ footer{max-width:1180px;margin:25px auto;padding:0 18px 38px;display:flex;justif
     <div class="field"><label for="scope">Área de interesse</label><select id="scope"><option>Programa nacional</option><option>Formação e capacitação</option><option>Conectividade e inclusão digital</option><option>Produtos e fornecedores</option><option>Tecnologia e infra-estrutura</option><option>Investimento e expansão</option><option>Licenciamento ou aquisição de activos</option><option>Outra</option></select></div>
     <div class="field full"><label for="proposal">O que pretende explorar?</label><textarea id="proposal" maxlength="1200" required placeholder="Descreva brevemente a oportunidade, os recursos ou a proposta."></textarea><span class="hint">Não inclua palavras-passe, dados pessoais de clientes ou informação confidencial nesta primeira mensagem.</span></div>
    </div>
-   <div class="form-actions"><button class="btn blue" type="submit">Preparar proposta por email</button><button class="btn light" type="reset">Limpar</button></div>
+   <label class="choice" for="interestConsent"><input id="interestConsent" type="checkbox" required> Autorizo o MOZ SALÕES a guardar estes dados para analisar e responder a esta manifestação de interesse. *</label>
+   <div class="form-actions"><button class="btn blue" type="submit" id="submitInterest">Enviar manifestação de interesse</button><button class="btn light" type="reset">Limpar</button></div>
    <p class="form-status" id="formStatus" role="status" aria-live="polite"></p>
-   <p class="fineprint">Este formulário não guarda nem transmite dados para uma base de dados. O seu programa de email só será aberto após clicar no botão e confirmar o envio.</p>
+   <p class="fineprint">A manifestação é registada na caixa administrativa de parcerias com acesso restrito. O envio não representa aceitação, investimento, venda, licenciamento ou contrato. Se a ligação estiver indisponível, será apresentada uma alternativa por email.</p>
+   <a id="interestEmailFallback" hidden href="mailto:mozdigitalmarket@gmail.com">Enviar por email como alternativa</a>
   </form>
  </section>
 </section>
 </main>
 <footer><span>MOZ SALÕES · Moçambique</span><span><a href="./index.html">Directório</a> · <a href="./ecossistema.html">Ecossistema</a> · <a href="./parcerias.html">Laboratório de campanhas</a></span></footer>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" onerror="this.onerror=null;this.src='https://unpkg.com/@supabase/supabase-js@2'"></script>
 <script>
 (function(){
+ const SUPABASE_URL='https://wxwbxvvjsgmsrukdfmzq.supabase.co';
+ const SUPABASE_PUBLISHABLE_KEY='sb_publishable_W7Kyr0OpmOnGqApgnK8Oyg_uyT7RiXB';
+ const client=window.supabase?.createClient?window.supabase.createClient(SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY,{auth:{persistSession:false,autoRefreshToken:false,detectSessionInUrl:false,storage:{getItem:()=>null,setItem:()=>{},removeItem:()=>{}}}}):null;
  const form=document.getElementById('interestForm');
  const status=document.getElementById('formStatus');
- form.addEventListener('submit',function(event){
+ form.addEventListener('submit',async function(event){
   event.preventDefault();
+  if(!document.getElementById('interestConsent').checked){status.textContent='Confirma a autorização antes de enviar a manifestação.';document.getElementById('interestConsent').focus();return;}
   if(!form.reportValidity())return;
   const get=function(id){return document.getElementById(id).value.trim();};
   const lines=[
@@ -209,12 +216,35 @@ footer{max-width:1180px;margin:25px auto;padding:0 18px 38px;display:flex;justif
    '',
    'Nota: manifestação preliminar e não vinculativa. Não constitui oferta, reserva, compromisso de investimento, contrato ou garantia de aceitação.'
   ];
+  const proposal=lines.join('\n');
+  if(proposal.length>2400){status.textContent='A mensagem excede o limite seguro. Reduz o texto da proposta.';return;}
   const subject=encodeURIComponent('Manifestação de interesse — '+get('interestType')+' — '+get('organization'));
-  const body=encodeURIComponent(lines.join('\n'));
-  status.textContent='O teu programa de email será aberto com o resumo. Revê a mensagem e confirma o envio.';
-  window.location.href='mailto:mozdigitalmarket@gmail.com?subject='+subject+'&body='+body;
+  const body=encodeURIComponent(proposal);
+  const fallback=document.getElementById('interestEmailFallback');
+  fallback.href='mailto:mozdigitalmarket@gmail.com?subject='+subject+'&body='+body;
+  if(!client){status.textContent='A ligação segura está indisponível. Usa a alternativa por email.';fallback.hidden=false;return;}
+  const button=document.getElementById('submitInterest');button.disabled=true;button.textContent='A enviar manifestação…';
+  try{
+   const {error}=await client.from('moz_partner_proposals').insert({
+    organization:get('organization'),
+    organization_type:'Investidor / potencial comprador / patrocinador / parceiro',
+    contact_name:get('person'),
+    contact_email:get('email').toLowerCase(),
+    contact_phone:get('phone')||null,
+    province:null,
+    interest_area:get('interestType'),
+    contribution_type:get('scope')||null,
+    proposal
+   });
+   if(error)throw error;
+   status.textContent='Manifestação recebida e registada para análise. A equipa poderá acompanhar o pedido no painel administrativo. Não existe compromisso de investimento, aquisição ou contrato nesta fase.';
+   button.textContent='Manifestação enviada';button.disabled=true;fallback.hidden=true;
+  }catch(error){
+   status.textContent='Não foi possível registar a manifestação: '+(error.message||'erro de ligação')+'. Podes usar a alternativa por email.';
+   button.disabled=false;button.textContent='Tentar enviar novamente';fallback.hidden=false;
+  }
  });
- form.addEventListener('reset',function(){status.textContent='';});
+ form.addEventListener('reset',function(){status.textContent='';document.getElementById('interestEmailFallback').hidden=true;const button=document.getElementById('submitInterest');button.disabled=false;button.textContent='Enviar manifestação de interesse';});
 })();
 </script>
 </body>
