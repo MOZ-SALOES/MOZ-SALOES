@@ -1,8 +1,21 @@
 const { test, expect } = require('@playwright/test');
 
+async function assertCommunityCards(page, expected, diagnostics) {
+  await page.waitForFunction(() => {
+    const status = document.querySelector('#feedStatus')?.textContent || '';
+    return status !== 'A preparar publicações…' && status !== 'A carregar a comunidade…';
+  }, null, { timeout: 10000 });
+  const count = await page.locator('.card').count();
+  if (count !== expected) {
+    const status = await page.locator('#feedStatus').textContent();
+    throw new Error(`Esperava ${expected} cartões, recebi ${count}. Estado: ${status}. Diagnóstico: ${diagnostics.join(' | ')}`);
+  }
+}
+
 test('community search and province filters work locally without extra database requests', async ({ page }) => {
   const pageErrors=[];
   page.on('pageerror',error=>pageErrors.push(error.message));
+  page.on('console',message=>{if(message.type()==='warning'||message.type()==='error')pageErrors.push(message.type()+': '+message.text());});
   await page.route('https://cdn.jsdelivr.net/**', route => route.abort());
   await page.route('https://unpkg.com/**', route => route.abort());
   await page.addInitScript(() => {
@@ -27,11 +40,11 @@ test('community search and province filters work locally without extra database 
     };
   });
   await page.goto('/comunidade.html');
-  await expect(page.locator('.card')).toHaveCount(3);
+  await assertCommunityCards(page,3,pageErrors);
   await page.getByLabel('Filtrar por província').selectOption('Maputo');
   await expect(page.locator('.card')).toHaveCount(2);
   await page.getByLabel('Pesquisar salão, serviço ou publicação').fill('zizou');
-  await expect(page.locator('.card')).toHaveCount(1);
+  await assertCommunityCards(page,1,pageErrors);
   await expect(page.locator('.card').first()).toContainText('Barbearia Zizou');
   await expect.poll(() => page.evaluate(() => window.__communityQueryCount)).toBe(1);
   await page.getByLabel('Pesquisar salão, serviço ou publicação').fill('termo sem resultados');
