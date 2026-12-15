@@ -74,6 +74,7 @@ footer{border-top:1px solid var(--line);padding:20px 16px;text-align:center;colo
 (()=>{'use strict';
 const URL='https://wxwbxvvjsgmsrukdfmzq.supabase.co';
 const KEY='sb_publishable_W7Kyr0OpmOnGqApgnK8Oyg_uyT7RiXB';
+const CACHE_KEY='moz-public-impact:v1',CACHE_TTL=10*60*1000;
 const $=id=>document.getElementById(id);
 const fmt=n=>Number(n||0).toLocaleString('pt-MZ');
 const dateFmt=d=>new Intl.DateTimeFormat('pt-MZ',{dateStyle:'medium',timeStyle:'short'}).format(d);
@@ -94,38 +95,51 @@ async function allRows(table,columns,configure){
  }
  throw new Error('O directório ultrapassa o limite de 10.000 perfis desta consulta pública. Nenhum total parcial será apresentado.');
 }
-function renderMetrics(salons,services,reviews){
- const now=Date.now(),cutoff=now-30*24*60*60*1000;
+function buildMetrics(salons,services){
+ const cutoff=Date.now()-30*24*60*60*1000;
  const activeSalons=salons.filter(x=>x.provider_type==='salon');
  const independent=salons.filter(x=>x.provider_type==='independent');
  const provinces=new Map();
+ const activeSalonIds=new Set(salons.map(s=>s.id));
  const salonProvince=new Map();
  salons.forEach(s=>{
   const name=(s.province||'Província não indicada').trim()||'Província não indicada';
-  if(!provinces.has(name))provinces.set(name,{salons:0,independent:0,services:0,total:0});
-  const row=provinces.get(name);row.total++;
-  if(s.provider_type==='independent')row.independent++;else row.salons++;
+  if(!provinces.has(name))provinces.set(name,{total:0});
+  provinces.get(name).total++;
   salonProvince.set(s.id,name);
  });
- const activeSalonIds=new Set(salons.map(s=>s.id));
  const activeServices=services.filter(service=>activeSalonIds.has(service.salon_id));
- activeServices.forEach(service=>{const province=salonProvince.get(service.salon_id);if(province&&provinces.has(province))provinces.get(province).services++;});
  const newProfiles=salons.filter(x=>x.created_at&&Date.parse(x.created_at)>=cutoff).length;
  const newServices=activeServices.filter(x=>x.created_at&&Date.parse(x.created_at)>=cutoff).length;
- const provinceRows=[...provinces.entries()].sort((a,b)=>b[1].total-a[1].total||a[0].localeCompare(b[0],'pt'));
- const provinceCount=provinces.size;
- $('metricsGrid').innerHTML=[
-  ['Salões activos',activeSalons.length,'Perfis físicos publicados'],
-  ['Profissionais independentes',independent.length,'Perfis independentes activos'],
-  ['Serviços activos',activeServices.length,'Associados a perfis activos'],
-  ['Províncias com presença',provinceCount,'Com pelo menos um perfil activo']
- ].map(([label,value,note])=>'<article class="metric"><span class="label">'+label+'</span><strong>'+fmt(value)+'</strong><small>'+note+'</small></article>').join('');
- const max=Math.max(1,...provinceRows.map(x=>x[1].total));
- $('provinceList').innerHTML=provinceRows.length?provinceRows.map(([name,row])=>'<div class="province-row"><span class="province-name">'+esc(name)+'</span><div class="track" role="img" aria-label="'+esc(name)+': '+fmt(row.total)+' perfis"><div class="bar" style="width:'+Math.round(row.total/max*100)+'%"></div></div><span class="province-count">'+fmt(row.total)+'</span></div>').join(''):'<div class="empty">Ainda não existem perfis activos publicados.</div>';
- $('activityGrid').innerHTML='<article class="activity"><strong>'+fmt(newProfiles)+'</strong><span>Novos perfis activos nos últimos 30 dias</span></article><article class="activity"><strong>'+fmt(newServices)+'</strong><span>Novos serviços activos nos últimos 30 dias</span></article>';
+ const provinceRows=[...provinces.entries()].sort((a,b)=>b[1].total-a[1].total||a[0].localeCompare(b[0],'pt')).map(([name,row])=>({name,total:row.total}));
+ return {activeSalons:activeSalons.length,independent:independent.length,services:activeServices.length,provinceCount:provinces.size,provinces:provinceRows,newProfiles,newServices};
 }
-async function load(){
- if(busy)return;busy=true;$('refreshMetrics').disabled=true;$('loadError').hidden=true;setStatus('A consultar os registos públicos…','');
+function renderMetrics(snapshot){
+ $('metricsGrid').innerHTML=[
+  ['Salões activos',snapshot.activeSalons,'Perfis físicos publicados'],
+  ['Profissionais independentes',snapshot.independent,'Perfis independentes activos'],
+  ['Serviços activos',snapshot.services,'Associados a perfis activos'],
+  ['Províncias com presença',snapshot.provinceCount,'Com pelo menos um perfil activo']
+ ].map(([label,value,note])=>'<article class="metric"><span class="label">'+label+'</span><strong>'+fmt(value)+'</strong><small>'+note+'</small></article>').join('');
+ const max=Math.max(1,...snapshot.provinces.map(x=>x.total));
+ $('provinceList').innerHTML=snapshot.provinces.length?snapshot.provinces.map(row=>'<div class="province-row"><span class="province-name">'+esc(row.name)+'</span><div class="track" role="img" aria-label="'+esc(row.name)+': '+fmt(row.total)+' perfis"><div class="bar" style="width:'+Math.round(row.total/max*100)+'%"></div></div><span class="province-count">'+fmt(row.total)+'</span></div>').join(''):'<div class="empty">Ainda não existem perfis activos publicados.</div>';
+ $('activityGrid').innerHTML='<article class="activity"><strong>'+fmt(snapshot.newProfiles)+'</strong><span>Novos perfis activos nos últimos 30 dias</span></article><article class="activity"><strong>'+fmt(snapshot.newServices)+'</strong><span>Novos serviços activos nos últimos 30 dias</span></article>';
+}
+async function load(force=false){
+ if(busy)return;
+ if(!force){
+  try{
+   const cached=JSON.parse(localStorage.getItem(CACHE_KEY)||'null');
+   const savedAt=Number(cached?.savedAt);
+   if(cached?.snapshot&&Number.isFinite(savedAt)&&savedAt>0&&Date.now()>=savedAt&&Date.now()-savedAt<CACHE_TTL){
+    renderMetrics(cached.snapshot);
+    setStatus('A mostrar indicadores agregados em cache.','ok');
+    $('updatedAt').textContent='· Actualizado em '+dateFmt(new Date(savedAt));
+    return;
+   }
+  }catch{}
+ }
+ busy=true;$('refreshMetrics').disabled=true;$('loadError').hidden=true;setStatus('A consultar os registos públicos…','');
  try{
   if(!window.supabase?.createClient)throw new Error('Não foi possível carregar o módulo de dados. Verifique a ligação e tente novamente.');
   if(!client)client=window.supabase.createClient(URL,KEY,{auth:{persistSession:false,autoRefreshToken:false,detectSessionInUrl:false,storage:{getItem:()=>null,setItem:()=>{},removeItem:()=>{}}}});
@@ -133,7 +147,9 @@ async function load(){
    allRows('salons','id,province,provider_type,created_at',q=>q.eq('status','active')),
    allRows('services','id,salon_id,created_at',q=>q.eq('active',true))
   ]);
-  renderMetrics(salons,services,[]);
+  const snapshot=buildMetrics(salons,services);
+  renderMetrics(snapshot);
+  try{localStorage.setItem(CACHE_KEY,JSON.stringify({savedAt:Date.now(),snapshot}));}catch{}
   setStatus('Dados públicos carregados com sucesso.','ok');
   $('updatedAt').textContent='· Actualizado em '+dateFmt(new Date());
  }catch(error){
@@ -144,7 +160,7 @@ async function load(){
   $('activityGrid').innerHTML='<div class="empty" style="grid-column:1/-1">A actividade recente não está disponível.</div>';
  }finally{$('refreshMetrics').disabled=false;busy=false;}
 }
-$('refreshMetrics').addEventListener('click',load);
+$('refreshMetrics').addEventListener('click',()=>load(true));
 load();
 })();
 </script>
