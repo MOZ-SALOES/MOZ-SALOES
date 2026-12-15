@@ -1798,7 +1798,7 @@ async function initDirectory(){
   const [categoriesResult,salonsResult,servicesResult,imagesResult,hoursResult]=await Promise.all([
    queryDirectoryWithRetry(()=>supabaseClient.from('categories').select('id,name,slug,sort_order').eq('active',true).order('sort_order',{ascending:true}),'as categorias'),
    queryDirectoryWithRetry(()=>supabaseClient.from('salons').select('id,name,description,category_id,phone,whatsapp,province,district,municipality,city,neighborhood,address,latitude,longitude,provider_type,service_mode,service_address,service_areas,experience_years,specialties,languages,certificates,brand_primary,brand_secondary,brand_accent,brand_surface,brand_style,brand_layout').eq('status','active').order('name',{ascending:true}),'os salões'),
-   queryDirectoryWithRetry(()=>supabaseClient.from('services').select('id,salon_id,category_id,name,price_mzn').eq('active',true),'os serviços'),
+   queryDirectoryWithRetry(()=>supabaseClient.from('services').select('id,salon_id,category_id,name,price_mzn,price_type,duration_minutes,procedure_details').eq('active',true),'os serviços'),
    queryDirectoryWithRetry(()=>supabaseClient.from('salon_images').select('salon_id,image_path,caption,sort_order').order('sort_order',{ascending:true}),'as fotografias'),
    queryDirectoryWithRetry(()=>supabaseClient.from('salon_hours').select('salon_id,weekday,opens_at,closes_at,closed'),'os horários')
   ]);
