@@ -67,6 +67,8 @@ test('directory supports shortest-service sorting and maximum-duration filtering
   expect(source).toContain('minDurationBySalon');
   expect(source).toContain("sort==='duration-asc'");
   expect(source).toContain('withinDuration');
+  expect(source).toContain('durationServices');
+  expect(source).toContain('termServices');
   expect(source).toContain('duração por confirmar');
 });
 
