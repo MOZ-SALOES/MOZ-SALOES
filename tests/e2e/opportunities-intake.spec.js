@@ -27,7 +27,7 @@ test('investment and acquisition interest is stored in the shared partnership in
 });
 
 test('investment interest requires consent and provides an email fallback if the secure service is unavailable', async ({ page }) => {
-  await page.route('**/*supabase-js@2*', route => route.abort());
+  await page.route('**/*supabase-js@2*', route => route.fulfill({status:200,contentType:'application/javascript',body:''}));
   await page.goto('/oportunidades.html');
   await page.locator('#organization').fill('Empresa');
   await page.locator('#person').fill('Contacto');
