@@ -53,6 +53,10 @@ test('all 16 sponsor areas lead to a preselected, submit-ready proposal', async 
   await expect(buttons).toHaveCount(16);
   const areas = await buttons.evaluateAll(nodes => nodes.map(node => node.dataset.sponsorArea));
   expect(new Set(areas).size).toBe(16);
+  for (let index = 0; index < areas.length; index++) {
+    await buttons.nth(index).click();
+    await expect(page.locator('#scope')).toHaveValue(areas[index]);
+  }
   const chosenArea = 'Telecomunicações e acesso de baixo custo';
   await page.locator('[data-sponsor-area="Telecomunicações e acesso de baixo custo"]').click();
   await expect(page.locator('#scope')).toHaveValue(chosenArea);
@@ -68,4 +72,11 @@ test('all 16 sponsor areas lead to a preselected, submit-ready proposal', async 
   expect(result.interest_area).toBe('Patrocínio');
   expect(result.contribution_type).toBe(chosenArea);
   expect(result.proposal).toContain(chosenArea);
+});
+
+test('opportunity page accurately explains direct submission to the admin inbox', async ({ page }) => {
+  await page.goto('/oportunidades.html');
+  await expect(page.locator('#contacto')).toContainText('manifestação é enviada para a caixa administrativa');
+  await expect(page.locator('#interestForm')).toContainText('envie a manifestação directamente para análise');
+  await expect(page.locator('#contacto')).not.toContainText('enviado apenas quando confirmar no seu email');
 });
