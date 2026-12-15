@@ -27,14 +27,12 @@ test('MOZ EMPREGO is included in the offline shell and sitemap', async ({ page }
  expect(sitemap).toContain('/moz-emprego.html');
 });
 
-test('MOZ EMPREGO shares a direct link to the selected vacancy through the clipboard fallback', async ({ page }) => {
- // Shadow native Navigator accessors before app code loads. This avoids
- // browser-specific prototype descriptors and guarantees the fallback is exercised.
+test('MOZ EMPREGO shares a direct link to the selected vacancy through the Web Share API', async ({ page }) => {
  await page.addInitScript(() => {
-  Object.defineProperty(navigator, 'share', { configurable: true, value: undefined });
-  Object.defineProperty(navigator, 'clipboard', {
+  window.__sharedMozPayload = null;
+  Object.defineProperty(navigator, 'share', {
    configurable: true,
-   value: { writeText: async value => { window.__copiedMozUrl = value; } }
+   value: async payload => { window.__sharedMozPayload = payload; }
   });
  });
  await page.route('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2', route => route.fulfill({
@@ -45,9 +43,10 @@ test('MOZ EMPREGO shares a direct link to the selected vacancy through the clipb
  await expect(page.locator('.job')).toContainText('Trancista');
  await expect(page.locator('.share-job')).toBeVisible();
  await page.locator('.share-job').click();
- await expect.poll(() => page.evaluate(() => window.__copiedMozUrl || null)).toBeTruthy();
- const sharedUrl = new URL(await page.evaluate(() => window.__copiedMozUrl));
+ await expect.poll(() => page.evaluate(() => window.__sharedMozPayload)).toBeTruthy();
+ const payload = await page.evaluate(() => window.__sharedMozPayload);
+ const sharedUrl = new URL(payload.url);
  expect(sharedUrl.searchParams.get('vaga')).toBe('job-123');
  expect(sharedUrl.hash).toBe('#vagas');
- await expect(page.locator('#count')).toContainText('Link da vaga copiado');
+ await expect(page.locator('#count')).toContainText('Link da vaga partilhado');
 });
