@@ -58,3 +58,41 @@ test('homepage directs visitors to the commercial ecosystem hub', async ({ page 
   const entry = page.getByRole('link', { name: 'Explorar o ecossistema de negócios' });
   await expect(entry).toHaveAttribute('href', './moz-negocios.html');
 });
+
+const visualPages = [
+  '/moz-parceiros.html',
+  '/moz-produtos.html',
+  '/moz-rede-clientes.html',
+  '/moz-emprego.html',
+  '/academia.html',
+  '/moz-dados-impacto.html',
+  '/moz-eventos.html',
+  '/moz-divulga.html',
+  '/oportunidades.html',
+];
+
+test('cada área comercial apresenta uma fotografia ilustrativa acessível', async ({ page }) => {
+  for (const path of visualPages) {
+    await page.goto(path);
+    const visual = page.locator('figure.visual-example');
+    await expect(visual, path + ' should show an illustrative image').toBeVisible();
+    const image = visual.locator('img');
+    await expect(image).toHaveAttribute('alt', /.+/);
+    await expect(image).toHaveAttribute('loading', 'lazy');
+    await expect(image).toHaveAttribute('src', /^https:\/\/images\.unsplash\.com\//);
+    await expect(visual.locator('figcaption')).not.toBeEmpty();
+  }
+});
+
+test('fotografias das áreas comerciais não provocam overflow em ecrãs móveis', async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 800 });
+  for (const path of visualPages) {
+    await page.goto(path);
+    const dimensions = await page.evaluate(() => ({
+      viewport: document.documentElement.clientWidth,
+      document: document.documentElement.scrollWidth,
+    }));
+    expect(dimensions.document, path + ' should not overflow horizontally').toBeLessThanOrEqual(dimensions.viewport + 1);
+    await expect(page.locator('figure.visual-example img')).toBeVisible();
+  }
+});
