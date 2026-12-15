@@ -114,3 +114,53 @@ test('institutional partnership cards open the matching sponsor area in the prop
     }
   }
 });
+
+
+test('every sponsor area can submit independently and repeated sponsors are not blocked', async ({ page }) => {
+  await page.route('**/*supabase-js@2*', route => route.fulfill({
+    status: 200,
+    contentType: 'application/javascript',
+    body: `window.__submissions=[];window.supabase={createClient:()=>({from:table=>({insert:async payload=>{window.__submissions.push({table,payload});return {error:null};}})})};`
+  }));
+  await page.goto('/oportunidades.html');
+  await page.addStyleTag({ content: 'html{scroll-behavior:auto!important}*,*::before,*::after{scroll-behavior:auto!important;transition:none!important;animation:none!important}' });
+  const buttons = page.locator('[data-sponsor-area]');
+  const areas = await buttons.evaluateAll(nodes => nodes.map(node => node.dataset.sponsorArea));
+  expect(areas).toHaveLength(16);
+  expect(new Set(areas).size).toBe(16);
+
+  for (let index = 0; index < areas.length; index++) {
+    await buttons.nth(index).click();
+    await page.locator('#organization').fill('Organização patrocinadora ' + (index + 1));
+    await page.locator('#person').fill('Responsável de Parcerias');
+    await page.locator('#email').fill('parcerias' + (index + 1) + '@example.co.mz');
+    await page.locator('#sponsorRole').selectOption('Co-patrocinador');
+    await page.locator('#interestConsent').check();
+    await page.locator('#submitInterest').click();
+    await expect(page.locator('#formStatus')).toContainText('Manifestação recebida e registada');
+    const saved = await page.evaluate(() => window.__submissions.at(-1));
+    expect(saved.table).toBe('moz_partner_proposals');
+    expect(saved.payload.organization).toBe('Organização patrocinadora ' + (index + 1));
+    expect(saved.payload.interest_area).toBe('Patrocínio');
+    expect(saved.payload.contribution_type).toBe(areas[index]);
+    expect(saved.payload.proposal).toContain(areas[index]);
+    expect(saved.payload.proposal).toContain('Co-patrocinador');
+    await page.locator('#interestForm').evaluate(form => form.reset());
+  }
+
+  // Two independent organisations may approach the same area; no exclusivity is implied.
+  for (const organization of ['Marca A', 'Marca B']) {
+    await buttons.nth(3).click();
+    await page.locator('#organization').fill(organization);
+    await page.locator('#person').fill('Contacto de ' + organization);
+    await page.locator('#email').fill(organization.replace(' ', '').toLowerCase() + '@example.co.mz');
+    await page.locator('#interestConsent').check();
+    await page.locator('#submitInterest').click();
+    await expect(page.locator('#formStatus')).toContainText('Manifestação recebida e registada');
+    await page.locator('#interestForm').evaluate(form => form.reset());
+  }
+  const submissions = await page.evaluate(() => window.__submissions);
+  expect(submissions).toHaveLength(18);
+  expect(submissions.slice(-2).map(item => item.payload.organization)).toEqual(['Marca A', 'Marca B']);
+  expect(submissions.slice(-2).every(item => item.payload.contribution_type === areas[3])).toBe(true);
+});
