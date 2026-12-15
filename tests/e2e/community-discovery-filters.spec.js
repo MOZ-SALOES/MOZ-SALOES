@@ -13,9 +13,9 @@ test('community search and province filters work locally without extra database 
             select() { return this; }, order() { return this; }, limit() { return this; },
             then(resolve) {
               return Promise.resolve({ data: [
-                { id: 'p1', caption: 'Tranças africanas', created_at: '2026-12-15T10:00:00Z', image_path: null, salons: { id: 's1', name: 'Afriki Beauty', province: 'Maputo', district: 'KaMpfumo' } },
-                { id: 'p2', caption: 'Manicure elegante', created_at: '2026-12-15T09:00:00Z', image_path: null, salons: { id: 's2', name: 'Belle De Jour', province: 'Sofala', district: 'Beira' } },
-                { id: 'p3', caption: 'Corte moderno', created_at: '2026-12-15T08:00:00Z', image_path: null, salons: { id: 's3', name: 'Barbearia Zizou', province: 'Maputo', district: 'Matola' } }
+                { id: 'p1', caption: 'Tranças africanas', created_at: '2026-12-15T10:00:00Z', image_path: 'posts/p1.webp', salons: { id: 's1', name: 'Afriki Beauty', province: 'Maputo', district: 'KaMpfumo' } },
+                { id: 'p2', caption: 'Manicure elegante', created_at: '2026-12-15T09:00:00Z', image_path: 'posts/p2.webp', salons: { id: 's2', name: 'Belle De Jour', province: 'Sofala', district: 'Beira' } },
+                { id: 'p3', caption: 'Corte moderno', created_at: '2026-12-15T08:00:00Z', image_path: 'posts/p3.webp', salons: { id: 's3', name: 'Barbearia Zizou', province: 'Maputo', district: 'Matola' } }
               ], error: null }).then(resolve);
             }
           };
