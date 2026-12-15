@@ -56,6 +56,7 @@ test('all 16 sponsor areas lead to a preselected, submit-ready proposal', async 
   for (let index = 0; index < areas.length; index++) {
     await buttons.nth(index).click();
     await expect(page.locator('#scope')).toHaveValue(areas[index]);
+    await expect(page.locator('#proposal')).toContainText(areas[index]);
   }
   const chosenArea = 'Telecomunicações e acesso de baixo custo';
   await page.locator('[data-sponsor-area="Telecomunicações e acesso de baixo custo"]').click();
