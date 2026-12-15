@@ -37,3 +37,47 @@ test('service procedure form remains usable on narrow mobile viewports', async (
   }));
   expect(dimensions.document).toBeLessThanOrEqual(dimensions.viewport + 1);
 });
+
+
+test('directory supports shortest-service sorting and maximum-duration filtering', async ({ page }) => {
+  await page.goto('/');
+  const durationFilter = page.locator('#maxDuration');
+  await expect(durationFilter).toBeVisible();
+  await expect(durationFilter.locator('option')).toHaveText([
+    'Qualquer duração',
+    'Até 15 minutos',
+    'Até 30 minutos',
+    'Até 45 minutos',
+    'Até 1 hora',
+    'Até 1 hora e 30 minutos',
+    'Até 2 horas',
+    'Até 3 horas',
+  ]);
+  await page.locator('#sortPrice').selectOption('duration-asc');
+  await expect(page.locator('#sortPrice')).toHaveValue('duration-asc');
+  await durationFilter.selectOption('30');
+  await expect(durationFilter).toHaveValue('30');
+  await page.locator('#clearDirectoryFilters').click();
+  await expect(durationFilter).toHaveValue('');
+  await expect(page.locator('#sortPrice')).toHaveValue('name');
+
+  const response = await page.request.get('/app.js');
+  expect(response.ok()).toBeTruthy();
+  const source = await response.text();
+  expect(source).toContain('minDurationBySalon');
+  expect(source).toContain("sort==='duration-asc'");
+  expect(source).toContain('withinDuration');
+  expect(source).toContain('duração por confirmar');
+});
+
+test('duration controls remain usable on small mobile screens', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 760 });
+  await page.goto('/');
+  await expect(page.locator('#maxDuration')).toBeVisible();
+  await expect(page.locator('#sortPrice')).toBeVisible();
+  const dimensions = await page.evaluate(() => ({
+    viewport: document.documentElement.clientWidth,
+    document: document.documentElement.scrollWidth,
+  }));
+  expect(dimensions.document).toBeLessThanOrEqual(dimensions.viewport + 1);
+});
