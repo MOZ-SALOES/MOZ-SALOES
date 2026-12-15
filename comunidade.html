@@ -276,12 +276,12 @@ function render(){
    const profile=document.createElement('a');profile.href='./?salao='+encodeURIComponent(salonId);profile.textContent='Ver perfil e serviços';profile.setAttribute('aria-label','Ver perfil de '+name);
    const share=document.createElement('button');share.type='button';share.textContent='Partilhar salão';share.dataset.shareUrl='';share.dataset.shareSalon=salonId;share.dataset.salonName=name;share.addEventListener('click',()=>shareSalonProfile(salonId,name,share));
    actions.append(profile,share);body.append(actions);
-   const social=document.createElement('div');social.className='social-actions';
+   const social=document.createElement('div');social.className='social-actions';social.setAttribute('role','group');social.setAttribute('aria-label','Interacções da publicação e do salão');
    if(!post.directory_profile){
     const stats=postEngagement.get(post.id)||{likes:0,comments:0,liked:false};
     const like=document.createElement('button');like.type='button';like.className='like-button';like.setAttribute('aria-pressed',String(stats.liked));like.textContent=(stats.liked?'♥ Gostei':'♡ Gostar')+' · '+stats.likes;like.addEventListener('click',()=>toggleLike(post.id,like));social.append(like);
-    const commentsButton=document.createElement('button');commentsButton.type='button';commentsButton.textContent='Comentários · '+stats.comments;commentsButton.setAttribute('aria-label','Ver comentários');social.append(commentsButton);
-    const panel=document.createElement('section');panel.className='comment-panel';panel.hidden=true;commentsButton.addEventListener('click',async()=>{panel.hidden=!panel.hidden;if(!panel.hidden&&!panel.dataset.loaded){panel.dataset.loaded='true';await ensureSession();await loadComments(post.id,panel);}});
+    const commentsButton=document.createElement('button');commentsButton.type='button';commentsButton.textContent='Comentários · '+stats.comments;commentsButton.setAttribute('aria-label','Ver comentários');commentsButton.setAttribute('aria-expanded','false');social.append(commentsButton);
+    const panel=document.createElement('section');panel.className='comment-panel';panel.setAttribute('aria-label','Comentários da publicação');panel.setAttribute('aria-live','polite');panel.hidden=true;commentsButton.addEventListener('click',async()=>{panel.hidden=!panel.hidden;commentsButton.setAttribute('aria-expanded',String(!panel.hidden));if(!panel.hidden&&!panel.dataset.loaded){panel.dataset.loaded='true';await ensureSession();await loadComments(post.id,panel);}});
     body.append(social,panel);
    }
    const following=followedSalons.has(salonId);
