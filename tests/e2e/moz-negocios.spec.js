@@ -51,3 +51,9 @@ test('página comercial apresenta proposta sem prometer resultados não medidos'
   await expect(page.locator('.note')).toContainText('não são vendidos');
   await expect(page.getByRole('link', { name: 'Submeter uma proposta' })).toHaveAttribute('href', './oportunidades.html');
 });
+
+test('homepage directs visitors to the commercial ecosystem hub', async ({ page }) => {
+  await page.goto('/');
+  const entry = page.getByRole('link', { name: 'Explorar o ecossistema de negócios' });
+  await expect(entry).toHaveAttribute('href', './moz-negocios.html');
+});
