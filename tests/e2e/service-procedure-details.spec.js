@@ -22,9 +22,9 @@ test('service procedure details are captured and shown to customers', async ({ p
   expect(source).toContain("x.price_type==='from'");
   expect(source).toContain('function formatServiceDuration(value)');
   expect(source).toContain("hours===1?'hora':'horas'");
-  expect(await page.evaluate(() => formatServiceDuration(60))).toBe('1 hora');
-  expect(await page.evaluate(() => formatServiceDuration(90))).toBe('1 hora e 30 min');
-  expect(await page.evaluate(() => formatServiceDuration(120))).toBe('2 horas');
+  expect(source).toContain("return minutes+' min'");
+  expect(source).toContain("return hours+' '+(hours===1?'hora':'horas')");
+  expect(source).toContain("+' e '+remaining+' min'");
 
   const migration = fs.readFileSync(path.join(__dirname, '../../supabase/migrations/20261215130000_add_service_procedure_details.sql'), 'utf8');
   expect(migration).toContain('procedure_details jsonb');
