@@ -18,9 +18,10 @@ test('MOZ Negócios apresenta oito áreas comerciais com imagens e destinos reai
   const cards = page.locator('.card');
   await expect(cards).toHaveCount(areas.length);
 
-  for (const area of areas) {
-    const card = cards.filter({ has: page.getByRole('heading', { name: area.title, exact: true }) });
-    await expect(card).toHaveCount(1);
+  for (let index = 0; index < areas.length; index++) {
+    const area = areas[index];
+    const card = cards.nth(index);
+    await expect(card.getByRole('heading', { name: area.title, exact: true })).toBeVisible();
     const image = card.locator('img');
     await expect(image).toHaveAttribute('alt', /.+/);
     await expect(image).toHaveAttribute('loading', 'lazy');
