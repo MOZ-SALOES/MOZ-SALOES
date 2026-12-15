@@ -90,6 +90,7 @@ test('MOZ IMPACTO submits a consented partnership proposal to the shared admin i
   await page.locator('[name="model"][value="Produtos ou equipamentos"]').check();
   await page.locator('#impactForm button[type="submit"]').click();
   await expect(page.locator('#submitPartnerProposal')).toBeEnabled();
+  await page.locator('#impactConsent').check();
   await page.locator('#submitPartnerProposal').click();
   await expect(page.locator('#submissionStatus')).toContainText('Proposta recebida e registada');
   submitted = await page.evaluate(() => ({table:window.__submittedTable,payload:window.__submittedPayload}));
