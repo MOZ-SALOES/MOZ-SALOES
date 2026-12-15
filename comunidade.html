@@ -116,7 +116,8 @@ const URL='https://wxwbxvvjsgmsrukdfmzq.supabase.co';
 const KEY='sb_publishable_W7Kyr0OpmOnGqApgnK8Oyg_uyT7RiXB';
 const CACHE='moz-community-feed:v1',PAGE_SIZE=6;
 const feed=document.getElementById('feed'),status=document.getElementById('feedStatus'),more=document.getElementById('more'),refresh=document.getElementById('refresh'),feedSearch=document.getElementById('feedSearch'),feedProvince=document.getElementById('feedProvince'),filterStatus=document.getElementById('feedFilterStatus');
-let client=null,posts=[],busy=false,hasMore=false,feedMode='posts',currentUser=null,sessionLoaded=false;\nconst postEngagement=new Map(),followedSalons=new Set();
+let client=null,posts=[],busy=false,hasMore=false,feedMode='posts',currentUser=null,sessionLoaded=false;
+const postEngagement=new Map(),followedSalons=new Set();
 function setStatus(value){status.textContent=value;}
 function safeDate(value){try{return new Date(value).toLocaleDateString('pt-MZ',{day:'2-digit',month:'short',year:'numeric'});}catch{return '';}}
 function cached(){
