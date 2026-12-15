@@ -62,7 +62,7 @@
 <div class="section-head"><div><h2>Construtor de proposta de parceria</h2><p>Prepare uma nota conceptual clara para iniciar uma conversa profissional. Pode copiar, imprimir ou preparar um email com a proposta.</p></div></div>
 <div class="builder">
 <form class="panel" id="impactForm">
-<h2>Dados da oportunidade</h2><p class="muted">Preencha o que já sabe. O documento distingue objectivos propostos de resultados ainda por medir.</p>
+<h2>Dados da oportunidade</h2><p class="muted">Preencha o que já sabe. Pode gerar a nota e, se autorizar, enviar a proposta directamente para análise pela equipa. Os resultados ainda não medidos são identificados como objectivos.</p>
 <div class="fields">
 <div class="field"><label for="org">Organização *</label><input id="org" required maxlength="120" placeholder="Nome da empresa ou instituição"></div>
 <div class="field"><label for="contactName">Pessoa de contacto *</label><input id="contactName" required maxlength="100" placeholder="Nome e função"></div>
@@ -83,11 +83,11 @@
 <div class="field full"><label for="goals">Objectivo e resultado pretendido *</label><textarea id="goals" required maxlength="1000" placeholder="Que problema pretende resolver e que mudança gostaria de ver?"></textarea></div>
 <div class="field full"><label for="indicators">Indicadores ou metas que gostaria de acompanhar</label><textarea id="indicators" maxlength="700" placeholder="Ex.: número de sessões realizadas, profissionais formados, salões participantes, candidaturas ou demonstrações concluídas."></textarea></div>
 </div>
-<div class="form-actions"><button class="btn" type="submit">Gerar nota conceptual</button><button class="btn outline" type="reset" id="clearForm">Limpar</button></div>
+<div class="form-actions"><button class="btn" type="submit">Gerar nota conceptual</button><button class="btn outline" type="reset" id="clearForm">Limpar</button></div><label class="check" for="impactConsent" style="margin-top:13px"><input id="impactConsent" type="checkbox"> Autorizo o MOZ SALÕES a guardar estes dados para analisar e responder a esta proposta. *</label><button class="btn" id="submitPartnerProposal" type="button" disabled style="margin-top:10px">Enviar proposta à equipa MOZ SALÕES</button><p class="status" id="submissionStatus" role="status" aria-live="polite"></p>
 <p class="status" id="formStatus" role="status" aria-live="polite"></p>
 </form>
 <aside class="panel preview">
-<h2>Nota conceptual</h2><p class="muted">A pré-visualização será gerada com os dados introduzidos. Revise antes de partilhar.</p>
+<h2>Nota conceptual</h2><p class="muted">A nota pode ser copiada ou impressa. A proposta também pode ser enviada directamente para a caixa de análise do MOZ SALÕES.</p>
 <div id="previewText" class="preview-sheet">MOZ IMPACTO
 PROPOSTA DE COLABORAÇÃO
 
@@ -109,11 +109,15 @@ Este documento é um ponto de partida para diálogo, não representa um contrato
 <div class="step"><b>4. Prestação de contas</b><span>Documentar entregáveis, indicadores e lições aprendidas.</span></div>
 </div>
 </section>
-<div class="footer-note"><strong>Transparência:</strong> MOZ IMPACTO apresenta oportunidades para discussão e co-criação; não afirma que os programas estejam financiados, aprovados ou já executados. Não vendemos dados pessoais nem prometemos resultados comerciais ou retorno financeiro. Métricas serão partilhadas apenas quando existirem dados verificáveis e agregados. Não há pagamentos, comissões ou transferências financeiras dentro do MOZ SALÕES. As propostas são preparadas neste dispositivo e só são enviadas se a organização decidir abrir e enviar o email.</div>
+<div class="footer-note"><strong>Transparência:</strong> MOZ IMPACTO apresenta oportunidades para discussão e co-criação; não afirma que os programas estejam financiados, aprovados ou já executados. Não vendemos dados pessoais nem prometemos resultados comerciais ou retorno financeiro. Métricas serão partilhadas apenas quando existirem dados verificáveis e agregados. Não há pagamentos, comissões ou transferências financeiras dentro do MOZ SALÕES. As propostas enviadas pelo formulário são guardadas na caixa administrativa de parcerias, com acesso restrito. A organização pode também guardar uma cópia local. O envio não aprova a parceria nem cria compromisso financeiro.</div>
 </main>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" onerror="this.onerror=null;this.src='https://unpkg.com/@supabase/supabase-js@2'"></script>
 <script>
 (() => {
 'use strict';
+const SUPABASE_URL='https://wxwbxvvjsgmsrukdfmzq.supabase.co';
+const SUPABASE_PUBLISHABLE_KEY='sb_publishable_W7Kyr0OpmOnGqApgnK8Oyg_uyT7RiXB';
+const client=window.supabase?.createClient?window.supabase.createClient(SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY,{auth:{persistSession:false,autoRefreshToken:false,detectSessionInUrl:false,storage:{getItem:()=>null,setItem:()=>{},removeItem:()=>{}}}}):null;
 const $=id=>document.getElementById(id);
 let proposalText='';
 const clean=s=>String(s||'').trim();
@@ -164,12 +168,51 @@ function build(){
  'https://moz-saloes.github.io/MOZ-SALOES/'
  ].join('\n');
  $('previewText').textContent=proposalText;
- ['copyProposal','printProposal','emailProposal'].forEach(id=>$(id).disabled=false);
+ ['copyProposal','printProposal','emailProposal','submitPartnerProposal'].forEach(id=>$(id).disabled=false);
  $('formStatus').textContent='Nota conceptual preparada. Revise a proposta antes de a partilhar.';
  $('shareStatus').textContent='';
  return true;
 }
 $('impactForm').addEventListener('submit',e=>{e.preventDefault();build();});
+async function sendPartnerProposal(){
+ if(!proposalText&&!build())return;
+ if(!$('impactConsent').checked){$('submissionStatus').textContent='Para enviar, confirma a autorização de tratamento dos dados.';$('impactConsent').focus();return;}
+ if(!client){$('submissionStatus').textContent='O serviço seguro de submissão não está disponível. Podes usar “Preparar email” como alternativa.';return;}
+ const values=Object.fromEntries(fields.map(id=>[id,clean($(id).value)]));
+ const models=[...document.querySelectorAll('[name="model"]:checked')].map(x=>x.value);
+ const summary=[
+  'Programa: '+values.program,
+  'Modelo de colaboração: '+(models.join('; ')||'A definir'),
+  'Território: '+values.territory,
+  'Duração: '+values.duration,
+  'Contribuição: '+(values.contribution||'A discutir'),
+  'Objectivo: '+values.goals,
+  'Indicadores propostos: '+(values.indicators||'A definir conjuntamente')
+ ].join('\n');
+ if(summary.length>2400){$('submissionStatus').textContent='A proposta é demasiado extensa. Reduz alguns campos e tenta novamente.';return;}
+ const button=$('submitPartnerProposal');button.disabled=true;button.textContent='A enviar proposta…';
+ try{
+  const {error}=await client.from('moz_partner_proposals').insert({
+   organization:values.org,
+   organization_type:values.partnerKind,
+   contact_name:values.contactName,
+   contact_email:values.contactEmail.toLowerCase(),
+   contact_phone:null,
+   province:values.territory,
+   interest_area:values.program,
+   contribution_type:models.join('; ')||values.contribution||null,
+   proposal:summary
+  });
+  if(error)throw error;
+  $('submissionStatus').textContent='Proposta recebida e registada para análise. A equipa poderá acompanhar o estado no painel administrativo. Isto ainda não representa aprovação nem compromisso de parceria.';
+  button.textContent='Proposta enviada';button.disabled=true;
+ }catch(error){
+  $('submissionStatus').textContent='Não foi possível registar a proposta: '+(error.message||'erro de ligação')+'. Podes tentar mais tarde ou usar o email alternativo.';
+  button.disabled=false;button.textContent='Tentar enviar novamente';
+ }
+}
+$('submitPartnerProposal').addEventListener('click',sendPartnerProposal);
+$('impactForm').addEventListener('input',()=>{proposalText='';['copyProposal','printProposal','emailProposal','submitPartnerProposal'].forEach(id=>$(id).disabled=true);$('submissionStatus').textContent='Os dados foram alterados. Gere novamente a nota conceptual antes de enviar.';});
 document.querySelectorAll('[data-program]').forEach(button=>button.addEventListener('click',()=>{
  $('program').value=button.dataset.program;
  $('proposta').scrollIntoView({behavior:'smooth',block:'start'});
@@ -191,8 +234,8 @@ $('emailProposal').addEventListener('click',()=>{
 $('impactForm').addEventListener('reset',()=>{
  proposalText='';
  $('previewText').textContent='MOZ IMPACTO\nPROPOSTA DE COLABORAÇÃO\n\nPreencha os campos obrigatórios e seleccione “Gerar nota conceptual”.\n\nEste documento é um ponto de partida para diálogo, não representa um contrato nem confirma aprovação de financiamento.';
- ['copyProposal','printProposal','emailProposal'].forEach(id=>$(id).disabled=true);
- $('formStatus').textContent='';$('shareStatus').textContent='';
+ ['copyProposal','printProposal','emailProposal','submitPartnerProposal'].forEach(id=>$(id).disabled=true);
+ $('formStatus').textContent='';$('shareStatus').textContent='';$('submissionStatus').textContent='';$('impactConsent').checked=false;
 });
 })();
 </script>
