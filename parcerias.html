@@ -95,7 +95,7 @@ footer{max-width:1120px;margin:25px auto;padding:0 18px 35px;color:#77859a;font-
  const value=id=>$(id).value.trim();
  const formatBudget=raw=>raw?Number(raw).toLocaleString('pt-MZ')+' MT':'A definir';
  function collect(){
-  return {company:value('company'),contact:value('contact'),campaign:value('campaign'),objective:value('objective'),placement:value('placement'),start:value('startDate'),end:value('endDate'),budget:value('budget'),cta:value('cta')||'Saber mais',provinces:selectedProvinces(),headline:value('headline'),message:value('message'),destination:value('destination')};
+  return {company:value('company'),contact:value('contact'),contactEmail:value('contactEmail'),campaign:value('campaign'),objective:value('objective'),placement:value('placement'),start:value('startDate'),end:value('endDate'),budget:value('budget'),cta:value('cta')||'Saber mais',provinces:selectedProvinces(),headline:value('headline'),message:value('message'),destination:value('destination')};
  }
  function render(){
   const d=collect();
