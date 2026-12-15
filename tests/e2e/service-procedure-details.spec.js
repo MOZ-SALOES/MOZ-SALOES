@@ -4,10 +4,12 @@ const path = require('node:path');
 
 test('service procedure details are captured and shown to customers', async ({ page }) => {
   await page.goto('/');
+  await page.locator('#enterMozSite').click();
+  await expect(page.locator('#mozIntro')).toBeHidden();
   await expect(page.locator('.owner-service-duration').first()).toHaveAttribute('min', '5');
   await expect(page.locator('.owner-service-duration').first()).toHaveAttribute('max', '1440');
-  await expect(page.locator('.owner-service-price-type').first()).toBeVisible();
-  await expect(page.locator('.owner-service-details').first()).toBeVisible();
+  await expect(page.locator('.owner-service-price-type').first()).toBeAttached();
+  await expect(page.locator('.owner-service-details').first()).toBeAttached();
 
   const response = await page.request.get('/app.js');
   expect(response.ok()).toBeTruthy();
@@ -28,9 +30,13 @@ test('service procedure details are captured and shown to customers', async ({ p
 test('service procedure form remains usable on narrow mobile viewports', async ({ page }) => {
   await page.setViewportSize({ width: 360, height: 800 });
   await page.goto('/');
-  await expect(page.locator('.owner-service-duration').first()).toBeVisible();
-  await expect(page.locator('.owner-service-price-type').first()).toBeVisible();
-  await expect(page.locator('.owner-service-details').first()).toBeVisible();
+  await page.locator('#enterMozSite').click();
+  await expect(page.locator('#mozIntro')).toBeHidden();
+  // O formulário pertence à área autenticada do proprietário; validar a sua
+  // presença e os seus limites sem expor o painel a visitantes anónimos.
+  await expect(page.locator('.owner-service-duration').first()).toBeAttached();
+  await expect(page.locator('.owner-service-price-type').first()).toBeAttached();
+  await expect(page.locator('.owner-service-details').first()).toBeAttached();
   const dimensions = await page.evaluate(() => ({
     viewport: document.documentElement.clientWidth,
     document: document.documentElement.scrollWidth
@@ -41,6 +47,8 @@ test('service procedure form remains usable on narrow mobile viewports', async (
 
 test('directory supports shortest-service sorting and maximum-duration filtering', async ({ page }) => {
   await page.goto('/');
+  await page.locator('#enterMozSite').click();
+  await expect(page.locator('#mozIntro')).toBeHidden();
   const durationFilter = page.locator('#maxDuration');
   await expect(durationFilter).toBeVisible();
   await expect(durationFilter.locator('option')).toHaveText([
@@ -80,6 +88,8 @@ test('directory supports shortest-service sorting and maximum-duration filtering
 test('duration controls remain usable on small mobile screens', async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 760 });
   await page.goto('/');
+  await page.locator('#enterMozSite').click();
+  await expect(page.locator('#mozIntro')).toBeHidden();
   await expect(page.locator('#maxDuration')).toBeVisible();
   await expect(page.locator('#sortPrice')).toBeVisible();
   const dimensions = await page.evaluate(() => ({
