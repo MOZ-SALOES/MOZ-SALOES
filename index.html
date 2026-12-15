@@ -467,9 +467,9 @@ main{margin-top:26px}
 }
 @media(prefers-reduced-motion:reduce){.main-nav>a,.mobile-quick-nav a,.mobile-quick-nav button{transition:none!important}}
 /* Abertura: só o botão de entrada recebe interacções; o overlay decorativo não bloqueia o conteúdo. */
-#mozIntro{pointer-events:none;width:100vw;max-width:100vw;min-width:0;box-sizing:border-box}
+#mozIntro{pointer-events:none;width:100%;max-width:100%;min-width:0;box-sizing:border-box}
 #mozIntro .intro-enter{position:relative;z-index:2;pointer-events:auto;touch-action:manipulation}
-#mozIntro .intro-content{width:min(calc(100vw - 32px),560px);min-width:0;max-width:100%;box-sizing:border-box}
+#mozIntro .intro-content{width:min(calc(100% - 32px),560px);min-width:0;max-width:100%;box-sizing:border-box}
 #mozIntro .intro-name{max-width:100%;overflow-wrap:anywhere}
 @media(max-width:480px){
  #mozIntro{width:100%;max-width:100%;padding:12px;box-sizing:border-box}
@@ -486,7 +486,7 @@ main{margin-top:26px}
 }
 /* Evitar larguras intrínsecas superiores ao viewport sem ocultar overflow real. */
 html,body{max-width:100%}
-body{min-width:0}
+body{width:100%;min-width:0;overflow-x:clip}
 @media(max-width:480px){
  main,footer{width:100%;max-width:100%;min-width:0}
  header,header>div:first-child,.main-nav{min-width:0;max-width:100%}
@@ -1208,4 +1208,3 @@ body{min-width:0}
 <script src="./site-preferences.js" defer></script>
 </body>
 </html>
-\n<style>html,body{max-width:100%;overflow-x:clip}</style>\n
