@@ -105,6 +105,15 @@ function cached(){
  try{const value=JSON.parse(localStorage.getItem(CACHE)||'null');if(value&&Array.isArray(value.posts)){posts=value.posts;hasMore=!!value.hasMore;feedMode=value.mode==='salons'?'salons':'posts';render();return Date.now()-(Number(value.savedAt)||0)<300000;}}catch{}
  return false;
 }
+async function shareSalonProfile(salonId,name){
+ const profileUrl=new URL('./',location.href);profileUrl.searchParams.set('salao',salonId);
+ const payload={title:name+' — MOZ SALÕES',text:'Conhece o perfil, os serviços e a localização de '+name+'.',url:profileUrl.toString()};
+ try{
+  if(navigator.share){await navigator.share(payload);setStatus('Perfil de '+name+' partilhado.');return;}
+  if(navigator.clipboard?.writeText){await navigator.clipboard.writeText(payload.url);setStatus('Link do perfil de '+name+' copiado.');return;}
+  window.prompt('Copia o link do perfil:',payload.url);
+ }catch(error){if(error?.name!=='AbortError')setStatus('Não foi possível partilhar automaticamente. Abre o perfil e copia o endereço.');}
+}
 function render(){
  feed.replaceChildren();
  if(!posts.length){const empty=document.createElement('div');empty.className='empty';empty.textContent='Ainda não há publicações nem perfis disponíveis. Volta em breve para descobrir novos trabalhos.';feed.append(empty);more.hidden=true;return;}
@@ -126,7 +135,7 @@ function render(){
   if(salonId){
    const actions=document.createElement('div');actions.className='profile-actions';
    const profile=document.createElement('a');profile.href='./?salao='+encodeURIComponent(salonId);profile.textContent='Ver perfil e serviços';profile.setAttribute('aria-label','Ver perfil de '+name);
-   const share=document.createElement('button');share.type='button';share.textContent='Partilhar salão';share.dataset.shareSalon=salonId;share.dataset.salonName=name;
+   const share=document.createElement('button');share.type='button';share.textContent='Partilhar salão';share.dataset.shareSalon=salonId;share.dataset.salonName=name;share.addEventListener('click',()=>shareSalonProfile(salonId,name));
    actions.append(profile,share);body.append(actions);
   }else if(post.directory_profile){const link=document.createElement('a');link.href='./#saloes';link.textContent='Explorar salões';link.style.cssText='color:#1761b1;font-size:.82rem;font-weight:800;text-decoration:none;margin-top:4px';body.append(link);}
   card.append(body);feed.append(card);
@@ -179,17 +188,7 @@ async function load({append=false,force=false}={}){
 if(window.supabase?.createClient){client=window.supabase.createClient(URL,KEY,{auth:{persistSession:false,autoRefreshToken:false}});}
 cached();
 load();
-feed.addEventListener('click',async event=>{
- const button=event.target.closest('button[data-share-salon]');if(!button)return;
- const salonId=button.dataset.shareSalon,name=button.dataset.salonName||'Salão MOZ SALÕES';
- const profileUrl=new URL('./',location.href);profileUrl.searchParams.set('salao',salonId);
- const payload={title:name+' — MOZ SALÕES',text:'Conhece o perfil, os serviços e a localização de '+name+'.',url:profileUrl.toString()};
- try{
-  if(navigator.share){await navigator.share(payload);setStatus('Perfil de '+name+' partilhado.');return;}
-  if(navigator.clipboard?.writeText){await navigator.clipboard.writeText(payload.url);setStatus('Link do perfil de '+name+' copiado.');return;}
-  window.prompt('Copia o link do perfil:',payload.url);
- }catch(error){if(error?.name!=='AbortError')setStatus('Não foi possível partilhar automaticamente. Abre o perfil e copia o endereço.');}
-});
+
 refresh.addEventListener('click',()=>load({force:true}));
 more.addEventListener('click',()=>load({append:true,force:true}));
 window.addEventListener('online',()=>{if(!posts.length)load({force:true});});
