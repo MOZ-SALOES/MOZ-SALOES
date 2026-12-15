@@ -125,13 +125,17 @@ function renderMetrics(snapshot){
  $('provinceList').innerHTML=snapshot.provinces.length?snapshot.provinces.map(row=>'<div class="province-row"><span class="province-name">'+esc(row.name)+'</span><div class="track" role="img" aria-label="'+esc(row.name)+': '+fmt(row.total)+' perfis"><div class="bar" style="width:'+Math.round(row.total/max*100)+'%"></div></div><span class="province-count">'+fmt(row.total)+'</span></div>').join(''):'<div class="empty">Ainda não existem perfis activos publicados.</div>';
  $('activityGrid').innerHTML='<article class="activity"><strong>'+fmt(snapshot.newProfiles)+'</strong><span>Novos perfis activos nos últimos 30 dias</span></article><article class="activity"><strong>'+fmt(snapshot.newServices)+'</strong><span>Novos serviços activos nos últimos 30 dias</span></article>';
 }
+function validSnapshot(snapshot){
+ const counts=['activeSalons','independent','services','provinceCount','newProfiles','newServices'];
+ return Boolean(snapshot&&counts.every(key=>Number.isSafeInteger(snapshot[key])&&snapshot[key]>=0)&&Array.isArray(snapshot.provinces)&&snapshot.provinces.length===snapshot.provinceCount&&snapshot.provinces.every(row=>row&&typeof row.name==='string'&&Number.isSafeInteger(row.total)&&row.total>=0));
+}
 async function load(force=false){
  if(busy)return;
  if(!force){
   try{
    const cached=JSON.parse(localStorage.getItem(CACHE_KEY)||'null');
    const savedAt=Number(cached?.savedAt);
-   if(cached?.snapshot&&Number.isFinite(savedAt)&&savedAt>0&&Date.now()>=savedAt&&Date.now()-savedAt<CACHE_TTL){
+   if(validSnapshot(cached?.snapshot)&&Number.isFinite(savedAt)&&savedAt>0&&Date.now()>=savedAt&&Date.now()-savedAt<CACHE_TTL){
     renderMetrics(cached.snapshot);
     setStatus('A mostrar indicadores agregados em cache.','ok');
     $('updatedAt').textContent='· Actualizado em '+dateFmt(new Date(savedAt));
