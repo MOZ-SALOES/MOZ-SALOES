@@ -41,3 +41,31 @@ test('investment interest requires consent and provides an email fallback if the
   await expect(page.locator('#interestEmailFallback')).toBeVisible();
   await expect(page.locator('#interestEmailFallback')).toHaveAttribute('href', /mailto:mozdigitalmarket@gmail.com\?subject=/);
 });
+
+test('all 16 sponsor areas lead to a preselected, submit-ready proposal', async ({ page }) => {
+  await page.route('**/*supabase-js@2*', route => route.fulfill({
+    status: 200,
+    contentType: 'application/javascript',
+    body: `window.supabase={createClient:()=>({from:table=>({insert:async payload=>{window.__interestTable=table;window.__interestPayload=payload;return {error:null};}})})};`
+  }));
+  await page.goto('/oportunidades.html');
+  const buttons = page.locator('[data-sponsor-area]');
+  await expect(buttons).toHaveCount(16);
+  const areas = await buttons.evaluateAll(nodes => nodes.map(node => node.dataset.sponsorArea));
+  expect(new Set(areas).size).toBe(16);
+  const chosenArea = 'Telecomunicações e acesso de baixo custo';
+  await page.locator('[data-sponsor-area="Telecomunicações e acesso de baixo custo"]').click();
+  await expect(page.locator('#scope')).toHaveValue(chosenArea);
+  await expect(page.locator('#interestType')).toHaveValue('Patrocínio');
+  await expect(page.locator('#proposal')).toContainText(chosenArea);
+  await page.locator('#organization').fill('Operadora de Teste');
+  await page.locator('#person').fill('Gestor de Parcerias');
+  await page.locator('#email').fill('parcerias@example.co.mz');
+  await page.locator('#interestConsent').check();
+  await page.locator('#submitInterest').click();
+  await expect(page.locator('#formStatus')).toContainText('Manifestação recebida e registada');
+  const result = await page.evaluate(() => window.__interestPayload);
+  expect(result.interest_area).toBe('Patrocínio');
+  expect(result.contribution_type).toBe(chosenArea);
+  expect(result.proposal).toContain(chosenArea);
+});
