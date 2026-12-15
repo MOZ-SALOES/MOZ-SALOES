@@ -99,13 +99,12 @@ function buildMetrics(salons,services){
  const cutoff=Date.now()-30*24*60*60*1000;
  const activeSalons=salons.filter(x=>x.provider_type==='salon');
  const independent=salons.filter(x=>x.provider_type==='independent');
- const provinces=new Map(),salonProvince=new Map();
+ const provinces=new Map();
  salons.forEach(s=>{
   const name=(s.province||'Província não indicada').trim()||'Província não indicada';
   if(!provinces.has(name))provinces.set(name,{salons:0,independent:0,total:0});
   const row=provinces.get(name);row.total++;
   if(s.provider_type==='independent')row.independent++;else row.salons++;
-  salonProvince.set(s.id,name);
  });
  const newProfiles=salons.filter(x=>x.created_at&&Date.parse(x.created_at)>=cutoff).length;
  const newServices=services.filter(x=>x.created_at&&Date.parse(x.created_at)>=cutoff).length;
