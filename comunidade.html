@@ -191,7 +191,7 @@ async function loadComments(postId,panel){
  panel.replaceChildren();
  const loading=document.createElement('p');loading.className='comment-login';loading.textContent='A carregar comentários…';panel.append(loading);
  try{
-  const {data,error}=await client.from('salon_post_comments').select('id,body,created_at').eq('post_id',postId).order('created_at',{ascending:true}).order('id',{ascending:true}).limit(20);
+  const {data,error}=await client.from('salon_post_comments').select('id,body,created_at').eq('post_id',postId).order('created_at',{ascending:false}).order('id',{ascending:false}).limit(20);
   if(error)throw error;
   panel.replaceChildren();
   const list=document.createElement('div');list.className='comment-list';
@@ -210,6 +210,7 @@ async function loadComments(postId,panel){
      if(result.error)throw result.error;
      await loadComments(postId,panel);
      await refreshEngagement({renderAfter:false});
+     const latestStats=postEngagement.get(postId);const countButton=panel.closest('.card')?.querySelector('[aria-label="Ver comentários"]');if(countButton&&latestStats)countButton.textContent='Comentários · '+latestStats.comments;
      setStatus('Comentário publicado.');
     }catch(error){setStatus('Não foi possível publicar o comentário.');console.warn(error.message);}
     finally{submit.disabled=false;}
