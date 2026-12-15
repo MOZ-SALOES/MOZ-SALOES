@@ -62,7 +62,8 @@ create table if not exists public.salon_post_comments (
 create index if not exists salon_post_comments_post_idx on public.salon_post_comments (post_id, created_at desc, id desc);
 alter table public.salon_post_comments enable row level security;
 revoke all on table public.salon_post_comments from public, anon, authenticated;
-grant select on table public.salon_post_comments to anon, authenticated;
+-- Expor apenas os campos públicos do comentário; user_id nunca fica consultável pela Data API.
+grant select (id, post_id, body, created_at) on table public.salon_post_comments to anon, authenticated;
 grant insert, delete on table public.salon_post_comments to authenticated;
 
 drop policy if exists salon_post_comments_public_read on public.salon_post_comments;
