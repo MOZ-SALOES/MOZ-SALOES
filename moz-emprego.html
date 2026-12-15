@@ -11,7 +11,7 @@
 @media(max-width:900px){.filters{grid-template-columns:1fr 1fr}.filters .field:first-child{grid-column:1/-1}.jobs{grid-template-columns:1fr 1fr}}@media(max-width:600px){header{align-items:flex-start}.filters,.grid-form,.jobs{grid-template-columns:1fr}.filters .field:first-child,.full{grid-column:auto}.panel{padding:14px}.hero{padding:25px}}
 @media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important}}
 
-.visual-example{margin:18px 0 28px;border:1px solid #dfe7f1;border-radius:16px;overflow:hidden;background:#fff;box-shadow:0 5px 20px #102b630b}.visual-example img{display:block;width:100%;height:clamp(170px,28vw,290px);object-fit:cover}.visual-example figcaption{padding:11px 15px;color:#536781;font-size:.84rem;line-height:1.5}.visual-example img[hidden]{display:none}
+.visual-example{margin:18px 0 28px;border:1px solid #dfe7f1;border-radius:16px;overflow:hidden;background:#fff;box-shadow:0 5px 20px #102b630b}.visual-example img{display:block;width:100%;height:clamp(170px,28vw,290px);object-fit:cover}.visual-example figcaption{padding:11px 15px;color:#536781;font-size:.84rem;line-height:1.5}.visual-example img[hidden]{display:none}.visual-example.image-unavailable{min-height:190px;display:grid;align-content:center;background:linear-gradient(135deg,#e4edf8,#c6d9ef)}.visual-example.image-unavailable:after{content:'MOZ SALÕES · imagem ilustrativa';display:block;padding:35px 18px;text-align:center;color:#244d7e;font-weight:850;letter-spacing:.04em}
 @media(max-width:560px){.visual-example{margin:14px 0 22px;border-radius:12px}.visual-example img{height:190px}}
 @media(prefers-reduced-motion:reduce){.visual-example img{transition:none}}
 </style></head>
@@ -81,4 +81,15 @@ $('filters').addEventListener('submit',e=>{e.preventDefault();render()});
 fillProvinces();
 if(window.supabase?.createClient){db=window.supabase.createClient(URL,KEY);db.auth.getUser().then(({data})=>{user=data.user||null;loadJobs();loadSalons().then(async()=>{const {data:p}=user?await db.from('profiles').select('role').eq('id',user.id).maybeSingle():{data:null};if(p?.role==='admin')$('adminTab').classList.remove('hidden')})}).catch(()=>loadJobs());db.auth.onAuthStateChange((_event,session)=>{user=session?.user||null;loadSalons();if(!user){$('adminTab').classList.add('hidden');return}db.from('profiles').select('role').eq('id',user.id).maybeSingle().then(({data:p})=>$('adminTab').classList.toggle('hidden',p?.role!=='admin'))})}else $('count').textContent='Serviço de autenticação indisponível. Actualiza a página.';
 })();
-</script></body></html>
+</script><script>
+(function(){
+ var figure=document.querySelector('figure.visual-example');
+ if(!figure)return;
+ var img=figure.querySelector('img');
+ if(!img)return;
+ function fallback(){figure.classList.add('image-unavailable');img.hidden=true;}
+ img.addEventListener('error',fallback,{once:true});
+ if(img.complete && img.naturalWidth===0) fallback();
+})();
+</script>
+</body></html>
