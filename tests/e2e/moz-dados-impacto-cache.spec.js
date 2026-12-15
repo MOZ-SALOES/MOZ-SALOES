@@ -4,11 +4,12 @@ test('public impact dashboard caches only aggregate indicators and refreshes on 
   await page.route('https://cdn.jsdelivr.net/**', route => route.abort());
   await page.route('https://unpkg.com/**', route => route.abort());
   await page.addInitScript(() => {
-    window.__impactQueries = [];
+    window.__impactQueries = Number(localStorage.getItem('test-impact-queries') || 0);
     window.supabase = {
       createClient: () => ({
         from: table => {
-          window.__impactQueries.push(table);
+          window.__impactQueries += 1;
+          localStorage.setItem('test-impact-queries', String(window.__impactQueries));
           return {
             select() { return this; }, eq() { return this; }, order() { return this; },
             range() {
