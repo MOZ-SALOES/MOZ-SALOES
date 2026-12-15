@@ -56,21 +56,23 @@ test('all 16 sponsor areas lead to a preselected, submit-ready proposal', async 
   for (let index = 0; index < areas.length; index++) {
     await buttons.nth(index).click();
     await expect(page.locator('#scope')).toHaveValue(areas[index]);
-    await expect(page.locator('#proposal')).toContainText(areas[index]);
+    await expect(page.locator('#proposal')).toHaveValue(new RegExp(areas[index]));
   }
   const chosenArea = 'Telecomunicações e acesso de baixo custo';
   await page.locator('[data-sponsor-area="Telecomunicações e acesso de baixo custo"]').click();
   await expect(page.locator('#scope')).toHaveValue(chosenArea);
   await expect(page.locator('#interestType')).toHaveValue('Patrocínio');
-  await expect(page.locator('#proposal')).toContainText(chosenArea);
+  await expect(page.locator('#proposal')).toHaveValue(new RegExp(chosenArea));
   await page.locator('#organization').fill('Operadora de Teste');
   await page.locator('#person').fill('Gestor de Parcerias');
   await page.locator('#email').fill('parcerias@example.co.mz');
+  await page.locator('#sponsorRole').selectOption('Co-patrocinador');
   await page.locator('#interestConsent').check();
   await page.locator('#submitInterest').click();
   await expect(page.locator('#formStatus')).toContainText('Manifestação recebida e registada');
   const result = await page.evaluate(() => window.__interestPayload);
   expect(result.interest_area).toBe('Patrocínio');
+  expect(result.proposal).toContain('Modelo de participação: Co-patrocinador');
   expect(result.contribution_type).toBe(chosenArea);
   expect(result.proposal).toContain(chosenArea);
 });
@@ -78,7 +80,9 @@ test('all 16 sponsor areas lead to a preselected, submit-ready proposal', async 
 test('opportunity page accurately explains direct submission to the admin inbox', async ({ page }) => {
   await page.goto('/oportunidades.html');
   await expect(page.locator('#contacto')).toContainText('manifestação é enviada para a caixa administrativa');
-  await expect(page.locator('#interestForm')).toContainText('envie a manifestação directamente para análise');
+  await expect(page.locator('#patrocinar')).toContainText('várias organizações');
+  await expect(page.locator('#sponsorRole')).toContainText('Co-patrocinador');
+  await expect(page.locator('.form-intro')).toContainText('envie a manifestação directamente para análise');
   await expect(page.locator('#contacto')).not.toContainText('enviado apenas quando confirmar no seu email');
 });
 
