@@ -105,3 +105,43 @@ test('signed-in members can like posts, follow salons and publish a comment', as
   await expect(page.locator('.comment-item')).toContainText('Trabalho muito bonito!');
   await expect.poll(() => page.evaluate(() => window.__socialState())).toEqual({ liked: true, followed: true, comments: 1 });
 });
+
+test('active directory profiles can be followed even before salons publish posts', async ({ page }) => {
+  await page.route('https://cdn.jsdelivr.net/**', route => route.abort());
+  await page.route('https://unpkg.com/**', route => route.abort());
+  await page.addInitScript(() => {
+    let followed = false;
+    window.supabase = {
+      createClient: () => ({
+        auth: { getSession: async () => ({ data: { session: { user: { id: 'member-2' } } }, error: null }) },
+        from: table => {
+          let action = 'select';
+          const query = {
+            select() { return this; }, eq() { return this; }, order() { return this; }, limit() { return this; },
+            insert() { action = 'insert'; return this; },
+            then(resolve, reject) {
+              let data = [];
+              if (table === 'salons') data = [{
+                id: 'salon-directory-1', name: 'Salão do Directório',
+                description: 'Especialista em tranças e manicure.',
+                created_at: '2026-12-15T08:00:00Z', province: 'Maputo',
+                district: 'KaMpfumo', city: 'Maputo', neighborhood: 'Central',
+                specialties: ['Tranças'], salon_images: []
+              }];
+              if (table === 'salon_follows' && action === 'insert') followed = true;
+              return Promise.resolve({ data, error: null }).then(resolve, reject);
+            }
+          };
+          return query;
+        },
+        rpc: async () => ({ data: [{ post_id: null, salon_id: 'salon-directory-1', like_count: 0, comment_count: 0, viewer_liked: false, viewer_follows: followed }], error: null }),
+        storage: { from: () => ({ getPublicUrl: path => ({ data: { publicUrl: 'https://images.example.test/' + path } }) }) }
+      })
+    };
+  });
+  await page.goto('/comunidade.html');
+  await expect(page.locator('.card')).toHaveCount(1);
+  await expect(page.locator('.card')).toContainText('Perfil público do directório');
+  await page.getByRole('button', { name: '＋ Seguir salão' }).click();
+  await expect(page.getByRole('button', { name: '✓ A seguir' })).toBeVisible();
+});
