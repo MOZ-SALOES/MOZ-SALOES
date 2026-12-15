@@ -133,7 +133,7 @@ async function ensureSession(){
 async function refreshEngagement({renderAfter=true}={}){
  if(!client?.rpc)return;
  const postIds=posts.filter(post=>!post.directory_profile).map(post=>post.id).filter(Boolean);
- const salonIds=[...new Set(posts.map(post=>post.directory_profile?post.id:(Array.isArray(post.salons)?post.salons[0]?.id:post.salons?.id)).filter(Boolean))];
+ const salonIds=[...new Set(posts.filter(post=>post.directory_profile).map(post=>post.id).filter(Boolean))];
  if(!postIds.length&&!salonIds.length)return;
  try{
   const {data,error}=await client.rpc('get_public_salon_post_engagement',{p_post_ids:postIds,p_salon_ids:salonIds});
