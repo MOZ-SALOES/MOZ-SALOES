@@ -28,13 +28,11 @@ test('MOZ EMPREGO is included in the offline shell and sitemap', async ({ page }
 });
 
 test('MOZ EMPREGO shares a direct link to the selected vacancy through the clipboard fallback', async ({ page }) => {
- // Install the clipboard stub before application scripts execute. Chromium exposes
- // clipboard/share through Navigator.prototype, so overriding the instance after
- // navigation can leave the native accessor in place and make this test flaky.
+ // Shadow native Navigator accessors before app code loads. This avoids
+ // browser-specific prototype descriptors and guarantees the fallback is exercised.
  await page.addInitScript(() => {
-  const proto = Object.getPrototypeOf(navigator);
-  Object.defineProperty(proto, 'share', { configurable: true, value: undefined });
-  Object.defineProperty(proto, 'clipboard', {
+  Object.defineProperty(navigator, 'share', { configurable: true, value: undefined });
+  Object.defineProperty(navigator, 'clipboard', {
    configurable: true,
    value: { writeText: async value => { window.__copiedMozUrl = value; } }
   });
