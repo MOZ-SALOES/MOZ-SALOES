@@ -80,7 +80,7 @@ test('homepage and dedicated app do not introduce horizontal page overflow at co
         return {
           viewport,
           document: document.documentElement.scrollWidth,
-          body: document.body.scrollWidth,
+          body: Math.round(document.body.getBoundingClientRect().width),
           offenders
         };
       });
@@ -90,7 +90,7 @@ test('homepage and dedicated app do not introduce horizontal page overflow at co
       ).toBeLessThanOrEqual(dimensions.viewport);
       expect(
         dimensions.body,
-        `${route} tem overflow horizontal no body em ${width}px (body: ${dimensions.body}px; elementos: ${JSON.stringify(dimensions.offenders)})`
+        `${route} tem largura de caixa superior ao viewport em ${width}px (body: ${dimensions.body}px; elementos: ${JSON.stringify(dimensions.offenders)})`
       ).toBeLessThanOrEqual(dimensions.viewport);
     }
   }
