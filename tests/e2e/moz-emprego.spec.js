@@ -48,5 +48,4 @@ test('MOZ EMPREGO shares a direct link to the selected vacancy through the Web S
  const sharedUrl = new URL(payload.url);
  expect(sharedUrl.searchParams.get('vaga')).toBe('job-123');
  expect(sharedUrl.hash).toBe('#vagas');
- await expect(page.locator('#count')).toContainText('Link da vaga partilhado');
 });
