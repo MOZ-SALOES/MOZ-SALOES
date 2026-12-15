@@ -49,6 +49,7 @@ test('all 16 sponsor areas lead to a preselected, submit-ready proposal', async 
     body: `window.supabase={createClient:()=>({from:table=>({insert:async payload=>{window.__interestTable=table;window.__interestPayload=payload;return {error:null};}})})};`
   }));
   await page.goto('/oportunidades.html');
+  await page.addStyleTag({ content: 'html{scroll-behavior:auto!important}*,*::before,*::after{scroll-behavior:auto!important;transition:none!important;animation:none!important}' });
   const buttons = page.locator('[data-sponsor-area]');
   await expect(buttons).toHaveCount(16);
   const areas = await buttons.evaluateAll(nodes => nodes.map(node => node.dataset.sponsorArea));
@@ -59,6 +60,8 @@ test('all 16 sponsor areas lead to a preselected, submit-ready proposal', async 
     await expect(page.locator('#proposal')).toHaveValue(new RegExp(areas[index]));
   }
   const chosenArea = 'Telecomunicações e acesso de baixo custo';
+  await page.goto('/oportunidades.html');
+  await page.addStyleTag({ content: 'html{scroll-behavior:auto!important}*,*::before,*::after{scroll-behavior:auto!important;transition:none!important;animation:none!important}' });
   await page.locator('[data-sponsor-area="Telecomunicações e acesso de baixo custo"]').click();
   await expect(page.locator('#scope')).toHaveValue(chosenArea);
   await expect(page.locator('#interestType')).toHaveValue('Patrocínio');
