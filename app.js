@@ -1687,9 +1687,13 @@ function render(){
  groupBySalon(servicesBySalon,state.services);groupBySalon(hoursBySalon,state.hours);groupBySalon(imagesBySalon,state.images);
  for(const [salonId,rows] of servicesBySalon){
   let min=Number.POSITIVE_INFINITY,minDuration=Number.POSITIVE_INFINITY;
+  const termServices=term?rows.filter(row=>normalizeServiceName(row.name).includes(normalizeServiceName(term))):rows;
+  const durationRows=selectedSmartService?rows.filter(row=>normalizeServiceName(row.name)===selectedSmartService):(termServices.length?termServices:rows);
   for(const row of rows){
    if(selectedSmartService&&normalizeServiceName(row.name)!==selectedSmartService)continue;
    if(row.price_mzn!==null){const price=Number(row.price_mzn);if(Number.isFinite(price)&&price<min)min=price;}
+  }
+  for(const row of durationRows){
    if(row.duration_minutes!==null&&row.duration_minutes!==undefined&&row.duration_minutes!==''){const duration=Number(row.duration_minutes);if(Number.isInteger(duration)&&duration>=5&&duration<=1440&&duration<minDuration)minDuration=duration;}
   }
   minPriceBySalon.set(salonId,min);minDurationBySalon.set(salonId,minDuration);
@@ -1708,7 +1712,9 @@ function render(){
   const matchesMode=!serviceMode||(serviceMode==='home'?s.provider_type==='independent'&&['home','both'].includes(s.service_mode):s.provider_type!=='independent'||['at_location','both'].includes(s.service_mode));
   const budgetServices=selectedSmartService?services.filter(x=>normalizeServiceName(x.name)===selectedSmartService):services;
   const withinBudget=smartMaxPrice===null||budgetServices.some(x=>x.price_mzn!==null&&Number.isFinite(Number(x.price_mzn))&&Number(x.price_mzn)<=smartMaxPrice);
-  const withinDuration=maxDuration===null||services.some(x=>x.duration_minutes!==null&&x.duration_minutes!==undefined&&Number.isInteger(Number(x.duration_minutes))&&Number(x.duration_minutes)>=5&&Number(x.duration_minutes)<=maxDuration);
+  const termServices=term?services.filter(x=>normalizeServiceName(x.name).includes(normalizeServiceName(term))):services;
+  const durationServices=selectedSmartService?services.filter(x=>normalizeServiceName(x.name)===selectedSmartService):(termServices.length?termServices:services);
+  const withinDuration=maxDuration===null||durationServices.some(x=>x.duration_minutes!==null&&x.duration_minutes!==undefined&&Number.isInteger(Number(x.duration_minutes))&&Number(x.duration_minutes)>=5&&Number(x.duration_minutes)<=maxDuration);
   return (!sharedSalonId||s.id===sharedSalonId)&&(!showOnlyFavorites||favoriteSalonIds.has(String(s.id)))&&(!term||searchable.includes(term))&&(!province||s.province===province)&&matchesDistrict&&matchesCategory&&matchesMode&&withinBudget&&withinDuration;
  });
  if(sort==='distance'&&nearbyCoordinates){
