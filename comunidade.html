@@ -128,7 +128,7 @@ function render(){
  filterStatus.textContent=posts.length?visible.length+' de '+posts.length+' resultado(s) nesta página carregada. Usa “Ver mais publicações” para descobrir mais.':'Descobre publicações e salões em todo o país.';
  if(!posts.length){const empty=document.createElement('div');empty.className='empty';empty.textContent='Ainda não há publicações nem perfis disponíveis. Volta em breve para descobrir novos trabalhos.';feed.append(empty);more.hidden=true;return;}
  if(!visible.length){const empty=document.createElement('div');empty.className='empty';empty.textContent='Não encontrámos resultados nesta página. Experimenta outro termo ou província, ou carrega mais publicações.';feed.append(empty);more.hidden=!hasMore;return;}
- for(const post of posts){
+ for(const post of visible){
   const salon=post.salons&&Array.isArray(post.salons)?post.salons[0]:post.salons;
   const name=salon?.name||'Salão MOZ SALÕES';
   const location=[salon?.neighborhood,salon?.city,salon?.district,salon?.province].filter(Boolean).join(', ')||'Moçambique';
