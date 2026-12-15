@@ -186,7 +186,8 @@ test('community cards open and share the matching public salon profile', async (
   await expect(card.locator('a', { hasText: 'Ver perfil e serviços' })).toHaveAttribute('href', './?salao=salon-profile-123');
   page.on('dialog', dialog => dialog.accept());
   await card.getByRole('button', { name: 'Partilhar salão' }).click();
-  const shareUrl = await card.getByRole('button', { name: 'Partilhar salão' }).getAttribute('data-share-url');
-  expect(shareUrl).toBeTruthy();
+  const shareButton = card.getByRole('button', { name: 'Partilhar salão' });
+  await expect(shareButton).toHaveAttribute('data-share-url', /[?&]salao=salon-profile-123/);
+  const shareUrl = await shareButton.getAttribute('data-share-url');
   expect(new URL(shareUrl).searchParams.get('salao')).toBe('salon-profile-123');
 });
