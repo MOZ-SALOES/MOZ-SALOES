@@ -168,7 +168,7 @@ $('generateBtn').addEventListener('click',()=>{
   if(d.start&&d.end&&d.end<d.start){$('formMessage').textContent='A data de fim não pode ser anterior à data de início.';return;}
   currentBrief=makeBrief(d);
   $('briefOutput').textContent=currentBrief;
-  $('copyBtn').disabled=false;$('submitCampaignRequest').disabled=false;
+  $('copyBtn').disabled=false;$('submitCampaignRequest').disabled=false;$('submitCampaignRequest').textContent='Enviar pedido de campanha para análise';
   const subject=encodeURIComponent('Proposta de parceria — '+d.campaign);
   const body=encodeURIComponent(currentBrief);
   $('emailBtn').href='mailto:mozdigitalmarket@gmail.com?subject='+subject+'&body='+body;
@@ -184,7 +184,7 @@ $('generateBtn').addEventListener('click',()=>{
  });
  form.addEventListener('reset',()=>{
   currentBrief='';
-  $('submitCampaignRequest').disabled=true;$('campaignConsent').checked=false;$('campaignSubmitStatus').textContent='';
+  $('submitCampaignRequest').disabled=true;$('submitCampaignRequest').textContent='Enviar pedido de campanha para análise';$('campaignConsent').checked=false;$('campaignSubmitStatus').textContent='';
   $('briefOutput').textContent='O resumo da proposta será preparado aqui. Podes copiá-lo ou enviá-lo por email para discussão.';
   $('copyBtn').disabled=true;
   $('emailBtn').href='mailto:mozdigitalmarket@gmail.com?subject=Proposta%20de%20parceria%20-%20MOZ%20SAL%C3%95ES';
