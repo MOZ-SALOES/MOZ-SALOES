@@ -168,6 +168,7 @@ function build(){
  'https://moz-saloes.github.io/MOZ-SALOES/'
  ].join('\n');
  $('previewText').textContent=proposalText;
+ $('submitPartnerProposal').textContent='Enviar proposta à equipa MOZ SALÕES';
  ['copyProposal','printProposal','emailProposal','submitPartnerProposal'].forEach(id=>$(id).disabled=false);
  $('formStatus').textContent='Nota conceptual preparada. Revise a proposta antes de a partilhar.';
  $('shareStatus').textContent='';
@@ -235,6 +236,7 @@ $('impactForm').addEventListener('reset',()=>{
  proposalText='';
  $('previewText').textContent='MOZ IMPACTO\nPROPOSTA DE COLABORAÇÃO\n\nPreencha os campos obrigatórios e seleccione “Gerar nota conceptual”.\n\nEste documento é um ponto de partida para diálogo, não representa um contrato nem confirma aprovação de financiamento.';
  ['copyProposal','printProposal','emailProposal','submitPartnerProposal'].forEach(id=>$(id).disabled=true);
+ $('submitPartnerProposal').textContent='Enviar proposta à equipa MOZ SALÕES';
  $('formStatus').textContent='';$('shareStatus').textContent='';$('submissionStatus').textContent='';$('impactConsent').checked=false;
 });
 })();
