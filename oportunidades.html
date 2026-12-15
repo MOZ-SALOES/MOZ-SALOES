@@ -207,6 +207,17 @@ footer{max-width:1180px;margin:25px auto;padding:0 18px 38px;display:flex;justif
  const form=document.getElementById('interestForm');
  const status=document.getElementById('formStatus');
  let generatedSponsorStarter='';
+ const requestedSponsorArea=new URLSearchParams(window.location.search).get('area');
+ if(requestedSponsorArea){
+  const requestedScope=document.getElementById('scope');
+  if([...requestedScope.options].some(option=>option.value===requestedSponsorArea)){
+   requestedScope.value=requestedSponsorArea;
+   document.getElementById('interestType').value='Patrocínio';
+   generatedSponsorStarter='Pretendemos explorar uma parceria na área de '+requestedSponsorArea+'. A nossa contribuição, objectivos, território e entregáveis possíveis são: ';
+   document.getElementById('proposal').value=generatedSponsorStarter;
+   status.textContent='Área seleccionada: '+requestedSponsorArea+'. Completa os dados e envia a manifestação para análise.';
+  }
+ }
  const sponsorButtons=[...document.querySelectorAll('[data-sponsor-area]')];
  sponsorButtons.forEach(button=>button.addEventListener('click',()=>{
   const area=button.dataset.sponsorArea;
