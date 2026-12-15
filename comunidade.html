@@ -285,7 +285,7 @@ function render(){
     body.append(social,panel);
    }
    const following=followedSalons.has(salonId);
-   const follow=document.createElement('button');follow.type='button';follow.className='follow-button';follow.setAttribute('aria-pressed',String(following));follow.textContent=following?'✓ A seguir':'＋ Seguir salão';follow.addEventListener('click',()=>toggleFollow(salonId,follow));social.append(follow);
+   const follow=document.createElement('button');follow.type='button';follow.className='follow-button';follow.setAttribute('aria-pressed',String(following));follow.textContent=following?'✓ A seguir':'＋ Seguir salão';follow.addEventListener('click',()=>toggleFollow(salonId,follow));social.append(follow);if(post.directory_profile)body.append(social);
   }else if(post.directory_profile){const link=document.createElement('a');link.href='./#saloes';link.textContent='Explorar salões';link.style.cssText='color:#1761b1;font-size:.82rem;font-weight:800;text-decoration:none;margin-top:4px';body.append(link);}
   card.append(body);feed.append(card);
  }
