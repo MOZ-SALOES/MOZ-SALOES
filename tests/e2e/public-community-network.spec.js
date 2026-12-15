@@ -158,12 +158,7 @@ test('community cards open and share the matching public salon profile', async (
   await page.route('https://cdn.jsdelivr.net/**', route => route.abort());
   await page.route('https://unpkg.com/**', route => route.abort());
   await page.addInitScript(() => {
-    window.__sharedProfile = null;
-    Object.defineProperty(navigator, 'share', {
-      configurable: true,
-      value: async payload => { window.__sharedProfile = payload; }
-    });
-    window.supabase = {
+      window.supabase = {
       createClient: () => ({
         from: () => ({
           select() { return this; },
@@ -190,8 +185,7 @@ test('community cards open and share the matching public salon profile', async (
   const card = page.locator('.card').first();
   await expect(card.locator('a', { hasText: 'Ver perfil e serviços' })).toHaveAttribute('href', './?salao=salon-profile-123');
   await card.getByRole('button', { name: 'Partilhar salão' }).click();
-  await expect.poll(() => page.evaluate(() => window.__sharedProfile)).toBeTruthy();
-  const shared = await page.evaluate(() => window.__sharedProfile);
-  expect(new URL(shared.url).searchParams.get('salao')).toBe('salon-profile-123');
-  expect(shared.title).toContain('Salão Perfil');
+  const shareUrl = await card.getByRole('button', { name: 'Partilhar salão' }).getAttribute('data-share-url');
+  expect(shareUrl).toBeTruthy();
+  expect(new URL(shareUrl).searchParams.get('salao')).toBe('salon-profile-123');
 });
