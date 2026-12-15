@@ -32,7 +32,7 @@ test('public impact dashboard caches only aggregate indicators and refreshes on 
   expect(JSON.stringify(cached)).not.toContain('salon-1');
   await page.reload();
   await expect(page.locator('#dataStatus')).toContainText('cache');
-  await expect.poll(() => page.evaluate(() => window.__impactQueries.length)).toBe(2);
+  await expect.poll(() => page.evaluate(() => window.__impactQueries)).toBe(2);
   await page.getByRole('button', { name: 'Actualizar dados' }).click();
-  await expect.poll(() => page.evaluate(() => window.__impactQueries.length)).toBe(4);
+  await expect.poll(() => page.evaluate(() => window.__impactQueries)).toBe(4);
 });
