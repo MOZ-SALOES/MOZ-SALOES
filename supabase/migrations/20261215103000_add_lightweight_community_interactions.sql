@@ -7,7 +7,7 @@ create table if not exists public.salon_follows (
   created_at timestamptz not null default now(),
   primary key (user_id, salon_id)
 );
-create index if not exists salon_follows_salon_idx on public.salon_follows (salon_id, created_at desc);
+create index if not exists salon_follows_salon_idx on public.salon_follows (salon_id, user_id);
 alter table public.salon_follows enable row level security;
 revoke all on table public.salon_follows from public, anon, authenticated;
 grant select, insert, delete on table public.salon_follows to authenticated;
@@ -31,7 +31,6 @@ create table if not exists public.salon_post_likes (
   created_at timestamptz not null default now(),
   primary key (post_id, user_id)
 );
-create index if not exists salon_post_likes_user_idx on public.salon_post_likes (user_id, post_id);
 alter table public.salon_post_likes enable row level security;
 revoke all on table public.salon_post_likes from public, anon, authenticated;
 grant select, insert, delete on table public.salon_post_likes to authenticated;
