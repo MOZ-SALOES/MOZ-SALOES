@@ -1679,16 +1679,20 @@ function render(){
  const term=$('q').value.trim().toLocaleLowerCase('pt');
  const normalizeServiceName=value=>String(value||'').normalize('NFD').replace(/[\\u0300-\\u036f]/g,'').toLocaleLowerCase('pt').trim();
  const selectedSmartService=normalizeServiceName($('smartService')?.value||'');
- const province=$('province').value,district=$('district').value,category=$('category').value,serviceMode=$('serviceMode').value,sort=$('sortPrice').value;
+ const province=$('province').value,district=$('district').value,category=$('category').value,serviceMode=$('serviceMode').value,sort=$('sortPrice').value,maxDuration=$('maxDuration').value===''?null:Number($('maxDuration').value);
  // Agrupar dados uma vez por render evita percorrer todos os serviços, horários e
  // fotografias repetidamente para cada salão (custo anterior próximo de N x M).
- const servicesBySalon=new Map(),hoursBySalon=new Map(),imagesBySalon=new Map(),minPriceBySalon=new Map();
+ const servicesBySalon=new Map(),hoursBySalon=new Map(),imagesBySalon=new Map(),minPriceBySalon=new Map(),minDurationBySalon=new Map();
  const groupBySalon=(map,rows)=>{for(const row of rows){if(!map.has(row.salon_id))map.set(row.salon_id,[]);map.get(row.salon_id).push(row);}};
  groupBySalon(servicesBySalon,state.services);groupBySalon(hoursBySalon,state.hours);groupBySalon(imagesBySalon,state.images);
  for(const [salonId,rows] of servicesBySalon){
-  let min=Number.POSITIVE_INFINITY;
-  for(const row of rows){if(selectedSmartService&&normalizeServiceName(row.name)!==selectedSmartService)continue;if(row.price_mzn!==null){const price=Number(row.price_mzn);if(Number.isFinite(price)&&price<min)min=price;}}
-  minPriceBySalon.set(salonId,min);
+  let min=Number.POSITIVE_INFINITY,minDuration=Number.POSITIVE_INFINITY;
+  for(const row of rows){
+   if(selectedSmartService&&normalizeServiceName(row.name)!==selectedSmartService)continue;
+   if(row.price_mzn!==null){const price=Number(row.price_mzn);if(Number.isFinite(price)&&price<min)min=price;}
+   if(row.duration_minutes!==null&&row.duration_minutes!==undefined&&row.duration_minutes!==''){const duration=Number(row.duration_minutes);if(Number.isInteger(duration)&&duration>=5&&duration<=1440&&duration<minDuration)minDuration=duration;}
+  }
+  minPriceBySalon.set(salonId,min);minDurationBySalon.set(salonId,minDuration);
  }
  const sharedNotice=$('sharedSalonNotice');
  if(sharedSalonId){
@@ -1704,13 +1708,15 @@ function render(){
   const matchesMode=!serviceMode||(serviceMode==='home'?s.provider_type==='independent'&&['home','both'].includes(s.service_mode):s.provider_type!=='independent'||['at_location','both'].includes(s.service_mode));
   const budgetServices=selectedSmartService?services.filter(x=>normalizeServiceName(x.name)===selectedSmartService):services;
   const withinBudget=smartMaxPrice===null||budgetServices.some(x=>x.price_mzn!==null&&Number.isFinite(Number(x.price_mzn))&&Number(x.price_mzn)<=smartMaxPrice);
-  return (!sharedSalonId||s.id===sharedSalonId)&&(!showOnlyFavorites||favoriteSalonIds.has(String(s.id)))&&(!term||searchable.includes(term))&&(!province||s.province===province)&&matchesDistrict&&matchesCategory&&matchesMode&&withinBudget;
+  const withinDuration=maxDuration===null||services.some(x=>x.duration_minutes!==null&&x.duration_minutes!==undefined&&Number.isInteger(Number(x.duration_minutes))&&Number(x.duration_minutes)>=5&&Number(x.duration_minutes)<=maxDuration);
+  return (!sharedSalonId||s.id===sharedSalonId)&&(!showOnlyFavorites||favoriteSalonIds.has(String(s.id)))&&(!term||searchable.includes(term))&&(!province||s.province===province)&&matchesDistrict&&matchesCategory&&matchesMode&&withinBudget&&withinDuration;
  });
  if(sort==='distance'&&nearbyCoordinates){
   const distanceOf=salon=>salon.latitude!==null&&salon.latitude!==undefined&&salon.longitude!==null&&salon.longitude!==undefined&&Number.isFinite(Number(salon.latitude))&&Number.isFinite(Number(salon.longitude))?distanceBetweenCoordinates(nearbyCoordinates.latitude,nearbyCoordinates.longitude,Number(salon.latitude),Number(salon.longitude)):Number.POSITIVE_INFINITY;
   filtered.sort((a,b)=>distanceOf(a)-distanceOf(b));
- }else if(sort!=='name')filtered.sort((a,b)=>{const pa=minPriceBySalon.get(a.id)??Number.POSITIVE_INFINITY,pb=minPriceBySalon.get(b.id)??Number.POSITIVE_INFINITY;if(!Number.isFinite(pa))return 1;if(!Number.isFinite(pb))return -1;return sort==='price-asc'?pa-pb:pb-pa;});
- $('count').textContent=filtered.length+' resultado(s) encontrado(s)'+(showOnlyFavorites?' · a mostrar favoritos guardados neste dispositivo':'')+(sort==='distance'&&nearbyCoordinates?' · ordenados por proximidade':'');
+ }else if(sort==='duration-asc')filtered.sort((a,b)=>{const da=minDurationBySalon.get(a.id)??Number.POSITIVE_INFINITY,db=minDurationBySalon.get(b.id)??Number.POSITIVE_INFINITY;if(!Number.isFinite(da))return Number.isFinite(db)?1:0;if(!Number.isFinite(db))return -1;return da-db;});
+ else if(sort!=='name')filtered.sort((a,b)=>{const pa=minPriceBySalon.get(a.id)??Number.POSITIVE_INFINITY,pb=minPriceBySalon.get(b.id)??Number.POSITIVE_INFINITY;if(!Number.isFinite(pa))return 1;if(!Number.isFinite(pb))return -1;return sort==='price-asc'?pa-pb:pb-pa;});
+ $('count').textContent=filtered.length+' resultado(s) encontrado(s)'+(showOnlyFavorites?' · a mostrar favoritos guardados neste dispositivo':'')+(sort==='distance'&&nearbyCoordinates?' · ordenados por proximidade':sort==='duration-asc'?' · menor duração primeiro':'');
  if(!filtered.length){
   $('results').innerHTML='<div class="empty"><strong>Ainda não existem salões ou profissionais publicados com estes filtros.</strong><br><span class="muted">Os registos serão apresentados aqui depois de aprovados.</span></div>';return;
  }
@@ -1723,7 +1729,7 @@ function render(){
    const wa=salonWhatsAppNumber(s)?'<a href="https://wa.me/'+salonWhatsAppNumber(s)+'?text='+encodeURIComponent('Olá! Vi a promoção '+p.name+' no MOZ SALÕES e gostaria de aproveitar.')+'" target="_blank" rel="noopener noreferrer" data-promotion-whatsapp="'+safe(p.id)+'">WhatsApp</a>':'';
    return '<section class="public-promo"><div class="public-promo-head"><span>✦ PROMOÇÃO ACTIVA</span><strong>'+safe(offer)+'</strong></div><h4>'+safe(p.name)+'</h4><p>'+safe(p.promo_text||p.description||'')+'</p>'+code+(p.terms?'<small>Condições: '+safe(p.terms)+'</small>':'')+'<div class="public-promo-progress"><div><span>Termina em '+days+' dia(s) e '+hours+' hora(s)</span><strong>Tempo decorrido '+Math.round(progress)+'%</strong></div><span class="public-promo-track"><i style="width:'+progress.toFixed(1)+'%"></i></span><small>De '+safe(new Date(p.starts_at).toLocaleDateString('pt-MZ'))+' até '+safe(new Date(p.ends_at).toLocaleDateString('pt-MZ'))+'</small></div><div class="public-promo-actions">'+wa+'<button type="button" data-book-salon="'+safe(s.id)+'" data-promotion-booking="'+safe(p.id)+'" data-promotion-service="'+safe(p.service_id||'')+'">Marcar com esta oferta</button></div></section>';
   }).join('');
-  const serviceLines=services.length?services.map(x=>'<div class="service-line"><span>'+safe(x.name)+(x.duration_minutes?'<small class="service-duration"> · '+Number(x.duration_minutes)+' min</small>':'')+(x.procedure_details?.description?'<small class="service-description">'+safe(x.procedure_details.description)+'</small>':'')+'</span><strong>'+(x.price_mzn!==null&&Number.isFinite(Number(x.price_mzn))?(x.price_type==='from'?'Desde ':'')+Number(x.price_mzn).toLocaleString('pt-MZ')+' MT':x.price_type==='variable'?'Preço variável':'Preço sob consulta')+'</strong></div>').join(''):'<div class="muted">Serviços ainda não publicados.</div>';
+  const serviceLines=services.length?services.map(x=>'<div class="service-line"><span>'+safe(x.name)+(x.duration_minutes?'<small class="service-duration"> · '+Number(x.duration_minutes)+' min</small>':'<small class="service-duration"> · duração por confirmar</small>')+(x.procedure_details?.description?'<small class="service-description">'+safe(x.procedure_details.description)+'</small>':'')+'</span><strong>'+(x.price_mzn!==null&&Number.isFinite(Number(x.price_mzn))?(x.price_type==='from'?'Desde ':'')+Number(x.price_mzn).toLocaleString('pt-MZ')+' MT':x.price_type==='variable'?'Preço variável':'Preço sob consulta')+'</strong></div>').join(''):'<div class="muted">Serviços ainda não publicados.</div>';
   const prices=services.filter(x=>x.price_mzn!==null).map(x=>Number(x.price_mzn)).filter(Number.isFinite);
   const price=prices.length?'A partir de '+Math.min(...prices).toLocaleString('pt-MZ')+' MT':'Preços sob consulta';
   const place=[s.neighborhood,s.city,s.district,s.province].filter(Boolean).join(', ');
@@ -1877,6 +1883,7 @@ $('searchArea').addEventListener('click',event=>{
   $('district').value='';
   $('category').value='';
   $('serviceMode').value='';
+  $('maxDuration').value='';
   render();
   $('saloes').scrollIntoView({behavior:'smooth',block:'start'});
  }
@@ -1888,6 +1895,7 @@ $('clearDirectoryFilters').addEventListener('click',()=>{
  $('district').value='';
  $('category').value='';
  $('serviceMode').value='';
+ $('maxDuration').value='';
  $('sortPrice').value='name';
  render();
  $('q').focus();
@@ -1903,7 +1911,7 @@ $('priceCompareForm').addEventListener('submit',event=>{
 });
 $('smartChoiceReset').addEventListener('click',()=>{
  smartMaxPrice=null;$('smartService').value='';$('smartProvince').value='';$('smartDistrict').value='';$('smartMode').value='';$('smartBudget').value='';
- $('q').value='';$('province').value='';$('district').value='';$('category').value='';$('serviceMode').value='';$('sortPrice').value='name';
+ $('q').value='';$('province').value='';$('district').value='';$('category').value='';$('serviceMode').value='';$('maxDuration').value='';$('sortPrice').value='name';
  render();$('smartChoiceNote').textContent='As respostas foram limpas. Podes começar uma nova pesquisa.';
 });
 $('smartMatchForm').addEventListener('submit',event=>{
@@ -1940,6 +1948,7 @@ $('province').addEventListener('change',render);
 $('district').addEventListener('change',render);
 $('category').addEventListener('change',render);
 $('serviceMode').addEventListener('change',render);
+$('maxDuration').addEventListener('change',render);
 $('featuredCategories').addEventListener('click',event=>{
  const button=event.target.closest('[data-featured-category]');if(!button)return;
  $('category').value=button.dataset.featuredCategory;
