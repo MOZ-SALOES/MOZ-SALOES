@@ -52,6 +52,11 @@ test('directory supports shortest-service sorting and maximum-duration filtering
     'Até 1 hora e 30 minutos',
     'Até 2 horas',
     'Até 3 horas',
+    'Até 4 horas',
+    'Até 6 horas',
+    'Até 8 horas',
+    'Até 12 horas',
+    'Até 24 horas',
   ]);
   await page.locator('#sortPrice').selectOption('duration-asc');
   await expect(page.locator('#sortPrice')).toHaveValue('duration-asc');
