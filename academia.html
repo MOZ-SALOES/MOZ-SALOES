@@ -2,7 +2,7 @@
 <style>
 :root{font-family:Inter,system-ui,-apple-system,"Segoe UI",sans-serif;color:#17233b;background:#f4f7fb}*{box-sizing:border-box}body{margin:0}header{background:#102b63;color:#fff;padding:16px max(18px,calc((100% - 1050px)/2));display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}header a{color:#fff;text-decoration:none;font-weight:800}main{max-width:1050px;margin:28px auto;padding:0 18px}.hero{background:linear-gradient(125deg,#102b63,#174b91);color:white;border-radius:18px;padding:clamp(24px,5vw,42px)}.hero h1{font-size:clamp(2rem,5vw,2.8rem);margin:9px 0}.hero p{max-width:740px;color:#e1edff;line-height:1.6}.tag{font-size:.72rem;letter-spacing:.12em;color:#c5e1ff;font-weight:850}.progress{height:9px;background:#dce6f2;border-radius:20px;overflow:hidden;margin:13px 0}.progress span{display:block;height:100%;background:#26865c;width:0}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin:18px 0}.card{background:#fff;border:1px solid #dfe7f1;border-radius:15px;padding:19px}.card h2{color:#102b63;font-size:1.18rem;margin:0 0 8px}.card p{color:#68778c;font-size:.88rem;line-height:1.55}.lesson{border-top:1px solid #e8edf4;margin-top:12px;padding-top:12px}.lesson h3{font-size:.96rem;margin:0 0 6px}.lesson ul{padding-left:19px;color:#42536b;font-size:.85rem;line-height:1.65}.btn{border:0;border-radius:9px;padding:10px 13px;background:#1761b1;color:white;font-weight:800;cursor:pointer}.btn.light{background:#eaf2fc;color:#174b82}.btn:disabled{opacity:.5;cursor:not-allowed}.quiz{background:#f4f7fb;border-radius:11px;padding:12px;margin-top:12px}.quiz label{display:block;padding:8px 0;font-size:.86rem}.quiz input{margin-right:8px}.feedback{font-size:.82rem;font-weight:700;margin-top:8px}.notice{background:#fff8e8;border:1px solid #ecd49a;color:#76561e;border-radius:12px;padding:13px;font-size:.82rem;line-height:1.55;margin:18px 0}.actions{display:flex;gap:8px;flex-wrap:wrap}footer{max-width:1050px;margin:18px auto;padding:0 18px 30px;color:#7b8799;font-size:.8rem}@media(max-width:700px){.grid{grid-template-columns:1fr}header{flex-direction:column}}
 
-.visual-example{margin:18px 0 28px;border:1px solid #dfe7f1;border-radius:16px;overflow:hidden;background:#fff;box-shadow:0 5px 20px #102b630b}.visual-example img{display:block;width:100%;height:clamp(170px,28vw,290px);object-fit:cover}.visual-example figcaption{padding:11px 15px;color:#536781;font-size:.84rem;line-height:1.5}.visual-example img[hidden]{display:none}
+.visual-example{margin:18px 0 28px;border:1px solid #dfe7f1;border-radius:16px;overflow:hidden;background:#fff;box-shadow:0 5px 20px #102b630b}.visual-example img{display:block;width:100%;height:clamp(170px,28vw,290px);object-fit:cover}.visual-example figcaption{padding:11px 15px;color:#536781;font-size:.84rem;line-height:1.5}.visual-example img[hidden]{display:none}.visual-example.image-unavailable{min-height:190px;display:grid;align-content:center;background:linear-gradient(135deg,#e4edf8,#c6d9ef)}.visual-example.image-unavailable:after{content:'MOZ SALÕES · imagem ilustrativa';display:block;padding:35px 18px;text-align:center;color:#244d7e;font-weight:850;letter-spacing:.04em}
 @media(max-width:560px){.visual-example{margin:14px 0 22px;border-radius:12px}.visual-example img{height:190px}}
 @media(prefers-reduced-motion:reduce){.visual-example img{transition:none}}
 </style></head><body><header><a href="./index.html">MOZ SALÕES 🇲🇿</a><a href="./desenvolvedores.html#desa
@@ -42,4 +42,15 @@ $('exportProgress').addEventListener('click',()=>{const rows=[['Modulo','Estado'
 $('printPage').addEventListener('click',()=>window.print());$('resetProgress').addEventListener('click',()=>{if(confirm('Reiniciar o progresso de todos os módulos?')){progress={};try{localStorage.removeItem(KEY)}catch{}render()}});
 render();
 })();
-</script></body></html>
+</script><script>
+(function(){
+ var figure=document.querySelector('figure.visual-example');
+ if(!figure)return;
+ var img=figure.querySelector('img');
+ if(!img)return;
+ function fallback(){figure.classList.add('image-unavailable');img.hidden=true;}
+ img.addEventListener('error',fallback,{once:true});
+ if(img.complete && img.naturalWidth===0) fallback();
+})();
+</script>
+</body></html>
