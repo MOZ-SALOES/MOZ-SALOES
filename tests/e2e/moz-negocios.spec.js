@@ -96,3 +96,101 @@ test('fotografias das áreas comerciais não provocam overflow em ecrãs móveis
     await expect(page.locator('figure.visual-example img')).toBeVisible();
   }
 });
+
+
+test('fotografias ilustrativas carregam realmente, não apenas possuem um URL', async ({ page }) => {
+  const paths = ['/moz-negocios.html', ...visualPages];
+  for (const path of paths) {
+    await page.goto(path);
+    const images = page.locator(path === '/moz-negocios.html' ? '.card-media img' : 'figure.visual-example img');
+    const count = await images.count();
+    expect(count, path + ' should contain its expected visual assets').toBeGreaterThan(0);
+    for (let index = 0; index < count; index++) {
+      const image = images.nth(index);
+      await image.scrollIntoViewIfNeeded();
+      await expect.poll(async () => image.evaluate(img => ({
+        complete: img.complete,
+        naturalWidth: img.naturalWidth,
+        naturalHeight: img.naturalHeight,
+        hidden: img.hidden,
+      })), { timeout: 20000, message: path + ' image ' + index + ' should load successfully' }).toMatchObject({
+        complete: true,
+        naturalWidth: expect.any(Number),
+        naturalHeight: expect.any(Number),
+        hidden: false,
+      });
+      const dimensions = await image.evaluate(img => ({ width: img.naturalWidth, height: img.naturalHeight }));
+      expect(dimensions.width, path + ' image ' + index + ' must have real pixels').toBeGreaterThan(0);
+      expect(dimensions.height, path + ' image ' + index + ' must have real pixels').toBeGreaterThan(0);
+    }
+  }
+});
+
+test('MOZ Produtos permite guardar e comparar uma cotação local', async ({ page }) => {
+  await page.goto('/moz-produtos.html');
+  await page.locator('#product').fill('Champô profissional');
+  await page.locator('#category').selectOption({ label: 'Champôs e cuidados capilares' });
+  await page.locator('#supplier').fill('Fornecedor de teste');
+  await page.locator('#price').fill('600');
+  await page.locator('#quantity').fill('2');
+  await page.locator('#unit').selectOption('litro');
+  await page.locator('#date').fill('2026-12-15');
+  await page.getByRole('button', { name: 'Guardar cotação' }).click();
+  await expect(page.locator('#formStatus')).toContainText('Cotação guardada');
+  await expect(page.locator('#quoteList')).toContainText('Champô profissional');
+  await expect(page.locator('#quoteList')).toContainText('300,00 MT / litro');
+  await expect(page.locator('#totalCount')).toHaveText('1');
+});
+
+test('MOZ Leads permite registar e acompanhar um parceiro local', async ({ page }) => {
+  await page.goto('/moz-rede-clientes.html');
+  await page.locator('#business').fill('Parceiro de teste Matola');
+  await page.locator('#segment').selectOption({ label: 'Hotel / alojamento' });
+  await page.locator('#area').fill('Matola');
+  await page.locator('#offer').selectOption({ label: 'Serviços para hóspedes' });
+  await page.locator('#leads').fill('3');
+  await page.getByRole('button', { name: 'Guardar parceiro' }).click();
+  await expect(page.locator('#formStatus')).toContainText('guardad');
+  await expect(page.locator('#leadList')).toContainText('Parceiro de teste Matola');
+  await expect(page.locator('#total')).toHaveText('1');
+  await expect(page.locator('#referrals')).toHaveText('3');
+});
+
+test('MOZ Eventos calcula e guarda um rascunho de proposta', async ({ page }) => {
+  await page.goto('/moz-eventos.html');
+  await page.locator('#salon').fill('Salão de teste');
+  await page.locator('.item-name').first().fill('Penteado');
+  await page.locator('.item-qty').first().fill('2');
+  await page.locator('.item-price').first().fill('500');
+  await page.locator('#transport').fill('100');
+  await page.getByRole('button', { name: 'Actualizar proposta' }).click();
+  await expect(page.locator('#total')).toContainText('1 100');
+  await page.getByRole('button', { name: 'Guardar rascunho' }).click();
+  await expect(page.locator('#saved')).toContainText('Salão de teste');
+});
+
+test('MOZ Academy grava progresso após resposta correcta', async ({ page }) => {
+  await page.goto('/academia.html');
+  const firstQuiz = page.locator('.card .quiz').first();
+  await firstQuiz.locator('input[type="radio"][value="1"]').check();
+  await firstQuiz.getByRole('button', { name: 'Verificar resposta' }).click();
+  await expect(firstQuiz.locator('.feedback')).toContainText('Correcto');
+  await expect(page.locator('#progressText')).toContainText('1 de 5 módulos concluídos');
+});
+
+test('MOZ Divulga gera um cartaz utilizável antes de activar as opções de partilha', async ({ page }) => {
+  await page.goto('/moz-divulga.html');
+  await page.locator('#business').fill('Salão de teste');
+  await page.locator('#service').fill('Tranças e manicure');
+  await page.locator('#url').fill('https://moz-saloes.github.io/MOZ-SALOES/');
+  await page.getByRole('button', { name: 'Criar a minha divulgação' }).click();
+  await expect(page.locator('#status')).toContainText('Material preparado');
+  await expect(page.locator('#download')).toBeEnabled();
+  await expect(page.locator('#share')).toBeEnabled();
+  const canvas = await page.locator('#poster').evaluate(node => ({
+    width: node.width,
+    height: node.height,
+    hasPixels: node.toDataURL('image/png').length > 1000,
+  }));
+  expect(canvas).toMatchObject({ width: 2160, height: 2700, hasPixels: true });
+});
