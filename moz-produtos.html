@@ -27,7 +27,7 @@ main{max-width:1120px;margin:25px auto;padding:0 17px}.hero{border-radius:22px;p
 @media(max-width:760px){.layout{grid-template-columns:1fr}.summary{grid-template-columns:repeat(3,1fr)}}
 @media(max-width:440px){.two,.filters{grid-template-columns:1fr}.summary{gap:6px}.metric{padding:9px}.metric strong{font-size:1rem}.panel{padding:14px}.quote-top{display:block}.price{display:block;margin-top:6px}}
 
-.visual-example{margin:18px 0 28px;border:1px solid #dfe7f1;border-radius:16px;overflow:hidden;background:#fff;box-shadow:0 5px 20px #102b630b}.visual-example img{display:block;width:100%;height:clamp(170px,28vw,290px);object-fit:cover}.visual-example figcaption{padding:11px 15px;color:#536781;font-size:.84rem;line-height:1.5}.visual-example img[hidden]{display:none}
+.visual-example{margin:18px 0 28px;border:1px solid #dfe7f1;border-radius:16px;overflow:hidden;background:#fff;box-shadow:0 5px 20px #102b630b}.visual-example img{display:block;width:100%;height:clamp(170px,28vw,290px);object-fit:cover}.visual-example figcaption{padding:11px 15px;color:#536781;font-size:.84rem;line-height:1.5}.visual-example img[hidden]{display:none}.visual-example.image-unavailable{min-height:190px;display:grid;align-content:center;background:linear-gradient(135deg,#e4edf8,#c6d9ef)}.visual-example.image-unavailable:after{content:'MOZ SALÕES · imagem ilustrativa';display:block;padding:35px 18px;text-align:center;color:#244d7e;font-weight:850;letter-spacing:.04em}
 @media(max-width:560px){.visual-example{margin:14px 0 22px;border-radius:12px}.visual-example img{height:190px}}
 @media(prefers-reduced-motion:reduce){
 <figure class="visual-example"><img src="https://images.unsplash.com/photo-1522337360788-8b13dee7a37e?auto=format&fit=crop&w=1200&q=78" alt="Produtos de beleza e cuidados capilares apresentados num ambiente profissional" loading="lazy" decoding="async"><figcaption>Produtos, equipamentos e fornecedores para profissionais de beleza.</figcaption></figure>
@@ -99,6 +99,17 @@ $('search').addEventListener('input',render);$('categoryFilter').addEventListene
 $('clearBtn').addEventListener('click',()=>{if(!quotes.length)return;if(confirm('Apagar todas as cotações guardadas neste dispositivo? Esta acção não pode ser desfeita.')){quotes=[];if(persist()){resetForm();render();$('formStatus').textContent='Todas as cotações foram apagadas.';}}});
 $('exportBtn').addEventListener('click',()=>{if(!quotes.length){$('formStatus').textContent='Não há cotações para exportar.';return;}const cols=['product','category','supplier','price','quantity','unit','price_per_unit','province','contact','date','notes'];const csv=[cols.join(';'),...quotes.map(q=>cols.map(c=>{const v=c==='price_per_unit'?perUnit(q):q[c]??'';return csvCell(v);}).join(';'))].join('\r\n');const blob=new Blob(['\ufeff'+csv],{type:'text/csv;charset=utf-8;'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='moz-produtos-cotacoes.csv';a.click();URL.revokeObjectURL(url);$('formStatus').textContent='Ficheiro CSV preparado para exportação.';});
 load();render();
+})();
+</script>
+<script>
+(function(){
+ var figure=document.querySelector('figure.visual-example');
+ if(!figure)return;
+ var img=figure.querySelector('img');
+ if(!img)return;
+ function fallback(){figure.classList.add('image-unavailable');img.hidden=true;}
+ img.addEventListener('error',fallback,{once:true});
+ if(img.complete && img.naturalWidth===0) fallback();
 })();
 </script>
 </body>
