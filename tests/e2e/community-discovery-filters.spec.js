@@ -36,3 +36,72 @@ test('community search and province filters work locally without extra database 
   await expect(page.locator('.empty')).toContainText('Não encontrámos resultados');
   await expect.poll(() => page.evaluate(() => window.__communityQueryCount)).toBe(1);
 });
+
+test('signed-in members can like posts, follow salons and publish a comment', async ({ page }) => {
+  await page.route('https://cdn.jsdelivr.net/**', route => route.abort());
+  await page.route('https://unpkg.com/**', route => route.abort());
+  await page.addInitScript(() => {
+    let liked = false;
+    let followed = false;
+    const comments = [];
+    window.__socialState = () => ({ liked, followed, comments: comments.length });
+    window.supabase = {
+      createClient: () => ({
+        auth: { getSession: async () => ({ data: { session: { user: { id: 'member-1' } } }, error: null }) },
+        from: table => {
+          let action = 'select';
+          let payload = null;
+          const query = {
+            select() { action = 'select'; return this; },
+            eq() { return this; },
+            order() { return this; },
+            limit() { return this; },
+            insert(value) { action = 'insert'; payload = value; return this; },
+            delete() { action = 'delete'; return this; },
+            then(resolve, reject) {
+              let data = [];
+              if (table === 'salon_posts') {
+                data = [{
+                  id: 'post-1', caption: 'Tranças feitas com cuidado',
+                  created_at: '2026-12-15T10:00:00Z', image_path: 'posts/post-1.webp',
+                  salons: { id: 'salon-1', name: 'Salão Comunidade', province: 'Maputo', district: 'KaMpfumo' }
+                }];
+              } else if (table === 'salon_post_likes') {
+                if (action === 'insert') liked = true;
+                if (action === 'delete') liked = false;
+              } else if (table === 'salon_follows') {
+                if (action === 'insert') followed = true;
+                if (action === 'delete') followed = false;
+              } else if (table === 'salon_post_comments') {
+                if (action === 'insert') comments.push({ id: 'comment-' + comments.length, body: payload.body, created_at: '2026-12-15T10:05:00Z' });
+                data = comments.slice();
+              }
+              return Promise.resolve({ data, error: null }).then(resolve, reject);
+            }
+          };
+          return query;
+        },
+        rpc: async () => ({
+          data: [{
+            post_id: 'post-1', salon_id: 'salon-1',
+            like_count: liked ? 1 : 0, comment_count: comments.length,
+            viewer_liked: liked, viewer_follows: followed
+          }],
+          error: null
+        }),
+        storage: { from: () => ({ getPublicUrl: path => ({ data: { publicUrl: 'https://images.example.test/' + path } }) }) }
+      })
+    };
+  });
+  await page.goto('/comunidade.html');
+  await expect(page.locator('.card')).toHaveCount(1);
+  await page.getByRole('button', { name: /Gostar/ }).click();
+  await expect(page.getByRole('button', { name: /Gostei/ })).toBeVisible();
+  await page.getByRole('button', { name: '＋ Seguir salão' }).click();
+  await expect(page.getByRole('button', { name: '✓ A seguir' })).toBeVisible();
+  await page.getByRole('button', { name: 'Ver comentários' }).click();
+  await page.getByLabel('Escrever comentário').fill('Trabalho muito bonito!');
+  await page.getByRole('button', { name: 'Publicar comentário' }).click();
+  await expect(page.locator('.comment-item')).toContainText('Trabalho muito bonito!');
+  await expect.poll(() => page.evaluate(() => window.__socialState())).toEqual({ liked: true, followed: true, comments: 1 });
+});
