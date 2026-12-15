@@ -56,8 +56,8 @@ test('sponsor and buyer opportunity portal presents concrete paths and a transpa
   await expect(page.locator('h1')).toContainText('beleza digital em Moçambique');
   await expect(page.locator('#produto')).toContainText('Directório e descoberta');
   await expect(page.locator('#produto')).toContainText('Laboratório de campanhas');
-  await expect(page.locator('#patrocinar')).toContainText('Parceiro âncora');
-  await expect(page.locator('#patrocinar')).toContainText('Parceiro de conectividade');
+  await expect(page.locator('#patrocinar')).toContainText('várias organizações');
+  await expect(page.locator('#patrocinar')).toContainText('Co-patrocinador');
   await expect(page.locator('#compradores')).toContainText('Aquisição do projecto ou de activos');
   await expect(page.locator('#dossier')).toContainText('Métricas verificáveis');
   await expect(page.locator('#interestForm')).toBeVisible();
