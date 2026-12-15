@@ -81,8 +81,8 @@ const esc=s=>String(s||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&
 let client=null,busy=false;
 function setStatus(text,kind){$('dataStatus').textContent=text;$('connectionDot').className='dot'+(kind?' '+kind:'');}
 async function allRows(table,columns,configure){
- const size=500,rows=[];let start=0;
- for(let page=0;page<100;page++){
+ const size=1000,rows=[];let start=0;
+ for(let page=0;page<10;page++){
   let q=client.from(table).select(columns);
   if(configure)q=configure(q);
   const {data,error}=await q.order('id',{ascending:true}).range(start,start+size-1);
@@ -92,7 +92,7 @@ async function allRows(table,columns,configure){
   if(data.length<size)return rows;
   start+=size;
  }
- throw new Error('O volume de registos excede o limite seguro desta consulta. Tente novamente mais tarde.');
+ throw new Error('O directório ultrapassa o limite de 10.000 perfis desta consulta pública. Nenhum total parcial será apresentado.');
 }
 function renderMetrics(salons,services,reviews){
  const now=Date.now(),cutoff=now-30*24*60*60*1000;
@@ -107,15 +107,17 @@ function renderMetrics(salons,services,reviews){
   if(s.provider_type==='independent')row.independent++;else row.salons++;
   salonProvince.set(s.id,name);
  });
- services.forEach(service=>{const province=salonProvince.get(service.salon_id);if(province&&provinces.has(province))provinces.get(province).services++;});
+ const activeSalonIds=new Set(salons.map(s=>s.id));
+ const activeServices=services.filter(service=>activeSalonIds.has(service.salon_id));
+ activeServices.forEach(service=>{const province=salonProvince.get(service.salon_id);if(province&&provinces.has(province))provinces.get(province).services++;});
  const newProfiles=salons.filter(x=>x.created_at&&Date.parse(x.created_at)>=cutoff).length;
- const newServices=services.filter(x=>x.created_at&&Date.parse(x.created_at)>=cutoff).length;
+ const newServices=activeServices.filter(x=>x.created_at&&Date.parse(x.created_at)>=cutoff).length;
  const provinceRows=[...provinces.entries()].sort((a,b)=>b[1].total-a[1].total||a[0].localeCompare(b[0],'pt'));
  const provinceCount=provinces.size;
  $('metricsGrid').innerHTML=[
   ['Salões activos',activeSalons.length,'Perfis físicos publicados'],
   ['Profissionais independentes',independent.length,'Perfis independentes activos'],
-  ['Serviços activos',services.length,'Associados a perfis activos'],
+  ['Serviços activos',activeServices.length,'Associados a perfis activos'],
   ['Províncias com presença',provinceCount,'Com pelo menos um perfil activo']
  ].map(([label,value,note])=>'<article class="metric"><span class="label">'+label+'</span><strong>'+fmt(value)+'</strong><small>'+note+'</small></article>').join('');
  const max=Math.max(1,...provinceRows.map(x=>x[1].total));
