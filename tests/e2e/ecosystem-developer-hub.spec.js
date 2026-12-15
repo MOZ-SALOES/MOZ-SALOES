@@ -142,7 +142,7 @@ test('MOZ Parcerias portal presents institutional opportunities and a secure pro
   await expect(page.locator('body')).toContainText('Só são apresentados publicamente projectos aprovados');
   await expect(page.locator('a[href="./moz-impacto.html"]').first()).toBeVisible();
   await expect(page.locator('#adminDashboard')).toBeHidden();
-  const source = await page.locator('script:not([src])').textContent();
+  const source = (await page.locator('script:not([src])').evaluateAll(nodes => nodes.map(node => node.textContent || '').join('\n')));
   expect(source).toContain('moz_partner_proposals');
   expect(source).toContain('profiles');
 });
