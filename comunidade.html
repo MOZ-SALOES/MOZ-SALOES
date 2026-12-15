@@ -187,6 +187,8 @@ async function toggleFollow(salonId,button){
    :await client.from('salon_follows').insert({salon_id:salonId,user_id:currentUser.id});
   if(result.error)throw result.error;
   if(following)followedSalons.delete(salonId);else followedSalons.add(salonId);
+  if(followingSalonIds!==null){if(following)followingSalonIds=followingSalonIds.filter(id=>id!==salonId);else if(!followingSalonIds.includes(salonId))followingSalonIds.push(salonId);}
+  if(following&&feedMode==='following'){followingSalonIds=null;posts=[];hasMore=false;await load({force:true});setStatus('Deixaste de seguir este salão.');return;}
   render();setStatus(following?'Deixaste de seguir este salão.':'Agora segues este salão.');
  }catch(error){setStatus('Não foi possível actualizar os salões que segues.');console.warn(error.message);}
  finally{button.disabled=false;}
