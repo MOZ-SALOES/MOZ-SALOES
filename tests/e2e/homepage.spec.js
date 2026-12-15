@@ -175,6 +175,8 @@ test('comparison module is cached and price freshness is not overstated', async 
 
 test('booking from comparison delegates to the existing directory booking flow', async ({ page }) => {
   await page.goto('/');
+  await page.locator('#enterMozSite').click();
+  await expect(page.locator('#mozIntro')).toBeHidden();
   await page.evaluate(() => {
     const results = document.querySelector('#results');
     const original = document.createElement('button');
