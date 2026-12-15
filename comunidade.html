@@ -27,6 +27,7 @@ main{width:min(100% - 28px,1120px);margin:28px auto 64px}
 .hero-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:22px}.cta{display:inline-flex;justify-content:center;align-items:center;padding:12px 17px;border-radius:11px;background:white;color:#102b63;text-decoration:none;font-weight:850}.cta.secondary{background:#ffffff15;color:white;border:1px solid #ffffff65}
 .hero-art{display:grid;grid-template-columns:1fr 1fr;gap:10px;transform:rotate(3deg)}.tile{min-height:112px;border-radius:18px;background:linear-gradient(145deg,#dbeaff,#8cb8e8);display:grid;place-items:center;font-size:2.2rem;box-shadow:0 12px 24px #071a3d33}.tile:nth-child(2){background:linear-gradient(145deg,#f9dfe9,#e9a9c5);transform:translateY(18px)}.tile:nth-child(3){background:linear-gradient(145deg,#f5e8ce,#d9b979)}.tile:nth-child(4){background:linear-gradient(145deg,#d7eee5,#83c5a9);transform:translateY(18px)}
 .intro{display:flex;justify-content:space-between;gap:16px;align-items:end;margin:30px 0 14px}.intro h2{color:#102b63;margin:0;font-size:1.55rem}.intro p{margin:5px 0 0;color:#65748a}.status{font-size:.82rem;color:#65748a;min-height:22px}
+.feed-tabs{display:flex;gap:8px;margin:16px 0 10px}.feed-tabs button{min-height:40px;padding:9px 16px;border:1px solid #d5dfec;border-radius:999px;background:#fff;color:#23466f;font:inherit;font-size:.84rem;font-weight:850}.feed-tabs button[aria-pressed="true"]{background:#1761b1;border-color:#1761b1;color:#fff}.feed-tabs button:focus-visible{outline:3px solid #8bbcf1;outline-offset:2px}
 .feed-filters{display:grid;grid-template-columns:minmax(0,2fr) minmax(180px,1fr);gap:10px;margin:16px 0}.feed-filters input,.feed-filters select{width:100%;min-width:0;min-height:46px;padding:11px 13px;border:1px solid #d5dfec;border-radius:12px;background:#fff;color:#17233b;font:inherit}.feed-filters input:focus-visible,.feed-filters select:focus-visible{outline:3px solid #8bbcf1;outline-offset:2px}.feed-filter-status{margin:0 0 12px;color:#65748a;font-size:.82rem}.feed{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
 .card{overflow:hidden;background:white;border:1px solid #e1e8f1;border-radius:18px;box-shadow:0 8px 24px #102b630a;display:flex;flex-direction:column;min-width:0}
 .photo{width:100%;aspect-ratio:4/4.3;object-fit:cover;background:#eaf0f7;display:block}
@@ -101,6 +102,7 @@ main{margin-top:24px}
  </section>
  <section id="publicacoes">
   <div class="intro"><div><span class="kicker" style="color:#1761b1">INSPIRAÇÃO DA COMUNIDADE</span><h2>Trabalhos e novidades</h2><p>Publicações recentes e perfis reais de salões activos.</p></div><span id="feedStatus" class="status" role="status" aria-live="polite">A preparar publicações…</span></div>
+  <div class="feed-tabs" role="group" aria-label="Escolher publicações"><button id="discoverFeed" type="button" aria-pressed="true">Descobrir</button><button id="followingFeed" type="button" aria-pressed="false">A seguir</button></div>
   <div class="feed-filters" role="search" aria-label="Filtrar publicações da comunidade"><input id="feedSearch" type="search" placeholder="Pesquisar salão, serviço ou publicação" aria-label="Pesquisar salão, serviço ou publicação"><select id="feedProvince" aria-label="Filtrar por província"><option value="">Todas as províncias</option></select></div><p id="feedFilterStatus" class="feed-filter-status" aria-live="polite">Descobre publicações e salões em todo o país.</p>
   <div id="feed" class="feed" aria-live="polite"><div class="empty">A carregar a comunidade…</div></div>
   <div class="controls"><button id="refresh" type="button">Actualizar</button><button id="more" type="button" hidden>Ver mais publicações</button></div>
@@ -115,9 +117,9 @@ main{margin-top:24px}
 const SUPABASE_URL='https://wxwbxvvjsgmsrukdfmzq.supabase.co';
 const KEY='sb_publishable_W7Kyr0OpmOnGqApgnK8Oyg_uyT7RiXB';
 const CACHE='moz-community-feed:v1',PAGE_SIZE=6;
-const feed=document.getElementById('feed'),status=document.getElementById('feedStatus'),more=document.getElementById('more'),refresh=document.getElementById('refresh'),feedSearch=document.getElementById('feedSearch'),feedProvince=document.getElementById('feedProvince'),filterStatus=document.getElementById('feedFilterStatus');
+const feed=document.getElementById('feed'),status=document.getElementById('feedStatus'),more=document.getElementById('more'),refresh=document.getElementById('refresh'),feedSearch=document.getElementById('feedSearch'),feedProvince=document.getElementById('feedProvince'),filterStatus=document.getElementById('feedFilterStatus'),discoverFeed=document.getElementById('discoverFeed'),followingFeed=document.getElementById('followingFeed');
 let client=null,posts=[],busy=false,hasMore=false,feedMode='posts',currentUser=null,sessionLoaded=false;
-const postEngagement=new Map(),followedSalons=new Set();
+const postEngagement=new Map(),followedSalons=new Set();let followingSalonIds=null;
 function setStatus(value){status.textContent=value;}
 function safeDate(value){try{return new Date(value).toLocaleDateString('pt-MZ',{day:'2-digit',month:'short',year:'numeric'});}catch{return '';}}
 function cached(){
@@ -146,6 +148,14 @@ async function refreshEngagement({renderAfter=true}={}){
   });
   if(renderAfter)render();
  }catch(error){console.warn('Interacções da comunidade indisponíveis:',error.message);}
+}
+function updateFeedTabs(){discoverFeed.setAttribute('aria-pressed',String(feedMode!=='following'));followingFeed.setAttribute('aria-pressed',String(feedMode==='following'));}
+async function switchFeed(mode){
+ if(mode==='following'&&!await requireCommunityLogin())return;
+ if(busy||feedMode===mode)return;
+ feedMode=mode;posts=[];hasMore=false;followingSalonIds=null;postEngagement.clear();followedSalons.clear();
+ try{localStorage.removeItem(CACHE);}catch{}
+ render();await load({force:true});
 }
 async function requireCommunityLogin(){
  await ensureSession();
@@ -177,6 +187,8 @@ async function toggleFollow(salonId,button){
    :await client.from('salon_follows').insert({salon_id:salonId,user_id:currentUser.id});
   if(result.error)throw result.error;
   if(following)followedSalons.delete(salonId);else followedSalons.add(salonId);
+  if(followingSalonIds!==null){if(following)followingSalonIds=followingSalonIds.filter(id=>id!==salonId);else if(!followingSalonIds.includes(salonId))followingSalonIds.push(salonId);}
+  if(following&&feedMode==='following'){followingSalonIds=null;posts=[];hasMore=false;await load({force:true});setStatus('Deixaste de seguir este salão.');return;}
   render();setStatus(following?'Deixaste de seguir este salão.':'Agora segues este salão.');
  }catch(error){setStatus('Não foi possível actualizar os salões que segues.');console.warn(error.message);}
  finally{button.disabled=false;}
@@ -251,10 +263,10 @@ function updateProvinceOptions(){
  if(provinces.includes(selected))feedProvince.value=selected;
 }
 function render(){
- feed.replaceChildren();updateProvinceOptions();
+ feed.replaceChildren();updateFeedTabs();updateProvinceOptions();
  const visible=visiblePosts();
  filterStatus.textContent=posts.length?visible.length+' de '+posts.length+' resultado(s) nesta página carregada. Usa “Ver mais publicações” para descobrir mais.':'Descobre publicações e salões em todo o país.';
- if(!posts.length){const empty=document.createElement('div');empty.className='empty';empty.textContent='Ainda não há publicações nem perfis disponíveis. Volta em breve para descobrir novos trabalhos.';feed.append(empty);more.hidden=true;return;}
+ if(!posts.length){const empty=document.createElement('div');empty.className='empty';empty.textContent=feedMode==='following'?'Ainda não segues nenhum salão com publicações. Descobre salões e começa a segui-los para criar o teu feed.':'Ainda não há publicações nem perfis disponíveis. Volta em breve para descobrir novos trabalhos.';feed.append(empty);more.hidden=true;return;}
  if(!visible.length){const empty=document.createElement('div');empty.className='empty';empty.textContent='Não encontrámos resultados nesta página. Experimenta outro termo ou província, ou carrega mais publicações.';feed.append(empty);more.hidden=!hasMore;return;}
  for(const post of visible){
   const salon=post.salons&&Array.isArray(post.salons)?post.salons[0]:post.salons;
@@ -298,13 +310,25 @@ function applyCursor(query,append){
 }
 async function load({append=false,force=false}={}){
  if(busy)return;
- if(!append&&!force&&cached()&&Date.now()-(Number(JSON.parse(localStorage.getItem(CACHE)||'{}').savedAt)||0)<300000){await refreshEngagement();setStatus(feedMode==='salons'?'A mostrar salões activos para descobrir.':'A mostrar publicações recentes.');return;}
+ if(feedMode!=='following'&&!append&&!force&&cached()&&Date.now()-(Number(JSON.parse(localStorage.getItem(CACHE)||'{}').savedAt)||0)<300000){await refreshEngagement();setStatus(feedMode==='salons'?'A mostrar salões activos para descobrir.':'A mostrar publicações recentes.');return;}
  if(!navigator.onLine||!client){setStatus(posts.length?'Sem ligação · a mostrar a última cópia guardada.':'Liga-te à Internet para carregar a comunidade.');render();return;}
  if(!append&&feedMode==='salons')feedMode='posts';
  busy=true;refresh.disabled=true;more.disabled=true;setStatus('A carregar a comunidade…');
  try{
   let data=[],error=null;
-  if(feedMode==='salons'){
+  if(feedMode==='following'){
+   await ensureSession();
+   if(!currentUser)throw new Error('É necessário iniciar sessão para ver os salões seguidos.');
+   if(followingSalonIds===null){
+    const {data:follows,error:followError}=await client.from('salon_follows').select('salon_id').eq('user_id',currentUser.id).order('created_at',{ascending:false}).limit(100);
+    if(followError)throw followError;
+    followingSalonIds=[...new Set((follows||[]).map(row=>row.salon_id).filter(Boolean))];
+   }
+   if(followingSalonIds.length){
+    let query=client.from('salon_posts').select('id,caption,created_at,image_path,salons(id,name,province,district,city,neighborhood)').in('salon_id',followingSalonIds).order('created_at',{ascending:false}).order('id',{ascending:false}).limit(PAGE_SIZE);
+    query=applyCursor(query,append);({data,error}=await query);
+   }
+  }else if(feedMode==='salons'){
    let query=client.from('salons').select('id,name,description,created_at,province,district,city,neighborhood,specialties,salon_images(image_path,sort_order)').eq('status','active').order('created_at',{ascending:false}).order('id',{ascending:false}).limit(PAGE_SIZE);
    query=applyCursor(query,append);({data,error}=await query);
   }else{
@@ -329,8 +353,8 @@ async function load({append=false,force=false}={}){
    page=(data||[]).map(item=>({...item,image_url:client.storage.from('salon-images').getPublicUrl(item.image_path).data.publicUrl,directory_profile:false}));
   }
   posts=append?posts.concat(page):page;hasMore=page.length===PAGE_SIZE;render();await refreshEngagement({renderAfter:false});render();
-  try{localStorage.setItem(CACHE,JSON.stringify({savedAt:Date.now(),posts,hasMore,mode:feedMode}));}catch{}
-  setStatus(feedMode==='salons'?posts.length+' salões activos para descobrir. As publicações da comunidade aparecerão aqui quando forem partilhadas.':posts.length+' publicação(ões) carregada(s).');
+  if(feedMode!=='following'){try{localStorage.setItem(CACHE,JSON.stringify({savedAt:Date.now(),posts,hasMore,mode:feedMode}));}catch{}}
+  setStatus(feedMode==='following'?posts.length+' publicação(ões) dos salões que segues.':feedMode==='salons'?posts.length+' salões activos para descobrir. As publicações da comunidade aparecerão aqui quando forem partilhadas.':posts.length+' publicação(ões) carregada(s).');
  }catch(error){setStatus(posts.length?'Não foi possível actualizar. A mostrar a última cópia guardada.':'Não foi possível carregar agora. Tenta novamente.');console.warn('Comunidade MOZ SALÕES:',error.message);}
  finally{busy=false;refresh.disabled=false;more.disabled=false;render();}
 }
@@ -339,7 +363,9 @@ cached();
 load();
 feedSearch.addEventListener('input',render);
 feedProvince.addEventListener('change',render);
-refresh.addEventListener('click',()=>load({force:true}));
+discoverFeed.addEventListener('click',()=>switchFeed('posts'));
+followingFeed.addEventListener('click',()=>switchFeed('following'));
+refresh.addEventListener('click',()=>{if(feedMode==='following')followingSalonIds=null;load({force:true});});
 more.addEventListener('click',()=>load({append:true,force:true}));
 window.addEventListener('online',()=>{if(!posts.length)load({force:true});});
 })();
