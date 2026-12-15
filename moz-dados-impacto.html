@@ -31,10 +31,16 @@ footer{border-top:1px solid var(--line);padding:20px 16px;text-align:center;colo
 @media(max-width:760px){.metrics{grid-template-columns:repeat(2,minmax(0,1fr))}.province-row{grid-template-columns:95px 1fr 34px;gap:8px}.metric{padding:15px;min-height:118px}}
 @media(max-width:420px){.activity-grid{grid-template-columns:1fr}.nav a{font-size:.78rem;padding:7px 9px}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;transition:none!important;animation:none!important}}
+
+.visual-example{margin:18px 0 28px;border:1px solid #dfe7f1;border-radius:16px;overflow:hidden;background:#fff;box-shadow:0 5px 20px #102b630b}.visual-example img{display:block;width:100%;height:clamp(170px,28vw,290px);object-fit:cover}.visual-example figcaption{padding:11px 15px;color:#536781;font-size:.84rem;line-height:1.5}.visual-example img[hidden]{display:none}
+@media(max-width:560px){.visual-example{margin:14px 0 22px;border-radius:12px}.visual-example img{height:190px}}
+@media(prefers-reduced-motion:reduce){.visual-example img{transition:none}}
 </style>
 </head>
 <body>
-<header><a class="brand" href="./index.html">MOZ <span>SALÕES</span></a><nav class="nav" aria-label="Navegação principal"><a href="./moz-parceiros.html">Parcerias</a><a href="./moz-impacto.html">MOZ IMPACTO</a><a href="./app.html">Aplicação</a></nav></header>
+<header><a class="brand" href="./index.html">MOZ <span>SALÕES</span></a><nav class="nav" aria-label="Navegação principal"><a href="./moz-parceiros.html">
+<figure class="visual-example"><img src="https://images.unsplash.com/photo-1551288049-bebda4e38f71?auto=format&fit=crop&w=1200&q=78" alt="Painel digital com gráficos e indicadores de negócio" loading="lazy" decoding="async"><figcaption>Indicadores agregados para compreender tendências e impacto.</figcaption></figure>
+Parcerias</a><a href="./moz-impacto.html">MOZ IMPACTO</a><a href="./app.html">Aplicação</a></nav></header>
 <main>
 <section class="hero">
  <div class="eyebrow">Transparência · Indicadores públicos</div>
