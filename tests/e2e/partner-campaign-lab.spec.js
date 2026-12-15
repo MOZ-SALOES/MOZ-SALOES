@@ -68,6 +68,7 @@ test('partner campaign lab submits a real campaign request to the shared admin i
   await page.locator('input[name="province"][value="Maputo Cidade"]').check();
   await page.locator('#generateBtn').click();
   await expect(page.locator('#submitCampaignRequest')).toBeEnabled();
+  await expect(page.locator('body')).toContainText('a proposta será registada na caixa administrativa para análise');
   await page.locator('#campaignConsent').check();
   await page.locator('#submitCampaignRequest').click();
   await expect(page.locator('#campaignSubmitStatus')).toContainText('Pedido de campanha recebido');
