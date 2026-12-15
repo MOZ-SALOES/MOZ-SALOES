@@ -1,6 +1,8 @@
 const { test, expect } = require('@playwright/test');
 
 test('community search and province filters work locally without extra database requests', async ({ page }) => {
+  const pageErrors=[];
+  page.on('pageerror',error=>pageErrors.push(error.message));
   await page.route('https://cdn.jsdelivr.net/**', route => route.abort());
   await page.route('https://unpkg.com/**', route => route.abort());
   await page.addInitScript(() => {
@@ -35,9 +37,12 @@ test('community search and province filters work locally without extra database 
   await page.getByLabel('Pesquisar salão, serviço ou publicação').fill('termo sem resultados');
   await expect(page.locator('.empty')).toContainText('Não encontrámos resultados');
   await expect.poll(() => page.evaluate(() => window.__communityQueryCount)).toBe(1);
+  expect(pageErrors).toEqual([]);
 });
 
 test('signed-in members can like posts, follow salons and publish a comment', async ({ page }) => {
+  const pageErrors=[];
+  page.on('pageerror',error=>pageErrors.push(error.message));
   await page.route('https://cdn.jsdelivr.net/**', route => route.abort());
   await page.route('https://unpkg.com/**', route => route.abort());
   await page.addInitScript(() => {
@@ -104,9 +109,12 @@ test('signed-in members can like posts, follow salons and publish a comment', as
   await page.getByRole('button', { name: 'Publicar comentário' }).click();
   await expect(page.locator('.comment-item')).toContainText('Trabalho muito bonito!');
   await expect.poll(() => page.evaluate(() => window.__socialState())).toEqual({ liked: true, followed: true, comments: 1 });
+  expect(pageErrors).toEqual([]);
 });
 
 test('active directory profiles can be followed even before salons publish posts', async ({ page }) => {
+  const pageErrors=[];
+  page.on('pageerror',error=>pageErrors.push(error.message));
   await page.route('https://cdn.jsdelivr.net/**', route => route.abort());
   await page.route('https://unpkg.com/**', route => route.abort());
   await page.addInitScript(() => {
@@ -144,4 +152,5 @@ test('active directory profiles can be followed even before salons publish posts
   await expect(page.locator('.card')).toContainText('Perfil público do directório');
   await page.getByRole('button', { name: '＋ Seguir salão' }).click();
   await expect(page.getByRole('button', { name: '✓ A seguir' })).toBeVisible();
+  expect(pageErrors).toEqual([]);
 });
