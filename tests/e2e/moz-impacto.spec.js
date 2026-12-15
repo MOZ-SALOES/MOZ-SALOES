@@ -120,3 +120,41 @@ test('MOZ IMPACTO requires explicit consent before sending and prevents stale pr
   await page.locator('#goals').fill('Alteração depois da nota.');
   await expect(page.locator('#submitPartnerProposal')).toBeDisabled();
 });
+
+
+test('all MOZ IMPACTO programmes can independently submit a proposal to the shared inbox', async ({ page }) => {
+  await page.route('**/*supabase-js@2*', route => route.fulfill({
+    status: 200,
+    contentType: 'application/javascript',
+    body: `window.__impactSubmissions=[];window.supabase={createClient:()=>({from:table=>({insert:async payload=>{window.__impactSubmissions.push({table,payload});return {error:null};}})})};`
+  }));
+  await page.goto('/moz-impacto.html');
+  await page.addStyleTag({ content: 'html{scroll-behavior:auto!important}*,*::before,*::after{scroll-behavior:auto!important;transition:none!important;animation:none!important}' });
+  const programmeButtons = page.locator('[data-program]');
+  const programmes = await programmeButtons.evaluateAll(nodes => nodes.map(node => node.dataset.program));
+  expect(programmes.length).toBeGreaterThanOrEqual(7);
+  expect(new Set(programmes).size).toBe(programmes.length);
+
+  for (let index = 0; index < programmes.length; index++) {
+    await programmeButtons.nth(index).click();
+    await expect(page.locator('#program')).toHaveValue(programmes[index]);
+    await page.locator('#org').fill('Organização MOZ IMPACTO ' + (index + 1));
+    await page.locator('#contactName').fill('Responsável ' + (index + 1));
+    await page.locator('#contactEmail').fill('impacto' + (index + 1) + '@example.co.mz');
+    await page.locator('#partnerKind').selectOption('Outra organização');
+    await page.locator('#goals').fill('Apoiar e desenvolver o programa ' + programmes[index] + ' em Moçambique.');
+    await page.locator('#impactForm button[type="submit"]').click();
+    await expect(page.locator('#submitPartnerProposal')).toBeEnabled();
+    await page.locator('#impactConsent').check();
+    await page.locator('#submitPartnerProposal').click();
+    await expect(page.locator('#submissionStatus')).toContainText('Proposta recebida e registada');
+    const saved = await page.evaluate(() => window.__impactSubmissions.at(-1));
+    expect(saved.table).toBe('moz_partner_proposals');
+    expect(saved.payload.organization).toBe('Organização MOZ IMPACTO ' + (index + 1));
+    expect(saved.payload.interest_area).toBe(programmes[index]);
+    expect(saved.payload.proposal).toContain('Apoiar e desenvolver o programa ' + programmes[index]);
+    await page.locator('#impactForm').evaluate(form => form.reset());
+  }
+  const submissions = await page.evaluate(() => window.__impactSubmissions);
+  expect(submissions).toHaveLength(programmes.length);
+});
