@@ -274,7 +274,7 @@ function render(){
   if(salonId){
    const actions=document.createElement('div');actions.className='profile-actions';
    const profile=document.createElement('a');profile.href='./?salao='+encodeURIComponent(salonId);profile.textContent='Ver perfil e serviços';profile.setAttribute('aria-label','Ver perfil de '+name);
-   const share=document.createElement('button');share.type='button';share.textContent='Partilhar salão';share.dataset.shareUrl='';share.dataset.shareSalon=salonId;share.dataset.salonName=name;share.addEventListener('click',()=>shareSalonProfile(salonId,name,share));
+   const share=document.createElement('button');share.type='button';share.textContent='Partilhar salão';const shareUrl=new URL('./',location.href);shareUrl.searchParams.set('salao',salonId);share.dataset.shareUrl=shareUrl.toString();share.dataset.shareSalon=salonId;share.dataset.salonName=name;share.addEventListener('click',()=>shareSalonProfile(salonId,name,share));
    actions.append(profile,share);body.append(actions);
    const social=document.createElement('div');social.className='social-actions';social.setAttribute('role','group');social.setAttribute('aria-label','Interacções da publicação e do salão');
    if(!post.directory_profile){
