@@ -35,6 +35,7 @@ test('MOZ EMPREGO generates a direct share link for the selected vacancy', async
  await page.goto('/moz-emprego.html');
  await expect(page.locator('.job')).toContainText('Trancista');
  await expect(page.locator('.share-job')).toBeVisible();
+ page.on('dialog', dialog => dialog.accept());
  await page.locator('.share-job').click();
  const shareUrl = await page.locator('.share-job').getAttribute('data-share-url');
  expect(shareUrl).toBeTruthy();
