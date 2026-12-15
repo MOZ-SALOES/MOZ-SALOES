@@ -112,7 +112,7 @@ main{margin-top:24px}
 <script>
 (function(){
 'use strict';
-const URL='https://wxwbxvvjsgmsrukdfmzq.supabase.co';
+const SUPABASE_URL='https://wxwbxvvjsgmsrukdfmzq.supabase.co';
 const KEY='sb_publishable_W7Kyr0OpmOnGqApgnK8Oyg_uyT7RiXB';
 const CACHE='moz-community-feed:v1',PAGE_SIZE=6;
 const feed=document.getElementById('feed'),status=document.getElementById('feedStatus'),more=document.getElementById('more'),refresh=document.getElementById('refresh'),feedSearch=document.getElementById('feedSearch'),feedProvince=document.getElementById('feedProvince'),filterStatus=document.getElementById('feedFilterStatus');
@@ -334,7 +334,7 @@ async function load({append=false,force=false}={}){
  }catch(error){setStatus(posts.length?'Não foi possível actualizar. A mostrar a última cópia guardada.':'Não foi possível carregar agora. Tenta novamente.');console.warn('Comunidade MOZ SALÕES:',error.message);}
  finally{busy=false;refresh.disabled=false;more.disabled=false;render();}
 }
-if(window.supabase?.createClient){client=window.supabase.createClient(URL,KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});}
+if(window.supabase?.createClient){client=window.supabase.createClient(SUPABASE_URL,KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});}
 cached();
 load();
 feedSearch.addEventListener('input',render);
