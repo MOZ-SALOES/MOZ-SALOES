@@ -158,10 +158,10 @@ test('community cards open and share the matching public salon profile', async (
   await page.route('https://cdn.jsdelivr.net/**', route => route.abort());
   await page.route('https://unpkg.com/**', route => route.abort());
   await page.addInitScript(() => {
-    window.__copiedProfile = '';
-    Object.defineProperty(navigator, 'clipboard', {
+    window.__sharedProfile = null;
+    Object.defineProperty(navigator, 'share', {
       configurable: true,
-      value: { writeText: async value => { window.__copiedProfile = value; } }
+      value: async payload => { window.__sharedProfile = payload; }
     });
     window.supabase = {
       createClient: () => ({
@@ -190,7 +190,8 @@ test('community cards open and share the matching public salon profile', async (
   const card = page.locator('.card').first();
   await expect(card.locator('a', { hasText: 'Ver perfil e serviços' })).toHaveAttribute('href', './?salao=salon-profile-123');
   await card.getByRole('button', { name: 'Partilhar salão' }).click();
-  await expect(page.locator('#feedStatus')).toContainText('Link do perfil de Salão Perfil copiado');
-  const copied = await page.evaluate(() => window.__copiedProfile);
-  expect(new URL(copied).searchParams.get('salao')).toBe('salon-profile-123');
+  await expect(page.locator('#feedStatus')).toContainText('Perfil de Salão Perfil partilhado');
+  const shared = await page.evaluate(() => window.__sharedProfile);
+  expect(new URL(shared.url).searchParams.get('salao')).toBe('salon-profile-123');
+  expect(shared.title).toContain('Salão Perfil');
 });
