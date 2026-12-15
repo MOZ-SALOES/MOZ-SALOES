@@ -71,7 +71,8 @@ test('public impact dashboard queries only public aggregate source fields', asyn
 });
 
 test('recent aggregate cache avoids repeat Supabase reads', async ({ page }) => {
-  await page.addInitScript(() => {
+  await page.goto('/');
+  await page.evaluate(() => {
     localStorage.setItem('moz-public-impact:v1', JSON.stringify({
       savedAt: Date.now(),
       snapshot: {
@@ -89,7 +90,8 @@ test('recent aggregate cache avoids repeat Supabase reads', async ({ page }) => 
 });
 
 test('manual refresh bypasses a recent cache and reloads public aggregates', async ({ page }) => {
-  await page.addInitScript(() => {
+  await page.goto('/');
+  await page.evaluate(() => {
     localStorage.setItem('moz-public-impact:v1', JSON.stringify({
       savedAt: Date.now(),
       snapshot: {
