@@ -61,6 +61,8 @@ test('public impact dashboard queries only public aggregate source fields', asyn
   const html = await response.text();
   expect(html).toContain("allRows('salons','id,province,provider_type,created_at'");
   expect(html).toContain("allRows('services','id,salon_id,created_at'");
+  expect(html).toContain('page<10');
+  expect(html).toContain('activeSalonIds.has(service.salon_id)');
   const homepage = await (await page.request.get('/')).text();
   expect(homepage).toContain('href="./moz-dados-impacto.html">Dados e impacto público</a>');
   expect(html).not.toContain("from('appointments')");
