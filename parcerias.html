@@ -125,7 +125,7 @@ footer{max-width:1120px;margin:25px auto;padding:0 18px 35px;color:#77859a;font-
  if(!$('campaignConsent').checked){$('campaignSubmitStatus').textContent='Confirma a autorização para guardar e analisar esta proposta.';$('campaignConsent').focus();return;}
  if(!client){$('campaignSubmitStatus').textContent='O serviço seguro de submissão está indisponível. Usa o email alternativo.';return;}
  const d=collect();
- if(!d.contactEmail||!form.elements.contactEmail.checkValidity()){$('campaignSubmitStatus').textContent='Indica um email profissional válido.';return;}
+ if(!d.contactEmail||!$('contactEmail').checkValidity()){$('campaignSubmitStatus').textContent='Indica um email profissional válido.';return;}
  const button=$('submitCampaignRequest');button.disabled=true;button.textContent='A enviar pedido…';
  try{
   const proposal=[
