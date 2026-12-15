@@ -81,3 +81,29 @@ test('opportunity page accurately explains direct submission to the admin inbox'
   await expect(page.locator('#interestForm')).toContainText('envie a manifestação directamente para análise');
   await expect(page.locator('#contacto')).not.toContainText('enviado apenas quando confirmar no seu email');
 });
+
+test('institutional partnership cards open the matching sponsor area in the proposal form', async ({ page }) => {
+  await page.route('**/*supabase-js@2*', route => route.fulfill({status:200,contentType:'application/javascript',body:''}));
+  await page.goto('/moz-parceiros.html');
+  const links = page.locator('.sponsor-path');
+  await expect(links).toHaveCount(9);
+  const expected = [
+    'Telecomunicações e acesso de baixo custo',
+    'Escolas, academias e bolsas de formação',
+    'Marcas de beleza, cabelo e cosmética',
+    'Bancos e inclusão financeira',
+    'Equipamentos, mobiliário e ferramentas profissionais',
+    'ONG, fundações e cooperação para desenvolvimento',
+    'Eventos, feiras e experiências de beleza',
+    'Emprego, estágios e recrutamento',
+    'Investimento e expansão'
+  ];
+  for (let index = 0; index < expected.length; index++) {
+    await links.nth(index).click();
+    await expect(page).toHaveURL(/oportunidades\.html\?area=/);
+    await expect(page.locator('#scope')).toHaveValue(expected[index]);
+    if (index < expected.length - 1) {
+      await page.goto('/moz-parceiros.html');
+    }
+  }
+});
