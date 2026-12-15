@@ -65,7 +65,7 @@ test('sponsor and buyer opportunity portal presents concrete paths and a transpa
   await expect(page.locator('#email')).toHaveAttribute('type', 'email');
   await expect(page.locator('#interestType')).toContainText('Demonstração e due diligence');
   await expect(page.locator('body')).toContainText('Não vendemos listas de utilizadores');
-  const source = await page.locator('script').textContent();
+  const source = await page.locator('script:not([src])').first().textContent();
   expect(source).toContain('mailto:mozdigitalmarket@gmail.com');
   expect(source).not.toContain('fetch(');
 });
