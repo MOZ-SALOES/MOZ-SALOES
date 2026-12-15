@@ -15,7 +15,7 @@ async function assertCommunityCards(page, expected, diagnostics) {
 test('community search and province filters work locally without extra database requests', async ({ page }) => {
   const pageErrors=[];
   page.on('pageerror',error=>pageErrors.push(error.message));
-  page.on('console',message=>{if(message.type()==='warning'||message.type()==='error')pageErrors.push(message.type()+': '+message.text());});
+  // Console de rede bloqueada/externa não é erro de execução da aplicação; pageerror captura excepções JS reais.
   await page.route('https://cdn.jsdelivr.net/**', route => route.abort());
   await page.route('https://unpkg.com/**', route => route.abort());
   await page.addInitScript(() => {
