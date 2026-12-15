@@ -22,6 +22,7 @@ test('partner campaign lab rejects an end date before the start date', async ({ 
   await page.goto('/parcerias.html');
   await page.locator('#company').fill('Empresa Exemplo');
   await page.locator('#contact').fill('Contacto Exemplo');
+  await page.locator('#contactEmail').fill('contacto@example.co.mz');
   await page.locator('#campaign').fill('Campanha de demonstração');
   await page.locator('#headline').fill('Título');
   await page.locator('#message').fill('Mensagem de demonstração.');
