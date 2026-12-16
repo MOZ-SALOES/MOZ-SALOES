@@ -143,6 +143,8 @@ test('public salon service cards link to their individual procedure sheet', asyn
   expect(source).toContain("return [['style','Estilo ou modelo'],['length','Comprimento'],['technique','Técnica de aplicação']");
   expect(source).toContain("return [['nail_type','Tipo de serviço/unha']");
   expect(source).toContain('category_attributes:Object.fromEntries');
+  expect(source).toContain('function procedureDetailsSummary(details)');
+  expect(source).toContain('safe(procedureDetailsSummary(s.procedure_details)||\'Sem descrição adicional\')');
   expect(source).toContain('category_attributes:x.category_attributes');
 });
 
