@@ -53,7 +53,11 @@ jobs:
         run: npm install --no-audit --no-fund
 
       - name: Install Chromium and system dependencies
-        run: npx playwright install --with-deps chromium
+        run: |
+          # The hosted runner may contain a Microsoft APT source that returns HTTP 403.
+          # It is not required for Chromium or Playwright's Linux dependencies.
+          sudo grep -rl 'packages.microsoft.com' /etc/apt/sources.list.d 2>/dev/null | xargs -r sudo rm -f
+          npx playwright install --with-deps chromium
 
       - name: Run browser tests
         run: npx playwright test --project=${{ matrix.project }} --workers=4
