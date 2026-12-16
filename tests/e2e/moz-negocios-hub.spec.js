@@ -16,6 +16,9 @@ test('MOZ NEGÓCIOS hub has eight working paths and responsive accessible cards'
   for (const card of await cards.all()) {
     await expect(card.locator('img')).toHaveAttribute('alt', /.+/);
     await expect(card.locator('a')).toHaveAttribute('href', /^\.\//);
+    const href = await card.locator('a').getAttribute('href');
+    const response = await page.request.get(href);
+    expect(response.ok(), 'Destino comercial indisponível: '+href).toBeTruthy();
   }
   await expect(page.locator('.model')).toContainText('negociação e pagamento são feitos fora da plataforma');
   await expect(page.locator('.model')).not.toContainText('comissões em vendas');
