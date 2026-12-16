@@ -103,3 +103,27 @@ test('duration controls remain usable on small mobile screens', async ({ page })
   }));
   expect(dimensions.document).toBeLessThanOrEqual(dimensions.viewport + 1);
 });
+
+test('public procedure detail page loads safely and exposes real salon actions', async ({ page }) => {
+  const response = await page.request.get('/procedimento.html?id=00000000-0000-0000-0000-000000000000');
+  expect(response.ok()).toBeTruthy();
+  const html = await response.text();
+  expect(html).toContain('Ficha do procedimento');
+  expect(html).toContain("from('services').select");
+  expect(html).toContain("from('salons').select");
+  expect(html).toContain('category_details');
+  expect(html).toContain('Solicitar marcação');
+  expect(html).toContain('Contactar pelo WhatsApp');
+  await page.goto('/procedimento.html');
+  await expect(page.locator('#content')).toContainText('identificador de serviço válido');
+});
+
+test('public salon service cards link to their individual procedure sheet', async ({ page }) => {
+  await page.goto('/');
+  const response = await page.request.get('/app.js');
+  const source = await response.text();
+  expect(source).toContain('./procedimento.html?id=');
+  expect(source).toContain('Ver ficha completa');
+  expect(source).toContain('category_details:x.category_details');
+  expect(source).toContain('aftercare:x.aftercare');
+});
