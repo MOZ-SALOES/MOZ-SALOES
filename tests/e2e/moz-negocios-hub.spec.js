@@ -8,11 +8,16 @@ test('MOZ NEGÓCIOS hub has eight working paths and responsive accessible cards'
   await expect(page.locator('.moz-urgent-entry a[href="./moz-negocios.html"]')).toBeVisible();
   await page.goto('/moz-negocios.html');
   const cards = page.locator('.cards > .card');
-  await expect(cards).toHaveCount(8);
+  await expect(cards).toHaveCount(12);
   await expect(cards.nth(0)).toContainText('Patrocínios e parcerias');
   await expect(cards.nth(1)).toContainText('MOZ Produtos e fornecedores');
   await expect(cards.nth(3)).toContainText('MOZ EMPREGO');
   await expect(cards.nth(7)).toContainText('MOZ Divulga e campanhas');
+  await expect(cards.nth(8)).toContainText('Cosmética e cuidados profissionais');
+  await expect(cards.nth(9)).toContainText('Equipamentos para salões');
+  await expect(cards.nth(10)).toContainText('Parceiros tecnológicos');
+  await expect(cards.nth(11)).toContainText('Agências e criadores');
+  await expect(page.locator('.model-grid > .model-item')).toHaveCount(12);
   for (const card of await cards.all()) {
     await expect(card.locator('img')).toHaveAttribute('alt', /.+/);
     await expect(card.locator('a')).toHaveAttribute('href', /^\.\//);
