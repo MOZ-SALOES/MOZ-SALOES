@@ -18,7 +18,10 @@ test('institutional technology page explains cooperation without exposing reposi
   await expect(page).toHaveTitle(/Cooperação Tecnológica/i);
   await expect(page.locator('h1')).toContainText('Tecnologia e cooperação');
   await expect(page.locator('body')).toContainText('segurança, acessibilidade, integração e capacitação');
-  await expect(page.locator('a[href="./moz-parceiros.html#proposta"]')).toBeVisible();
+  const proposalLinks = page.locator('a[href="./moz-parceiros.html#proposta"]');
+  await expect(proposalLinks).toHaveCount(2);
+  await expect(proposalLinks.nth(0)).toBeVisible();
+  await expect(proposalLinks.nth(1)).toBeVisible();
   await expect(page.locator('a[href*="github.com"]')).toHaveCount(0);
   await expect(page.locator('#desafios-tecnicos')).toHaveCount(0);
 });
@@ -123,8 +126,9 @@ test('anchor salon programme links to working tools and discloses current limita
   await page.locator('article.card').filter({hasText:'Atendimento e experiência do cliente'}).getByRole('button',{name:'Verificar resposta'}).click();
   await expect(page.locator('#progressText')).toContainText('1 de 5 módulos concluídos');
   await page.goto('/desenvolvedores.html');
-  await expect(page.locator('.section')).toContainText('Áreas de colaboração');
-  await expect(page.locator('.section')).toContainText('Segurança e privacidade');
+  const collaborationSection = page.locator('.section').filter({ has: page.getByRole('heading', { name: 'Áreas de colaboração' }) });
+  await expect(collaborationSection).toContainText('Áreas de colaboração');
+  await expect(collaborationSection).toContainText('Segurança e privacidade');
 });
 
 
