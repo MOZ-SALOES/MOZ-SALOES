@@ -209,6 +209,6 @@ test('MOZ Negócios está incluído no shell offline da aplicação', async ({ p
   const response = await page.request.get('/sw.js');
   expect(response.ok()).toBeTruthy();
   const worker = await response.text();
-  expect(worker).toContain("moz-saloes-shell-v45");
+  expect(worker).toMatch(/const CACHE_NAME='moz-saloes-shell-v\\d+'/);
   expect(worker).toContain("'./moz-negocios.html'");
 });
