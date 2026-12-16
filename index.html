@@ -1223,5 +1223,39 @@ body{min-width:0}
 </script>
 
 <script src="./site-preferences.js" defer></script>
+
+<style id="moz-viewport-final-guard">
+/* Regras finais: o viewport é a referência; não usar 100vw nestes overlays. */
+html,body{min-width:0}
+#mozIntro{
+  position:fixed!important;inset:0!important;
+  width:auto!important;height:auto!important;
+  min-width:0!important;max-width:none!important;
+  box-sizing:border-box!important;overflow:hidden!important;
+}
+#mozIntro .intro-content{
+  width:calc(100% - 24px)!important;max-width:560px!important;
+  min-width:0!important;box-sizing:border-box!important;
+}
+#mozIntro .intro-name,#mozIntro .intro-tagline{
+  max-width:100%!important;min-width:0!important;overflow-wrap:anywhere!important;
+}
+#mozIntro .intro-enter{max-width:100%!important;white-space:normal!important}
+.moz-language-settings[open] .moz-language-panel{
+  position:fixed!important;top:82px!important;right:12px!important;left:auto!important;
+  width:min(260px,calc(100% - 24px))!important;
+  min-width:0!important;max-width:calc(100% - 24px)!important;
+  max-height:calc(100dvh - 100px)!important;
+  box-sizing:border-box!important;overflow-y:auto!important;overflow-x:visible!important;
+}
+.moz-language-panel,.moz-language-panel *{
+  min-width:0!important;max-width:100%!important;
+  box-sizing:border-box!important;overflow-wrap:anywhere!important;
+}
+@media(max-width:360px){
+  #mozIntro .intro-content{padding:12px!important}
+  #mozIntro .intro-name{font-size:clamp(1.35rem,7vw,2rem)!important;letter-spacing:0!important}
+}
+</style>
 </body>
 </html>
