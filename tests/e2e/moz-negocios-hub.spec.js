@@ -1,0 +1,34 @@
+const { test, expect } = require('@playwright/test');
+
+test('MOZ NEGÓCIOS hub has eight working paths and responsive accessible cards', async ({ page }) => {
+  await page.goto('/moz-negocios.html');
+  await expect(page).toHaveTitle(/MOZ NEGÓCIOS/i);
+  await expect(page.getByRole('heading', { level: 1 })).toContainText('O próximo negócio da beleza pode começar aqui');
+  const cards = page.locator('.cards > .card');
+  await expect(cards).toHaveCount(8);
+  await expect(cards.nth(0)).toContainText('Patrocínios e parcerias');
+  await expect(cards.nth(1)).toContainText('MOZ Produtos e fornecedores');
+  await expect(cards.nth(3)).toContainText('MOZ EMPREGO');
+  await expect(cards.nth(7)).toContainText('MOZ Divulga e campanhas');
+  for (const card of await cards.all()) {
+    await expect(card.locator('img')).toHaveAttribute('alt', /.+/);
+    await expect(card.locator('a')).toHaveAttribute('href', /^\.\//);
+  }
+  await expect(page.locator('.model')).toContainText('negociação e pagamento são feitos fora da plataforma');
+  await expect(page.locator('.model')).not.toContainText('comissões em vendas');
+  await expect(page.locator('.note')).toContainText('não garante vendas, alcance ou resultados');
+});
+
+test('MOZ NEGÓCIOS page remains within mobile viewport', async ({ page }) => {
+  for (const width of [320, 360, 390, 430, 768, 1280]) {
+    await page.setViewportSize({ width, height: 900 });
+    await page.goto('/moz-negocios.html');
+    const dimensions = await page.evaluate(() => ({
+      viewport: document.documentElement.clientWidth,
+      document: document.documentElement.scrollWidth,
+      body: document.body.scrollWidth
+    }));
+    expect(dimensions.document, 'Overflow no documento em '+width+'px').toBeLessThanOrEqual(dimensions.viewport);
+    expect(dimensions.body, 'Overflow no body em '+width+'px').toBeLessThanOrEqual(dimensions.viewport);
+  }
+});
