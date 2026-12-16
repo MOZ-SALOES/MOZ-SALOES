@@ -35,15 +35,16 @@ async function load(){
  if(!window.supabase?.createClient){fail('Não foi possível carregar a ligação segura ao directório. Verifica a Internet e tenta novamente.');return;}
  const client=window.supabase.createClient(URL,KEY,{auth:{persistSession:false,autoRefreshToken:false}});
  try{
-  const {data:service,error}=await client.from('services').select('id,salon_id,name,price_mzn,price_type,duration_minutes,procedure_details,active').eq('id',serviceId).eq('active',true).maybeSingle();
+  const {data:service,error}=await client.from('services').select('id,salon_id,category_id,name,price_mzn,price_type,duration_minutes,procedure_details,active').eq('id',serviceId).eq('active',true).maybeSingle();
   if(error)throw error;if(!service){fail('Este procedimento não está disponível ou já não se encontra publicado.');return;}
   const {data:salon,error:salonError}=await client.from('salons').select('id,name,phone,whatsapp,province,district,neighborhood,city').eq('id',service.salon_id).eq('status','active').maybeSingle();
   if(salonError)throw salonError;
+  let categoryName='A confirmar';if(service.category_id){const {data:category,error:categoryError}=await client.from('categories').select('name').eq('id',service.category_id).maybeSingle();if(!categoryError&&category?.name)categoryName=category.name;}
   root.className='';
   root.replaceChildren(text('h1',service.name),text('p',salon?.name||'Profissional de beleza','muted'));
   const facts=document.createElement('div');facts.className='facts';
   const price=service.price_mzn===null?'Sob consulta':(service.price_type==='from'?'A partir de ':'')+Number(service.price_mzn).toLocaleString('pt-MZ')+' MT';
-  for(const [label,value] of [['Preço',price],['Duração estimada',duration(service.duration_minutes)],['Categoria',service.procedure_details?.category_label||'A confirmar']]){const item=document.createElement('div');item.className='fact';item.append(text('small',label),text('strong',value));facts.append(item);}
+  for(const [label,value] of [['Preço',price],['Duração estimada',duration(service.duration_minutes)],['Categoria',categoryName]]){const item=document.createElement('div');item.className='fact';item.append(text('small',label),text('strong',value));facts.append(item);}
   root.append(facts);
   const d=service.procedure_details||{};
   for(const [label,key] of [['Descrição do procedimento','description'],['O que está incluído','included'],['Técnica utilizada','technique'],['Materiais e produtos','materials'],['Preparação necessária','preparation'],['Cuidados posteriores','aftercare'],['Detalhes específicos da categoria','category_details'],['Observações','notes']]){const node=section(label,d[key]);if(node)root.append(node);}
