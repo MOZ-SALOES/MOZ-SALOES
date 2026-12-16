@@ -124,8 +124,9 @@ test('public procedure detail page loads safely and exposes real salon actions',
   expect(html).toContain("from('services').select");
   expect(html).toContain("from('salons').select");
   expect(html).toContain('category_details');
-  expect(html).toContain('Solicitar marcação');
+  expect(html).toContain('solicitar marcação');
   expect(html).toContain('Contactar pelo WhatsApp');
+  expect(html).toContain("#saloes");
   await page.goto('/procedimento.html');
   await expect(page.locator('#content')).toContainText('identificador de serviço válido');
 });
