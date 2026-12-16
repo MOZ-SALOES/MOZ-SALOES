@@ -157,9 +157,9 @@ test('category selection generates the correct procedure-specific fields', async
   await expect(page.locator('#mozIntro')).toBeHidden();
   await page.locator('#ownerSection').evaluate(node => { node.hidden = false; });
   await page.locator('#ownerDashboard').evaluate(node => { node.hidden = false; });
-  // O formulário de serviços vive dentro do bloco de definições do proprietário.
-  // Abrir o bloco evita interagir com um select que existe no DOM mas está oculto.
-  await page.locator('#ownerSettingsHub').evaluate(node => { node.hidden = false; });
+  // Abrir as definições pelo controlo público, tal como o proprietário faria.
+  await page.locator('#ownerSettingsToggle').click();
+  await expect(page.locator('#ownerSettingsHub')).toBeVisible();
   const category = page.locator('.owner-service-category').first();
   await category.evaluate(select => {
     const option = document.createElement('option');
