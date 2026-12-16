@@ -49,7 +49,7 @@ async function load(){
   for(const [label,key] of [['Descrição do procedimento','description'],['O que está incluído','included'],['Técnica utilizada','technique'],['Materiais e produtos','materials'],['Preparação necessária','preparation'],['Cuidados posteriores','aftercare'],['Detalhes específicos da categoria','category_details'],['Observações','notes']]){const node=section(label,d[key]);if(node)root.append(node);}
   if(!Object.keys(d).some(k=>d[k]))root.append(text('p','O profissional ainda não acrescentou uma descrição detalhada. Confirma as condições directamente antes de marcar.','muted'));
   const actions=document.createElement('div');actions.className='actions';
-  const booking=document.createElement('a');booking.className='btn';booking.href='./index.html?salao='+encodeURIComponent(service.salon_id)+'#booking';booking.textContent='Solicitar marcação';actions.append(booking);
+  const booking=document.createElement('a');booking.className='btn';booking.href='./index.html?salao='+encodeURIComponent(service.salon_id)+'#bookingSection';booking.textContent='Solicitar marcação';actions.append(booking);
   const number=phone(salon?.whatsapp)||phone(salon?.phone);
   if(number){const wa=document.createElement('a');wa.className='btn alt';wa.href='https://wa.me/'+number+'?text='+encodeURIComponent('Olá! Encontrei o procedimento '+service.name+' no MOZ SALÕES. Gostaria de saber mais.');wa.target='_blank';wa.rel='noopener noreferrer';wa.textContent='Contactar pelo WhatsApp';actions.append(wa);}
   const back=document.createElement('a');back.className='btn alt';back.href='./index.html?salao='+encodeURIComponent(service.salon_id)+'#saloes';back.textContent='Ver perfil no directório';actions.append(back);root.append(actions);
