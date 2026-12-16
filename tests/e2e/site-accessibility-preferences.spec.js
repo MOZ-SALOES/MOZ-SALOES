@@ -99,13 +99,18 @@ test('preference controls remain keyboard-operable and fit a 320px screen', asyn
   await expect(page.getByLabel('Aparência')).toBeVisible();
   await expect(page.getByRole('button', { name: 'Repor definições' })).toBeVisible();
 
-  const dimensions = await page.evaluate(() => ({
-    viewport: document.documentElement.clientWidth,
-    content: document.documentElement.scrollWidth,
-    panel: document.querySelector('.moz-language-panel').getBoundingClientRect().width
-  }));
-  expect(dimensions.content).toBeLessThanOrEqual(dimensions.viewport);
-  expect(dimensions.panel).toBeLessThanOrEqual(dimensions.viewport);
+  const dimensions = await page.evaluate(() => {
+    const viewport = document.documentElement.clientWidth;
+    const offenders = [...document.querySelectorAll('body *')].map(node => {
+      const rect = node.getBoundingClientRect();
+      const style = getComputedStyle(node);
+      return {tag:node.tagName.toLowerCase(),id:node.id||'',className:typeof node.className==='string'?node.className:'',left:Math.round(rect.left),right:Math.round(rect.right),width:Math.round(rect.width),position:style.position,display:style.display};
+    }).filter(item => item.display !== 'none' && (item.right > viewport + 1 || item.left < -1 || item.width > viewport + 1))
+      .sort((a,b)=>b.right-a.right).slice(0,20);
+    return {viewport,content:document.documentElement.scrollWidth,panel:document.querySelector('.moz-language-panel').getBoundingClientRect().width,offenders};
+  });
+  expect(dimensions.content, JSON.stringify(dimensions.offenders)).toBeLessThanOrEqual(dimensions.viewport);
+  expect(dimensions.panel, JSON.stringify(dimensions.offenders)).toBeLessThanOrEqual(dimensions.viewport);
 });
 
 test('site preferences synchronize across tabs', async ({ page, context }) => {
