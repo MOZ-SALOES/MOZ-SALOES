@@ -37,7 +37,7 @@ async function load(){
  try{
   const {data:service,error}=await client.from('services').select('id,salon_id,name,price_mzn,price_type,duration_minutes,procedure_details,active').eq('id',serviceId).eq('active',true).maybeSingle();
   if(error)throw error;if(!service){fail('Este procedimento não está disponível ou já não se encontra publicado.');return;}
-  const {data:salon,salonError}=await client.from('salons').select('id,name,phone,whatsapp,province,district,neighborhood,city').eq('id',service.salon_id).eq('status','active').maybeSingle();
+  const {data:salon,error:salonError}=await client.from('salons').select('id,name,phone,whatsapp,province,district,neighborhood,city').eq('id',service.salon_id).eq('status','active').maybeSingle();
   if(salonError)throw salonError;
   root.className='';
   root.replaceChildren(text('h1',service.name),text('p',salon?.name||'Profissional de beleza','muted'));
@@ -46,7 +46,7 @@ async function load(){
   for(const [label,value] of [['Preço',price],['Duração estimada',duration(service.duration_minutes)],['Categoria',service.procedure_details?.category_label||'A confirmar']]){const item=document.createElement('div');item.className='fact';item.append(text('small',label),text('strong',value));facts.append(item);}
   root.append(facts);
   const d=service.procedure_details||{};
-  for(const [label,key] of [['Descrição do procedimento','description'],['O que está incluído','included'],['Técnica utilizada','technique'],['Materiais e produtos','materials'],['Preparação necessária','preparation'],['Cuidados posteriores','aftercare'],['Observações','notes']]){const node=section(label,d[key]);if(node)root.append(node);}
+  for(const [label,key] of [['Descrição do procedimento','description'],['O que está incluído','included'],['Técnica utilizada','technique'],['Materiais e produtos','materials'],['Preparação necessária','preparation'],['Cuidados posteriores','aftercare'],['Detalhes específicos da categoria','category_details'],['Observações','notes']]){const node=section(label,d[key]);if(node)root.append(node);}
   if(!Object.keys(d).some(k=>d[k]))root.append(text('p','O profissional ainda não acrescentou uma descrição detalhada. Confirma as condições directamente antes de marcar.','muted'));
   const actions=document.createElement('div');actions.className='actions';
   const booking=document.createElement('a');booking.className='btn';booking.href='./index.html?salao='+encodeURIComponent(service.salon_id)+'#booking';booking.textContent='Solicitar marcação';actions.append(booking);
