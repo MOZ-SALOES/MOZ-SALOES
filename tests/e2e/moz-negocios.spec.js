@@ -203,3 +203,12 @@ test('MOZ Divulga gera um cartaz utilizável antes de activar as opções de par
   }));
   expect(canvas).toMatchObject({ width: 2160, height: 2700, hasPixels: true });
 });
+
+test('MOZ Negócios está incluído no shell offline da aplicação', async ({ page }) => {
+  await page.goto('/moz-negocios.html');
+  const response = await page.request.get('/sw.js');
+  expect(response.ok()).toBeTruthy();
+  const worker = await response.text();
+  expect(worker).toContain("moz-saloes-shell-v45");
+  expect(worker).toContain("'./moz-negocios.html'");
+});
