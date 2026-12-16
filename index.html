@@ -525,6 +525,16 @@ body{min-width:0}
  .moz-language-panel *{min-width:0;max-width:100%;overflow-wrap:anywhere;box-sizing:border-box}
 }
 </style>
+
+<style id="moz-final-viewport-containment">
+/* O ecrã de abertura ocupa a área disponível, sem usar 100vw que pode incluir a largura da scrollbar. */
+#mozIntro{left:0!important;right:0!important;width:auto!important;max-width:none!important;min-width:0!important;box-sizing:border-box!important;overflow:hidden!important}
+#mozIntro .intro-content{width:min(calc(100% - 24px),560px)!important;max-width:100%!important;min-width:0!important;box-sizing:border-box!important}
+@media(max-width:620px){
+ .moz-language-settings[open] .moz-language-panel{position:fixed!important;top:82px!important;left:auto!important;right:12px!important;width:260px!important;min-width:0!important;max-width:calc(100vw - 24px)!important;box-sizing:border-box!important;overflow-x:hidden;overflow-y:auto}
+ .moz-language-panel,.moz-language-panel *{min-width:0!important;overflow-wrap:anywhere;box-sizing:border-box}
+}
+</style>
 </head>
 <body>
 <a class="skip-link" href="#main-content">Saltar para o conteúdo principal</a>
