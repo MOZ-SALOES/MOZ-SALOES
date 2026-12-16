@@ -10,6 +10,18 @@ test('service procedure details are captured and shown to customers', async ({ p
   await expect(page.locator('.owner-service-duration').first()).toHaveAttribute('max', '1440');
   await expect(page.locator('.owner-service-price-type').first()).toBeAttached();
   await expect(page.locator('.owner-service-details').first()).toBeAttached();
+  for (const selector of [
+    '.owner-service-included',
+    '.owner-service-technique',
+    '.owner-service-materials',
+    '.owner-service-preparation',
+    '.owner-service-aftercare',
+    '.owner-service-category-details',
+  ]) {
+    await expect(page.locator(selector).first()).toBeAttached();
+    await expect(page.locator(selector).first()).toHaveAttribute('maxlength');
+  }
+  await expect(page.getByText('Detalhes específicos da categoria', { exact: true }).first()).toBeAttached();
 
   const response = await page.request.get('/app.js');
   expect(response.ok()).toBeTruthy();
