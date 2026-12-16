@@ -163,9 +163,8 @@ test('category selection generates the correct procedure-specific fields', async
     option.value = 'test-hair';
     option.textContent = 'Tranças e cabelo';
     select.append(option);
-    select.value = option.value;
-    select.dispatchEvent(new Event('change', { bubbles: true }));
   });
+  await category.selectOption('test-hair');
   const fields = page.locator('.owner-service-category-fields').first();
   await expect(fields).toContainText('Estilo ou modelo');
   await expect(fields).toContainText('Comprimento');
@@ -179,9 +178,8 @@ test('category selection generates the correct procedure-specific fields', async
     option.value = 'test-nails';
     option.textContent = 'Manicure e pedicure';
     select.append(option);
-    select.value = option.value;
-    select.dispatchEvent(new Event('change', { bubbles: true }));
   });
+  await category.selectOption('test-nails');
   await expect(fields).toContainText('Tipo de serviço/unha');
   await expect(fields).toContainText('Acabamento ou formato');
   await expect(fields).toContainText('Decoração ou nail art');
