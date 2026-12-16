@@ -517,6 +517,14 @@ body{min-width:0}
 #mozIntro .intro-name{max-width:100%;overflow-wrap:anywhere}
 .skip-link{max-width:calc(100vw - 20px);box-sizing:border-box;overflow-wrap:anywhere}
 </style>
+
+<style id="moz-small-screen-overflow-fix">
+@media(max-width:620px){
+ #mozHelpLauncher{position:fixed!important;left:auto!important;right:max(12px,calc(100% - 100vw + 12px))!important;bottom:76px!important;width:auto!important;max-width:calc(100vw - 24px)!important;white-space:normal;overflow-wrap:anywhere;box-sizing:border-box}
+ .moz-language-settings[open] .moz-language-panel{position:fixed!important;top:82px!important;left:auto!important;right:max(12px,calc(100% - 100vw + 12px))!important;width:min(260px,calc(100vw - 24px))!important;min-width:0!important;max-width:calc(100vw - 24px)!important;max-height:calc(100dvh - 100px);overflow:auto;box-sizing:border-box}
+ .moz-language-panel *{min-width:0;max-width:100%;overflow-wrap:anywhere;box-sizing:border-box}
+}
+</style>
 </head>
 <body>
 <a class="skip-link" href="#main-content">Saltar para o conteúdo principal</a>
