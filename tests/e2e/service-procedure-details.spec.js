@@ -145,3 +145,34 @@ test('public salon service cards link to their individual procedure sheet', asyn
   expect(source).toContain('category_attributes:Object.fromEntries');
   expect(source).toContain('category_attributes:x.category_attributes');
 });
+
+test('category selection generates the correct procedure-specific fields', async ({ page }) => {
+  await page.goto('/');
+  const category = page.locator('.owner-service-category').first();
+  await category.evaluate(select => {
+    const option = document.createElement('option');
+    option.value = 'test-hair';
+    option.textContent = 'Tranças e cabelo';
+    select.append(option);
+    select.value = option.value;
+    select.dispatchEvent(new Event('change', { bubbles: true }));
+  });
+  const fields = page.locator('.owner-service-category-fields').first();
+  await expect(fields).toContainText('Estilo ou modelo');
+  await expect(fields).toContainText('Comprimento');
+  await expect(fields).toContainText('Técnica de aplicação');
+  await fields.locator('input[data-category-attribute="length"]').fill('Médio');
+
+  await category.evaluate(select => {
+    const option = document.createElement('option');
+    option.value = 'test-nails';
+    option.textContent = 'Manicure e pedicure';
+    select.append(option);
+    select.value = option.value;
+    select.dispatchEvent(new Event('change', { bubbles: true }));
+  });
+  await expect(fields).toContainText('Tipo de serviço/unha');
+  await expect(fields).toContainText('Acabamento ou formato');
+  await expect(fields).toContainText('Decoração ou nail art');
+  await expect(fields.locator('input[data-category-attribute="length"]')).toHaveValue('Médio');
+});
