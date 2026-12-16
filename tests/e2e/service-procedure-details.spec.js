@@ -147,6 +147,7 @@ test('public salon service cards link to their individual procedure sheet', asyn
 });
 
 test('category selection generates the correct procedure-specific fields', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 760 });
   await page.goto('/');
   const category = page.locator('.owner-service-category').first();
   await category.evaluate(select => {
@@ -175,4 +176,6 @@ test('category selection generates the correct procedure-specific fields', async
   await expect(fields).toContainText('Acabamento ou formato');
   await expect(fields).toContainText('Decoração ou nail art');
   await expect(fields.locator('input[data-category-attribute="length"]')).toHaveValue('Médio');
+  const dimensions = await page.evaluate(() => ({ viewport: document.documentElement.clientWidth, document: document.documentElement.scrollWidth }));
+  expect(dimensions.document).toBeLessThanOrEqual(dimensions.viewport + 1);
 });
