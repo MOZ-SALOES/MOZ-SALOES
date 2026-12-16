@@ -196,9 +196,9 @@ test('category selection generates the correct procedure-specific fields', async
     const offenders = [...document.querySelectorAll('body *')].map(node => {
       const rect = node.getBoundingClientRect();
       const style = getComputedStyle(node);
-      return {tag:node.tagName.toLowerCase(),id:node.id||'',className:typeof node.className==='string'?node.className:'',text:(node.textContent||'').trim().slice(0,70),left:Math.round(rect.left),right:Math.round(rect.right),width:Math.round(rect.width),position:style.position,minWidth:style.minWidth,display:style.display};
-    }).filter(item => item.display !== 'none' && (item.right > viewport + 1 || item.left < -1 || item.width > viewport + 1))
-      .sort((a,b)=>b.right-a.right).slice(0,20);
+      return {tag:node.tagName.toLowerCase(),id:node.id||'',className:typeof node.className==='string'?node.className:'',text:(node.textContent||'').trim().slice(0,70),left:Math.round(rect.left),right:Math.round(rect.right),width:Math.round(rect.width),scrollWidth:node.scrollWidth,clientWidth:node.clientWidth,position:style.position,minWidth:style.minWidth,display:style.display,hasClientRects:node.getClientRects().length>0};
+    }).filter(item => item.hasClientRects && (item.scrollWidth > item.clientWidth + 1 || item.right > viewport + 1 || item.left < -1 || item.width > viewport + 1))
+      .sort((a,b)=>Math.max(b.scrollWidth-b.clientWidth,b.right-viewport)-Math.max(a.scrollWidth-a.clientWidth,a.right-viewport)).slice(0,25);
     return {viewport,document:document.documentElement.scrollWidth,offenders};
   });
   console.log('[mobile-overflow-diagnostic]', JSON.stringify(dimensions));
