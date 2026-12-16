@@ -40,7 +40,7 @@ test('service procedure details are captured and shown to customers', async ({ p
   expect(source).toContain("return hours+' '+(hours===1?'hora':'horas')");
   expect(source).toContain("+' e '+remaining+' min'");
 
-  const migration = fs.readFileSync(path.join(__dirname, '../../supabase/migrations/20261215130000_add_service_procedure_details.sql'), 'utf8');
+  const migration = fs.readFileSync(path.join(__dirname, '../../supabase/migrations/20261216185519_add_service_procedure_details.sql'), 'utf8');
   expect(migration).toContain('procedure_details jsonb');
   expect(migration).toContain('duration_minutes between 5 and 1440');
   expect(migration).toContain("price_type in ('fixed','variable','from')");
@@ -191,7 +191,16 @@ test('category selection generates the correct procedure-specific fields', async
   await expect(fields).toContainText('Acabamento ou formato');
   await expect(fields).toContainText('Decoração ou nail art');
   await expect(fields.locator('input[data-category-attribute="length"]')).toHaveValue('Médio');
-  const dimensions = await page.evaluate(() => { const offender=[...document.querySelectorAll('body *')].find(node=>node.classList?.contains('owner-card')&&node.getBoundingClientRect().right>document.documentElement.clientWidth+1); const ancestors=[]; for(let node=offender;node&&ancestors.length<10;node=node.parentElement){const cs=getComputedStyle(node),r=node.getBoundingClientRect();ancestors.push({tag:node.tagName,id:node.id,className:typeof node.className==='string'?node.className:'',width:Math.round(r.width),left:Math.round(r.left),right:Math.round(r.right),cssWidth:cs.width,minWidth:cs.minWidth,maxWidth:cs.maxWidth,boxSizing:cs.boxSizing,padding:cs.padding,margin:cs.margin,display:cs.display,gridColumns:cs.gridTemplateColumns,overflow:cs.overflow});} return {viewport:document.documentElement.clientWidth,document:document.documentElement.scrollWidth,ancestors}; });
+  const dimensions = await page.evaluate(() => {
+    const viewport = document.documentElement.clientWidth;
+    const offenders = [...document.querySelectorAll('body *')].map(node => {
+      const rect = node.getBoundingClientRect();
+      const style = getComputedStyle(node);
+      return {tag:node.tagName.toLowerCase(),id:node.id||'',className:typeof node.className==='string'?node.className:'',left:Math.round(rect.left),right:Math.round(rect.right),width:Math.round(rect.width),position:style.position,minWidth:style.minWidth,display:style.display};
+    }).filter(item => item.display !== 'none' && (item.right > viewport + 1 || item.left < -1 || item.width > viewport + 1))
+      .sort((a,b)=>b.right-a.right).slice(0,20);
+    return {viewport,document:document.documentElement.scrollWidth,offenders};
+  });
   console.log('[mobile-overflow-diagnostic]', JSON.stringify(dimensions));
   expect(dimensions.document).toBeLessThanOrEqual(dimensions.viewport + 1);
 });
