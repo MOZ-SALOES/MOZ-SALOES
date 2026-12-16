@@ -79,7 +79,7 @@ test('PWA installation launches the dedicated app and offline cache includes its
   expect(manifest.start_url).toBe('./app.html');
   expect(manifest.display).toBe('standalone');
   const worker = await (await page.request.get('/sw.js')).text();
-  expect(worker).toContain('moz-saloes-shell-v44');
+  expect(worker).toContain('moz-saloes-shell-v45');
   expect(worker).toContain("'./app.html'");
   expect(worker).toContain("'./app-shell.js'");
   expect(worker).toContain("'./app-shell.css'");
@@ -170,4 +170,33 @@ test('social navigation remains clear, accessible and within the viewport on mob
     await expect(page.locator('#screen-explore')).toBeVisible();
     await expect(nav.locator('[data-tab="explore"]')).toHaveAttribute('aria-current', 'page');
   }
+});
+
+
+test('app discovery cards open public profiles, offer direct WhatsApp contact and share safely', async ({ page }) => {
+  await page.addInitScript(() => {
+    localStorage.setItem('moz-app:directory:v1', JSON.stringify([{
+      id: 'offline-salon', name: 'Salão Offline', description: 'Perfil guardado neste dispositivo',
+      province: 'Maputo', city: 'Matola', status: 'active', provider_type: 'salon',
+      phone: '841234567', whatsapp: '841234567'
+    }]));
+    localStorage.setItem('moz-app:services:v1', JSON.stringify([{
+      id: 'service-offline', salon_id: 'offline-salon', name: 'Tranças', price: 500, active: true
+    }]));
+    Object.defineProperty(navigator, 'share', {
+      configurable: true,
+      value: async payload => { window.__sharedSalonPayload = payload; }
+    });
+  });
+  await page.route('https://cdn.jsdelivr.net/**', route => route.abort());
+  await page.route('https://unpkg.com/**', route => route.abort());
+  await page.goto('/app.html');
+  await expect(page.locator('#screen-explore')).toBeVisible();
+  const card = page.locator('.salon-card').filter({ hasText: 'Salão Offline' });
+  await expect(card.locator('a.salon-profile-link')).toHaveAttribute('href', /\?salao=offline-salon$/);
+  await expect(card.locator('a[href^="https://wa.me/"]')).toHaveAttribute('href', /https:\/\/wa\.me\/258841234567/);
+  await expect(card).toContainText('Tranças');
+  await card.getByRole('button', { name: 'Partilhar perfil' }).click();
+  await expect.poll(() => page.evaluate(() => window.__sharedSalonPayload?.url || '')).toMatch(/\?salao=offline-salon$/);
+  await expect.poll(() => page.evaluate(() => window.__sharedSalonPayload?.title)).toBe('Salão Offline');
 });

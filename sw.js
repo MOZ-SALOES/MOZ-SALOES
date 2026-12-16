@@ -1,4 +1,4 @@
-const CACHE_NAME='moz-saloes-shell-v44';
+const CACHE_NAME='moz-saloes-shell-v45';
 const IMAGE_CACHE_NAME='moz-saloes-public-images-v1';
 const MAX_CACHED_IMAGES=250;
 const OFFLINE_URL='./offline.html';

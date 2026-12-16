@@ -217,8 +217,23 @@ function renderSalons(){
   if(serviceName)services=services.filter(v=>normalizeSearchText(v.name)===serviceName);
   if(maxPrice!==null)services=services.filter(v=>v.price!==null&&v.price!==undefined&&Number.isFinite(Number(v.price))&&Number(v.price)<=maxPrice);
   services=services.slice(0,4);
-  return '<article class="salon-card"><div class="salon-card-head"><div><h3>'+safe(s.name)+'</h3><p class="salon-location">⌖ '+safe([s.neighborhood,s.city,s.district,s.province].filter(Boolean).join(', ')||'Moçambique')+'</p></div><span class="role-pill">'+(s.provider_type==='independent'?'Profissional':'Salão')+'</span></div><p class="salon-description">'+safe(s.description||'Perfil de beleza no MOZ SALÕES.')+'</p><div class="service-chips">'+(services.map(v=>'<span class="service-chip">'+safe(v.name)+(v.price!==null&&v.price!==undefined?' · '+safe(v.price)+' MT':'')+'</span>').join('')||'<span class="service-chip">Serviços por consulta</span>')+'</div><button class="primary-button" type="button" data-book-salon="'+safe(s.id)+'">Pedir marcação</button></article>';
+  const profileUrl=new URL('./?salao='+encodeURIComponent(s.id),location.href).href;
+  const whatsappNumber=normalizePhone(s.whatsapp)||normalizePhone(s.phone);
+  const whatsappLink=whatsappNumber?'<a class="salon-contact-link" href="https://wa.me/'+whatsappNumber+'?text='+encodeURIComponent('Olá! Encontrei o teu perfil no MOZ SALÕES e gostaria de saber mais sobre os serviços.')+'" target="_blank" rel="noopener noreferrer">WhatsApp</a>':'';
+  return '<article class="salon-card"><div class="salon-card-head"><div><h3>'+safe(s.name)+'</h3><p class="salon-location">⌖ '+safe([s.neighborhood,s.city,s.district,s.province].filter(Boolean).join(', ')||'Moçambique')+'</p></div><span class="role-pill">'+(s.provider_type==='independent'?'Profissional':'Salão')+'</span></div><p class="salon-description">'+safe(s.description||'Perfil de beleza no MOZ SALÕES.')+'</p><div class="service-chips">'+(services.map(v=>'<span class="service-chip">'+safe(v.name)+(v.price!==null&&v.price!==undefined?' · '+safe(v.price)+' MT':'')+'</span>').join('')||'<span class="service-chip">Serviços por consulta</span>')+'</div><div class="salon-card-actions"><a class="salon-profile-link" href="'+safe(profileUrl)+'">Ver perfil público</a>'+whatsappLink+'<button type="button" data-share-salon="'+safe(s.id)+'">Partilhar perfil</button><button class="primary-button" type="button" data-book-salon="'+safe(s.id)+'">Pedir marcação</button></div></article>';
  }).join(''):'<div class="empty-state">Não encontrámos resultados com estes critérios. Experimenta retirar um filtro.</div>';
+}
+async function shareDiscoveredSalon(salonId,button){
+ const salon=state.salons.find(item=>item.id===salonId);if(!salon)return;
+ const url=new URL('./?salao='+encodeURIComponent(salon.id),location.href).href;
+ const payload={title:salon.name,text:'Conhece '+salon.name+' no MOZ SALÕES. Consulta os serviços e contactos.',url};
+ button.disabled=true;
+ try{
+  if(navigator.share){await navigator.share(payload);toast('Obrigado por divulgares este perfil.');}
+  else if(navigator.clipboard?.writeText){await navigator.clipboard.writeText(url);toast('Link do perfil copiado. Já podes partilhar.');}
+  else{window.prompt('Copia o link público deste perfil:',url);}
+ }catch(error){if(error?.name!=='AbortError')toast('Não foi possível partilhar agora.');}
+ finally{button.disabled=false;}
 }
 function openBooking(salonId){
  if(!state.session){toast('Entra na tua conta para pedir uma marcação.');$('authPanel').hidden=false;$('authPanel').scrollIntoView({behavior:'smooth'});return;}
@@ -455,7 +470,7 @@ $('taskList').addEventListener('click',e=>{const b=e.target.closest('[data-task-
 $('appSharePlatform').addEventListener('click',sharePlatform);
 $('shareProfessionalProfile').addEventListener('click',shareProfessionalProfile);
 $('salonSearch').addEventListener('input',scheduleSalonRender);$('salonProvinceFilter').addEventListener('change',renderSalons);$('salonServiceFilter').addEventListener('change',renderSalons);$('salonMaxPriceFilter').addEventListener('input',scheduleSalonRender);$('clearSearch').addEventListener('click',()=>{clearTimeout(state.salonSearchTimer);state.salonSearchTimer=null;$('salonSearch').value='';$('salonProvinceFilter').value='';$('salonServiceFilter').value='';$('salonMaxPriceFilter').value='';renderSalons();});
-$('salonResults').addEventListener('click',e=>{const b=e.target.closest('[data-book-salon]');if(b)openBooking(b.dataset.bookSalon);});
+$('salonResults').addEventListener('click',e=>{const share=e.target.closest('[data-share-salon]');if(share){shareDiscoveredSalon(share.dataset.shareSalon,share);return;}const b=e.target.closest('[data-book-salon]');if(b)openBooking(b.dataset.bookSalon);});
 $('closeBooking').addEventListener('click',()=>$('bookingDialog').close());$('appBookingForm').addEventListener('submit',sendBooking);
 $('ownerAgendaDate').addEventListener('change',renderBookings);
 $('ownerAgendaToday').addEventListener('click',()=>{$('ownerAgendaDate').value=localDate();renderBookings();animateArrival('#ownerAgendaTools');});
