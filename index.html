@@ -1257,5 +1257,53 @@ html,body{min-width:0}
   #mozIntro .intro-name{font-size:clamp(1.35rem,7vw,2rem)!important;letter-spacing:0!important}
 }
 </style>
+<script id="moz-viewport-layer-sizing">
+/* Mantém os elementos fixos dentro da largura útil real, incluindo browsers móveis com viewport/layout discrepantes. */
+(function(){
+ 'use strict';
+ const root=document.documentElement;
+ const intro=document.getElementById('mozIntro');
+ const introContent=intro&&intro.querySelector('.intro-content');
+ const languagePanel=document.querySelector('.moz-language-panel');
+ const helpLauncher=document.getElementById('mozHelpLauncher');
+ const quickNav=document.querySelector('.mobile-quick-nav');
+ function fit(){
+  const width=Math.max(240,Math.floor(root.clientWidth||window.innerWidth||240));
+  if(intro){
+   intro.style.setProperty('left','0px','important');
+   intro.style.setProperty('right','auto','important');
+   intro.style.setProperty('width',width+'px','important');
+   intro.style.setProperty('max-width',width+'px','important');
+  }
+  if(introContent){
+   const contentWidth=Math.max(216,Math.min(560,width-24));
+   introContent.style.setProperty('width',contentWidth+'px','important');
+   introContent.style.setProperty('max-width',contentWidth+'px','important');
+  }
+  if(languagePanel){
+   const panelWidth=Math.max(200,Math.min(260,width-24));
+   languagePanel.style.setProperty('left','auto','important');
+   languagePanel.style.setProperty('right','12px','important');
+   languagePanel.style.setProperty('width',panelWidth+'px','important');
+   languagePanel.style.setProperty('max-width',panelWidth+'px','important');
+  }
+  if(helpLauncher){
+   helpLauncher.style.setProperty('left','auto','important');
+   helpLauncher.style.setProperty('right','12px','important');
+   helpLauncher.style.setProperty('max-width',Math.max(200,width-24)+'px','important');
+  }
+  if(quickNav){
+   quickNav.style.setProperty('left','0px','important');
+   quickNav.style.setProperty('right','0px','important');
+   quickNav.style.setProperty('width',width+'px','important');
+   quickNav.style.setProperty('max-width',width+'px','important');
+  }
+ }
+ fit();
+ window.addEventListener('resize',fit,{passive:true});
+ window.addEventListener('orientationchange',fit,{passive:true});
+ window.addEventListener('pageshow',fit);
+})();
+</script>
 </body>
 </html>
