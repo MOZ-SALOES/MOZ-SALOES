@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="pt-MZ">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#102b63">
+<meta name="description" content="Consulta a ficha completa de um procedimento de beleza no MOZ SALÕES: descrição, preço, duração e contacto do profissional.">
+<meta name="robots" content="index,follow">
+<title>Ficha do procedimento · MOZ SALÕES</title>
+<link rel="icon" type="image/svg+xml" href="./favicon.svg">
+<style>
+:root{font-family:Inter,system-ui,-apple-system,"Segoe UI",sans-serif;color:#17233b;background:#f4f7fb}*{box-sizing:border-box}body{margin:0}header{background:#102b63;color:#fff;padding:17px max(18px,calc((100% - 900px)/2));display:flex;justify-content:space-between;align-items:center;gap:12px}header a{color:#fff;text-decoration:none;font-weight:800}.brand{letter-spacing:.04em}main{max-width:900px;margin:34px auto;padding:0 18px}.card{background:#fff;border:1px solid #e0e7f0;border-radius:20px;padding:clamp(20px,4vw,36px);box-shadow:0 12px 34px #102b630c}.eyebrow{color:#1761b1;font-size:.75rem;font-weight:900;letter-spacing:.12em;text-transform:uppercase}h1{color:#102b63;font-size:clamp(1.8rem,5vw,2.8rem);line-height:1.1;margin:10px 0}.muted{color:#65738a;line-height:1.6}.facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:22px 0}.fact{background:#f3f7fc;border:1px solid #e1e9f3;border-radius:12px;padding:14px}.fact small{display:block;color:#68778e;margin-bottom:5px}.fact strong{color:#173d70;font-size:1.05rem}.detail{padding:16px 0;border-top:1px solid #e7edf5}.detail h2{font-size:1rem;color:#102b63;margin:0 0 7px}.detail p{margin:0;white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.65;color:#4d5d74}.actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:24px}.btn{display:inline-flex;justify-content:center;align-items:center;min-height:46px;padding:11px 17px;border-radius:11px;background:#1761b1;color:#fff;text-decoration:none;font-weight:850}.btn.alt{background:#edf4ff;color:#16477d;border:1px solid #d5e1f0}.status{padding:22px;border-radius:12px;background:#f3f7fc;color:#52647d}footer{text-align:center;color:#75839a;font-size:.8rem;padding:25px}@media(max-width:420px){header{align-items:flex-start;flex-direction:column}.actions .btn{width:100%}}
+</style>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js" onerror="this.onerror=null;this.src='https://unpkg.com/@supabase/supabase-js@2/dist/umd/supabase.js'"></script>
+</head>
+<body>
+<header><a class="brand" href="./index.html">MOZ SALÕES</a><a href="./index.html#saloes">← Voltar ao directório</a></header>
+<main><article class="card" aria-live="polite"><div class="eyebrow">Ficha do procedimento</div><div id="content" class="status">A carregar os detalhes do serviço…</div></article></main>
+<footer>MOZ SALÕES · Directório de beleza de Moçambique</footer>
+<script>
+(function(){
+'use strict';
+const root=document.getElementById('content');
+const params=new URLSearchParams(location.search);
+const serviceId=params.get('id');
+const URL='https://wxwbxvvjsgmsrukdfmzq.supabase.co';
+const KEY='sb_publishable_W7Kyr0OpmOnGqApgnK8Oyg_uyT7RiXB';
+const text=(tag,value,className)=>{const node=document.createElement(tag);if(className)node.className=className;node.textContent=value||'';return node;};
+const section=(title,value)=>{if(!value)return null;const box=document.createElement('section');box.className='detail';box.append(text('h2',title),text('p',value));return box;};
+const duration=value=>{const n=Number(value);if(!Number.isInteger(n)||n<5||n>1440)return 'Duração por confirmar';const h=Math.floor(n/60),m=n%60;return h?(h+' '+(h===1?'hora':'horas')+(m?' e '+m+' min':'')):n+' min';};
+const phone=value=>{let n=String(value||'').replace(/\D/g,'');if(n.startsWith('00'))n=n.slice(2);if(n.startsWith('0'))n=n.slice(1);if(!n.startsWith('258'))n='258'+n;return /^2588[2-7]\d{7}$/.test(n)?n:'';};
+function fail(message){root.replaceChildren(text('p',message));root.className='status';}
+async function load(){
+ if(!serviceId||!/^[0-9a-f-]{20,}$/i.test(serviceId)){fail('O endereço desta ficha não contém um identificador de serviço válido. Abre o serviço a partir do directório.');return;}
+ if(!window.supabase?.createClient){fail('Não foi possível carregar a ligação segura ao directório. Verifica a Internet e tenta novamente.');return;}
+ const client=window.supabase.createClient(URL,KEY,{auth:{persistSession:false,autoRefreshToken:false}});
+ try{
+  const {data:service,error}=await client.from('services').select('id,salon_id,name,price_mzn,price_type,duration_minutes,procedure_details,active').eq('id',serviceId).eq('active',true).maybeSingle();
+  if(error)throw error;if(!service){fail('Este procedimento não está disponível ou já não se encontra publicado.');return;}
+  const {data:salon,salonError}=await client.from('salons').select('id,name,phone,whatsapp,province,district,neighborhood,city').eq('id',service.salon_id).eq('status','active').maybeSingle();
+  if(salonError)throw salonError;
+  root.className='';
+  root.replaceChildren(text('h1',service.name),text('p',salon?.name||'Profissional de beleza','muted'));
+  const facts=document.createElement('div');facts.className='facts';
+  const price=service.price_mzn===null?'Sob consulta':(service.price_type==='from'?'A partir de ':'')+Number(service.price_mzn).toLocaleString('pt-MZ')+' MT';
+  for(const [label,value] of [['Preço',price],['Duração estimada',duration(service.duration_minutes)],['Categoria',service.procedure_details?.category_label||'A confirmar']]){const item=document.createElement('div');item.className='fact';item.append(text('small',label),text('strong',value));facts.append(item);}
+  root.append(facts);
+  const d=service.procedure_details||{};
+  for(const [label,key] of [['Descrição do procedimento','description'],['O que está incluído','included'],['Técnica utilizada','technique'],['Materiais e produtos','materials'],['Preparação necessária','preparation'],['Cuidados posteriores','aftercare'],['Observações','notes']]){const node=section(label,d[key]);if(node)root.append(node);}
+  if(!Object.keys(d).some(k=>d[k]))root.append(text('p','O profissional ainda não acrescentou uma descrição detalhada. Confirma as condições directamente antes de marcar.','muted'));
+  const actions=document.createElement('div');actions.className='actions';
+  const booking=document.createElement('a');booking.className='btn';booking.href='./index.html?salao='+encodeURIComponent(service.salon_id)+'#booking';booking.textContent='Solicitar marcação';actions.append(booking);
+  const number=phone(salon?.whatsapp)||phone(salon?.phone);
+  if(number){const wa=document.createElement('a');wa.className='btn alt';wa.href='https://wa.me/'+number+'?text='+encodeURIComponent('Olá! Encontrei o procedimento '+service.name+' no MOZ SALÕES. Gostaria de saber mais.');wa.target='_blank';wa.rel='noopener noreferrer';wa.textContent='Contactar pelo WhatsApp';actions.append(wa);}
+  const back=document.createElement('a');back.className='btn alt';back.href='./index.html?salao='+encodeURIComponent(service.salon_id)+'#saloes';back.textContent='Ver perfil no directório';actions.append(back);root.append(actions);
+  document.title=service.name+' · MOZ SALÕES';
+ }catch(error){console.error('Ficha do procedimento:',error);fail('Não foi possível carregar esta ficha neste momento. Verifica a ligação e tenta novamente.');}
+}
+load();
+})();
+</script>
+</body>
+</html>
