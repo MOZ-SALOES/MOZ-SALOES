@@ -50,6 +50,20 @@ footer{max-width:1180px;margin:0 auto;padding:20px 18px 30px;border-top:1px soli
 @media(max-width:560px){header{align-items:flex-start}nav{width:100%}nav a{flex:1;text-align:center}.cards{grid-template-columns:1fr}.card-media{height:205px}.callout{grid-template-columns:1fr}.model-grid{grid-template-columns:1fr 1fr}.hero{border-radius:17px}main{margin-top:15px}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;transition:none!important}}
 </style>
+
+<style id="moz-negocios-small-screen-fix">
+@media(max-width:560px){
+ body,header,main,footer,.hero,.intro,.cards,.card,.callout,.model{min-width:0;max-width:100%;box-sizing:border-box}
+ header{width:100%;padding-left:14px;padding-right:14px}
+ nav{width:100%;min-width:0;gap:6px}
+ nav a{flex:1 1 0;min-width:0;max-width:100%;padding:8px 5px;font-size:.74rem;text-align:center;overflow-wrap:anywhere;white-space:normal}
+ main{width:100%;padding-left:14px;padding-right:14px}
+ .hero h1,.hero p,.intro h2,.intro p,.card h3,.card p,.card li,.model-item strong,.model-item span{min-width:0;overflow-wrap:anywhere;word-break:normal}
+ .actions .btn{min-width:0;max-width:100%;white-space:normal;overflow-wrap:anywhere;text-align:center}
+ .model-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .model-item{min-width:0;overflow-wrap:anywhere}
+}
+</style>
 </head>
 <body>
 <header>
