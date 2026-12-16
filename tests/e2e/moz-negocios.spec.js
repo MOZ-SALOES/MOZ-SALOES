@@ -47,7 +47,7 @@ test('MOZ Negócios mantém navegação e cartões utilizáveis em telemóvel', 
 
 test('hub distingue ferramentas locais de serviços com integração real', async ({ page }) => {
   await page.goto('/moz-negocios.html');
-  await expect(page.locator('.card').filter({ has: page.getByRole('heading', { name: 'MOZ Produtos e fornecedores' }) })).toContainText('guardas cotações no teu dispositivo');
+  await expect(page.locator('.card').filter({ has: page.getByRole('heading', { name: 'MOZ Produtos e fornecedores' }) })).toContainText('guarda cotações no teu dispositivo');
   await expect(page.locator('.card').filter({ has: page.getByRole('heading', { name: 'MOZ Leads e rede de clientes' }) })).toContainText('não são partilhados automaticamente');
   await expect(page.locator('.card').filter({ has: page.getByRole('heading', { name: 'MOZ Academy' }) })).toContainText('guardado neste dispositivo');
   await expect(page.locator('.card').filter({ has: page.getByRole('heading', { name: 'MOZ Eventos' }) })).toContainText('guarda rascunhos localmente');
