@@ -532,6 +532,9 @@ body.owner-workspace #ownerDashboard .owner-actions,body.owner-workspace #ownerD
 #mozIntro .intro-content{width:min(calc(100vw - 32px),560px);min-width:0;max-width:100%;box-sizing:border-box}
 #mozIntro .intro-name{max-width:100%;overflow-wrap:anywhere}
 .skip-link{max-width:calc(100vw - 20px);box-sizing:border-box;overflow-wrap:anywhere}
+
+/* Evita que o cabeçalho da lista de promoções force scroll horizontal em ecrãs estreitos. */
+@media(max-width:560px){.owner-promo-list-heading{align-items:flex-start;flex-wrap:wrap;min-width:0}.owner-promo-list-heading>h4{min-width:0;max-width:100%;overflow-wrap:anywhere}.owner-promo-list-heading>.owner-actions{flex:1 1 100%;min-width:0;max-width:100%;margin-top:0}.owner-promo-list-heading>.owner-actions>*{min-width:0;max-width:100%}#ownerPromotionRefresh{flex:1 1 100%;width:100%;white-space:normal;overflow-wrap:anywhere}}
 </style>
 </head>
 <body>
