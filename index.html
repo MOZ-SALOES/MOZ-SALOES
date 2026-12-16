@@ -1268,7 +1268,12 @@ html,body{min-width:0}
  const helpLauncher=document.getElementById('mozHelpLauncher');
  const quickNav=document.querySelector('.mobile-quick-nav');
  function fit(){
-  const width=Math.max(240,Math.floor(root.clientWidth||window.innerWidth||240));
+  const viewportWidth=Math.min(
+   window.innerWidth||Infinity,
+   window.visualViewport&&window.visualViewport.width||Infinity,
+   root.clientWidth||Infinity
+  );
+  const width=Math.max(240,Math.floor(Number.isFinite(viewportWidth)?viewportWidth:240));
   if(intro){
    intro.style.setProperty('left','0px','important');
    intro.style.setProperty('right','auto','important');
@@ -1286,11 +1291,6 @@ html,body{min-width:0}
    languagePanel.style.setProperty('right','12px','important');
    languagePanel.style.setProperty('width',panelWidth+'px','important');
    languagePanel.style.setProperty('max-width',panelWidth+'px','important');
-  }
-  if(helpLauncher){
-   helpLauncher.style.setProperty('left','auto','important');
-   helpLauncher.style.setProperty('right','12px','important');
-   helpLauncher.style.setProperty('max-width',Math.max(200,width-24)+'px','important');
   }
   if(quickNav){
    quickNav.style.setProperty('left','0px','important');
