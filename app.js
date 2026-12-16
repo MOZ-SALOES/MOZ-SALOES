@@ -854,12 +854,20 @@ $('ownerServiceList').addEventListener('click',async event=>{
   if(ownedError)throw ownedError;
   const ids=(owned||[]).map(s=>s.id);
   if(edit){
-   const {data:service,error}=await supabaseClient.from('services').select('id,salon_id,name,price_mzn,price_type,duration_minutes,procedure_details').eq('id',edit.dataset.ownerServiceEdit).in('salon_id',ids).maybeSingle();
+   const {data:service,error}=await supabaseClient.from('services').select('id,salon_id,category_id,name,price_mzn,price_type,duration_minutes,procedure_details').eq('id',edit.dataset.ownerServiceEdit).in('salon_id',ids).maybeSingle();
    if(error)throw error;if(!service)throw new Error('Serviço não encontrado.');
    const name=prompt('Nome do serviço:',service.name);if(name===null)return;
    const raw=prompt('Preço em MT (deixa vazio para sob consulta):',String(service.price_mzn??''));if(raw===null)return;
    const price=raw.trim()===''?null:Number(raw);if(!name.trim()||(price!==null&&(!Number.isFinite(price)||price<0)))throw new Error('Indica um nome e um preço válidos, ou deixa vazio para sob consulta.');
-   const durationRaw=prompt('Duração em minutos (opcional):',String(service.duration_minutes??''));if(durationRaw===null)return;const duration=durationRaw.trim()===''?null:Number(durationRaw);if(duration!==null&&(!Number.isInteger(duration)||duration<5||duration>1440))throw new Error('A duração deve estar entre 5 e 1440 minutos.');const priceType=prompt('Tipo de preço: fixed, from ou variable',service.price_type||'fixed');if(priceType===null)return;if(!['fixed','from','variable'].includes(priceType))throw new Error('Tipo de preço inválido.');const description=prompt('Descrição e detalhes do procedimento:',service.procedure_details?.description||'');if(description===null)return;const {error:updateError}=await supabaseClient.from('services').update({name:name.trim(),price_mzn:price,price_type:priceType,duration_minutes:duration,procedure_details:{...(service.procedure_details||{}),description:description.trim()}}).eq('id',service.id).in('salon_id',ids);
+   const durationRaw=prompt('Duração em minutos (opcional):',String(service.duration_minutes??''));if(durationRaw===null)return;const duration=durationRaw.trim()===''?null:Number(durationRaw);if(duration!==null&&(!Number.isInteger(duration)||duration<5||duration>1440))throw new Error('A duração deve estar entre 5 e 1440 minutos.');const priceType=prompt('Tipo de preço: fixed, from ou variable',service.price_type||'fixed');if(priceType===null)return;if(!['fixed','from','variable'].includes(priceType))throw new Error('Tipo de preço inválido.');const details={...(service.procedure_details||{})};
+   const editableDetails=[['description','Descrição geral do procedimento'],['included','O que está incluído'],['technique','Técnica ou método utilizado'],['materials','Materiais e produtos'],['preparation','Preparação antes do atendimento'],['aftercare','Cuidados posteriores'],['category_details','Detalhes adicionais da categoria']];
+   for(const [key,label] of editableDetails){const value=prompt(label+':',String(details[key]||''));if(value===null)return;details[key]=value.trim();}
+   const categoryName=state.categories.find(category=>category.id===service.category_id)?.name||'';
+   const attributes={...(details.category_attributes||{})};
+   for(const [key,label] of categoryAttributeDefinitions(categoryName)){const value=prompt('Especificação — '+label+':',String(attributes[key]||''));if(value===null)return;attributes[key]=value.trim();}
+   details.category_attributes=Object.fromEntries(Object.entries(attributes).filter(([,value])=>String(value||'').trim()));
+   const cleanDetails=Object.fromEntries(Object.entries(details).filter(([,value])=>typeof value==='string'?Boolean(value):Boolean(value&&Object.keys(value).length)));
+   const {error:updateError}=await supabaseClient.from('services').update({name:name.trim(),price_mzn:price,price_type:priceType,duration_minutes:duration,procedure_details:cleanDetails}).eq('id',service.id).in('salon_id',ids);
    if(updateError)throw updateError;await refreshOwnerServiceList();ownerMessage('Serviço actualizado.','success');return;
   }
   if(!confirm('Queres remover este serviço do teu salão?'))return;
