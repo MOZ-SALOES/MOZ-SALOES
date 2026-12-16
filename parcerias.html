@@ -28,11 +28,12 @@ footer{max-width:1120px;margin:25px auto;padding:0 18px 35px;color:#77859a;font-
 <div class="layout">
 <section class="panel" aria-labelledby="builderTitle">
 <h2 id="builderTitle">Construtor de proposta de campanha</h2>
-<p class="muted">Preenche os dados para veres como uma campanha identificada como patrocinada poderá aparecer. Os dados ficam apenas nesta página até preparares o email.</p>
+<p class="muted">Preenche os dados para veres uma pré-visualização. Ao enviares o pedido com consentimento, a proposta será registada na caixa administrativa para análise. A pré-visualização não activa anúncios nem reserva posições.</p>
 <form id="campaignForm">
 <div class="form-grid">
 <div class="field"><label for="company">Empresa / organização</label><input id="company" name="company" maxlength="90" required placeholder="Nome da organização"></div>
 <div class="field"><label for="contact">Pessoa de contacto</label><input id="contact" name="contact" maxlength="80" required placeholder="Nome do contacto"></div>
+<div class="field"><label for="contactEmail">Email profissional</label><input id="contactEmail" name="contactEmail" type="email" maxlength="160" required placeholder="nome@empresa.co.mz"></div>
 <div class="field full"><label for="campaign">Nome da campanha</label><input id="campaign" name="campaign" maxlength="90" required placeholder="Ex.: Semana da Beleza Moçambicana"></div>
 <div class="field"><label for="objective">Objectivo</label><select id="objective" name="objective"><option value="Reconhecimento de marca">Reconhecimento de marca</option><option value="Divulgação de produto ou serviço">Divulgação de produto ou serviço</option><option value="Formação e capacitação">Formação e capacitação</option><option value="Apoio a profissionais locais">Apoio a profissionais locais</option><option value="Campanha institucional">Campanha institucional</option></select></div>
 <div class="field"><label for="placement">Formato pretendido</label><select id="placement" name="placement"><option value="Faixa patrocinada no directório">Faixa patrocinada no directório</option><option value="Destaque patrocinado numa categoria">Destaque patrocinado numa categoria</option><option value="Campanha educativa ou institucional">Campanha educativa ou institucional</option><option value="Apoio a uma iniciativa local">Apoio a uma iniciativa local</option></select></div>
@@ -69,6 +70,9 @@ footer{max-width:1120px;margin:25px auto;padding:0 18px 35px;color:#77859a;font-
 <div class="actions"><button class="btn" type="button" id="generateBtn">Gerar resumo para contacto</button><button class="btn secondary" type="button" id="copyBtn" disabled>Copiar resumo</button></div>
 <div id="briefOutput" class="output" aria-live="polite">O resumo da proposta será preparado aqui. Podes copiá-lo ou enviá-lo por email para discussão.</div>
 <a class="btn secondary" id="emailBtn" href="mailto:mozdigitalmarket@gmail.com?subject=Proposta%20de%20parceria%20-%20MOZ%20SAL%C3%95ES" style="display:inline-block;text-decoration:none;margin-top:10px">Preparar email para a equipa</a>
+<label class="choice" for="campaignConsent" style="margin-top:12px"><input id="campaignConsent" type="checkbox"> Autorizo o MOZ SALÕES a guardar estes dados para analisar e responder a esta proposta. *</label>
+<button class="btn" type="button" id="submitCampaignRequest" disabled style="margin-top:10px">Enviar pedido de campanha para análise</button>
+<p id="campaignSubmitStatus" class="muted" role="status" aria-live="polite"></p>
 </aside>
 </div>
 <section class="more" aria-label="Outras formas de colaboração">
@@ -78,8 +82,12 @@ footer{max-width:1120px;margin:25px auto;padding:0 18px 35px;color:#77859a;font-
 </section>
 </main>
 <footer><span>MOZ SALÕES · Laboratório de parcerias</span><span>Sem pagamentos, publicação ou recolha automática de dados nesta demonstração.</span></footer>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" onerror="this.onerror=null;this.src='https://unpkg.com/@supabase/supabase-js@2'"></script>
 <script>
 (() => {
+ const SUPABASE_URL='https://wxwbxvvjsgmsrukdfmzq.supabase.co';
+ const SUPABASE_PUBLISHABLE_KEY='sb_publishable_W7Kyr0OpmOnGqApgnK8Oyg_uyT7RiXB';
+ const client=window.supabase?.createClient?window.supabase.createClient(SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY,{auth:{persistSession:false,autoRefreshToken:false,detectSessionInUrl:false,storage:{getItem:()=>null,setItem:()=>{},removeItem:()=>{}}}}):null;
  const form=document.getElementById('campaignForm');
  const $=id=>document.getElementById(id);
  let currentBrief='';
@@ -87,7 +95,7 @@ footer{max-width:1120px;margin:25px auto;padding:0 18px 35px;color:#77859a;font-
  const value=id=>$(id).value.trim();
  const formatBudget=raw=>raw?Number(raw).toLocaleString('pt-MZ')+' MT':'A definir';
  function collect(){
-  return {company:value('company'),contact:value('contact'),campaign:value('campaign'),objective:value('objective'),placement:value('placement'),start:value('startDate'),end:value('endDate'),budget:value('budget'),cta:value('cta')||'Saber mais',provinces:selectedProvinces(),headline:value('headline'),message:value('message'),destination:value('destination')};
+  return {company:value('company'),contact:value('contact'),contactEmail:value('contactEmail'),campaign:value('campaign'),objective:value('objective'),placement:value('placement'),start:value('startDate'),end:value('endDate'),budget:value('budget'),cta:value('cta')||'Saber mais',provinces:selectedProvinces(),headline:value('headline'),message:value('message'),destination:value('destination')};
  }
  function render(){
   const d=collect();
@@ -100,7 +108,7 @@ footer{max-width:1120px;margin:25px auto;padding:0 18px 35px;color:#77859a;font-
   ['Formato: '+d.placement,'Objectivo: '+d.objective,'Território: '+territory,'Período: '+(d.start||'por definir')+' a '+(d.end||'por definir'),'Orçamento indicativo: '+formatBudget(d.budget)].forEach(t=>{const li=document.createElement('li');li.textContent=t;$('summaryList').appendChild(li);});
  }
  function makeBrief(d){
-  return ['PROPOSTA DE CAMPANHA — MOZ SALÕES','', 'Organização: '+d.company,'Contacto: '+d.contact,'Campanha: '+d.campaign,'Objectivo: '+d.objective,'Formato pretendido: '+d.placement,'Território: '+(d.provinces.length?d.provinces.join(', '):'Por definir'),'Período pretendido: '+(d.start||'Por definir')+' a '+(d.end||'Por definir'),'Orçamento indicativo: '+formatBudget(d.budget),'','Título: '+d.headline,'Mensagem: '+d.message,'Texto do botão: '+d.cta,'Destino: '+(d.destination||'Por definir'),'','Nota: proposta preliminar para discussão. Não representa reserva, publicação, alcance garantido, preço aprovado ou contrato.'].join('\n');
+  return ['PROPOSTA DE CAMPANHA — MOZ SALÕES','', 'Organização: '+d.company,'Contacto: '+d.contact,'Email: '+d.contactEmail,'Campanha: '+d.campaign,'Objectivo: '+d.objective,'Formato pretendido: '+d.placement,'Território: '+(d.provinces.length?d.provinces.join(', '):'Por definir'),'Período pretendido: '+(d.start||'Por definir')+' a '+(d.end||'Por definir'),'Orçamento indicativo: '+formatBudget(d.budget),'','Título: '+d.headline,'Mensagem: '+d.message,'Texto do botão: '+d.cta,'Destino: '+(d.destination||'Por definir'),'','Nota: proposta preliminar para discussão. Não representa reserva, publicação, alcance garantido, preço aprovado ou contrato.'].join('\n');
  }
  form.addEventListener('input',render);
  form.addEventListener('change',render);
@@ -109,16 +117,58 @@ footer{max-width:1120px;margin:25px auto;padding:0 18px 35px;color:#77859a;font-
   if(!form.reportValidity())return;
   const d=collect();
   if(d.start&&d.end&&d.end<d.start){$('formMessage').textContent='A data de fim não pode ser anterior à data de início.';return;}
-  $('formMessage').textContent='Pré-visualização actualizada. Ainda não existe publicação nem reserva.';
+  $('formMessage').textContent='Pré-visualização actualizada. A pré-visualização não publica anúncios nem reserva inventário. Depois de gerar o resumo, podes enviar um pedido real para a caixa administrativa; a equipa analisa disponibilidade e condições antes de qualquer campanha.';
   render();
  });
- $('generateBtn').addEventListener('click',()=>{
+ async function submitCampaignRequest(){
+ if(!currentBrief){$('campaignSubmitStatus').textContent='Gera novamente o resumo da campanha antes de enviar.';return;}
+ if(!$('campaignConsent').checked){$('campaignSubmitStatus').textContent='Confirma a autorização para guardar e analisar esta proposta.';$('campaignConsent').focus();return;}
+ if(!client){$('campaignSubmitStatus').textContent='O serviço seguro de submissão está indisponível. Usa o email alternativo.';return;}
+ const d=collect();
+ if(!d.contactEmail||!$('contactEmail').checkValidity()){$('campaignSubmitStatus').textContent='Indica um email profissional válido.';return;}
+ const button=$('submitCampaignRequest');button.disabled=true;button.textContent='A enviar pedido…';
+ try{
+  const proposal=[
+   'Campanha: '+d.campaign,
+   'Objectivo: '+d.objective,
+   'Formato pretendido: '+d.placement,
+   'Território: '+(d.provinces.join(', ')||'Por definir'),
+   'Período: '+(d.start||'A definir')+' a '+(d.end||'A definir'),
+   'Orçamento indicativo: '+formatBudget(d.budget),
+   'Título patrocinado: '+d.headline,
+   'Mensagem: '+d.message,
+   'CTA: '+d.cta,
+   'Destino: '+(d.destination||'A definir')
+  ].join('\n');
+  if(proposal.length>2400)throw new Error('A proposta excede o limite de texto. Reduz alguns campos.');
+  const {error}=await client.from('moz_partner_proposals').insert({
+   organization:d.company,
+   organization_type:'Marca / empresa / organização',
+   contact_name:d.contact,
+   contact_email:d.contactEmail.toLowerCase(),
+   contact_phone:null,
+   province:d.provinces.join(', ')||null,
+   interest_area:'Campanha patrocinada: '+d.placement,
+   contribution_type:'Orçamento indicativo: '+formatBudget(d.budget)+' · Objectivo: '+d.objective,
+   proposal
+  });
+  if(error)throw error;
+  $('campaignSubmitStatus').textContent='Pedido de campanha recebido e registado para análise. A submissão não activa anúncios nem garante alcance; a equipa confirmará inventário, condições e próximos passos.';
+  button.textContent='Pedido enviado';button.disabled=true;
+ }catch(error){
+  $('campaignSubmitStatus').textContent='Não foi possível registar o pedido: '+(error.message||'erro de ligação')+'. Podes tentar novamente mais tarde.';
+  button.disabled=false;button.textContent='Tentar enviar novamente';
+ }
+}
+$('submitCampaignRequest').addEventListener('click',submitCampaignRequest);
+form.addEventListener('input',event=>{if(event.target.id==='campaignConsent')return;currentBrief='';$('copyBtn').disabled=true;$('submitCampaignRequest').disabled=true;$('briefOutput').textContent='Os dados foram alterados. Gere novamente o resumo para preparar o envio.';});
+$('generateBtn').addEventListener('click',()=>{
   if(!form.reportValidity())return;
   const d=collect();
   if(d.start&&d.end&&d.end<d.start){$('formMessage').textContent='A data de fim não pode ser anterior à data de início.';return;}
   currentBrief=makeBrief(d);
   $('briefOutput').textContent=currentBrief;
-  $('copyBtn').disabled=false;
+  $('copyBtn').disabled=false;$('submitCampaignRequest').disabled=false;$('submitCampaignRequest').textContent='Enviar pedido de campanha para análise';
   const subject=encodeURIComponent('Proposta de parceria — '+d.campaign);
   const body=encodeURIComponent(currentBrief);
   $('emailBtn').href='mailto:mozdigitalmarket@gmail.com?subject='+subject+'&body='+body;
@@ -134,6 +184,7 @@ footer{max-width:1120px;margin:25px auto;padding:0 18px 35px;color:#77859a;font-
  });
  form.addEventListener('reset',()=>{
   currentBrief='';
+  $('submitCampaignRequest').disabled=true;$('submitCampaignRequest').textContent='Enviar pedido de campanha para análise';$('campaignConsent').checked=false;$('campaignSubmitStatus').textContent='';
   $('briefOutput').textContent='O resumo da proposta será preparado aqui. Podes copiá-lo ou enviá-lo por email para discussão.';
   $('copyBtn').disabled=true;
   $('emailBtn').href='mailto:mozdigitalmarket@gmail.com?subject=Proposta%20de%20parceria%20-%20MOZ%20SAL%C3%95ES';

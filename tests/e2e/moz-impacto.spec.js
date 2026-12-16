@@ -70,3 +70,91 @@ test('MOZ IMPACTO remains readable on mobile without horizontal overflow', async
   expect(dimensions.scroll).toBeLessThanOrEqual(dimensions.client);
   await expect(page.locator('#org')).toBeVisible();
 });
+
+
+test('MOZ IMPACTO submits a consented partnership proposal to the shared admin inbox', async ({ page }) => {
+  let submitted = null;
+  await page.route('**/*supabase-js@2*', route => route.fulfill({
+    status: 200,
+    contentType: 'application/javascript',
+    body: `window.supabase={createClient:()=>({from:table=>({insert:async payload=>{window.__submittedTable=table;window.__submittedPayload=payload;return {error:null};}})})};`
+  }));
+  await page.goto('/moz-impacto.html');
+  await page.locator('#org').fill('Marca Moçambicana');
+  await page.locator('#contactName').fill('Ana');
+  await page.locator('#contactEmail').fill('ana@example.co.mz');
+  await page.locator('#partnerKind').selectOption('Marca ou fabricante');
+  await page.locator('#program').selectOption('Cadeia de Produtos e Fornecedores');
+  await page.locator('#contribution').fill('Produtos para demonstração e amostras.');
+  await page.locator('#goals').fill('Apoiar a demonstração de produtos capilares em salões participantes.');
+  await page.locator('[name="model"][value="Produtos ou equipamentos"]').check();
+  await page.locator('#impactForm button[type="submit"]').click();
+  await expect(page.locator('#submitPartnerProposal')).toBeEnabled();
+  await page.locator('#impactConsent').check();
+  await page.locator('#submitPartnerProposal').click();
+  await expect(page.locator('#submissionStatus')).toContainText('Proposta recebida e registada');
+  submitted = await page.evaluate(() => ({table:window.__submittedTable,payload:window.__submittedPayload}));
+  expect(submitted.table).toBe('moz_partner_proposals');
+  expect(submitted.payload.organization).toBe('Marca Moçambicana');
+  expect(submitted.payload.organization_type).toBe('Marca ou fabricante');
+  expect(submitted.payload.interest_area).toBe('Cadeia de Produtos e Fornecedores');
+  expect(submitted.payload.proposal.length).toBeLessThanOrEqual(2500);
+});
+
+test('MOZ IMPACTO requires explicit consent before sending and prevents stale proposal submission', async ({ page }) => {
+  await page.route('**/*supabase-js@2*', route => route.fulfill({
+    status: 200, contentType: 'application/javascript',
+    body: `window.supabase={createClient:()=>({from:()=>({insert:async()=>({error:null})})})};`
+  }));
+  await page.goto('/moz-impacto.html');
+  await page.locator('#org').fill('Empresa Exemplo');
+  await page.locator('#contactName').fill('Maria');
+  await page.locator('#contactEmail').fill('maria@example.org');
+  await page.locator('#partnerKind').selectOption('Outra organização');
+  await page.locator('#program').selectOption('Proposta transversal');
+  await page.locator('#goals').fill('Criar um piloto para apoiar profissionais de beleza.');
+  await page.locator('#impactForm button[type="submit"]').click();
+  await page.locator('#submitPartnerProposal').click();
+  await expect(page.locator('#submissionStatus')).toContainText('confirma a autorização');
+  await page.locator('#impactConsent').check();
+  await page.locator('#goals').fill('Alteração depois da nota.');
+  await expect(page.locator('#submitPartnerProposal')).toBeDisabled();
+});
+
+
+test('all MOZ IMPACTO programmes can independently submit a proposal to the shared inbox', async ({ page }) => {
+  await page.route('**/*supabase-js@2*', route => route.fulfill({
+    status: 200,
+    contentType: 'application/javascript',
+    body: `window.__impactSubmissions=[];window.supabase={createClient:()=>({from:table=>({insert:async payload=>{window.__impactSubmissions.push({table,payload});return {error:null};}})})};`
+  }));
+  await page.goto('/moz-impacto.html');
+  await page.addStyleTag({ content: 'html{scroll-behavior:auto!important}*,*::before,*::after{scroll-behavior:auto!important;transition:none!important;animation:none!important}' });
+  const programmeButtons = page.locator('[data-program]');
+  const programmes = await programmeButtons.evaluateAll(nodes => nodes.map(node => node.dataset.program));
+  expect(programmes.length).toBeGreaterThanOrEqual(7);
+  expect(new Set(programmes).size).toBe(programmes.length);
+
+  for (let index = 0; index < programmes.length; index++) {
+    await programmeButtons.nth(index).click();
+    await expect(page.locator('#program')).toHaveValue(programmes[index]);
+    await page.locator('#org').fill('Organização MOZ IMPACTO ' + (index + 1));
+    await page.locator('#contactName').fill('Responsável ' + (index + 1));
+    await page.locator('#contactEmail').fill('impacto' + (index + 1) + '@example.co.mz');
+    await page.locator('#partnerKind').selectOption('Outra organização');
+    await page.locator('#goals').fill('Apoiar e desenvolver o programa ' + programmes[index] + ' em Moçambique.');
+    await page.locator('#impactForm button[type="submit"]').click();
+    await expect(page.locator('#submitPartnerProposal')).toBeEnabled();
+    await page.locator('#impactConsent').check();
+    await page.locator('#submitPartnerProposal').click();
+    await expect(page.locator('#submissionStatus')).toContainText('Proposta recebida e registada');
+    const saved = await page.evaluate(() => window.__impactSubmissions.at(-1));
+    expect(saved.table).toBe('moz_partner_proposals');
+    expect(saved.payload.organization).toBe('Organização MOZ IMPACTO ' + (index + 1));
+    expect(saved.payload.interest_area).toBe(programmes[index]);
+    expect(saved.payload.proposal).toContain('Apoiar e desenvolver o programa ' + programmes[index]);
+    await page.locator('#impactForm').evaluate(form => form.reset());
+  }
+  const submissions = await page.evaluate(() => window.__impactSubmissions);
+  expect(submissions).toHaveLength(programmes.length);
+});
