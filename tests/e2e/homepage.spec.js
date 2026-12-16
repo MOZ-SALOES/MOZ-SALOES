@@ -177,6 +177,13 @@ test('booking from comparison delegates to the existing directory booking flow',
   await page.goto('/');
   await page.locator('#enterMozSite').click();
   await expect(page.locator('#mozIntro')).toBeHidden();
+  await page.waitForFunction(() =>
+    Boolean(window.mozCompareContext && document.querySelector('#mozCompareModal #mozCompareCards'))
+  );
+
+  // Install the directory sentinel and activate the comparison action in one
+  // browser task so an asynchronous directory refresh cannot replace the
+  // sentinel between setup and the delegated click.
   await page.evaluate(() => {
     const results = document.querySelector('#results');
     const original = document.createElement('button');
@@ -191,9 +198,9 @@ test('booking from comparison delegates to the existing directory booking flow',
     action.type = 'button';
     action.dataset.bookSalon = 'test-salon-id';
     modal.querySelector('#mozCompareCards').append(action);
+    action.click();
   });
 
-  await page.locator('#mozCompareCards [data-book-salon]').click();
   await expect.poll(() => page.evaluate(() => window.__comparisonBookingDelegated)).toBe(true);
   await expect(page.locator('#mozCompareModal')).not.toHaveClass(/is-open/);
 });
