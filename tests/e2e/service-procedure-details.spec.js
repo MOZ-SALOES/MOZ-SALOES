@@ -157,6 +157,10 @@ test('category selection generates the correct procedure-specific fields', async
   await expect(page.locator('#mozIntro')).toBeHidden();
   await page.locator('#ownerSection').evaluate(node => { node.hidden = false; });
   await page.locator('#ownerDashboard').evaluate(node => { node.hidden = false; });
+  // O catálogo de serviços está dentro do gestor de salões, que também só é
+  // mostrado após autenticação. Expor esse contentor como parte do cenário
+  // de teste, sem alterar a lógica de produção nem simular credenciais.
+  await page.locator('#ownerSalonManager').evaluate(node => { node.hidden = false; });
   // Abrir as definições pelo controlo público, tal como o proprietário faria.
   await page.locator('#ownerSettingsToggle').click();
   await expect(page.locator('#ownerSettingsHub')).toBeVisible();
