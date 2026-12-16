@@ -191,6 +191,7 @@ test('category selection generates the correct procedure-specific fields', async
   await expect(fields).toContainText('Acabamento ou formato');
   await expect(fields).toContainText('Decoração ou nail art');
   await expect(fields.locator('input[data-category-attribute="length"]')).toHaveValue('Médio');
-  const dimensions = await page.evaluate(() => ({ viewport: document.documentElement.clientWidth, document: document.documentElement.scrollWidth }));
+  const dimensions = await page.evaluate(() => ({ viewport: document.documentElement.clientWidth, document: document.documentElement.scrollWidth, offenders: [...document.querySelectorAll('body *')].map(node => ({tag:node.tagName,id:node.id,className:typeof node.className==='string'?node.className:'',width:Math.round(node.getBoundingClientRect().width),right:Math.round(node.getBoundingClientRect().right),left:Math.round(node.getBoundingClientRect().left),display:getComputedStyle(node).display,position:getComputedStyle(node).position})).filter(node => node.width>0 && (node.right>document.documentElement.clientWidth+1 || node.left< -1)).sort((a,b)=>b.right-a.right).slice(0,20) }));
+  console.log('[mobile-overflow-diagnostic]', JSON.stringify(dimensions));
   expect(dimensions.document).toBeLessThanOrEqual(dimensions.viewport + 1);
 });
