@@ -4,6 +4,9 @@ test('MOZ NEGÓCIOS hub has eight working paths and responsive accessible cards'
   await page.goto('/moz-negocios.html');
   await expect(page).toHaveTitle(/MOZ NEGÓCIOS/i);
   await expect(page.getByRole('heading', { level: 1 })).toContainText('O próximo negócio da beleza pode começar aqui');
+  await page.goto('/');
+  await expect(page.locator('a[href="./moz-negocios.html"]').first()).toBeVisible();
+  await page.goto('/moz-negocios.html');
   const cards = page.locator('.cards > .card');
   await expect(cards).toHaveCount(8);
   await expect(cards.nth(0)).toContainText('Patrocínios e parcerias');
