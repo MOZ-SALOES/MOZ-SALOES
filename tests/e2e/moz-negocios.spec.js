@@ -164,7 +164,7 @@ test('MOZ Eventos calcula e guarda um rascunho de proposta', async ({ page }) =>
   await page.locator('.item-price').first().fill('500');
   await page.locator('#transport').fill('100');
   await page.getByRole('button', { name: 'Actualizar proposta' }).click();
-  await expect(page.locator('#total')).toContainText('1 100');
+  await expect(page.locator('#total')).toHaveText('1100,00 MT');
   await page.getByRole('button', { name: 'Guardar rascunho' }).click();
   await expect(page.locator('#saved')).toContainText('Salão de teste');
 });
