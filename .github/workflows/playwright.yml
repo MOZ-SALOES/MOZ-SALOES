@@ -29,6 +29,22 @@ jobs:
         with:
           node-version: 22
 
+      - name: Cache npm packages
+        uses: actions/cache@v4
+        with:
+          path: ~/.npm
+          key: ubuntu-24.04-npm-${{ hashFiles('package.json') }}
+          restore-keys: |
+            ubuntu-24.04-npm-
+
+      - name: Cache Playwright browsers
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/ms-playwright
+          key: ubuntu-24.04-playwright-${{ hashFiles('package.json') }}
+          restore-keys: |
+            ubuntu-24.04-playwright-
+
       - name: Install test dependencies
         run: npm install --no-audit --no-fund
 
