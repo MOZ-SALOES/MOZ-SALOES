@@ -27,7 +27,9 @@ test('service procedure details are captured and shown to customers', async ({ p
   expect(response.ok()).toBeTruthy();
   const source = await response.text();
   expect(source).toContain('duration_minutes:x.duration');
-  expect(source).toContain('procedure_details:x.details');
+  expect(source).toContain('procedure_details:Object.fromEntries');
+  expect(source).toContain('description:x.details');
+  expect(source).toContain('category_attributes:Object.fromEntries');
   expect(source).toContain('service?.duration_minutes');
   expect(source).toContain('service?.procedure_details?.description');
   expect(source).toContain('x.procedure_details?.description');
@@ -152,6 +154,7 @@ test('category selection generates the correct procedure-specific fields', async
   await page.setViewportSize({ width: 320, height: 760 });
   await page.goto('/');
   await page.locator('#ownerSection').evaluate(node => { node.hidden = false; });
+  await page.locator('#ownerDashboard').evaluate(node => { node.hidden = false; });
   const category = page.locator('.owner-service-category').first();
   await category.evaluate(select => {
     const option = document.createElement('option');
