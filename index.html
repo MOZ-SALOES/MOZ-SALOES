@@ -501,6 +501,13 @@ body{min-width:0}
 }
 
 
+
+/* Painel do proprietário: largura fluida real em telemóveis estreitos. */
+body.owner-workspace main{width:100%;max-width:100%;min-width:0;box-sizing:border-box}
+body.owner-workspace #ownerSection{display:block;width:100%;max-width:980px;min-width:0;box-sizing:border-box;margin-inline:auto}
+body.owner-workspace #ownerDashboard,body.owner-workspace #ownerDashboard>.owner-card{width:100%;max-width:100%;min-width:0;box-sizing:border-box}
+body.owner-workspace #ownerDashboard .owner-actions,body.owner-workspace #ownerDashboard .status{min-width:0;max-width:100%;flex-wrap:wrap;overflow-wrap:anywhere}
+@media(max-width:480px){body.owner-workspace main{padding-left:12px;padding-right:12px}body.owner-workspace #ownerSection{width:100%;max-width:100%;margin-left:0;margin-right:0}body.owner-workspace #ownerDashboard>.owner-card{padding:12px}body.owner-workspace #ownerDashboard .owner-actions>*{min-width:0;max-width:100%;overflow-wrap:anywhere}}
 /* Regras finais de responsividade: aplicadas depois de todos os estilos do site. */
 @media(max-width:480px){
  header{width:100%;max-width:100%;min-width:0;flex-wrap:wrap;align-items:flex-start;gap:8px;padding:10px 12px}
