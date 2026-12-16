@@ -153,6 +153,8 @@ test('public salon service cards link to their individual procedure sheet', asyn
 test('category selection generates the correct procedure-specific fields', async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 760 });
   await page.goto('/');
+  await page.locator('#enterMozSite').click();
+  await expect(page.locator('#mozIntro')).toBeHidden();
   await page.locator('#ownerSection').evaluate(node => { node.hidden = false; });
   await page.locator('#ownerDashboard').evaluate(node => { node.hidden = false; });
   const category = page.locator('.owner-service-category').first();
@@ -168,7 +170,9 @@ test('category selection generates the correct procedure-specific fields', async
   await expect(fields).toContainText('Estilo ou modelo');
   await expect(fields).toContainText('Comprimento');
   await expect(fields).toContainText('Técnica de aplicação');
-  await fields.locator('input[data-category-attribute="length"]').fill('Médio');
+  const lengthField = fields.locator('input[data-category-attribute="length"]');
+  await expect(lengthField).toBeVisible();
+  await lengthField.fill('Médio');
 
   await category.evaluate(select => {
     const option = document.createElement('option');
