@@ -6,7 +6,8 @@ const keyRoutes = [
   '/ecossistema.html',
   '/moz-emprego.html',
   '/moz-divulga.html',
-  '/moz-dados-impacto.html'
+  '/moz-dados-impacto.html',
+  '/moz-negocios.html'
 ];
 
 test('primary site navigation exposes working landmarks and key destinations', async ({ page }) => {
