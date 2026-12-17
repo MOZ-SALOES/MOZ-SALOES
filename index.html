@@ -556,6 +556,13 @@ body{min-width:0}
   #mozIntro .intro-enter{max-width:100%!important;white-space:normal!important}
 }
 @media(max-width:360px){#mozIntro .intro-content{padding:12px!important}#mozIntro .intro-name{font-size:clamp(1.35rem,7vw,2rem)!important;letter-spacing:0!important}}
+/* Em ecrãs estreitos, a navegação do cabeçalho deve quebrar em linhas em vez de alargar o documento. */
+@media(max-width:480px){
+ header .main-nav{flex-wrap:wrap!important;justify-content:flex-start;gap:6px;overflow:visible}
+ header .main-nav>a:not(.publish-salon-link){flex:0 1 auto;min-width:0;max-width:100%;white-space:normal;overflow-wrap:anywhere}
+ header .main-nav .moz-tools-menu{flex:0 1 auto;min-width:0;max-width:100%}
+ header .main-nav .moz-tools-menu>summary{white-space:normal;overflow-wrap:anywhere}
+}
 </style>
 </head>
 <body>
