@@ -1,9 +1,6 @@
 const { test, expect } = require('@playwright/test');
 
-// This one focused test re-enables image loading and substitutes a tiny local response
-// for public salon photos, so the suite checks image rendering without downloading production files.
-test.use({ launchOptions: { args: [] } });
-
+// The test route below returns a tiny local image; real Storage images remain enabled in CI.
 const tinyPng = Buffer.from(
   'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+/0S8AAAAASUVORK5CYII=',
   'base64'

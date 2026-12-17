@@ -11,11 +11,6 @@ module.exports = defineConfig({
     baseURL: 'http://127.0.0.1:4173',
     trace: 'retain-on-failure',
     screenshot: 'only-on-failure',
-    // Most E2E checks validate UI and behaviour, not the download of production-sized photos.
-    // Keep CI from repeatedly consuming the live Supabase Storage egress quota.
-    launchOptions: {
-      args: process.env.CI ? ['--blink-settings=imagesEnabled=false'] : [],
-    },
   },
   projects: [
     { name: 'chromium-desktop', use: { ...devices['Desktop Chrome'] } },
