@@ -54,6 +54,35 @@ test('quick navigation destinations point to real sections on the homepage', asy
   await expect(page.locator('#mobileRegisterNav')).toHaveAttribute('type', 'button');
 });
 
+test('urgent entry cards and drawer actions wrap at 320px without horizontal overflow', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 740 });
+  await page.goto('/');
+  if (await page.locator('#mozIntro').isVisible()) await page.locator('#enterMozSite').click();
+
+  const urgent = page.locator('main .moz-urgent-entry').first();
+  await expect(urgent).toBeVisible();
+  const actions = urgent.locator(':scope > a');
+  await expect(actions).toHaveCount(2);
+  const actionDimensions = await actions.evaluateAll(nodes => nodes.map(node => {
+    const rect = node.getBoundingClientRect();
+    const style = getComputedStyle(node);
+    return { width: rect.width, right: rect.right, whiteSpace: style.whiteSpace, scrollWidth: node.scrollWidth };
+  }));
+  for (const action of actionDimensions) {
+    expect(action.width).toBeGreaterThan(0);
+    expect(action.right).toBeLessThanOrEqual(321);
+    expect(action.whiteSpace).not.toBe('nowrap');
+    expect(action.scrollWidth).toBeLessThanOrEqual(action.width + 1);
+  }
+
+  const tools = page.locator('#service-tools');
+  await tools.locator('summary').click();
+  const drawerWidth = await tools.locator('.moz-drawer-content').evaluate(node => ({
+    client: node.clientWidth, scroll: node.scrollWidth
+  }));
+  expect(drawerWidth.scroll).toBeLessThanOrEqual(drawerWidth.client + 1);
+});
+
 test('homepage and dedicated app do not introduce horizontal page overflow at common widths', async ({ page }) => {
   const widths = [320, 360, 390, 430, 768, 1024, 1280, 1440];
   for (const route of ['/', '/app.html']) {
