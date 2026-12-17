@@ -54,3 +54,15 @@ test('homepage directory reads use local E2E fixtures, never production PostgRES
   expect(restResponses.some(response => response.path.endsWith('/salons'))).toBe(true);
   expect(restResponses.some(response => response.path.endsWith('/categories'))).toBe(true);
 });
+test('Supabase and Storage fixtures also cover pages opened from the browser context', async ({ page, context }) => {
+  const secondPage = await context.newPage();
+  const restResponses = [];
+  secondPage.on('response', async response => {
+    if (!new URL(response.url()).pathname.startsWith('/rest/v1/')) return;
+    restResponses.push((await response.allHeaders())['x-moz-e2e-fixture']);
+  });
+  await secondPage.goto('/');
+  await expect.poll(() => restResponses.length).toBeGreaterThanOrEqual(5);
+  expect(restResponses.every(value => value === '1')).toBe(true);
+  await secondPage.close();
+});

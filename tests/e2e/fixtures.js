@@ -85,8 +85,8 @@ function applySimpleFilters(rows, url) {
 }
 
 const test = base.extend({
-  supabaseEgressGuard: [async ({ page }, use) => {
-    await page.route('**/rest/v1/**', async route => {
+  supabaseEgressGuard: [async ({ context }, use) => {
+    await context.route('**/rest/v1/**', async route => {
       const request = route.request();
       const method = request.method();
       const headers = {
@@ -143,14 +143,14 @@ const test = base.extend({
     });
 
     // Block any Storage operation other than the public image fixture below.
-    await page.route('**/storage/v1/**', async route => {
+    await context.route('**/storage/v1/**', async route => {
       await route.fulfill({
         status: 403,
         contentType: 'application/json',
         body: JSON.stringify({ message: 'E2E: acesso à Storage de produção bloqueado.' }),
       });
     });
-    await page.route('**/storage/v1/object/public/salon-images/**', async route => {
+    await context.route('**/storage/v1/object/public/salon-images/**', async route => {
       if (route.request().method() !== 'GET') {
         await route.fulfill({ status: 403, body: 'E2E storage writes are blocked.' });
         return;
