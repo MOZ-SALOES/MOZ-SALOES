@@ -73,8 +73,54 @@ begin
   if not exists (select 1 from pg_indexes where schemaname='public' and indexname='appointments_salon_pending_date_idx') then
     raise exception 'Fresh install is missing appointments_salon_pending_date_idx';
   end if;
+
+  -- Each target table must have exactly one authenticated SELECT policy and
+  -- retain one anonymous public SELECT policy after policy consolidation.
+  if exists (
+    select 1
+    from (values
+      ('moz_impact_projects'),
+      ('moz_partners'),
+      ('salons'),
+      ('salon_hours'),
+      ('salon_images'),
+      ('services')
+    ) as target(table_name)
+    cross join lateral (
+      select
+        count(*) filter (
+          where cmd in ('SELECT', 'ALL') and 'authenticated' = any(roles)
+        ) as authenticated_read_policies,
+        count(*) filter (
+          where cmd = 'SELECT' and 'anon' = any(roles)
+        ) as anonymous_read_policies
+      from pg_policies
+      where schemaname = 'public' and tablename = target.table_name
+    ) as policy_counts
+    where authenticated_read_policies <> 1
+       or anonymous_read_policies <> 1
+  ) then
+    raise exception 'Public read policy consolidation failed or removed anonymous access';
+  end if;
+
+  -- Splitting former ALL policies must preserve authenticated owner/admin writes.
+  if exists (
+    select 1
+    from (values ('salon_hours'), ('salon_images'), ('services')) as target(table_name)
+    cross join (values ('INSERT'), ('UPDATE'), ('DELETE')) as action(command)
+    where not exists (
+      select 1
+      from pg_policies p
+      where p.schemaname = 'public'
+        and p.tablename = target.table_name
+        and p.cmd = action.command
+        and 'authenticated' = any(p.roles)
+    )
+  ) then
+    raise exception 'Owner/admin write policy missing after public read policy consolidation';
+  end if;
 end
-$$;
+$;
 SQL
 
 echo "All ${#migrations[@]} migration files applied successfully to the clean local database."
