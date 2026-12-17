@@ -3,6 +3,22 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
+<script id="moz-safe-viewport-sync">
+(function(){
+ const root=document.documentElement;
+ const update=function(){
+  const visual=window.visualViewport&&Number.isFinite(window.visualViewport.width)?window.visualViewport.width:Infinity;
+  const layout=Number(root.clientWidth)||Infinity;
+  const width=Math.max(240,Math.floor(Math.min(layout,visual)));
+  if(Number.isFinite(width))root.style.setProperty('--moz-safe-viewport-width',width+'px');
+ };
+ update();
+ window.addEventListener('resize',update,{passive:true});
+ window.addEventListener('orientationchange',update,{passive:true});
+ if(window.visualViewport)window.visualViewport.addEventListener('resize',update,{passive:true});
+ window.addEventListener('pageshow',update);
+})();
+</script>
 
 
 
@@ -575,6 +591,37 @@ html,body{width:100%;min-width:0;max-width:100%}
  #mozIntro .intro-content{padding:12px!important}
  #mozIntro .intro-name{font-size:clamp(1.35rem,7vw,2rem)!important;letter-spacing:0!important}
 }
+</style>
+<style id="moz-safe-viewport-width-fix">
+:root{--moz-safe-viewport-width:100vw}
+#mozIntro{
+ width:var(--moz-safe-viewport-width)!important;
+ max-width:var(--moz-safe-viewport-width)!important;
+ min-width:0!important;
+ left:0!important;right:auto!important;
+ box-sizing:border-box!important;
+}
+#mozIntro .intro-content{
+ width:min(calc(var(--moz-safe-viewport-width) - 24px),560px)!important;
+ max-width:calc(var(--moz-safe-viewport-width) - 24px)!important;
+ min-width:0!important;box-sizing:border-box!important;
+}
+#mozIntro .intro-name,#mozIntro .intro-tagline{
+ max-width:100%!important;min-width:0!important;overflow-wrap:anywhere!important;
+}
+.mobile-quick-nav{
+ width:var(--moz-safe-viewport-width)!important;
+ max-width:var(--moz-safe-viewport-width)!important;
+ left:0!important;right:auto!important;
+ box-sizing:border-box!important;
+}
+.moz-language-panel{
+ width:min(260px,calc(var(--moz-safe-viewport-width) - 24px))!important;
+ max-width:calc(var(--moz-safe-viewport-width) - 24px)!important;
+ min-width:0!important;box-sizing:border-box!important;
+}
+.skip-link{max-width:calc(var(--moz-safe-viewport-width) - 20px)!important;box-sizing:border-box!important}
+.moz-tools-panel{max-width:calc(var(--moz-safe-viewport-width) - 28px)!important;box-sizing:border-box!important}
 </style>
 </head>
 <body>
