@@ -47,5 +47,8 @@ jobs:
         if: steps.playwright-cache.outputs.cache-hit != 'true'
         run: npx playwright install chromium
 
+      - name: Prepare deterministic E2E image fixtures
+        run: node scripts/prepare-e2e.js
+
       - name: Run non-destructive browser tests
         run: npx playwright test --project=${{ matrix.project }}
