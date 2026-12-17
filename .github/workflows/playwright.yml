@@ -1,5 +1,5 @@
 name: Playwright browser checks
-# Trigger a fresh PR validation after replacing the container-based runner.
+# Desktop and mobile suites run independently so one slow project cannot hold the other.
 
 on:
   push:
@@ -17,9 +17,13 @@ concurrency:
 
 jobs:
   browser-tests:
-    name: Desktop and mobile smoke tests
+    name: ${{ matrix.project }} browser tests
     runs-on: ubuntu-24.04
     timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        project: [chromium-desktop, chromium-mobile]
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -44,4 +48,4 @@ jobs:
         run: npx playwright install chromium
 
       - name: Run non-destructive browser tests
-        run: npm run test:e2e
+        run: npx playwright test --project=${{ matrix.project }}
