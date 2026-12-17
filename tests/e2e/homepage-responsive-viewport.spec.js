@@ -26,5 +26,8 @@ test('homepage and fixed overlays stay inside narrow mobile viewports', async ({
     expect(launcher, 'Atalho de ajuda invisível a ' + width + 'px').not.toBeNull();
     expect(launcher.x, 'Atalho de ajuda ultrapassa a margem esquerda a ' + width + 'px').toBeGreaterThanOrEqual(0);
     expect(launcher.x + launcher.width, 'Atalho de ajuda ultrapassa a margem direita a ' + width + 'px').toBeLessThanOrEqual(width + 1);
+    const launcherPosition = await page.locator('#mozHelpLauncher').evaluate(el => ({ left: getComputedStyle(el).left, right: getComputedStyle(el).right }));
+    expect(launcherPosition.left, 'Atalho de ajuda deve usar ancoragem estável à esquerda').toBe('12px');
+    expect(launcherPosition.right, 'Atalho de ajuda não deve depender de cálculo com 100vw').toBe('auto');
   }
 });
