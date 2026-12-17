@@ -56,7 +56,7 @@ SQL
 done
 
 psql "$db_url" -v ON_ERROR_STOP=1 <<'SQL'
-do $$
+do $assert$
 begin
   if to_regclass('public.push_subscriptions') is null then
     raise exception 'Fresh install is missing public.push_subscriptions';
@@ -120,7 +120,7 @@ begin
     raise exception 'Owner/admin write policy missing after public read policy consolidation';
   end if;
 end
-$;
+$assert$;
 SQL
 
 echo "All ${#migrations[@]} migration files applied successfully to the clean local database."
