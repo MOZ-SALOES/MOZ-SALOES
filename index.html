@@ -647,11 +647,14 @@ html,body{width:100%;min-width:0;max-width:100%}
   .moz-language-settings[open] .moz-language-panel {
     position: fixed !important;
     top: 82px !important;
-    left: auto !important;
+    left: 12px !important;
     right: 12px !important;
-    width: min(260px, calc(var(--moz-safe-viewport-width, 100vw) - 24px)) !important;
+    width: auto !important;
     min-width: 0 !important;
-    max-width: calc(var(--moz-safe-viewport-width, 100vw) - 24px) !important;
+    max-width: 260px !important;
+    max-height: calc(100dvh - 100px) !important;
+    overflow-x: hidden !important;
+    overflow-y: auto !important;
     box-sizing: border-box !important;
   }
 }
