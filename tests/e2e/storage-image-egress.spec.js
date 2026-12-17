@@ -36,3 +36,21 @@ test('public salon photos render from a deterministic storage response in E2E', 
   )).toBe(true);
   expect(intercepted).toContain(imageUrl);
 });
+test('homepage directory reads use local E2E fixtures, never production PostgREST', async ({ page }) => {
+  const restResponses = [];
+  page.on('response', async response => {
+    if (!new URL(response.url()).pathname.startsWith('/rest/v1/')) return;
+    restResponses.push({
+      path: new URL(response.url()).pathname,
+      status: response.status(),
+      fixture: (await response.allHeaders())['x-moz-e2e-fixture'],
+    });
+  });
+
+  await page.goto('/');
+  await expect.poll(() => restResponses.length).toBeGreaterThanOrEqual(5);
+  expect(restResponses.every(response => response.fixture === '1')).toBe(true);
+  expect(restResponses.every(response => response.status === 200)).toBe(true);
+  expect(restResponses.some(response => response.path.endsWith('/salons'))).toBe(true);
+  expect(restResponses.some(response => response.path.endsWith('/categories'))).toBe(true);
+});
