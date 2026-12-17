@@ -1314,6 +1314,13 @@ html,body{width:100%;min-width:0;max-width:100%}
 
 <style id="moz-viewport-final-guard">
 /* A abertura e os painéis fixos seguem a largura visual real, não o layout viewport. */
+/* Em ecrãs estreitos, a área principal e o cartão hero respeitam a largura útil. */
+@media(max-width:620px){
+ main{width:100%;max-width:100%;margin-left:0;margin-right:0;padding-left:18px;padding-right:18px;box-sizing:border-box}
+ .hero{width:100%;max-width:100%;min-width:0;box-sizing:border-box}
+ .hero::after{right:0;width:min(360px,100%)}
+}
+
 html,body{min-width:0}
 #mozIntro{
   position:fixed!important;top:0!important;bottom:0!important;
