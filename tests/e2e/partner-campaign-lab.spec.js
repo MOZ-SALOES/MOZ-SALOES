@@ -38,7 +38,7 @@ test('partner lab clearly discloses its demo-only limitations', async ({ page })
   await expect(page.locator('body')).toContainText('Não publica anúncios');
   await expect(page.locator('body')).toContainText('não estima alcance');
   await expect(page.locator('body')).toContainText('equipa técnica do MOZ SALÕES');
-  await expect(page.locator('a[href^="mailto:"]')).toBeAttached();
+  await expect(page.locator('a[href^="mailto:"]').first()).toBeAttached();
 });
 
 test('partner campaign lab resets the preview and generated brief', async ({ page }) => {
