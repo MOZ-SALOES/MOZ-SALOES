@@ -9,6 +9,7 @@ test.use({
 
 test('navigating to another page never overwrites the cached homepage', async ({ page }) => {
   // Keep this service-worker-specific test independent from production Supabase.
+  await page.route('**/*supabase-js@2*', route => route.abort());
   await page.route('**/app.js', route => route.fulfill({
     status: 200,
     contentType: 'application/javascript',
