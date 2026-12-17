@@ -1,4 +1,4 @@
-const { test, expect } = require('@playwright/test');
+const { test, expect } = require('./fixtures');
 
 test('MOZ LABORATORIO publishes 100 searchable innovation challenges', async ({ page }) => {
   await page.goto('/moz-laboratorio.html');

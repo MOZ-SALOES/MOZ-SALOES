@@ -1,4 +1,4 @@
-const { test, expect } = require('@playwright/test');
+const { test, expect } = require('./fixtures');
 
 test('inspiration book opens with a private local gallery', async ({ page }) => {
   await page.goto('/caderno-inspiracoes.html');

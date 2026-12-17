@@ -1,4 +1,4 @@
-const { test, expect } = require('@playwright/test');
+const { test, expect } = require('./fixtures');
 
 test.describe('Partnership section visual polish', () => {
   test('keeps partnership cards professional without removing category icons', async ({ page }) => {

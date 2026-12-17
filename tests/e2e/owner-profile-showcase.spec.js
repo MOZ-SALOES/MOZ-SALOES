@@ -1,4 +1,4 @@
-const { test, expect } = require('@playwright/test');
+const { test, expect } = require('./fixtures');
 
 test.describe('Owner profile showcase', () => {
   test('owner panel includes a customer-facing profile preview and editing shortcuts', async ({ page }) => {

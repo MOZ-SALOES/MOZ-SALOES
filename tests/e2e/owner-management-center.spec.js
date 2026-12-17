@@ -1,4 +1,4 @@
-const { test, expect } = require('@playwright/test');
+const { test, expect } = require('./fixtures');
 
 test('owner dashboard includes the management center and its navigation shortcuts', async ({ page }) => {
   await page.goto('/');

@@ -1,4 +1,4 @@
-const { test, expect } = require('@playwright/test');
+const { test, expect } = require('./fixtures');
 
 async function mockSupabase(page, shouldFail = false) {
   await page.route('**/*supabase-js@2*', route => route.fulfill({

@@ -1,4 +1,4 @@
-const { test, expect } = require('@playwright/test');
+const { test, expect } = require('./fixtures');
 
 test.describe('MOZ DIVULGA — kit de divulgação', () => {
   test('apresenta a ferramenta e valida os campos obrigatórios', async ({ page }) => {

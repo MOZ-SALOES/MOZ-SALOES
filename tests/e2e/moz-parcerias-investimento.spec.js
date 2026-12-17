@@ -1,4 +1,4 @@
-const { test, expect } = require('@playwright/test');
+const { test, expect } = require('./fixtures');
 const fs = require('node:fs');
 
 test('MOZ PARCERIAS presents the institutional and sponsorship areas', async ({ page }) => {

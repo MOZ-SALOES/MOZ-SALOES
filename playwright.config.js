@@ -11,6 +11,8 @@ module.exports = defineConfig({
     baseURL: 'http://127.0.0.1:4173',
     trace: 'retain-on-failure',
     screenshot: 'only-on-failure',
+    // Prevent a registered service worker from bypassing deterministic route mocks in E2E.
+    serviceWorkers: 'block',
   },
   projects: [
     { name: 'chromium-desktop', use: { ...devices['Desktop Chrome'] } },

@@ -1,4 +1,4 @@
-const { test, expect } = require('@playwright/test');
+const { test, expect } = require('./fixtures')
 
 test('following feed loads posts from followed salons with bounded queries', async ({ page }) => {
   await page.route('https://cdn.jsdelivr.net/**', route => route.abort());

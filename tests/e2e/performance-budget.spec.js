@@ -1,4 +1,4 @@
-const { test, expect } = require('@playwright/test');
+const { test, expect } = require('./fixtures');
 
 test('homepage opens and exposes the main directory controls', async ({ page }) => {
   await page.goto('/');

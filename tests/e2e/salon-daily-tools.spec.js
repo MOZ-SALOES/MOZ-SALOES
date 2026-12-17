@@ -1,4 +1,4 @@
-const { test, expect } = require('@playwright/test');
+const { test, expect } = require('./fixtures');
 
 test('daily cashbook records income and expenses locally and calculates the day balance', async ({ page }) => {
   await page.goto('/gestao-salao.html');

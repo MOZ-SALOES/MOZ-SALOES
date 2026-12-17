@@ -1,4 +1,4 @@
-const { test, expect } = require('@playwright/test');
+const { test, expect } = require('./fixtures');
 
 const keyRoutes = [
   '/',
@@ -6,7 +6,8 @@ const keyRoutes = [
   '/ecossistema.html',
   '/moz-emprego.html',
   '/moz-divulga.html',
-  '/moz-dados-impacto.html'
+  '/moz-dados-impacto.html',
+  '/moz-negocios.html'
 ];
 
 test('primary site navigation exposes working landmarks and key destinations', async ({ page }) => {
@@ -53,6 +54,35 @@ test('quick navigation destinations point to real sections on the homepage', asy
   await expect(page.locator('#mobileRegisterNav')).toHaveAttribute('type', 'button');
 });
 
+test('urgent entry cards and drawer actions wrap at 320px without horizontal overflow', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 740 });
+  await page.goto('/');
+  if (await page.locator('#mozIntro').isVisible()) await page.locator('#enterMozSite').click();
+
+  const urgent = page.locator('main .moz-urgent-entry').first();
+  await expect(urgent).toBeVisible();
+  const actions = urgent.locator(':scope > a');
+  await expect(actions).toHaveCount(2);
+  const actionDimensions = await actions.evaluateAll(nodes => nodes.map(node => {
+    const rect = node.getBoundingClientRect();
+    const style = getComputedStyle(node);
+    return { width: rect.width, right: rect.right, whiteSpace: style.whiteSpace, scrollWidth: node.scrollWidth };
+  }));
+  for (const action of actionDimensions) {
+    expect(action.width).toBeGreaterThan(0);
+    expect(action.right).toBeLessThanOrEqual(321);
+    expect(action.whiteSpace).not.toBe('nowrap');
+    expect(action.scrollWidth).toBeLessThanOrEqual(action.width + 1);
+  }
+
+  const tools = page.locator('#service-tools');
+  await tools.locator('summary').click();
+  const drawerWidth = await tools.locator('.moz-drawer-content').evaluate(node => ({
+    client: node.clientWidth, scroll: node.scrollWidth
+  }));
+  expect(drawerWidth.scroll).toBeLessThanOrEqual(drawerWidth.client + 1);
+});
+
 test('homepage and dedicated app do not introduce horizontal page overflow at common widths', async ({ page }) => {
   const widths = [320, 360, 390, 430, 768, 1024, 1280, 1440];
   for (const route of ['/', '/app.html']) {
@@ -77,16 +107,69 @@ test('homepage and dedicated app do not introduce horizontal page overflow at co
         }).filter(item => item.width > viewport + 1 || item.right > viewport + 1 || item.left < -1)
           .sort((a, b) => b.right - a.right)
           .slice(0, 12);
+        const rootStyle = getComputedStyle(document.documentElement);
+        const bodyStyle = getComputedStyle(document.body);
+        const internalOverflow = [...document.querySelectorAll('body *')].map(element => {
+          const style = getComputedStyle(element);
+          const rect = element.getBoundingClientRect();
+          return {
+            tag: element.tagName.toLowerCase(),
+            id: element.id || '',
+            className: typeof element.className === 'string' ? element.className : '',
+            clientWidth: element.clientWidth,
+            scrollWidth: element.scrollWidth,
+            left: Math.round(rect.left),
+            right: Math.round(rect.right),
+            whiteSpace: style.whiteSpace,
+            overflowX: style.overflowX
+          };
+        }).filter(item => item.clientWidth > 0 && item.scrollWidth > item.clientWidth + 1)
+          .sort((a, b) => (b.scrollWidth - b.clientWidth) - (a.scrollWidth - a.clientWidth))
+          .slice(0, 15);
+        const pseudoOffenders = [...document.querySelectorAll('body,body *')].flatMap(element =>
+          ['::before', '::after'].map(pseudo => {
+            const style = getComputedStyle(element, pseudo);
+            const parent = element.getBoundingClientRect();
+            const width = Number.parseFloat(style.width) || 0;
+            const left = Number.parseFloat(style.left);
+            const right = Number.parseFloat(style.right);
+            return {
+              owner: element.id ? '#' + element.id : element.tagName.toLowerCase() + (typeof element.className === 'string' && element.className ? '.' + element.className.trim().replace(/\\s+/g, '.') : ''),
+              pseudo, content: style.content, position: style.position, width: Math.round(width),
+              left: Number.isFinite(left) ? Math.round(parent.left + left) : null,
+              right: Number.isFinite(right) ? Math.round(parent.right - right) : null,
+              transform: style.transform
+            };
+          })
+        ).filter(item => item.content !== 'none' && item.content !== 'normal' &&
+          (item.width > viewport + 1 || (item.right !== null && item.right > viewport + 1) || (item.left !== null && item.left < -1)))
+          .slice(0, 20);
         return {
           viewport,
+          innerWidth: window.innerWidth,
+          outerWidth: window.outerWidth,
+          visualViewport: window.visualViewport ? {
+            width: Math.round(window.visualViewport.width),
+            scale: window.visualViewport.scale
+          } : null,
+          screenWidth: window.screen.width,
+          rootRect: Math.round(document.documentElement.getBoundingClientRect().width),
+          bodyRect: Math.round(document.body.getBoundingClientRect().width),
+          rootZoom: rootStyle.zoom,
+          bodyZoom: bodyStyle.zoom,
+          rootTransform: rootStyle.transform,
+          bodyTransform: bodyStyle.transform,
           document: document.documentElement.scrollWidth,
           body: document.body.scrollWidth,
-          offenders
+          offenders,
+          pseudoOffenders,
+          safeViewport: rootStyle.getPropertyValue('--moz-safe-viewport-width').trim(),
+          internalOverflow
         };
       });
       expect(
         dimensions.document,
-        `${route} tem overflow horizontal em ${width}px (documento: ${dimensions.document}px; elementos: ${JSON.stringify(dimensions.offenders)})`
+        `${route} tem overflow horizontal em ${width}px (viewport: ${JSON.stringify({viewport:dimensions.viewport,innerWidth:dimensions.innerWidth,outerWidth:dimensions.outerWidth,visualViewport:dimensions.visualViewport,screenWidth:dimensions.screenWidth,rootRect:dimensions.rootRect,bodyRect:dimensions.bodyRect,rootZoom:dimensions.rootZoom,bodyZoom:dimensions.bodyZoom,rootTransform:dimensions.rootTransform,bodyTransform:dimensions.bodyTransform})}; documento: ${dimensions.document}px; elementos: ${JSON.stringify(dimensions.offenders)}; pseudo-elementos: ${JSON.stringify(dimensions.pseudoOffenders)}; viewport seguro: ${dimensions.safeViewport}; overflow interno: ${JSON.stringify(dimensions.internalOverflow)})`
       ).toBeLessThanOrEqual(dimensions.viewport);
       expect(
         dimensions.body,

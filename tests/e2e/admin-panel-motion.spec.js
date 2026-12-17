@@ -1,4 +1,4 @@
-const { test, expect } = require('@playwright/test');
+const { test, expect } = require('./fixtures');
 
 test('administrative panel includes configurable motion and fast notification fallback', async ({ page }) => {
   const response = await page.request.get('/admin.js');

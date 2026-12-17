@@ -1,4 +1,4 @@
-const { test, expect } = require('@playwright/test');
+const { test, expect } = require('./fixtures');
 
 test.describe('MOZ METAS — planeador de metas do salão', () => {
   test('calcula meta diária, atendimentos e progresso com valores padrão', async ({ page }) => {

@@ -1,4 +1,4 @@
-const { test, expect } = require('@playwright/test');
+const { test, expect } = require('./fixtures');
 
 test('MOZ IMPACTO is linked from partner routes, SEO and offline cache', async ({ page }) => {
   await page.goto('/');

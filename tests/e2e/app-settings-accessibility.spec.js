@@ -1,4 +1,4 @@
-const { test, expect } = require('@playwright/test');
+const { test, expect } = require('./fixtures');
 
 test('settings are directly accessible from the app header without requiring sign-in', async ({ page }) => {
   await page.route('https://cdn.jsdelivr.net/**', route => route.abort());

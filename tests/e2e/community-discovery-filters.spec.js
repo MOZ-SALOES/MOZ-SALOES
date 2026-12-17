@@ -1,4 +1,4 @@
-const { test, expect } = require('@playwright/test');
+const { test, expect } = require('./fixtures')
 
 async function assertCommunityCards(page, expected, diagnostics) {
   await page.waitForFunction(() => {
