@@ -78,8 +78,23 @@ test('homepage and dedicated app do not introduce horizontal page overflow at co
         }).filter(item => item.width > viewport + 1 || item.right > viewport + 1 || item.left < -1)
           .sort((a, b) => b.right - a.right)
           .slice(0, 12);
+        const rootStyle = getComputedStyle(document.documentElement);
+        const bodyStyle = getComputedStyle(document.body);
         return {
           viewport,
+          innerWidth: window.innerWidth,
+          outerWidth: window.outerWidth,
+          visualViewport: window.visualViewport ? {
+            width: Math.round(window.visualViewport.width),
+            scale: window.visualViewport.scale
+          } : null,
+          screenWidth: window.screen.width,
+          rootRect: Math.round(document.documentElement.getBoundingClientRect().width),
+          bodyRect: Math.round(document.body.getBoundingClientRect().width),
+          rootZoom: rootStyle.zoom,
+          bodyZoom: bodyStyle.zoom,
+          rootTransform: rootStyle.transform,
+          bodyTransform: bodyStyle.transform,
           document: document.documentElement.scrollWidth,
           body: document.body.scrollWidth,
           offenders
@@ -87,7 +102,7 @@ test('homepage and dedicated app do not introduce horizontal page overflow at co
       });
       expect(
         dimensions.document,
-        `${route} tem overflow horizontal em ${width}px (documento: ${dimensions.document}px; elementos: ${JSON.stringify(dimensions.offenders)})`
+        `${route} tem overflow horizontal em ${width}px (viewport: ${JSON.stringify({viewport:dimensions.viewport,innerWidth:dimensions.innerWidth,outerWidth:dimensions.outerWidth,visualViewport:dimensions.visualViewport,screenWidth:dimensions.screenWidth,rootRect:dimensions.rootRect,bodyRect:dimensions.bodyRect,rootZoom:dimensions.rootZoom,bodyZoom:dimensions.bodyZoom,rootTransform:dimensions.rootTransform,bodyTransform:dimensions.bodyTransform})}; documento: ${dimensions.document}px; elementos: ${JSON.stringify(dimensions.offenders)})`
       ).toBeLessThanOrEqual(dimensions.viewport);
       expect(
         dimensions.body,
