@@ -123,7 +123,11 @@ test('directory section and service-list styles are applied', async ({ page }) =
   expect(serviceListRule).toContain('.service-list{margin:12px 0');
 });
 
-test('navigating to another page never overwrites the cached homepage', async ({ page }) => {
+test.describe('service worker navigation cache', () => {
+  // This focused test must execute the real worker; images are irrelevant to its cache assertions.
+  test.use({ serviceWorkers: 'allow', launchOptions: { args: ['--blink-settings=imagesEnabled=false'] } });
+
+  test('navigating to another page never overwrites the cached homepage', async ({ page }) => {
   await page.goto('/');
   await page.evaluate(async () => {
     await navigator.serviceWorker.register('/sw.js');
@@ -140,7 +144,8 @@ test('navigating to another page never overwrites the cached homepage', async ({
     const response = await cache.match('./index.html');
     return response ? response.text() : '';
   }, cacheName);
-  expect(cachedHomepage).toContain('id="q"');
+    expect(cachedHomepage).toContain('id="q"');
+  });
 });
 
 
