@@ -80,6 +80,23 @@ test('homepage and dedicated app do not introduce horizontal page overflow at co
           .slice(0, 12);
         const rootStyle = getComputedStyle(document.documentElement);
         const bodyStyle = getComputedStyle(document.body);
+        const internalOverflow = [...document.querySelectorAll('body *')].map(element => {
+          const style = getComputedStyle(element);
+          const rect = element.getBoundingClientRect();
+          return {
+            tag: element.tagName.toLowerCase(),
+            id: element.id || '',
+            className: typeof element.className === 'string' ? element.className : '',
+            clientWidth: element.clientWidth,
+            scrollWidth: element.scrollWidth,
+            left: Math.round(rect.left),
+            right: Math.round(rect.right),
+            whiteSpace: style.whiteSpace,
+            overflowX: style.overflowX
+          };
+        }).filter(item => item.clientWidth > 0 && item.scrollWidth > item.clientWidth + 1)
+          .sort((a, b) => (b.scrollWidth - b.clientWidth) - (a.scrollWidth - a.clientWidth))
+          .slice(0, 15);
         const pseudoOffenders = [...document.querySelectorAll('body,body *')].flatMap(element =>
           ['::before', '::after'].map(pseudo => {
             const style = getComputedStyle(element, pseudo);
@@ -117,12 +134,13 @@ test('homepage and dedicated app do not introduce horizontal page overflow at co
           body: document.body.scrollWidth,
           offenders,
           pseudoOffenders,
-          safeViewport: rootStyle.getPropertyValue('--moz-safe-viewport-width').trim()
+          safeViewport: rootStyle.getPropertyValue('--moz-safe-viewport-width').trim(),
+          internalOverflow
         };
       });
       expect(
         dimensions.document,
-        `${route} tem overflow horizontal em ${width}px (viewport: ${JSON.stringify({viewport:dimensions.viewport,innerWidth:dimensions.innerWidth,outerWidth:dimensions.outerWidth,visualViewport:dimensions.visualViewport,screenWidth:dimensions.screenWidth,rootRect:dimensions.rootRect,bodyRect:dimensions.bodyRect,rootZoom:dimensions.rootZoom,bodyZoom:dimensions.bodyZoom,rootTransform:dimensions.rootTransform,bodyTransform:dimensions.bodyTransform})}; documento: ${dimensions.document}px; elementos: ${JSON.stringify(dimensions.offenders)}; pseudo-elementos: ${JSON.stringify(dimensions.pseudoOffenders)}; viewport seguro: ${dimensions.safeViewport})`
+        `${route} tem overflow horizontal em ${width}px (viewport: ${JSON.stringify({viewport:dimensions.viewport,innerWidth:dimensions.innerWidth,outerWidth:dimensions.outerWidth,visualViewport:dimensions.visualViewport,screenWidth:dimensions.screenWidth,rootRect:dimensions.rootRect,bodyRect:dimensions.bodyRect,rootZoom:dimensions.rootZoom,bodyZoom:dimensions.bodyZoom,rootTransform:dimensions.rootTransform,bodyTransform:dimensions.bodyTransform})}; documento: ${dimensions.document}px; elementos: ${JSON.stringify(dimensions.offenders)}; pseudo-elementos: ${JSON.stringify(dimensions.pseudoOffenders)}; viewport seguro: ${dimensions.safeViewport}; overflow interno: ${JSON.stringify(dimensions.internalOverflow)})`
       ).toBeLessThanOrEqual(dimensions.viewport);
       expect(
         dimensions.body,
