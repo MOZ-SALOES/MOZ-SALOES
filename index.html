@@ -1313,16 +1313,19 @@ html,body{width:100%;min-width:0;max-width:100%}
 <script src="./site-preferences.js" defer></script>
 
 <style id="moz-viewport-final-guard">
-/* Regras finais: o viewport é a referência; não usar 100vw nestes overlays. */
+/* A abertura e os painéis fixos seguem a largura visual real, não o layout viewport. */
 html,body{min-width:0}
 #mozIntro{
-  position:fixed!important;inset:0!important;
-  width:auto!important;height:auto!important;
-  min-width:0!important;max-width:none!important;
+  position:fixed!important;top:0!important;bottom:0!important;
+  left:0!important;right:auto!important;
+  width:var(--moz-safe-viewport-width,100vw)!important;
+  max-width:var(--moz-safe-viewport-width,100vw)!important;
+  min-width:0!important;height:auto!important;
   box-sizing:border-box!important;overflow:hidden!important;
 }
 #mozIntro .intro-content{
-  width:calc(100% - 24px)!important;max-width:560px!important;
+  width:min(calc(var(--moz-safe-viewport-width,100vw) - 24px),560px)!important;
+  max-width:calc(var(--moz-safe-viewport-width,100vw) - 24px)!important;
   min-width:0!important;box-sizing:border-box!important;
 }
 #mozIntro .intro-name,#mozIntro .intro-tagline{
@@ -1331,8 +1334,8 @@ html,body{min-width:0}
 #mozIntro .intro-enter{max-width:100%!important;white-space:normal!important}
 .moz-language-settings[open] .moz-language-panel{
   position:fixed!important;top:82px!important;right:12px!important;left:auto!important;
-  width:min(260px,calc(100% - 24px))!important;
-  min-width:0!important;max-width:calc(100% - 24px)!important;
+  width:min(260px,calc(var(--moz-safe-viewport-width,100vw) - 24px))!important;
+  min-width:0!important;max-width:calc(var(--moz-safe-viewport-width,100vw) - 24px)!important;
   max-height:calc(100dvh - 100px)!important;
   box-sizing:border-box!important;overflow-y:auto!important;overflow-x:visible!important;
 }
@@ -1345,6 +1348,6 @@ html,body{min-width:0}
   #mozIntro .intro-name{font-size:clamp(1.35rem,7vw,2rem)!important;letter-spacing:0!important}
 }
 </style>
-<!-- O dimensionamento dos elementos fixos é tratado por CSS responsivo; não alterar a largura do documento via JavaScript. -->
+<!-- O dimensionamento usa a largura visual real e mantém a validação de overflow activa. -->
 </body>
 </html>
