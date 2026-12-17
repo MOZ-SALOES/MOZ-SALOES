@@ -152,3 +152,42 @@ test('community discovers active salon profiles when no social posts exist yet',
   expect(cache.posts).toHaveLength(6);
   expect(await page.evaluate(() => window.__communityTables)).toEqual(['salon_posts', 'salons', 'salons', 'salon_posts', 'salons']);
 });
+
+
+test('community cards open and share the matching public salon profile', async ({ page }) => {
+  await page.route('https://cdn.jsdelivr.net/**', route => route.abort());
+  await page.route('https://unpkg.com/**', route => route.abort());
+  await page.addInitScript(() => {
+      window.supabase = {
+      createClient: () => ({
+        from: () => ({
+          select() { return this; },
+          order() { return this; },
+          limit() { return this; },
+          then(resolve, reject) {
+            return Promise.resolve({
+              data: [{
+                id: 'post-profile-1',
+                caption: 'Novo trabalho',
+                created_at: '2026-12-14T10:00:00Z',
+                image_path: 'owner/salon/post.webp',
+                salons: { id: 'salon-profile-123', name: 'Salão Perfil', province: 'Maputo', district: 'KaMpfumo' }
+              }],
+              error: null
+            }).then(resolve, reject);
+          }
+        }),
+        storage: { from: () => ({ getPublicUrl: path => ({ data: { publicUrl: 'https://images.example.test/' + path } }) }) }
+      })
+    };
+  });
+  await page.goto('/comunidade.html');
+  const card = page.locator('.card').first();
+  await expect(card.locator('a', { hasText: 'Ver perfil e serviços' })).toHaveAttribute('href', './?salao=salon-profile-123');
+  page.on('dialog', dialog => dialog.accept());
+  await card.getByRole('button', { name: 'Partilhar salão' }).click();
+  const shareButton = card.getByRole('button', { name: 'Partilhar salão' });
+  await expect(shareButton).toHaveAttribute('data-share-url', /[?&]salao=salon-profile-123/);
+  const shareUrl = await shareButton.getAttribute('data-share-url');
+  expect(new URL(shareUrl).searchParams.get('salao')).toBe('salon-profile-123');
+});
