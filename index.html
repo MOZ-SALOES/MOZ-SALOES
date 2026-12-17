@@ -534,130 +534,27 @@ body{min-width:0}
 .skip-link{max-width:calc(100vw - 20px);box-sizing:border-box;overflow-wrap:anywhere}
 </style>
 
-<style id="moz-small-screen-overflow-fix">
+<style id="moz-responsive-layout-single-source">
+/* Regras únicas para os elementos que apresentaram overflow nos testes móveis. */
 @media(max-width:620px){
- #mozHelpLauncher{position:fixed!important;left:auto!important;right:max(12px,calc(100% - 100vw + 12px))!important;bottom:76px!important;width:auto!important;max-width:calc(100vw - 24px)!important;white-space:normal;overflow-wrap:anywhere;box-sizing:border-box}
- .moz-language-settings[open] .moz-language-panel{position:fixed!important;top:82px!important;left:auto!important;right:max(12px,calc(100% - 100vw + 12px))!important;width:min(260px,calc(100vw - 24px))!important;min-width:0!important;max-width:calc(100vw - 24px)!important;max-height:calc(100dvh - 100px);overflow:auto;box-sizing:border-box}
- .moz-language-panel *{min-width:0;max-width:100%;overflow-wrap:anywhere;box-sizing:border-box}
-}
-</style>
-
-<style id="moz-final-viewport-containment">
-/* O ecrã de abertura ocupa a área disponível, sem usar 100vw que pode incluir a largura da scrollbar. */
-#mozIntro{left:0!important;right:0!important;width:auto!important;max-width:none!important;min-width:0!important;box-sizing:border-box!important;overflow:hidden!important}
-#mozIntro .intro-content{width:min(calc(100% - 24px),560px)!important;max-width:100%!important;min-width:0!important;box-sizing:border-box!important}
-@media(max-width:620px){
- .moz-language-settings[open] .moz-language-panel{position:fixed!important;top:82px!important;left:auto!important;right:12px!important;width:260px!important;min-width:0!important;max-width:calc(100vw - 24px)!important;box-sizing:border-box!important;overflow-x:hidden;overflow-y:auto}
- .moz-language-panel,.moz-language-panel *{min-width:0!important;overflow-wrap:anywhere;box-sizing:border-box}
-}
-</style>
-<style id="moz-responsive-overlays-final">
-/* Elementos fixos seguem as bordas do viewport sem calcular larguras em JavaScript. */
-html,body{width:100%;min-width:0;max-width:100%}
-#mozIntro{
- position:fixed!important;inset:0!important;
- left:0!important;right:0!important;top:0!important;bottom:0!important;
- width:auto!important;min-width:0!important;max-width:none!important;
- box-sizing:border-box!important;overflow:hidden!important;
-}
-#mozIntro .intro-content{
- width:min(calc(100% - 24px),560px)!important;
- min-width:0!important;max-width:100%!important;box-sizing:border-box!important;
-}
-#mozIntro .intro-name,#mozIntro .intro-tagline{
- min-width:0!important;max-width:100%!important;overflow-wrap:anywhere!important;
-}
-#mozIntro .intro-enter{max-width:100%!important;white-space:normal!important}
-.mobile-quick-nav{
- left:0!important;right:0!important;width:auto!important;
- max-width:none!important;box-sizing:border-box!important;
-}
-@media(max-width:620px){
- .moz-language-settings{position:relative!important;min-width:0!important}
- .moz-language-settings[open] .moz-language-panel{
-  position:absolute!important;top:calc(100% + 8px)!important;
-  left:auto!important;right:0!important;
-  width:min(260px,calc(100vw - 24px))!important;
-  min-width:0!important;max-width:calc(100vw - 24px)!important;
-  max-height:calc(100dvh - 100px)!important;
-  box-sizing:border-box!important;overflow-x:hidden!important;overflow-y:auto!important;
- }
- .moz-language-panel,.moz-language-panel *{
-  min-width:0!important;max-width:100%!important;
-  box-sizing:border-box!important;overflow-wrap:anywhere!important;
- }
-}
-@media(max-width:360px){
- #mozIntro .intro-content{padding:12px!important}
- #mozIntro .intro-name{font-size:clamp(1.35rem,7vw,2rem)!important;letter-spacing:0!important}
-}
-</style>
-<style id="moz-safe-viewport-width-fix">
-:root{--moz-safe-viewport-width:100vw}
-#mozIntro{
- width:var(--moz-safe-viewport-width)!important;
- max-width:var(--moz-safe-viewport-width)!important;
- min-width:0!important;
- left:0!important;right:auto!important;
- box-sizing:border-box!important;
-}
-#mozIntro .intro-content{
- width:min(calc(var(--moz-safe-viewport-width) - 24px),560px)!important;
- max-width:calc(var(--moz-safe-viewport-width) - 24px)!important;
- min-width:0!important;box-sizing:border-box!important;
-}
-#mozIntro .intro-name,#mozIntro .intro-tagline{
- max-width:100%!important;min-width:0!important;overflow-wrap:anywhere!important;
-}
-.mobile-quick-nav{
- width:var(--moz-safe-viewport-width)!important;
- max-width:var(--moz-safe-viewport-width)!important;
- left:0!important;right:auto!important;
- box-sizing:border-box!important;
-}
-.moz-language-panel{
- width:min(260px,calc(var(--moz-safe-viewport-width) - 24px))!important;
- max-width:calc(var(--moz-safe-viewport-width) - 24px)!important;
- min-width:0!important;box-sizing:border-box!important;
-}
-.skip-link{max-width:calc(var(--moz-safe-viewport-width) - 20px)!important;box-sizing:border-box!important}
-.moz-tools-panel{max-width:calc(var(--moz-safe-viewport-width) - 28px)!important;box-sizing:border-box!important}
-</style>
-<style id="moz-narrow-screen-final-fix">
-/* Em ecrãs muito estreitos, remover apenas o ornamento circular decorativo do hero.
-   O conteúdo funcional permanece visível e o layout continua sujeito aos testes de overflow. */
-@media (max-width: 620px) {
-  section.hero::after {
-    content: none !important;
-    display: none !important;
+  main{width:100%;max-width:100%;margin-left:0;margin-right:0;padding-left:18px;padding-right:18px;box-sizing:border-box}
+  .hero{width:100%;max-width:100%;min-width:0;box-sizing:border-box}
+  #mozHelpLauncher{right:12px!important;bottom:76px!important;max-width:calc(100vw - 24px)!important;white-space:normal;overflow-wrap:anywhere;box-sizing:border-box}
+  .moz-language-settings[open] .moz-language-panel{
+    position:fixed!important;top:82px!important;left:auto!important;right:12px!important;
+    width:min(260px,calc(var(--moz-safe-viewport-width,100vw) - 24px))!important;
+    min-width:0!important;max-width:calc(var(--moz-safe-viewport-width,100vw) - 24px)!important;
+    max-height:calc(100dvh - 100px)!important;overflow-x:hidden!important;overflow-y:auto!important;
+    box-sizing:border-box!important;
   }
-  main {
-    width: 100% !important;
-    max-width: 100% !important;
-    margin-left: 0 !important;
-    margin-right: 0 !important;
-    box-sizing: border-box !important;
-  }
-  section.hero {
-    width: 100% !important;
-    max-width: 100% !important;
-    min-width: 0 !important;
-    box-sizing: border-box !important;
-  }
-  .moz-language-settings[open] .moz-language-panel {
-    position: fixed !important;
-    top: 82px !important;
-    left: 12px !important;
-    right: 12px !important;
-    width: auto !important;
-    min-width: 0 !important;
-    max-width: 260px !important;
-    max-height: calc(100dvh - 100px) !important;
-    overflow-x: hidden !important;
-    overflow-y: auto !important;
-    box-sizing: border-box !important;
-  }
+  .moz-language-panel,.moz-language-panel *{min-width:0!important;max-width:100%!important;box-sizing:border-box!important;overflow-wrap:anywhere!important}
+  .mobile-quick-nav{left:0!important;right:auto!important;width:var(--moz-safe-viewport-width,100vw)!important;max-width:var(--moz-safe-viewport-width,100vw)!important;box-sizing:border-box!important}
+  #mozIntro{position:fixed!important;top:0!important;bottom:0!important;left:0!important;right:auto!important;width:var(--moz-safe-viewport-width,100vw)!important;max-width:var(--moz-safe-viewport-width,100vw)!important;min-width:0!important;box-sizing:border-box!important;overflow:hidden!important}
+  #mozIntro .intro-content{width:min(calc(var(--moz-safe-viewport-width,100vw) - 24px),560px)!important;max-width:calc(var(--moz-safe-viewport-width,100vw) - 24px)!important;min-width:0!important;box-sizing:border-box!important}
+  #mozIntro .intro-name,#mozIntro .intro-tagline{max-width:100%!important;min-width:0!important;overflow-wrap:anywhere!important}
+  #mozIntro .intro-enter{max-width:100%!important;white-space:normal!important}
 }
+@media(max-width:360px){#mozIntro .intro-content{padding:12px!important}#mozIntro .intro-name{font-size:clamp(1.35rem,7vw,2rem)!important;letter-spacing:0!important}}
 </style>
 </head>
 <body>
@@ -1348,49 +1245,6 @@ html,body{width:100%;min-width:0;max-width:100%}
 
 <script src="./site-preferences.js" defer></script>
 
-<style id="moz-viewport-final-guard">
-/* A abertura e os painéis fixos seguem a largura visual real, não o layout viewport. */
-/* Em ecrãs estreitos, a área principal e o cartão hero respeitam a largura útil. */
-@media(max-width:620px){
- main{width:100%;max-width:100%;margin-left:0;margin-right:0;padding-left:18px;padding-right:18px;box-sizing:border-box}
- .hero{width:100%;max-width:100%;min-width:0;box-sizing:border-box}
- .hero::after{right:0;width:min(360px,100%)}
-}
-
-html,body{min-width:0}
-#mozIntro{
-  position:fixed!important;top:0!important;bottom:0!important;
-  left:0!important;right:auto!important;
-  width:var(--moz-safe-viewport-width,100vw)!important;
-  max-width:var(--moz-safe-viewport-width,100vw)!important;
-  min-width:0!important;height:auto!important;
-  box-sizing:border-box!important;overflow:hidden!important;
-}
-#mozIntro .intro-content{
-  width:min(calc(var(--moz-safe-viewport-width,100vw) - 24px),560px)!important;
-  max-width:calc(var(--moz-safe-viewport-width,100vw) - 24px)!important;
-  min-width:0!important;box-sizing:border-box!important;
-}
-#mozIntro .intro-name,#mozIntro .intro-tagline{
-  max-width:100%!important;min-width:0!important;overflow-wrap:anywhere!important;
-}
-#mozIntro .intro-enter{max-width:100%!important;white-space:normal!important}
-.moz-language-settings[open] .moz-language-panel{
-  position:fixed!important;top:82px!important;right:12px!important;left:auto!important;
-  width:min(260px,calc(var(--moz-safe-viewport-width,100vw) - 24px))!important;
-  min-width:0!important;max-width:calc(var(--moz-safe-viewport-width,100vw) - 24px)!important;
-  max-height:calc(100dvh - 100px)!important;
-  box-sizing:border-box!important;overflow-y:auto!important;overflow-x:visible!important;
-}
-.moz-language-panel,.moz-language-panel *{
-  min-width:0!important;max-width:100%!important;
-  box-sizing:border-box!important;overflow-wrap:anywhere!important;
-}
-@media(max-width:360px){
-  #mozIntro .intro-content{padding:12px!important}
-  #mozIntro .intro-name{font-size:clamp(1.35rem,7vw,2rem)!important;letter-spacing:0!important}
-}
-</style>
 <!-- O dimensionamento usa a largura visual real e mantém a validação de overflow activa. -->
 </body>
 </html>
