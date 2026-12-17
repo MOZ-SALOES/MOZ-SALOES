@@ -1,4 +1,4 @@
-const { test, expect } = require('@playwright/test');
+const { test, expect } = require('./fixtures');
 
 test('notification centre is highlighted without unread counters and includes push client', async ({ page }) => {
   await page.goto('/');

@@ -1,4 +1,4 @@
-const { test, expect } = require('@playwright/test');
+const { test, expect } = require('./fixtures');
 
 test('owners can associate only the supported social network profile URLs', async ({ page }) => {
   await page.goto('/');

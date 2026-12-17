@@ -1,4 +1,4 @@
-const { test, expect } = require('@playwright/test');
+const { test, expect } = require('./fixtures');
 
 test('public community renders real salon posts, paginates on demand and caches the result', async ({ page }) => {
   await page.route('https://cdn.jsdelivr.net/**', route => route.abort());

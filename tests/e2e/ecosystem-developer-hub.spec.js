@@ -1,4 +1,4 @@
-const { test, expect } = require('@playwright/test');
+const { test, expect } = require('./fixtures');
 
 test('ecosystem hub presents distinct commercial and strategic collaboration paths', async ({ page }) => {
   await page.goto('/ecossistema.html');

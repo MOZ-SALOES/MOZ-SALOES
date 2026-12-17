@@ -1,4 +1,4 @@
-const { test, expect } = require('@playwright/test');
+const { test, expect } = require('./fixtures');
 
 test('MOZ EQUIPA is discoverable and included in SEO and offline shell', async ({ page }) => {
   await page.goto('/');

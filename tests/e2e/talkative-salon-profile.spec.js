@@ -1,4 +1,4 @@
-const { test, expect } = require('@playwright/test');
+const { test, expect } = require('./fixtures');
 
 test.describe('Talkative public salon profiles', () => {
   test('SEO profile generator offers guided WhatsApp conversation topics', async ({ page }) => {

@@ -1,4 +1,4 @@
-const { test, expect } = require('@playwright/test');
+const { test, expect } = require('./fixtures');
 
 async function openOwnerApp(page, bookings) {
   await page.addInitScript((items) => {

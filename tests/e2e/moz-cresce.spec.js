@@ -1,4 +1,4 @@
-const { test, expect } = require('@playwright/test');
+const { test, expect } = require('./fixtures');
 
 test('MOZ CRESCE is discoverable, indexed and cached for offline use', async ({ page }) => {
   await page.goto('/');

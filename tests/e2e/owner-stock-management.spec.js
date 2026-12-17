@@ -1,4 +1,4 @@
-const { test, expect } = require('@playwright/test');
+const { test, expect } = require('./fixtures');
 
 test('owner dashboard exposes private stock controls on desktop and mobile', async ({ page }) => {
   await page.goto('/');

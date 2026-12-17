@@ -1,4 +1,4 @@
-const { test, expect } = require('@playwright/test');
+const { test, expect } = require('./fixtures');
 
 // This test exercises image decoding and the deterministic local Storage response,
 // without depending on whether the public directory currently has a salon with photos.

@@ -1,4 +1,4 @@
-const { test, expect } = require('@playwright/test');
+const { test, expect } = require('./fixtures');
 
 test('installed app opens a dedicated interface rather than the public website', async ({ page }) => {
   await page.goto('/app.html');

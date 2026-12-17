@@ -1,4 +1,4 @@
-const { test, expect } = require('@playwright/test');
+const { test, expect } = require('./fixtures');
 
 test('generated salon profiles provide an enlarged gallery for cover, portfolio and transformations', async ({ page }) => {
   const response = await page.request.get('/scripts/generate-salon-pages.mjs');

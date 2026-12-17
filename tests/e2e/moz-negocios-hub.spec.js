@@ -1,4 +1,4 @@
-const { test, expect } = require('@playwright/test');
+const { test, expect } = require('./fixtures');
 
 test('MOZ NEGÓCIOS hub has eight working paths and responsive accessible cards', async ({ page }) => {
   await page.goto('/moz-negocios.html');

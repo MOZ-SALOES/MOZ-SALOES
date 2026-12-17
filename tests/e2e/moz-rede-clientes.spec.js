@@ -1,4 +1,4 @@
-const { test, expect } = require('@playwright/test');
+const { test, expect } = require('./fixtures');
 
 test('MOZ REDE DE CLIENTES is linked, indexed and available offline', async ({ page }) => {
   await page.goto('/ferramentas-profissionais.html');

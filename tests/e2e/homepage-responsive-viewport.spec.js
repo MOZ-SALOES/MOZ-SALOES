@@ -1,4 +1,4 @@
-const { test, expect } = require('@playwright/test');
+const { test, expect } = require('./fixtures');
 
 test('homepage and fixed overlays stay inside narrow mobile viewports', async ({ page }) => {
   for (const width of [320, 360, 390, 430]) {

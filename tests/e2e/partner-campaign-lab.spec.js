@@ -1,4 +1,4 @@
-const { test, expect } = require('@playwright/test');
+const { test, expect } = require('./fixtures');
 
 test('partner campaign lab previews sponsored content and builds a proposal', async ({ page }) => {
   await page.goto('/parcerias.html');

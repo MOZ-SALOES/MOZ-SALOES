@@ -1,4 +1,4 @@
-const { test, expect } = require('@playwright/test');
+const { test, expect } = require('./fixtures');
 
 test('authenticated app keeps a bounded fallback sync interval and prevents overlapping polls', async ({ page }) => {
   const response = await page.request.get('/app-shell.js');

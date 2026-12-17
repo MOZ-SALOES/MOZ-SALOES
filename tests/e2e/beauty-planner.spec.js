@@ -1,4 +1,4 @@
-const { test, expect } = require('@playwright/test');
+const { test, expect } = require('./fixtures');
 
 test('personal beauty planner works without an account and exposes offline tools', async ({ page }) => {
   await page.goto('/meu-plano.html');

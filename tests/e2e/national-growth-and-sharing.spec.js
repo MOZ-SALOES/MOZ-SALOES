@@ -1,4 +1,4 @@
-const { test, expect } = require('@playwright/test');
+const { test, expect } = require('./fixtures');
 
 test('dedicated app offers a working native share entry point for organic discovery', async ({ page }) => {
   await page.goto('/app.html');

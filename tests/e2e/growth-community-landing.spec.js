@@ -1,4 +1,4 @@
-const { test, expect } = require('@playwright/test');
+const { test, expect } = require('./fixtures');
 
 test('growth landing page speaks to customers, salon owners and developers without false social proof', async ({ page }) => {
   await page.goto('/crescer.html');

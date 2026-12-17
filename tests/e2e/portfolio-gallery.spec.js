@@ -1,4 +1,4 @@
-const { test, expect } = require('@playwright/test');
+const { test, expect } = require('./fixtures');
 
 test('owner portfolio accepts multiple images and previews selected work', async ({ page }) => {
   await page.goto('/');
