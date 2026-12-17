@@ -623,6 +623,39 @@ html,body{width:100%;min-width:0;max-width:100%}
 .skip-link{max-width:calc(var(--moz-safe-viewport-width) - 20px)!important;box-sizing:border-box!important}
 .moz-tools-panel{max-width:calc(var(--moz-safe-viewport-width) - 28px)!important;box-sizing:border-box!important}
 </style>
+<style id="moz-narrow-screen-final-fix">
+/* Em ecrãs muito estreitos, remover apenas o ornamento circular decorativo do hero.
+   O conteúdo funcional permanece visível e o layout continua sujeito aos testes de overflow. */
+@media (max-width: 620px) {
+  section.hero::after {
+    content: none !important;
+    display: none !important;
+  }
+  main {
+    width: 100% !important;
+    max-width: 100% !important;
+    margin-left: 0 !important;
+    margin-right: 0 !important;
+    box-sizing: border-box !important;
+  }
+  section.hero {
+    width: 100% !important;
+    max-width: 100% !important;
+    min-width: 0 !important;
+    box-sizing: border-box !important;
+  }
+  .moz-language-settings[open] .moz-language-panel {
+    position: fixed !important;
+    top: 82px !important;
+    left: auto !important;
+    right: 12px !important;
+    width: min(260px, calc(var(--moz-safe-viewport-width, 100vw) - 24px)) !important;
+    min-width: 0 !important;
+    max-width: calc(var(--moz-safe-viewport-width, 100vw) - 24px) !important;
+    box-sizing: border-box !important;
+  }
+}
+</style>
 </head>
 <body>
 <a class="skip-link" href="#main-content">Saltar para o conteúdo principal</a>
