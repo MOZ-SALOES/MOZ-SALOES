@@ -563,6 +563,25 @@ body{min-width:0}
  header .main-nav .moz-tools-menu{flex:0 1 auto;min-width:0;max-width:100%}
  header .main-nav .moz-tools-menu>summary{white-space:normal;overflow-wrap:anywhere}
 }
+/* Conteúdo flexível nos cartões de entrada e nos painéis recolhíveis: textos longos quebram sem alargar a página. */
+.moz-urgent-entry,
+.moz-urgent-entry>div,
+.moz-drawer-content,
+.moz-drawer-content>section,
+.moz-drawer-content>.journey-guide,
+.moz-tools-panel section{min-width:0;max-width:100%;box-sizing:border-box}
+.moz-urgent-entry>div{width:100%}
+.moz-urgent-entry>a{
+ min-width:0!important;max-width:100%!important;width:auto;
+ box-sizing:border-box;white-space:normal!important;overflow-wrap:anywhere;
+ text-align:center;justify-content:center;
+}
+@media(max-width:650px){
+ .moz-urgent-entry>a{width:100%!important;flex:0 1 auto}
+ .moz-urgent-entry{width:100%;min-width:0}
+}
+.moz-drawer-content :where(h1,h2,h3,p,a,button,small,strong,span){overflow-wrap:anywhere}
+.moz-tools-panel a{min-width:0;max-width:100%;overflow-wrap:anywhere;white-space:normal}
 </style>
 </head>
 <body>
