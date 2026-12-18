@@ -793,32 +793,64 @@ function updateOwnerServiceCapacity(){
  let visible=Math.max(1,slots.filter(x=>!x.hidden).length);slots.forEach((slot,index)=>{slot.hidden=index>=visible;});
  $('ownerAddServiceSlot').disabled=!id;$('ownerAddServiceSlot').textContent='＋ Adicionar outro serviço';$('ownerServiceSubmit').disabled=!id;
 }
+function categoryAttributeDefinitions(category){
+ const name=String(category||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
+ if(/tranc|cabel|hair|extens/.test(name))return [['style','Estilo ou modelo'],['length','Comprimento'],['technique','Técnica de aplicação'],['extension','Tipo de extensão ou material']];
+ if(/manicure|pedicure|unha|nail/.test(name))return [['nail_type','Tipo de serviço/unha'],['length','Comprimento'],['finish','Acabamento ou formato'],['nail_art','Decoração ou nail art']];
+ if(/maquilh|make.?up/.test(name))return [['event','Ocasião ou evento'],['style','Estilo de maquilhagem'],['coverage','Cobertura/acabamento'],['lashes','Pestanas incluídas']];
+ if(/barber|barbear|corte/.test(name))return [['cut_style','Estilo de corte'],['fade','Degradê/fade'],['beard','Barba incluída']];
+ if(/depil|wax/.test(name))return [['area','Zona do corpo'],['method','Método utilizado'],['skin_notes','Cuidados para pele sensível']];
+ if(/massag/.test(name))return [['massage_type','Tipo de massagem'],['body_area','Zona do corpo'],['pressure','Intensidade da pressão']];
+ if(/facial|pele|limpeza|tratamento/.test(name))return [['treatment','Tipo de tratamento'],['skin_type','Tipo de pele'],['products','Produtos utilizados']];
+ return [['style','Estilo ou variante'],['size','Tamanho ou comprimento'],['finish','Acabamento'],['other','Outra especificação relevante']];
+}
+function renderOwnerServiceCategoryFields(slot,previous={}){
+ const select=slot.querySelector('.owner-service-category'),container=slot.querySelector('.owner-service-category-fields');
+ if(!select||!container)return;
+ const category=select.selectedOptions[0]?.textContent||'';
+ const definitions=categoryAttributeDefinitions(category).filter(([key])=>key!=='other'||category);
+ container.replaceChildren();
+ if(!select.value||!definitions.length)return;
+ const heading=document.createElement('strong');heading.className='owner-muted';heading.textContent='Campos específicos: '+category;container.append(heading);
+ definitions.forEach(([key,label])=>{
+  const wrapper=document.createElement('label');wrapper.className='owner-category-attribute';
+  const caption=document.createElement('span');caption.textContent=label;
+  const input=document.createElement('input');input.type='text';input.maxLength=160;input.dataset.categoryAttribute=key;input.value=String(previous[key]||'');input.placeholder=label;
+  wrapper.append(caption,input);container.append(wrapper);
+ });
+}
 function populateServiceSlotCategories(){
  const source=[...$('ownerServiceCategory').options].map(o=>({value:o.value,label:o.textContent}));
  document.querySelectorAll('.owner-service-category').forEach(select=>{const current=select.value;select.innerHTML='';source.forEach(item=>{const o=document.createElement('option');o.value=item.value;o.textContent=item.label;select.appendChild(o);});select.value=current;});
 }
 $('ownerServiceSalon').addEventListener('change',updateOwnerServiceCapacity);
-$('ownerAddServiceSlot').addEventListener('click',()=>{let slots=ownerServiceSlotElements(),next=slots.find(x=>x.hidden);if(!next){next=slots[0].cloneNode(true);next.dataset.serviceSlot=String(slots.length);next.querySelector('.owner-service-slot-title').textContent='Serviço '+(slots.length+1);next.querySelector('.owner-service-name').value='';next.querySelector('.owner-service-price').value='';next.querySelector('.owner-service-category').value='';$('ownerServiceSlots').appendChild(next);}next.hidden=false;next.querySelector('.owner-service-name').focus();updateOwnerServiceCapacity();});
+$('ownerServiceSlots').addEventListener('change',event=>{
+ if(!event.target.matches('.owner-service-category'))return;
+ const slot=event.target.closest('[data-service-slot]'),container=slot?.querySelector('.owner-service-category-fields');
+ const previous=Object.fromEntries([...(container?.querySelectorAll('[data-category-attribute]')||[])].map(input=>[input.dataset.categoryAttribute,input.value]));
+ if(slot)renderOwnerServiceCategoryFields(slot,previous);
+});
+$('ownerAddServiceSlot').addEventListener('click',()=>{let slots=ownerServiceSlotElements(),next=slots.find(x=>x.hidden);if(!next){next=slots[0].cloneNode(true);next.dataset.serviceSlot=String(slots.length);next.querySelector('.owner-service-slot-title').textContent='Serviço '+(slots.length+1);next.querySelector('.owner-service-name').value='';next.querySelector('.owner-service-price').value='';next.querySelector('.owner-service-category').value='';next.querySelector('.owner-service-duration').value='';next.querySelector('.owner-service-price-type').value='fixed';['.owner-service-details','.owner-service-included','.owner-service-technique','.owner-service-materials','.owner-service-preparation','.owner-service-aftercare','.owner-service-category-details'].forEach(selector=>{const field=next.querySelector(selector);if(field)field.value='';});next.querySelector('.owner-service-category-fields').replaceChildren();$('ownerServiceSlots').appendChild(next);}next.hidden=false;next.querySelector('.owner-service-name').focus();updateOwnerServiceCapacity();});
 async function refreshOwnerServiceList(){
  if(!ownerSession?.user||$('ownerSection').hidden)return;
  const {data:salons,error:salonError}=await supabaseClient.from('salons').select('id,name').eq('owner_id',ownerSession.user.id);if(salonError)throw salonError;
  const ids=(salons||[]).map(s=>s.id);if(!ids.length){$('ownerServiceList').innerHTML='';ownerServiceCountsBySalon={};updateOwnerServiceCapacity();return;}
- const {data:services,error}=await supabaseClient.from('services').select('id,salon_id,name,price_mzn,active').in('salon_id',ids).order('name');if(error)throw error;
+ const {data:services,error}=await supabaseClient.from('services').select('id,salon_id,name,price_mzn,price_type,duration_minutes,procedure_details,active').in('salon_id',ids).order('name');if(error)throw error;
  ownerServiceCountsBySalon={};(services||[]).forEach(s=>{ownerServiceCountsBySalon[s.salon_id]=(ownerServiceCountsBySalon[s.salon_id]||0)+1;});
  const names=new Map((salons||[]).map(s=>[s.id,s.name]));
- $('ownerServiceList').innerHTML=(services||[]).map(s=>'<div class="owner-row"><div><strong>'+safe(s.name)+'</strong><div class="owner-muted">'+safe(names.get(s.salon_id)||'')+' · '+safe(s.price_mzn===null?'Preço sob consulta':Number(s.price_mzn).toLocaleString('pt-MZ')+' MT')+' · '+(s.active?'Publicado':'Inactivo')+'</div></div><div class="owner-actions"><button class="btn" type="button" data-owner-service-edit="'+safe(s.id)+'">Editar</button><button class="btn" type="button" data-owner-service-delete="'+safe(s.id)+'" style="background:#64748b">Remover</button></div></div>').join('')||'<span class="owner-muted">Ainda não adicionaste serviços.</span>';
+ $('ownerServiceList').innerHTML=(services||[]).map(s=>'<div class="owner-row"><div><strong>'+safe(s.name)+'</strong><div class="owner-muted">'+safe(names.get(s.salon_id)||'')+' · '+safe(s.price_mzn===null?'Preço sob consulta':(s.price_type==='from'?'Desde ':'')+Number(s.price_mzn).toLocaleString('pt-MZ')+' MT')+' · '+(s.duration_minutes?formatServiceDuration(s.duration_minutes)+' · ':'')+safe(procedureDetailsSummary(s.procedure_details)||'Sem descrição adicional')+' · '+(s.active?'Publicado':'Inactivo')+'</div></div><div class="owner-actions"><button class="btn" type="button" data-owner-service-edit="'+safe(s.id)+'">Editar</button><button class="btn" type="button" data-owner-service-delete="'+safe(s.id)+'" style="background:#64748b">Remover</button></div></div>').join('')||'<span class="owner-muted">Ainda não adicionaste serviços.</span>';
  updateOwnerServiceCapacity();updateOwnerGrowthKit();
 }
 $('ownerServiceForm').addEventListener('submit',async event=>{
  event.preventDefault();if(!ownerSession?.user)return;
- const salonId=$('ownerServiceSalon').value,slots=ownerServiceSlotElements(),entries=slots.filter(x=>!x.hidden).map(slot=>({name:slot.querySelector('.owner-service-name').value.trim(),category_id:slot.querySelector('.owner-service-category').value||null,raw:slot.querySelector('.owner-service-price').value.trim()})).filter(x=>x.name);
+ const salonId=$('ownerServiceSalon').value,slots=ownerServiceSlotElements(),entries=slots.filter(x=>!x.hidden).map(slot=>({name:slot.querySelector('.owner-service-name').value.trim(),category_id:slot.querySelector('.owner-service-category').value||null,raw:slot.querySelector('.owner-service-price').value.trim(),duration:slot.querySelector('.owner-service-duration').value.trim(),price_type:slot.querySelector('.owner-service-price-type').value,details:slot.querySelector('.owner-service-details').value.trim(),included:slot.querySelector('.owner-service-included').value.trim(),technique:slot.querySelector('.owner-service-technique').value.trim(),materials:slot.querySelector('.owner-service-materials').value.trim(),preparation:slot.querySelector('.owner-service-preparation').value.trim(),aftercare:slot.querySelector('.owner-service-aftercare').value.trim(),category_details:slot.querySelector('.owner-service-category-details').value.trim(),category_attributes:Object.fromEntries([...slot.querySelectorAll('[data-category-attribute]')].map(input=>[input.dataset.categoryAttribute,input.value.trim()]).filter(([,value])=>value))})).filter(x=>x.name);
  if(!salonId||!entries.length){ownerMessage('Preenche pelo menos um serviço.','error');return;}
- if(entries.some(x=>x.raw!==''&&(!Number.isFinite(Number(x.raw))||Number(x.raw)<0))){ownerMessage('Indica um preço válido ou deixa em branco para preço sob consulta.','error');return;}
+ if(entries.some(x=>(x.raw!==''&&(!Number.isFinite(Number(x.raw))||Number(x.raw)<0))||(x.duration!==''&&(!Number.isInteger(Number(x.duration))||Number(x.duration)<5||Number(x.duration)>1440)))){ownerMessage('Indica preços válidos e durações entre 5 e 1440 minutos.','error');return;}
  const button=$('ownerServiceSubmit');button.disabled=true;button.textContent='A publicar…';
  try{
   const {data:owned,error:ownedError}=await supabaseClient.from('salons').select('id').eq('id',salonId).eq('owner_id',ownerSession.user.id).maybeSingle();if(ownedError)throw ownedError;if(!owned)throw new Error('Este perfil não pertence à tua conta.');
-  const {error}=await supabaseClient.from('services').insert(entries.map(x=>({salon_id:salonId,name:x.name,category_id:x.category_id,price_mzn:x.raw===''?null:Number(x.raw),active:true})));if(error)throw error;
-  slots.forEach((slot,index)=>{slot.querySelector('.owner-service-name').value='';slot.querySelector('.owner-service-price').value='';slot.querySelector('.owner-service-category').value='';slot.hidden=index!==0;});
+  const {error}=await supabaseClient.from('services').insert(entries.map(x=>({salon_id:salonId,name:x.name,category_id:x.category_id,price_mzn:x.raw===''?null:Number(x.raw),price_type:x.price_type,duration_minutes:x.duration===''?null:Number(x.duration),procedure_details:Object.fromEntries(Object.entries({description:x.details,included:x.included,technique:x.technique,materials:x.materials,preparation:x.preparation,aftercare:x.aftercare,category_details:x.category_details,category_attributes:x.category_attributes}).filter(([,value])=>typeof value==='string'?Boolean(value):Boolean(value&&Object.keys(value).length))),active:true})));if(error)throw error;
+  slots.forEach((slot,index)=>{slot.querySelector('.owner-service-name').value='';slot.querySelector('.owner-service-price').value='';slot.querySelector('.owner-service-category').value='';slot.querySelector('.owner-service-duration').value='';slot.querySelector('.owner-service-price-type').value='fixed';slot.querySelector('.owner-service-details').value='';slot.hidden=index!==0;});
   await refreshOwnerServiceList();ownerMessage(entries.length===1?'Serviço publicado com sucesso.':'Foram publicados '+entries.length+' serviços com sucesso.','success');
  }catch(error){ownerMessage('Não foi possível publicar os serviços: '+(error.message||'erro desconhecido'),'error');}
  finally{button.disabled=false;button.textContent='Publicar serviços';updateOwnerServiceCapacity();}
@@ -1120,9 +1152,9 @@ function updateBookingTransparency(){
  const summary=$('bookingTransparencySummary');if(!summary)return;
  const salon=state.salons.find(x=>x.id===bookingSalonId);
  const service=state.services.find(x=>x.id===$('bookingService').value&&x.salon_id===bookingSalonId);
- const price=service&&service.price_mzn!==null&&Number.isFinite(Number(service.price_mzn))?Number(service.price_mzn).toLocaleString('pt-MZ')+' MT':'Preço não publicado — confirma directamente com o profissional.';
+ const price=service&&service.price_mzn!==null&&Number.isFinite(Number(service.price_mzn))?(service.price_type==='from'?'A partir de ':'')+Number(service.price_mzn).toLocaleString('pt-MZ')+' MT':service?.price_type==='variable'?'Preço variável — confirma directamente com o profissional.':'Preço não publicado — confirma directamente com o profissional.';
  const date=$('bookingDate').value||'Data por escolher',time=$('bookingTime').value||'Hora por escolher';
- summary.textContent=(salon?salon.name+' · ':'')+(service?service.name+' · ':'Serviço por confirmar · ')+price+' · '+date+' às '+time+'. O pedido fica pendente até o profissional aceitar.';
+ const duration=service?.duration_minutes?' · Duração estimada: '+formatServiceDuration(service.duration_minutes):'';const details=service?.procedure_details?.description?' · '+service.procedure_details.description:'';summary.textContent=(salon?salon.name+' · ':'')+(service?service.name+' · ':'Serviço por confirmar · ')+price+duration+details+' · '+date+' às '+time+'. O pedido fica pendente até o profissional aceitar.';
 }
 $('bookingService').addEventListener('change',updateBookingTransparency);
 $('bookingDate').addEventListener('change',updateBookingTransparency);
@@ -1704,16 +1736,24 @@ function render(){
  const term=$('q').value.trim().toLocaleLowerCase('pt');
  const normalizeServiceName=value=>String(value||'').normalize('NFD').replace(/[\\u0300-\\u036f]/g,'').toLocaleLowerCase('pt').trim();
  const selectedSmartService=normalizeServiceName($('smartService')?.value||'');
- const province=$('province').value,district=$('district').value,category=$('category').value,serviceMode=$('serviceMode').value,sort=$('sortPrice').value;
+ const province=$('province').value,district=$('district').value,category=$('category').value,serviceMode=$('serviceMode').value,sort=$('sortPrice').value,maxDuration=$('maxDuration').value===''?null:Number($('maxDuration').value);
  // Agrupar dados uma vez por render evita percorrer todos os serviços, horários e
  // fotografias repetidamente para cada salão (custo anterior próximo de N x M).
- const servicesBySalon=new Map(),hoursBySalon=new Map(),imagesBySalon=new Map(),minPriceBySalon=new Map();
+ const servicesBySalon=new Map(),hoursBySalon=new Map(),imagesBySalon=new Map(),minPriceBySalon=new Map(),minDurationBySalon=new Map();
  const groupBySalon=(map,rows)=>{for(const row of rows){if(!map.has(row.salon_id))map.set(row.salon_id,[]);map.get(row.salon_id).push(row);}};
  groupBySalon(servicesBySalon,state.services);groupBySalon(hoursBySalon,state.hours);groupBySalon(imagesBySalon,state.images);
  for(const [salonId,rows] of servicesBySalon){
-  let min=Number.POSITIVE_INFINITY;
-  for(const row of rows){if(selectedSmartService&&normalizeServiceName(row.name)!==selectedSmartService)continue;if(row.price_mzn!==null){const price=Number(row.price_mzn);if(Number.isFinite(price)&&price<min)min=price;}}
-  minPriceBySalon.set(salonId,min);
+  let min=Number.POSITIVE_INFINITY,minDuration=Number.POSITIVE_INFINITY;
+  const termServices=term?rows.filter(row=>normalizeServiceName(row.name).includes(normalizeServiceName(term))):rows;
+  const durationRows=selectedSmartService?rows.filter(row=>normalizeServiceName(row.name)===selectedSmartService):(termServices.length?termServices:rows);
+  for(const row of rows){
+   if(selectedSmartService&&normalizeServiceName(row.name)!==selectedSmartService)continue;
+   if(row.price_mzn!==null){const price=Number(row.price_mzn);if(Number.isFinite(price)&&price<min)min=price;}
+  }
+  for(const row of durationRows){
+   if(row.duration_minutes!==null&&row.duration_minutes!==undefined&&row.duration_minutes!==''){const duration=Number(row.duration_minutes);if(Number.isInteger(duration)&&duration>=5&&duration<=1440&&duration<minDuration)minDuration=duration;}
+  }
+  minPriceBySalon.set(salonId,min);minDurationBySalon.set(salonId,minDuration);
  }
  const sharedNotice=$('sharedSalonNotice');
  if(sharedSalonId){
@@ -1752,7 +1792,7 @@ function render(){
    const wa=salonWhatsAppNumber(s)?'<a href="https://wa.me/'+salonWhatsAppNumber(s)+'?text='+encodeURIComponent('Olá! Vi a promoção '+p.name+' no MOZ SALÕES e gostaria de aproveitar.')+'" target="_blank" rel="noopener noreferrer" data-promotion-whatsapp="'+safe(p.id)+'">WhatsApp</a>':'';
    return '<section class="public-promo"><div class="public-promo-head"><span>✦ PROMOÇÃO ACTIVA</span><strong>'+safe(offer)+'</strong></div><h4>'+safe(p.name)+'</h4><p>'+safe(p.promo_text||p.description||'')+'</p>'+code+(p.terms?'<small>Condições: '+safe(p.terms)+'</small>':'')+'<div class="public-promo-progress"><div><span>Termina em '+days+' dia(s) e '+hours+' hora(s)</span><strong>Tempo decorrido '+Math.round(progress)+'%</strong></div><span class="public-promo-track"><i style="width:'+progress.toFixed(1)+'%"></i></span><small>De '+safe(new Date(p.starts_at).toLocaleDateString('pt-MZ'))+' até '+safe(new Date(p.ends_at).toLocaleDateString('pt-MZ'))+'</small></div><div class="public-promo-actions">'+wa+'<button type="button" data-book-salon="'+safe(s.id)+'" data-promotion-booking="'+safe(p.id)+'" data-promotion-service="'+safe(p.service_id||'')+'">Marcar com esta oferta</button></div></section>';
   }).join('');
-  const serviceLines=services.length?services.map(x=>'<div class="service-line"><span>'+safe(x.name)+'</span><strong>'+(x.price_mzn!==null&&Number.isFinite(Number(x.price_mzn))?Number(x.price_mzn).toLocaleString('pt-MZ')+' MT':'Preço sob consulta')+'</strong></div>').join(''):'<div class="muted">Serviços ainda não publicados.</div>';
+  const serviceLines=services.length?services.map(x=>'<div class="service-line"><span><strong>'+safe(x.name)+'</strong>'+(x.duration_minutes?'<small class="service-duration"> · '+safe(formatServiceDuration(x.duration_minutes))+'</small>':'<small class="service-duration"> · duração por confirmar</small>')+(x.procedure_details?.description?'<small class="service-description">'+safe(x.procedure_details.description)+'</small>':'')+'<a class="service-detail-link" href="./procedimento.html?id='+encodeURIComponent(x.id)+'">Ver ficha completa →</a></span><strong>'+(x.price_mzn!==null&&Number.isFinite(Number(x.price_mzn))?(x.price_type==='from'?'Desde ':'')+Number(x.price_mzn).toLocaleString('pt-MZ')+' MT':x.price_type==='variable'?'Preço variável':'Preço sob consulta')+'</strong></div>').join(''):'<div class="muted">Serviços ainda não publicados.</div>';
   const prices=services.filter(x=>x.price_mzn!==null).map(x=>Number(x.price_mzn)).filter(Number.isFinite);
   const price=prices.length?'A partir de '+Math.min(...prices).toLocaleString('pt-MZ')+' MT':'Preços sob consulta';
   const place=[s.neighborhood,s.city,s.district,s.province].filter(Boolean).join(', ');
@@ -1906,6 +1946,7 @@ $('searchArea').addEventListener('click',event=>{
   $('district').value='';
   $('category').value='';
   $('serviceMode').value='';
+  $('maxDuration').value='';
   render();
   $('saloes').scrollIntoView({behavior:'smooth',block:'start'});
  }
@@ -1933,7 +1974,7 @@ $('priceCompareForm').addEventListener('submit',event=>{
 });
 $('smartChoiceReset').addEventListener('click',()=>{
  smartMaxPrice=null;$('smartService').value='';$('smartProvince').value='';$('smartDistrict').value='';$('smartMode').value='';$('smartBudget').value='';
- $('q').value='';$('province').value='';$('district').value='';$('category').value='';$('serviceMode').value='';$('sortPrice').value='name';
+ $('q').value='';$('province').value='';$('district').value='';$('category').value='';$('serviceMode').value='';$('maxDuration').value='';$('sortPrice').value='name';
  render();$('smartChoiceNote').textContent='As respostas foram limpas. Podes começar uma nova pesquisa.';
 });
 $('smartMatchForm').addEventListener('submit',event=>{
