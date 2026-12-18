@@ -8,7 +8,7 @@ test('growth landing page speaks to customers, salon owners and developers witho
   await expect(page.locator('body')).toContainText('Sem comissão sobre pagamentos');
   await expect(page.locator('body')).toContainText('Não prometemos financiamento, emprego ou remuneração');
   await expect(page.locator('a[href="./index.html#publishSalonNav"]').first()).toBeVisible();
-  await expect(page.locator('a[href="https://github.com/MOZ-SALOES/MOZ-SALOES"]')).toBeVisible();
+  await expect(page.getByRole('link', { name: 'Contactar para desenvolver e contribuir' })).toHaveAttribute('href', /^mailto:mozdigitalmarket@gmail\.com/);
 });
 
 test('local salon presentation assistant generates editable copy without external AI or network requests', async ({ page }) => {
