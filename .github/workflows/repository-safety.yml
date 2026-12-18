@@ -77,3 +77,16 @@ jobs:
           test -f supabase/recovery/reconstructed/20261104173620_beauty_map_payments_and_admin_wallet.sql
           test -f supabase/recovery/reconstructed/20261104173626_beauty_map_payment_backend_privileges.sql
           test -f supabase/recovery/reconstructed/20261104173745_beauty_map_manual_mpesa_emola_withdrawal_preferences.sql
+
+      - name: Ensure payment endpoints stay disabled
+        shell: bash
+        run: |
+          for file in supabase/functions/pagar-create-payment/index.ts supabase/functions/pagar-webhook/index.ts; do
+            test -s "$file"
+            grep -Fq 'payment_service_disabled' "$file"
+            grep -Fq 'status: 410' "$file"
+            if grep -Eq 'createClient|fetch\(|PAGAR_|process_pagar_event|payments_enabled' "$file"; then
+              echo "ERROR: disabled payment endpoint contains active payment processing code: $file"
+              exit 1
+            fi
+          done

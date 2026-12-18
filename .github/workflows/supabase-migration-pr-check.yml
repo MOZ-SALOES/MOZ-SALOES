@@ -59,6 +59,7 @@ jobs:
             20261207172000 20261208124722 20261208153000 20261208170000
             20261208185022 20261212160000
             20261216185513 20261216185519 20261216185731 20261216190820
+            20261217194500 20261218133000
           )
           for version in "${expected[@]}"; do
             if ! grep -Fxq "$version" <<< "$applied"; then
@@ -66,4 +67,4 @@ jobs:
               exit 1
             fi
           done
-          echo "Production database is reachable and all 51 historical migrations are confirmed as applied."
+          echo "Production database is reachable and all 53 historical migrations are confirmed as applied."

@@ -1,50 +1,52 @@
-# Supabase — MOZ-SALOES
+# Supabase — MOZ SALÕES
 
-Project ref: `wxwbxvvjsgmsrukdfmzq`
-Region: London (`eu-west-2`)
-Database: PostgreSQL 17
+## Projecto de produção
 
-## Estado verificado em 24-11-2026
+- Project ref: `wxwbxvvjsgmsrukdfmzq`
+- Região: London (`eu-west-2`)
+- PostgreSQL: 17
+- Estado consultado em 18-12-2026: `ACTIVE_HEALTHY`
+- Configuração local: `supabase/config.toml`
 
-- O projecto remoto está activo e saudável na última verificação disponível.
-- O histórico remoto contém **18 versões de migração**.
-- A pasta `supabase/migrations/` contém as primeiras 13 migrações, incluindo as oito versões iniciais.
-- As cinco versões mais recentes (2026-11-22 a 2026-11-24) constam no histórico remoto, mas os respectivos SQL originais não foram recuperados para a pasta executável.
-- Os ficheiros com essas cinco versões em `supabase/recovery/reconstructed/` são notas documentais baseadas na inspecção do catálogo actual. **Não são cópias dos SQL originais e não devem ser executados.**
-- O frontend administrativo em `admin.js` consulta `admin_notifications`, apresenta notificações e subscreve eventos Realtime; a criação das notificações é feita pelos triggers no Supabase.
-- A sincronização de esquema e migrações ainda não está completa.
+Não confundir com o projecto antigo BEAUTY-MAP-MOZ (`wmcypueuaszizekaljok`) nem com o ambiente de staging MOZ-SALOES-STAGING (`ouiipczgpyhmabbzrxhp`).
 
-## Migrações e recuperação
+## Estado verificado em 18-12-2026
 
-O histórico remoto regista as versões seguintes que ainda precisam de fonte SQL recuperada ou reconstruída e validada:
+- Histórico remoto: **53 versões de migração aplicadas**.
+- As fontes SQL das migrações estão presentes em `supabase/migrations/`.
+- Instalação limpa e verificação de prontidão de migrações passaram no CI em 18-12-2026.
+- Foram encontradas 36 tabelas no schema `public`; todas tinham Row Level Security (RLS) activo.
+- Bucket `salon-images`: leitura pública, limite de 5 MiB por ficheiro e MIME types JPEG, PNG e WebP.
+- A definição `admin_settings.payments_enabled` está em `false`.
 
-- `20261122141630_add_independent_beauty_providers`
-- `20261123164401_add_optional_owner_profile_settings`
-- `20261124040110_admin_notifications_and_registration_triggers`
-- `20261124093624_private_owner_workspace_directory_access`
-- `20261124095621_promote_salon_accounts_to_owner`
+A verificação de segurança do Supabase identificou um aviso: a protecção contra palavras-passe comprometidas (Leaked Password Protection) está desactivada. Activar em Supabase Dashboard → Authentication → Security and Protection, após confirmar a configuração e testar o fluxo de registo e recuperação de conta. A verificação também apresentou índices informativos sem utilização observada; não os remover sem análise de carga e consulta.
 
-A base de dados remota guarda a versão e o nome das migrações, mas não mantém necessariamente o texto SQL original. Por isso, não afirmar que os documentos de recuperação são os originais. A próxima recuperação deve ser feita a partir de um dump de esquema verificado e das definições actuais de funções, triggers, políticas, índices, constraints e grants.
+## Migrações
 
-**Não** mover nem executar os documentos de `supabase/recovery/reconstructed/`. Não executar novamente migrações já aplicadas. Não usar `migration repair` para mascarar diferenças. Antes de qualquer alteração de esquema em produção, criar e validar um backup e testar num ambiente separado.
+- Migrações executáveis: `supabase/migrations/*.sql`.
+- O histórico de produção deve corresponder às versões e nomes dos ficheiros.
+- As fontes SQL originais recuperadas e as adaptações necessárias para instalação limpa estão documentadas em [recovery/README.md](./recovery/README.md).
+- Os ficheiros em `supabase/recovery/reconstructed/` são notas de recuperação, não migrações executáveis.
 
-## GitHub automation
+Nunca executar novamente migrações aplicadas, inventar SQL histórico, mover notas de recuperação para `migrations/` ou usar `migration repair` para mascarar divergências. Qualquer alteração de esquema deve ser validada numa instalação limpa e, quando aplicável, no ambiente de staging antes da produção.
 
-- `.github/workflows/repository-safety.yml`: validações estáticas do repositório.
-- `.github/workflows/supabase-schema-backup.yml`: exportação manual e apenas de leitura do esquema, usando Supabase CLI.
-- `.github/workflows/supabase-migrations.yml`: aplicação de migrações. A validação deve bloquear deploy enquanto qualquer fonte histórica estiver ausente, para evitar divergência.
+## Edge Functions
 
-### Backup manual
+- `manage-push-subscription`: endpoint de gestão de subscrições de notificações, com JWT obrigatório.
+- `send-notification-push`: envio de notificações push; validação própria do pedido no servidor.
+- `pagar-create-payment` e `pagar-webhook`: endpoints históricos desactivados. Respondem com `HTTP 410` e não criam nem processam pagamentos. As versões-fonte de bloqueio estão em `supabase/functions/pagar-create-payment/` e `supabase/functions/pagar-webhook/`.
 
-O workflow de backup requer o secret `SUPABASE_DB_URL` em GitHub → Settings → Secrets and variables → Actions. Copiar a connection string do painel Supabase → Connect directamente para o secret; nunca a partilhar no chat nem a guardar no repositório.
+A presença de tabelas históricas `payments`, `payment_events`, `subscriptions` ou `wallet_transactions` não significa que o MOZ SALÕES processe dinheiro. Não activar pagamentos, carteiras, levantamentos ou webhooks de pagamentos. Contacto, negociação e pagamento do serviço acontecem fora da plataforma.
 
-### Credenciais de migração
+## Workflows
 
-O workflow de migrações usa secrets guardados directamente no GitHub. Nunca colocar passwords, tokens, `service_role` ou `sb_secret` no código. No frontend, usar apenas a chave publishable/anon e políticas RLS correctas.
+- `.github/workflows/repository-safety.yml`: guardrails do repositório e dos endpoints desactivados.
+- `.github/workflows/supabase-fresh-install.yml`: instalação local limpa com todas as migrações.
+- `.github/workflows/supabase-migration-pr-check.yml`: verifica a prontidão da base de produção quando as credenciais estão disponíveis.
+- `.github/workflows/supabase-migrations.yml`: aplica apenas migrações pendentes depois de validar o histórico.
 
-## Configuração local
+Segredos como `SUPABASE_ACCESS_TOKEN`, `SUPABASE_DB_URL`, `service_role` e chaves secretas nunca devem ser colocados no frontend, no repositório ou no chat. Usar GitHub Actions Secrets e o cofre de segredos do Supabase.
 
-`supabase/config.toml` aponta para `wxwbxvvjsgmsrukdfmzq`.
+## Operação económica
 
-Antes de qualquer deploy futuro, verificar a versão da CLI, comparar migrações locais/remotas, rever o SQL e testar num ambiente separado.
-
+O projecto utiliza o plano gratuito e deve manter margem em relação aos limites de utilização. Evitar transferências repetidas de imagens, carregar apenas os dados necessários, manter cache adequada e verificar consumo antes de alterações que aumentem tráfego ou armazenamento.
