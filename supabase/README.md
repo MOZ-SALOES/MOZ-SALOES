@@ -12,7 +12,7 @@ Não confundir com o projecto antigo BEAUTY-MAP-MOZ (`wmcypueuaszizekaljok`) nem
 
 ## Estado verificado em 18-12-2026
 
-- Histórico remoto: **51 versões de migração aplicadas**.
+- Histórico remoto: **53 versões de migração aplicadas**.
 - As fontes SQL das migrações estão presentes em `supabase/migrations/`.
 - Instalação limpa e verificação de prontidão de migrações passaram no CI em 18-12-2026.
 - Foram encontradas 36 tabelas no schema `public`; todas tinham Row Level Security (RLS) activo.
