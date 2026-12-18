@@ -55,3 +55,17 @@ test('public salon SEO pages embed an exact OpenStreetMap marker when coordinate
   expect(source).toContain("schema.geo = { '@type': 'GeoCoordinates'");
   expect(source).toContain('Ponto indicado pelo responsável deste perfil');
 });
+test('switching a registration to home service clears previously selected exact coordinates', async ({ page }) => {
+  await page.goto('/');
+  await revealRegistration(page);
+  await page.locator('#providerType').selectOption('salon');
+  await page.locator('#providerLatitude').evaluate(el => { el.value = '-25.9000000'; });
+  await page.locator('#providerLongitude').evaluate(el => { el.value = '32.5000000'; });
+  await page.locator('#providerType').selectOption('independent');
+  await page.locator('#providerServiceMode').selectOption('home');
+  await expect(page.locator('#providerMapWrap')).toBeHidden();
+  await expect(page.locator('#providerLatitude')).toHaveValue('');
+  await expect(page.locator('#providerLongitude')).toHaveValue('');
+  const source = await (await page.request.get('/app.js')).text();
+  expect(source).toContain("privateHome=independent&&registrationMode==='home'");
+});

@@ -52,6 +52,10 @@ configs.forEach(c=>{
  const open=$(c.open),gps=$(c.gps);if(open)open.addEventListener('click',()=>showMap(c));if(gps)gps.addEventListener('click',()=>locate(c));
  if(c.clear)$(c.clear).addEventListener('click',()=>{$(c.lat).value='';$(c.lon).value='';if(c.marker)c.marker.setOpacity(0);$(c.status).textContent='Ponto exacto removido. O endereço textual continua disponível.';});
 });
+function updateProviderMapVisibility(){const c=configs[0],privateHome=$('providerType')?.value==='independent'&&$('providerServiceMode')?.value==='home',wrap=$('providerMapWrap');if(wrap)wrap.hidden=privateHome;if(privateHome){$(c.lat).value='';$(c.lon).value='';if(c.marker)c.marker.setOpacity(0);$(c.status).textContent='A localização exacta não é publicada para profissionais que atendem ao domicílio. Indica apenas a zona geral de atendimento.';}}
+$('providerType')?.addEventListener('change',updateProviderMapVisibility);
+$('providerServiceMode')?.addEventListener('change',updateProviderMapVisibility);
+updateProviderMapVisibility();
 function updateOwnerMapVisibility(providerType,serviceMode){const c=configs[1],wrap=document.querySelector('[aria-labelledby="ownerMapTitle"]'),privateHome=providerType==='independent'&&serviceMode==='home';if(wrap)wrap.hidden=privateHome;if(privateHome){$(c.lat).value='';$(c.lon).value='';if(c.marker)c.marker.setOpacity(0);$(c.status).textContent='A localização exacta fica oculta para profissionais que atendem ao domicílio. Mantém apenas a zona geral de atendimento.';}}
 $('ownerProfileMode')?.addEventListener('change',()=>updateOwnerMapVisibility(ownerProviderType,$('ownerProfileMode').value));
 document.addEventListener('moz:profile-location-loaded',event=>{
