@@ -79,7 +79,7 @@ test('PWA installation launches the dedicated app and offline cache includes its
   expect(manifest.start_url).toBe('./app.html');
   expect(manifest.display).toBe('standalone');
   const worker = await (await page.request.get('/sw.js')).text();
-  expect(worker).toContain('moz-saloes-shell-v47');
+  expect(worker).toContain('moz-saloes-shell-v50');
   expect(worker).toContain("'./app.html'");
   expect(worker).toContain("'./app-shell.js'");
   expect(worker).toContain("'./app-shell.css'");
@@ -199,4 +199,24 @@ test('app discovery cards open public profiles, offer direct WhatsApp contact an
   await card.getByRole('button', { name: 'Partilhar perfil' }).click();
   await expect.poll(() => page.evaluate(() => window.__sharedSalonPayload?.url || '')).toMatch(/\?salao=offline-salon$/);
   await expect.poll(() => page.evaluate(() => window.__sharedSalonPayload?.title)).toBe('Salão Offline');
+});
+
+test('both PWA entry points expose the branded maskable install icon', async ({ request }) => {
+  for (const path of ['/manifest.webmanifest', '/app.webmanifest']) {
+    const response = await request.get(path);
+    expect(response.ok()).toBeTruthy();
+    const manifest = await response.json();
+    const icon = manifest.icons.find(item => item.purpose === 'maskable');
+    expect(icon).toEqual(expect.objectContaining({
+      src: './pwa-icon-maskable.svg',
+      sizes: '512x512',
+      type: 'image/svg+xml'
+    }));
+  }
+  const iconResponse = await request.get('/pwa-icon-maskable.svg');
+  expect(iconResponse.ok()).toBeTruthy();
+  const svg = await iconResponse.text();
+  expect(svg).toContain('viewBox="0 0 512 512"');
+  expect(svg).toContain('>m e<');
+  expect(svg).toContain('fill="#000000"');
 });
