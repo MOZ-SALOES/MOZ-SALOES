@@ -41,6 +41,9 @@ test('home-only independent providers do not expose a fixed public location pick
   await expect(page.locator('#providerMapWrap')).toBeHidden();
   await page.locator('#providerServiceMode').selectOption('both');
   await expect(page.locator('#providerMapWrap')).toBeVisible();
+  const appSource = await (await page.request.get('/app.js')).text();
+  expect(appSource).toContain("!(salon.provider_type==='independent'&&salon.service_mode==='home')");
+  expect(appSource).toContain("!(s.provider_type==='independent'&&s.service_mode==='home')");
 });
 
 test('owner profile editor can set, update or remove the salon map point', async ({ page }) => {
