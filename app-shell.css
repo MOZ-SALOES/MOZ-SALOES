@@ -379,3 +379,27 @@ body[data-theme="dark"] .app-tabbar button.active{background:#30466c;color:#dbea
 @media(min-width:760px){
  #appTabBar.app-tabbar{position:sticky!important;left:auto!important;right:auto!important;bottom:14px;transform:none!important;width:min(calc(100% - 48px),680px)!important;max-width:680px;margin:0 auto 18px!important}
 }
+
+
+/* MOZ SALÕES · painel/app: tema azul profundo e preto */
+:root{color-scheme:dark;--navy:#061a35;--blue:#2585df;--ink:#e8f0ff;--muted:#a9bfd8;--line:#294663;--surface:#0d1b2e;--wash:#071426;--green:#45c58c;--amber:#efbd57;--red:#ff7b86}
+body{background:radial-gradient(ellipse at 12% 0%,#123d70 0,transparent 40%),linear-gradient(180deg,#071426,#050a12);color:var(--ink)}
+.app-topbar{background:#08172a;border-color:#294663}
+.app-brand{color:#e8f0ff}.app-brand small{color:#a9bfd8}
+.brand-mark{background:#145da5}
+.network-pill,.role-pill{background:#142b45;color:#c6dcf5}
+.network-pill.online{background:#103b32;color:#8ce0bb}.network-pill.offline{background:#473519;color:#ffd98b}
+.install-button{background:#dcecff;color:#08264b}
+.auth-panel,#signedInArea,.app-card,.summary-grid article,.quick-grid button,.quick-grid a{background:#0d1b2e;border-color:#294663;color:#e8f0ff}
+.auth-form{background:#091729;border-color:#294663}
+.auth-form label,.booking-dialog label{color:#c5d5e8}
+.auth-form input,.booking-dialog input,.booking-dialog select,.booking-dialog textarea{background:#071426;color:#edf5ff;border-color:#355574}
+.auth-mode{background:#071426}.auth-mode button{color:#a9bfd8}.auth-mode button.selected{background:#17416b;color:#fff}
+.auth-intro p,.screen-heading p,.welcome-panel p,.quick-grid small,.inline-message,.auth-footnote{color:#a9bfd8}
+.eyebrow{color:#91c7ff}
+.welcome-panel{background:linear-gradient(125deg,#061a35,#0b3970 58%,#061326);border:1px solid #4385ca55}
+.quick-grid button>span,.quick-grid a>span,.text-button{color:#91c7ff}
+.summary-grid strong{color:#eaf3ff}
+.primary-button{background:#1769bd}.secondary-button{background:#153554;color:#d7eaff}
+.danger-button{background:#49232b;color:#ffd9dd}
+.app-card h2,.section-heading h2,.screen-heading h1{color:#d6eaff}
