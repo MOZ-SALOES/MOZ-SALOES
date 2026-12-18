@@ -248,10 +248,10 @@ function renderPage(config, salon, services, images) {
       }))
     }
   };
-  if (salon.latitude !== null && salon.latitude !== undefined &&
-      salon.longitude !== null && salon.longitude !== undefined &&
-      Number.isFinite(Number(salon.latitude)) && Number.isFinite(Number(salon.longitude))) {
-    schema.geo = { '@type': 'GeoCoordinates', latitude: Number(salon.latitude), longitude: Number(salon.longitude) };
+  // Reuse the same privacy- and range-checked decision as the visible map.
+  // Home-only independent professionals must not leak exact coordinates in JSON-LD.
+  if (hasCoordinates) {
+    schema.geo = { '@type': 'GeoCoordinates', latitude: exactLat, longitude: exactLon };
   }
   for (const key of Object.keys(schema)) if (schema[key] === undefined) delete schema[key];
 
