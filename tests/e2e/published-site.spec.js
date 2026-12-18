@@ -1,17 +1,17 @@
 const { test, expect } = require('@playwright/test');
 
 const CORE_ROUTES = [
-  '/',
-  '/procedimento.html',
-  '/cartao-profissional.html',
-  '/ferramentas-profissionais.html',
-  '/moz-emprego.html',
-  '/moz-negocios.html',
-  '/comunidade.html',
-  '/manifest.webmanifest',
-  '/app.webmanifest',
-  '/pwa-icon-maskable.svg',
-  '/sw.js',
+  './',
+  './procedimento.html',
+  './cartao-profissional.html',
+  './ferramentas-profissionais.html',
+  './moz-emprego.html',
+  './moz-negocios.html',
+  './comunidade.html',
+  './manifest.webmanifest',
+  './app.webmanifest',
+  './pwa-icon-maskable.svg',
+  './sw.js',
 ];
 
 test('published site serves every core public route', async ({ request }) => {
@@ -24,7 +24,7 @@ test('published site serves every core public route', async ({ request }) => {
 });
 
 test('published PWA manifests expose a working maskable icon', async ({ request }) => {
-  for (const route of ['/manifest.webmanifest', '/app.webmanifest']) {
+  for (const route of ['./manifest.webmanifest', './app.webmanifest']) {
     const response = await request.get(route);
     expect(response.ok()).toBeTruthy();
     const manifest = await response.json();
@@ -35,17 +35,17 @@ test('published PWA manifests expose a working maskable icon', async ({ request 
       type: 'image/svg+xml'
     }));
   }
-  const icon = await request.get('/pwa-icon-maskable.svg');
+  const icon = await request.get('./pwa-icon-maskable.svg');
   expect(icon.ok()).toBeTruthy();
   expect(await icon.text()).toContain('MOZ SALÕES');
 });
 
 test('published service worker keeps API traffic outside the image cache', async ({ request }) => {
-  const response = await request.get('/sw.js');
+  const response = await request.get('./sw.js');
   expect(response.ok()).toBeTruthy();
   const source = await response.text();
   expect(source).toContain('moz-saloes-public-images-v1');
-  expect(source).toContain('/storage/v1/object/public/salon-images/');
+  expect(source).toContain('./storage/v1/object/public/salon-images/');
   expect(source).toContain("if(url.origin!==self.location.origin)return");
   expect(source).toContain("moz-saloes-shell-v50");
 });
