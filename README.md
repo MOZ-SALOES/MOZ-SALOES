@@ -28,7 +28,7 @@ Não anunciar APIs públicas, SDK, webhooks para terceiros, parceiros, receitas,
 - GitHub Pages, Playwright desktop/mobile, CodeQL e Repository Safety passaram nesse commit.
 - O workflow de instalação limpa do Supabase e a verificação de prontidão das migrações passaram em 18-12-2026, antes da última alteração apenas de conteúdo.
 - Projecto Supabase de produção: `wxwbxvvjsgmsrukdfmzq`, região London (`eu-west-2`), PostgreSQL 17, estado `ACTIVE_HEALTHY`.
-- O histórico remoto contém 51 versões de migração; as fontes SQL correspondentes estão presentes no repositório.
+- O histórico remoto contém 53 versões de migração; as fontes SQL correspondentes estão presentes no repositório.
 - As 36 tabelas encontradas no schema `public` tinham RLS activo na verificação.
 - O bucket `salon-images` está configurado como público para leitura de imagens, com limite de 5 MiB e tipos JPEG, PNG e WebP.
 
