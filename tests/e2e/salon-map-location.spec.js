@@ -69,3 +69,43 @@ test('switching a registration to home service clears previously selected exact 
   const source = await (await page.request.get('/app.js')).text();
   expect(source).toContain("privateHome=independent&&registrationMode==='home'");
 });
+
+test('opening the map and tapping it records coordinates and reveals the marker', async ({ page }) => {
+  await page.addInitScript(() => {
+    window.__mozMapHandlers = {};
+    window.__mozMarker = null;
+    window.L = {
+      map() {
+        return {
+          setView() { return this; },
+          invalidateSize() {},
+          on(name, handler) { window.__mozMapHandlers[name] = handler; return this; }
+        };
+      },
+      tileLayer() { return { addTo() { return this; } }; },
+      marker(coords) {
+        const marker = {
+          coords,
+          opacity: 1,
+          handlers: {},
+          addTo() { return this; },
+          setLatLng(value) { this.coords = value; return this; },
+          setOpacity(value) { this.opacity = value; return this; },
+          on(name, handler) { this.handlers[name] = handler; return this; },
+          getLatLng() { return { lat: this.coords[0], lng: this.coords[1] }; }
+        };
+        window.__mozMarker = marker;
+        return marker;
+      }
+    };
+  });
+  await page.goto('/');
+  await revealRegistration(page);
+  await page.locator('#providerType').selectOption('salon');
+  await page.locator('#providerMapOpen').click();
+  await expect(page.locator('#providerMapCanvas')).toBeVisible();
+  await page.evaluate(() => window.__mozMapHandlers.click({ latlng: { lat: -25.9, lng: 32.5 } }));
+  await expect(page.locator('#providerLatitude')).toHaveValue('-25.9000000');
+  await expect(page.locator('#providerLongitude')).toHaveValue('32.5000000');
+  expect(await page.evaluate(() => window.__mozMarker.opacity)).toBe(1);
+});
