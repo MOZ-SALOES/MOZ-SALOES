@@ -186,6 +186,7 @@ let adminUser=null,activeTab='proposals';
 function statusMessage(id,message,type=''){const node=$(id);node.textContent=message;node.className=(id==='adminMessage'||id==='adminLoginMessage'?'admin-message':'form-status')+(type?' '+type:'');}
 function slugify(value){return String(value||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,90);}
 function formObject(form){return Object.fromEntries(new FormData(form).entries());}
+function prepareEmailFallback(data){const subject='Proposta de parceria MOZ SALÕES — '+(data.organization||'Organização');const body=['Organização: '+(data.organization||''),'Tipo: '+(data.organizationType||''),'Contacto: '+(data.contactName||''),'Email: '+(data.contactEmail||''),'Telefone: '+(data.contactPhone||'Não indicado'),'Província/área: '+(data.province||'Não indicada'),'Área de interesse: '+(data.interestArea||''),'Contribuição possível: '+(data.contributionType||'A definir em conjunto'),'','Proposta:',data.proposal||'','', 'Autorização de contacto: confirmada no formulário.'].join('\n');$('fallbackEmail').href='mailto:mozdigitalmarket@gmail.com?subject='+encodeURIComponent(subject)+'&body='+encodeURIComponent(body);$('fallbackEmail').hidden=false;}
 function setTab(tab){activeTab=tab;document.querySelectorAll('[data-admin-tab]').forEach(button=>button.setAttribute('aria-pressed',String(button.dataset.adminTab===tab)));$('adminProposals').hidden=tab!=='proposals';$('adminProjects').hidden=tab!=='projects';$('adminPartners').hidden=tab!=='partners';}
 async function loadPublicContent(){
  if(!client){$('impactProjects').innerHTML='<div class="empty">A ligação segura ao serviço de dados não está disponível neste momento. Podes consultar esta página e voltar a tentar mais tarde.</div>';$('activePartners').innerHTML='<div class="empty">A lista de parceiros confirmados estará disponível quando existirem registos autorizados.</div>';return;}
@@ -207,13 +208,13 @@ function renderPartners(rows){
 $('proposalForm').addEventListener('submit',async event=>{
  event.preventDefault();const form=event.currentTarget;if(!form.reportValidity())return;
  const data=formObject(form);if(data.companyWebsite){statusMessage('proposalStatus','Não foi possível validar o formulário.','error');return;}
- if(!client){statusMessage('proposalStatus','O serviço de submissão está indisponível. Usa o contacto por email como alternativa.','error');$('fallbackEmail').hidden=false;return;}
+ if(!client){statusMessage('proposalStatus','O serviço de submissão está indisponível. Os dados foram preparados para envio por email.','error');prepareEmailFallback(data);return;}
  const button=$('submitProposal');button.disabled=true;button.textContent='A enviar…';
  try{
   const {error}=await client.from('moz_partner_proposals').insert({organization:data.organization.trim(),organization_type:data.organizationType,contact_name:data.contactName.trim(),contact_email:data.contactEmail.trim().toLowerCase(),contact_phone:data.contactPhone.trim()||null,province:data.province||null,interest_area:data.interestArea,contribution_type:data.contributionType||null,proposal:data.proposal.trim()});
   if(error)throw error;
   form.reset();statusMessage('proposalStatus','Proposta recebida com sucesso. A equipa irá analisá-la. O envio não representa aprovação nem compromisso contratual.','success');$('fallbackEmail').hidden=true;
- }catch(error){statusMessage('proposalStatus','Não foi possível registar a proposta: '+(error.message||'erro de ligação')+'. Podes usar o email alternativo.','error');$('fallbackEmail').hidden=false;}
+ }catch(error){statusMessage('proposalStatus','Não foi possível registar a proposta: '+(error.message||'erro de ligação')+'. Os dados foram preparados para envio por email.','error');prepareEmailFallback(data);}
  finally{button.disabled=false;button.textContent='Enviar proposta para análise';}
 });
 $('adminAccessToggle').addEventListener('click',()=>{const open=$('adminLogin').hidden;$('adminLogin').hidden=!open;$('adminAccessToggle').setAttribute('aria-expanded',String(open));if(open)$('adminEmail').focus();});
