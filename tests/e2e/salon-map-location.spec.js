@@ -64,7 +64,7 @@ test('public salon SEO pages embed an exact OpenStreetMap marker when coordinate
   expect(source).toContain('openstreetmap.org/export/embed.html');
   expect(source).toContain('marker=');
   expect(source).toContain("schema.geo = { '@type': 'GeoCoordinates'");
-  expect(source).toContain("if (hasCoordinates) {\\n    schema.geo = { '@type': 'GeoCoordinates', latitude: exactLat, longitude: exactLon }");
+  expect(source).toMatch(/if \(hasCoordinates\) \{\s*schema\.geo = \{ '@type': 'GeoCoordinates', latitude: exactLat, longitude: exactLon \}/);
   expect(source).toContain("!(salon.provider_type === 'independent' && salon.service_mode === 'home')");
   expect(source).toContain('Ponto indicado pelo responsável deste perfil');
 });
