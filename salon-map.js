@@ -2,13 +2,13 @@
 const $=id=>document.getElementById(id);
 const LEAFLET_CSS='https://unpkg.com/leaflet@1.9.4/dist/leaflet.css';
 const LEAFLET_JS='https://unpkg.com/leaflet@1.9.4/dist/leaflet.js';
-let leafletPromise;
+let leafletPromise,ownerProviderType='salon';
 function loadLeaflet(){
  if(window.L)return Promise.resolve(window.L);
  if(leafletPromise)return leafletPromise;
  leafletPromise=new Promise((resolve,reject)=>{
   if(!document.querySelector('link[data-moz-leaflet]')){const link=document.createElement('link');link.rel='stylesheet';link.href=LEAFLET_CSS;link.dataset.mozLeaflet='1';document.head.append(link);}
-  const script=document.createElement('script');script.src=LEAFLET_JS;script.async=true;script.onload=()=>window.L?resolve(window.L):reject(new Error('Biblioteca do mapa indisponível.'));script.onerror=()=>{leafletPromise=null;reject(new Error('Não foi possível carregar o mapa. Verifica a ligação à internet e tenta novamente.'));};document.head.append(script);
+  const script=document.createElement('script');script.src=LEAFLET_JS;script.async=true;script.onload=()=>{if(window.L)resolve(window.L);else{leafletPromise=null;reject(new Error('Biblioteca do mapa indisponível.'));}};script.onerror=()=>{leafletPromise=null;reject(new Error('Não foi possível carregar o mapa. Verifica a ligação à internet e tenta novamente.'));};document.head.append(script);
  });
  return leafletPromise;
 }
@@ -52,8 +52,10 @@ configs.forEach(c=>{
  const open=$(c.open),gps=$(c.gps);if(open)open.addEventListener('click',()=>showMap(c));if(gps)gps.addEventListener('click',()=>locate(c));
  if(c.clear)$(c.clear).addEventListener('click',()=>{$(c.lat).value='';$(c.lon).value='';if(c.marker)c.marker.setOpacity(0);$(c.status).textContent='Ponto exacto removido. O endereço textual continua disponível.';});
 });
+function updateOwnerMapVisibility(providerType,serviceMode){const c=configs[1],wrap=document.querySelector('[aria-labelledby="ownerMapTitle"]'),privateHome=providerType==='independent'&&serviceMode==='home';if(wrap)wrap.hidden=privateHome;if(privateHome){$(c.lat).value='';$(c.lon).value='';if(c.marker)c.marker.setOpacity(0);$(c.status).textContent='A localização exacta fica oculta para profissionais que atendem ao domicílio. Mantém apenas a zona geral de atendimento.';}}
+$('ownerProfileMode')?.addEventListener('change',()=>updateOwnerMapVisibility(ownerProviderType,$('ownerProfileMode').value));
 document.addEventListener('moz:profile-location-loaded',event=>{
- const detail=event.detail||{},c=configs[1];$(c.lat).value=detail.latitude??'';$(c.lon).value=detail.longitude??'';
+ const detail=event.detail||{},c=configs[1];ownerProviderType=detail.providerType||'salon';$(c.lat).value=detail.latitude??'';$(c.lon).value=detail.longitude??'';updateOwnerMapVisibility(ownerProviderType,detail.serviceMode||'at_location');
  const p=coords(c);$(c.status).textContent=p?'Ponto guardado: '+p.lat.toFixed(5)+', '+p.lon.toFixed(5)+'. Podes ajustá-lo no mapa.':'Sem ponto exacto guardado. O endereço textual continua disponível.';
  if(c.map){if(p){c.marker.setOpacity(1);c.marker.setLatLng([p.lat,p.lon]);c.map.setView([p.lat,p.lon],16);}else c.marker.setOpacity(0);}
 });

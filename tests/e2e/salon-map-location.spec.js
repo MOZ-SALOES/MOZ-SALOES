@@ -21,6 +21,7 @@ test('salon registration offers an optional exact map location', async ({ page }
   const picker = await page.request.get('/salon-map.js');
   expect(await picker.text()).toContain('tile.openstreetmap.org');
   expect(await picker.text()).toContain('moz:profile-location-loaded');
+  expect(await picker.text()).toContain("providerType==='independent'&&serviceMode==='home'");
 });
 
 test('home-only independent providers do not expose a fixed public location picker', async ({ page }) => {

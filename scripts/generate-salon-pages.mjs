@@ -182,7 +182,7 @@ function renderPage(config, salon, services, images) {
     ? [salon.service_address, salon.service_areas].filter(Boolean).join(' · ')
     : [salon.address, salon.neighborhood, salon.district, salon.province].filter(Boolean).join(', ');
   const mapQuery = [salon.service_address || salon.address, salon.neighborhood, salon.city, salon.district, salon.province, 'Moçambique'].filter(Boolean).join(', ');
-  const hasCoordinates = salon.latitude !== null && salon.latitude !== undefined &&
+  const hasCoordinates = !(salon.provider_type === 'independent' && salon.service_mode === 'home') && salon.latitude !== null && salon.latitude !== undefined &&
     salon.longitude !== null && salon.longitude !== undefined &&
     Number.isFinite(Number(salon.latitude)) && Number.isFinite(Number(salon.longitude)) &&
     Number(salon.latitude) >= -90 && Number(salon.latitude) <= 90 &&
