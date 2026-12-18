@@ -1,4 +1,4 @@
-const { test, expect } = require('@playwright/test');
+const { test, expect } = require('./fixtures');
 
 test.describe('MOZ TRANSFORMAÇÕES', () => {
   test('owner panel exposes an optional step-by-step publishing flow', async ({ page }) => {

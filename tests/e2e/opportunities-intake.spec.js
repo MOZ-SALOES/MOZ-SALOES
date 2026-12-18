@@ -1,4 +1,4 @@
-const { test, expect } = require('@playwright/test');
+const { test, expect } = require('./fixtures');
 
 test('investment and acquisition interest is stored in the shared partnership inbox', async ({ page }) => {
   await page.route('**/*supabase-js@2*', route => route.fulfill({

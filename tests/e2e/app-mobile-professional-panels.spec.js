@@ -1,4 +1,4 @@
-const { test, expect } = require('@playwright/test');
+const { test, expect } = require('./fixtures');
 
 test('owner app workspace uses a compact role-specific layout on small screens', async ({ page }) => {
   await page.setViewportSize({ width: 360, height: 800 });

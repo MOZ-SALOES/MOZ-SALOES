@@ -1,4 +1,4 @@
-const { test, expect } = require('@playwright/test');
+const { test, expect } = require('./fixtures');
 
 test('owner panel includes a customer directory derived from existing bookings', async ({ page }) => {
   await page.goto('/');

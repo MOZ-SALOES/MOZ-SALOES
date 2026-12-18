@@ -1,4 +1,4 @@
-const { test, expect } = require('@playwright/test');
+const { test, expect } = require('./fixtures');
 
 test('owner customer panel includes a loyalty card based only on completed appointments', async ({ page }) => {
   await page.goto('/');

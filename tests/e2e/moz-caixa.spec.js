@@ -1,4 +1,4 @@
-const { test, expect } = require('@playwright/test');
+const { test, expect } = require('./fixtures');
 
 test('MOZ CAIXA is linked, indexed and cached by the PWA', async ({ page }) => {
   await page.goto('/ferramentas-profissionais.html');

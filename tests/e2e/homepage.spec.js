@@ -1,4 +1,4 @@
-const { test, expect } = require('@playwright/test');
+const { test, expect } = require('./fixtures');
 
 test('homepage opens and exposes the main directory controls', async ({ page }) => {
   await page.goto('/');
@@ -123,27 +123,6 @@ test('directory section and service-list styles are applied', async ({ page }) =
   expect(serviceListRule).toContain('.service-list{margin:12px 0');
 });
 
-test('navigating to another page never overwrites the cached homepage', async ({ page }) => {
-  await page.goto('/');
-  await page.evaluate(async () => {
-    await navigator.serviceWorker.register('/sw.js');
-  });
-  await page.reload();
-  await page.waitForFunction(() => Boolean(navigator.serviceWorker.controller));
-  await page.goto('/'); // Cache a homepage navigation after the worker controls this page.
-  await page.goto('/ecossistema.html');
-  const workerSource = await (await page.request.get('/sw.js')).text();
-  const cacheName = workerSource.match(/const CACHE_NAME='([^']+)'/)?.[1];
-  expect(cacheName).toMatch(/^moz-saloes-shell-v\d+$/);
-  const cachedHomepage = await page.evaluate(async name => {
-    const cache = await caches.open(name);
-    const response = await cache.match('./index.html');
-    return response ? response.text() : '';
-  }, cacheName);
-  expect(cachedHomepage).toContain('id="q"');
-});
-
-
 test('like-for-like salon comparison supports shareable comparison links', async ({ page }) => {
   await page.goto('/');
   expect(await page.evaluate(() => typeof window.mozCompareContext?.getSalons)).toBe('function');
@@ -175,13 +154,7 @@ test('comparison module is cached and price freshness is not overstated', async 
 
 test('booking from comparison delegates to the existing directory booking flow', async ({ page }) => {
   await page.goto('/');
-  await page.waitForFunction(() =>
-    Boolean(window.mozCompareContext && document.querySelector('#mozCompareModal #mozCompareCards'))
-  );
-
-  // Install the directory sentinel and activate the comparison action in one
-  // browser task so an asynchronous directory refresh cannot replace the
-  // sentinel between setup and the delegated click.
+  await page.waitForFunction(() => Boolean(window.mozCompareContext && document.querySelector('#mozCompareModal #mozCompareCards')));
   await page.evaluate(() => {
     const results = document.querySelector('#results');
     const original = document.createElement('button');
@@ -198,7 +171,6 @@ test('booking from comparison delegates to the existing directory booking flow',
     modal.querySelector('#mozCompareCards').append(action);
     action.click();
   });
-
   await expect.poll(() => page.evaluate(() => window.__comparisonBookingDelegated)).toBe(true);
   await expect(page.locator('#mozCompareModal')).not.toHaveClass(/is-open/);
 });

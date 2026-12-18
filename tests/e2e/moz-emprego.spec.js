@@ -1,4 +1,4 @@
-const { test, expect } = require('@playwright/test');
+const { test, expect } = require('./fixtures');
 
 test('MOZ EMPREGO page presents search and all employment workflows', async ({ page }) => {
  await page.route('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2', route => route.fulfill({contentType:'application/javascript',body:`window.supabase={createClient:()=>({auth:{getUser:()=>Promise.resolve({data:{user:null}}),onAuthStateChange:()=>{}},from:(table)=>({select(){return this},eq(){return this},order(){return this},limit(){return this},then(resolve){resolve({data:table==='beauty_job_listings'?[{id:'job-123',title:'Trancista',description:'Oportunidade para profissional com experiência em tranças.',category:'Trancista',work_type:'Tempo inteiro',province:'Maputo Cidade',district:'Maputo',neighborhood:'Polana',salary_mzn:12000,vacancies:1,application_deadline:null,created_at:'2026-12-07',salons:{name:'Salão Teste'}}]:[],error:null})}})})}`}));
@@ -24,4 +24,21 @@ test('MOZ EMPREGO is included in the offline shell and sitemap', async ({ page }
  expect(sw).toContain("'./moz-emprego.html'");
  const sitemap=await (await page.request.get('/sitemap.xml')).text();
  expect(sitemap).toContain('/moz-emprego.html');
+});
+
+test('MOZ EMPREGO generates a direct share link for the selected vacancy', async ({ page }) => {
+ await page.route('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2', route => route.fulfill({
+  contentType: 'application/javascript',
+  body: "window.supabase={createClient:()=>({auth:{getUser:()=>Promise.resolve({data:{user:null}}),onAuthStateChange:()=>{}},from:(table)=>({select(){return this},eq(){return this},order(){return this},limit(){return this},then(resolve){resolve({data:table==='beauty_job_listings'?[{id:'job-123',title:'Trancista',description:'Oportunidade para profissional com experiência em tranças.',category:'Trancista',work_type:'Tempo inteiro',province:'Maputo Cidade',district:'Maputo',neighborhood:'Polana',salary_mzn:12000,vacancies:1,application_deadline:null,created_at:'2026-12-07',salons:{name:'Salão Teste'}}]:[],error:null})}})})}"
+ }));
+ await page.goto('/moz-emprego.html');
+ await expect(page.locator('.job')).toContainText('Trancista');
+ await expect(page.locator('.share-job')).toBeVisible();
+ page.on('dialog', dialog => dialog.accept());
+ await page.locator('.share-job').click();
+ const shareUrl = await page.locator('.share-job').getAttribute('data-share-url');
+ expect(shareUrl).toBeTruthy();
+ const sharedUrl = new URL(shareUrl);
+ expect(sharedUrl.searchParams.get('vaga')).toBe('job-123');
+ expect(sharedUrl.hash).toBe('#vagas');
 });

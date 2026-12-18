@@ -1,4 +1,4 @@
-const { test, expect } = require('@playwright/test');
+const { test, expect } = require('./fixtures');
 
 test('service pricing calculator estimates materials, labour and overhead', async ({ page }) => {
   await page.goto('/gestao-salao.html');

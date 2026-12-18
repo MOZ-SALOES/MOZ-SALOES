@@ -1,4 +1,4 @@
-const { test, expect } = require('@playwright/test');
+const { test, expect } = require('./fixtures');
 
 test('o endereço legado do criador de cartazes encaminha para o estúdio único MOZ DIVULGA', async ({ page }) => {
   await page.goto('/criador-cartazes.html');

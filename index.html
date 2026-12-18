@@ -3,6 +3,22 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
+<script id="moz-safe-viewport-sync">
+(function(){
+ const root=document.documentElement;
+ const update=function(){
+  const visual=window.visualViewport&&Number.isFinite(window.visualViewport.width)?window.visualViewport.width:Infinity;
+  const layout=Number(root.clientWidth)||Infinity;
+  const width=Math.max(240,Math.floor(Math.min(layout,visual)));
+  if(Number.isFinite(width))root.style.setProperty('--moz-safe-viewport-width',width+'px');
+ };
+ update();
+ window.addEventListener('resize',update,{passive:true});
+ window.addEventListener('orientationchange',update,{passive:true});
+ if(window.visualViewport)window.visualViewport.addEventListener('resize',update,{passive:true});
+ window.addEventListener('pageshow',update);
+})();
+</script>
 
 
 
@@ -517,6 +533,56 @@ body{min-width:0}
 #mozIntro .intro-name{max-width:100%;overflow-wrap:anywhere}
 .skip-link{max-width:calc(100vw - 20px);box-sizing:border-box;overflow-wrap:anywhere}
 </style>
+
+<style id="moz-responsive-layout-single-source">
+/* Regras únicas para os elementos que apresentaram overflow nos testes móveis. */
+@media(max-width:620px){
+  main{width:100%;max-width:100%;margin-left:0;margin-right:0;padding-left:18px;padding-right:18px;box-sizing:border-box}
+  .hero{width:100%;max-width:100%;min-width:0;box-sizing:border-box}
+  .hero:after{right:0;width:min(360px,100%)}
+  #mozHelpLauncher{left:12px!important;right:auto!important;bottom:76px!important;width:max-content;min-width:0!important;max-width:calc(var(--moz-safe-viewport-width,100vw) - 24px)!important;white-space:normal;overflow-wrap:anywhere;box-sizing:border-box}
+  .moz-language-settings[open] .moz-language-panel{
+    position:fixed!important;top:82px!important;left:auto!important;right:12px!important;
+    width:min(260px,calc(var(--moz-safe-viewport-width,100vw) - 24px))!important;
+    min-width:0!important;max-width:calc(var(--moz-safe-viewport-width,100vw) - 24px)!important;
+    max-height:calc(100dvh - 100px)!important;overflow-x:hidden!important;overflow-y:auto!important;
+    box-sizing:border-box!important;
+  }
+  .moz-language-panel,.moz-language-panel *{min-width:0!important;max-width:100%!important;box-sizing:border-box!important;overflow-wrap:anywhere!important}
+  .mobile-quick-nav{left:0!important;right:auto!important;width:var(--moz-safe-viewport-width,100vw)!important;max-width:var(--moz-safe-viewport-width,100vw)!important;box-sizing:border-box!important}
+  #mozIntro{position:fixed!important;top:0!important;bottom:0!important;left:0!important;right:auto!important;width:var(--moz-safe-viewport-width,100vw)!important;max-width:var(--moz-safe-viewport-width,100vw)!important;min-width:0!important;box-sizing:border-box!important;overflow:hidden!important}
+  #mozIntro .intro-content{width:min(calc(var(--moz-safe-viewport-width,100vw) - 24px),560px)!important;max-width:calc(var(--moz-safe-viewport-width,100vw) - 24px)!important;min-width:0!important;box-sizing:border-box!important}
+  #mozIntro .intro-name,#mozIntro .intro-tagline{max-width:100%!important;min-width:0!important;overflow-wrap:anywhere!important}
+  #mozIntro .intro-enter{max-width:100%!important;white-space:normal!important}
+}
+@media(max-width:360px){#mozIntro .intro-content{padding:12px!important}#mozIntro .intro-name{font-size:clamp(1.35rem,7vw,2rem)!important;letter-spacing:0!important}}
+/* Em ecrãs estreitos, a navegação do cabeçalho deve quebrar em linhas em vez de alargar o documento. */
+@media(max-width:480px){
+ header .main-nav{flex-wrap:wrap!important;justify-content:flex-start;gap:6px;overflow:visible}
+ header .main-nav>a:not(.publish-salon-link){flex:0 1 auto;min-width:0;max-width:100%;white-space:normal;overflow-wrap:anywhere}
+ header .main-nav .moz-tools-menu{flex:0 1 auto;min-width:0;max-width:100%}
+ header .main-nav .moz-tools-menu>summary{white-space:normal;overflow-wrap:anywhere}
+}
+/* Conteúdo flexível nos cartões de entrada e nos painéis recolhíveis: textos longos quebram sem alargar a página. */
+.moz-urgent-entry,
+.moz-urgent-entry>div,
+.moz-drawer-content,
+.moz-drawer-content>section,
+.moz-drawer-content>.journey-guide,
+.moz-tools-panel section{min-width:0;max-width:100%;box-sizing:border-box}
+.moz-urgent-entry>div{width:100%}
+.moz-urgent-entry>a{
+ min-width:0!important;max-width:100%!important;width:auto;
+ box-sizing:border-box;white-space:normal!important;overflow-wrap:anywhere;
+ text-align:center;justify-content:center;
+}
+@media(max-width:650px){
+ .moz-urgent-entry>a{width:100%!important;flex:0 1 auto}
+ .moz-urgent-entry{width:100%;min-width:0}
+}
+.moz-drawer-content :where(h1,h2,h3,p,a,button,small,strong,span){overflow-wrap:anywhere}
+.moz-tools-panel a{min-width:0;max-width:100%;overflow-wrap:anywhere;white-space:normal}
+</style>
 </head>
 <body>
 <a class="skip-link" href="#main-content">Saltar para o conteúdo principal</a>
@@ -538,7 +604,7 @@ body{min-width:0}
 
 <header>
  <div><div class="brand">MOZ <span>SALÕES</span> 🇲🇿</div><div class="tag">Directório digital de salões de Moçambique</div></div>
- <nav class="main-nav" aria-label="Navegação principal"><a href="./comunidade.html">Comunidade</a><a href="#saloes">Explorar salões</a><a href="#mozHelp">Ajuda</a><details class="moz-tools-menu" id="mozToolsMenu"><summary>Mais ferramentas ⌄</summary><div class="moz-tools-panel"><section><h3>Para clientes</h3><a href="./comunidade.html">Comunidade MOZ SALÕES</a><a href="./agora.html">Atendimento agora</a><a href="./ofertas.html">Radar de promoções</a><a href="./calculadora-precos.html">Calculadora de preços</a><a href="./meu-plano.html">Meu plano de beleza</a><a href="./inspiracoes.html">Galeria de inspirações</a><a href="./caderno-inspiracoes.html">Caderno pessoal de inspirações</a></section><section><h3>Para profissionais</h3><a href="./moz-produtos.html">MOZ Produtos · Comparar compras</a><a href="./moz-fornecedores.html">MOZ Fornecedores · Agenda comercial</a><a href="./moz-talentos.html">MOZ TALENTOS · Profissionais</a><a href="./moz-emprego.html">MOZ EMPREGO · Vagas e candidaturas</a><a href="./transformacoes.html">MOZ TRANSFORMAÇÃO · Galeria de trabalhos</a><a href="./ferramentas-profissionais.html">Central de ferramentas profissionais</a><a href="./moz-cresce.html">MOZ CRESCE · Central de crescimento do salão</a><a href="./moz-eventos.html">MOZ EVENTOS · Propostas para grupos</a><a href="./moz-equipa.html">MOZ EQUIPA · Turnos e equipa</a><a href="./kit-captacao-clientes.html">Kit para atrair clientes</a><a href="./campanhas.html">Estúdio de campanhas</a><a href="./moz-divulga.html">MOZ DIVULGA — Estúdio de criação e publicação</a><a href="./app.html" id="openDedicatedApp">Aplicação MOZ SALÕES</a><a href="./gerador-qr.html">Gerador de QR Code</a><a href="./gestao-salao.html">Gestão prática do salão</a><a href="./fidelizacao.html">Fidelização de clientes</a><a href="./academia.html">Academia da Beleza</a><a href="#owner" id="publishSalonNav" class="publish-salon-link">＋ Registar serviços</a></section><section><h3>Ecossistema</h3><a href="./ecossistema.html">Ecossistema MOZ SALÕES</a><a href="./oportunidades.html">Patrocínios e oportunidades</a><a href="./moz-impacto.html">MOZ IMPACTO · Programas para parceiros</a><a href="./moz-dados-impacto.html">Dados e impacto público</a><a href="./parcerias.html">Laboratório de campanhas</a><a href="./desenvolvedores.html">Portal de desenvolvedores</a><a href="./moz-laboratorio.html">MOZ LABORATÓRIO · 100+ desafios</a><a href="./saloes-parceiros.html">Programa para grandes salões</a><a href="#mozPartners">Parcerias institucionais</a></section></div></details><details class="moz-language-settings"><summary id="mozSettingsSummary">⚙ Definições</summary><div class="moz-language-panel"><label for="mozLanguageSelect" id="mozLanguageLabel">Idioma / Language</label><select id="mozLanguageSelect"><option value="pt">Português</option><option value="en">English</option></select><small id="mozLanguageHint">A preferência fica guardada neste dispositivo.</small>
+ <nav class="main-nav" aria-label="Navegação principal"><a href="./comunidade.html">Comunidade</a><a href="#saloes">Explorar salões</a><a href="#mozHelp">Ajuda</a><details class="moz-tools-menu" id="mozToolsMenu"><summary>Mais ferramentas ⌄</summary><div class="moz-tools-panel"><section><h3>Para clientes</h3><a href="./comunidade.html">Comunidade MOZ SALÕES</a><a href="./agora.html">Atendimento agora</a><a href="./ofertas.html">Radar de promoções</a><a href="./calculadora-precos.html">Calculadora de preços</a><a href="./meu-plano.html">Meu plano de beleza</a><a href="./inspiracoes.html">Galeria de inspirações</a><a href="./caderno-inspiracoes.html">Caderno pessoal de inspirações</a></section><section><h3>Para profissionais</h3><a href="./moz-produtos.html">MOZ Produtos · Comparar compras</a><a href="./moz-fornecedores.html">MOZ Fornecedores · Agenda comercial</a><a href="./moz-talentos.html">MOZ TALENTOS · Profissionais</a><a href="./moz-emprego.html">MOZ EMPREGO · Vagas e candidaturas</a><a href="./transformacoes.html">MOZ TRANSFORMAÇÃO · Galeria de trabalhos</a><a href="./ferramentas-profissionais.html">Central de ferramentas profissionais</a><a href="./moz-cresce.html">MOZ CRESCE · Central de crescimento do salão</a><a href="./moz-eventos.html">MOZ EVENTOS · Propostas para grupos</a><a href="./moz-equipa.html">MOZ EQUIPA · Turnos e equipa</a><a href="./kit-captacao-clientes.html">Kit para atrair clientes</a><a href="./campanhas.html">Estúdio de campanhas</a><a href="./moz-divulga.html">MOZ DIVULGA — Estúdio de criação e publicação</a><a href="./app.html" id="openDedicatedApp">Aplicação MOZ SALÕES</a><a href="./gerador-qr.html">Gerador de QR Code</a><a href="./gestao-salao.html">Gestão prática do salão</a><a href="./fidelizacao.html">Fidelização de clientes</a><a href="./academia.html">Academia da Beleza</a><a href="#owner" id="publishSalonNav" class="publish-salon-link">＋ Registar serviços</a></section><section><h3>Ecossistema</h3><a href="./ecossistema.html">Ecossistema MOZ SALÕES</a><a href="./oportunidades.html">Patrocínios e oportunidades</a><a href="./moz-negocios.html">MOZ NEGÓCIOS · Oportunidades comerciais</a><a href="./moz-impacto.html">MOZ IMPACTO · Programas para parceiros</a><a href="./moz-dados-impacto.html">Dados e impacto público</a><a href="./parcerias.html">Laboratório de campanhas</a><a href="./desenvolvedores.html">Portal de desenvolvedores</a><a href="./moz-laboratorio.html">MOZ LABORATÓRIO · 100+ desafios</a><a href="./saloes-parceiros.html">Programa para grandes salões</a><a href="#mozPartners">Parcerias institucionais</a></section></div></details><details class="moz-language-settings"><summary id="mozSettingsSummary">⚙ Definições</summary><div class="moz-language-panel"><label for="mozLanguageSelect" id="mozLanguageLabel">Idioma / Language</label><select id="mozLanguageSelect"><option value="pt">Português</option><option value="en">English</option></select><small id="mozLanguageHint">A preferência fica guardada neste dispositivo.</small>
 <div class="moz-site-preference-group"><label for="mozThemeSelect">Aparência</label><select id="mozThemeSelect"><option value="system">Automática (dispositivo)</option><option value="light">Clara</option><option value="dark">Escura</option></select></div>
 <div class="moz-site-preference-group"><label for="mozTextSizeSelect">Tamanho do texto</label><select id="mozTextSizeSelect"><option value="normal">Normal</option><option value="large">Grande</option></select></div>
 <div class="moz-site-preference-group"><label for="mozContrastSelect">Contraste</label><select id="mozContrastSelect"><option value="normal">Normal</option><option value="high">Reforçado</option></select></div>
@@ -552,7 +618,7 @@ body{min-width:0}
  <section class="hero"><div class="eyebrow">Beleza perto de ti</div><h1>Encontra o salão certo, onde estiveres.</h1><p>Descobre salões, serviços, preços e contactos em Moçambique. Pesquisa por província, categoria ou nome e encontra opções na tua região.</p><div class="hero-actions"><a class="hero-primary" href="#searchArea">Encontrar um serviço <span aria-hidden="true">→</span></a><a class="hero-secondary" href="#owner" id="heroProviderLink">Divulgar o meu trabalho</a></div></section>
  <section class="moz-urgent-entry" aria-label="Faça parte do crescimento MOZ SALÕES">
   <div><span class="smart-match-kicker">MOZ SALÕES · CRESCER EM CONJUNTO</span><h2>O teu salão merece ser descoberto. A tua próxima escolha também.</h2><p>Cria um perfil gratuito, encontra profissionais ou ajuda a desenvolver uma plataforma digital feita para Moçambique.</p></div>
-  <a class="btn" href="./crescer.html">Descobre como participar →</a>
+  <a class="btn" href="./moz-negocios.html">Explorar o ecossistema de negócios →</a> <a class="hero-secondary" href="./crescer.html">Ver como crescer com o MOZ SALÕES</a>
  </section>
  <details class="moz-home-drawer" id="mozJourneyDrawer"><summary><span>Como utilizar o MOZ SALÕES</span><small>Escolhe se procuras um serviço ou queres divulgar o teu trabalho</small></summary><div class="moz-drawer-content"><section class="journey-guide" aria-label="Como utilizar o MOZ SALÕES">
   <article class="journey-card"><h2>És cliente?</h2><p>Pesquisa por serviço e localização, compara preços, consulta fotografias e contacta o profissional ou pede uma marcação.</p><a href="#searchArea">Começar a explorar</a></article>
@@ -1205,5 +1271,7 @@ body{min-width:0}
 </script>
 
 <script src="./site-preferences.js" defer></script>
+
+<!-- O dimensionamento usa a largura visual real e mantém a validação de overflow activa. -->
 </body>
 </html>

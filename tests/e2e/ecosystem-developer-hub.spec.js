@@ -1,4 +1,4 @@
-const { test, expect } = require('@playwright/test');
+const { test, expect } = require('./fixtures');
 
 test('ecosystem hub presents distinct commercial and strategic collaboration paths', async ({ page }) => {
   await page.goto('/ecossistema.html');
@@ -19,7 +19,8 @@ test('developer portal accurately discloses current API limitations', async ({ p
   await expect(page.locator('body')).toContainText('Não existe API pública geral');
   await expect(page.locator('body')).toContainText('não disponibiliza uma API pública de produção');
   await expect(page.locator('body')).toContainText('Não uses endpoints internos nem copies chaves do frontend');
-  await expect(page.locator('a[href="https://github.com/MOZ-SALOES/MOZ-SALOES"]')).toBeVisible();
+  await expect(page.locator('a[href*="github.com"]')).toHaveCount(0);
+  await expect(page.getByRole('link', { name: 'Como colaborar' })).toHaveAttribute('href', /^mailto:/);
   await expect(page.locator('#desafios-tecnicos')).toContainText('Operações de grandes salões');
   await expect(page.locator('#desafios-tecnicos')).toContainText('Agenda e capacidade');
   await expect(page.locator('a[href="./saloes-parceiros.html"]')).toBeVisible();

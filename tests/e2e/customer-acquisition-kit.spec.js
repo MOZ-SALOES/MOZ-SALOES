@@ -1,4 +1,4 @@
-const { test, expect } = require('@playwright/test');
+const { test, expect } = require('./fixtures');
 
 test('customer acquisition kit is discoverable and included in offline shell and sitemap', async ({ page }) => {
   await page.goto('/');

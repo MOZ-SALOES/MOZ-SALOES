@@ -1,4 +1,4 @@
-const { test, expect } = require('@playwright/test');
+const { test, expect } = require('./fixtures');
 
 test('MOZ Produtos is linked from the professional tools menu', async ({ page }) => {
   await page.goto('/');

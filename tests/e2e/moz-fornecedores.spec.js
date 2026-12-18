@@ -1,4 +1,4 @@
-const { test, expect } = require('@playwright/test');
+const { test, expect } = require('./fixtures');
 
 test('MOZ Fornecedores is linked and included in the PWA shell', async ({ page }) => {
   await page.goto('/');

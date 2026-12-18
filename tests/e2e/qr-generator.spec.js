@@ -1,4 +1,4 @@
-const { test, expect } = require('@playwright/test');
+const { test, expect } = require('./fixtures');
 
 test('QR generator creates a scannable preview locally and enables PNG export', async ({ page }) => {
   await page.goto('/gerador-qr.html');
