@@ -45,7 +45,8 @@ test('published service worker keeps API traffic outside the image cache', async
   expect(response.ok()).toBeTruthy();
   const source = await response.text();
   expect(source).toContain('moz-saloes-public-images-v1');
-  expect(source).toContain('/storage/v1/object/public/salon-images/');
+  expect(source).toContain("request.destination==='image'");
+  expect(source).toContain('salon-images');
   expect(source).toContain("if(url.origin!==self.location.origin)return");
   expect(source).toContain("moz-saloes-shell-v50");
 });
