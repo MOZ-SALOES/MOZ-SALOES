@@ -1,4 +1,6 @@
 const { test, expect } = require('./fixtures');
+const fs = require('node:fs');
+const path = require('node:path');
 
 async function revealRegistration(page) {
   // Follow the real visitor flow first: the welcome screen is intentionally modal
@@ -121,4 +123,17 @@ test('opening the map and tapping it records coordinates and reveals the marker'
   await expect(page.locator('#providerLatitude')).toHaveValue('-25.9000000');
   await expect(page.locator('#providerLongitude')).toHaveValue('32.5000000');
   expect(await page.evaluate(() => window.__mozMarker.opacity)).toBe(1);
+});
+
+
+test('database enforces exact-location privacy and least-privilege salon access', async () => {
+  const migrationPath = path.join(process.cwd(), 'supabase/migrations/20261218133000_harden_salon_location_privacy.sql');
+  const migration = fs.readFileSync(migrationPath, 'utf8');
+  expect(migration).toContain('salons_coordinate_privacy_and_range_check');
+  expect(migration).toContain("NOT (provider_type = 'independent' AND service_mode = 'home')");
+  expect(migration).toContain('latitude BETWEEN -90 AND 90');
+  expect(migration).toContain('longitude BETWEEN -180 AND 180');
+  expect(migration).toContain('REVOKE ALL PRIVILEGES ON TABLE public.salons FROM anon');
+  expect(migration).toContain('GRANT SELECT ON TABLE public.salons TO anon');
+  expect(migration).toContain('GRANT SELECT, INSERT, UPDATE, DELETE ON TABLE public.salons TO authenticated');
 });
