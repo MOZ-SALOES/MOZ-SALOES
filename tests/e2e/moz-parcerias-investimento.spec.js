@@ -64,3 +64,51 @@ test('partnership migration protects proposals and restricts administration', as
   expect(sql).toContain('moz_partners_public_select');
   expect(sql).toContain('enforce_moz_partner_proposal_rate_limit');
 });
+
+
+test('email fallback preserves the complete partnership proposal when Supabase is unavailable', async ({ page }) => {
+  await page.route('**/*supabase-js@2*', route => route.fulfill({ status: 200, contentType: 'application/javascript', body: '' }));
+  await page.goto('/moz-parceiros.html');
+  await page.locator('#organization').fill('Marca Exemplo');
+  await page.locator('#organizationType').selectOption({ label: 'Marca ou fabricante' });
+  await page.locator('#contactName').fill('Gestora de Parcerias');
+  await page.locator('#contactEmail').fill('gestora@example.co.mz');
+  await page.locator('#contactPhone').fill('+258 841234567');
+  await page.locator('#province').selectOption({ label: 'Maputo Cidade' });
+  await page.locator('#interestArea').selectOption({ label: 'Patrocínio de uma área ou campanha' });
+  await page.locator('#contributionType').selectOption({ label: 'Apoio financeiro' });
+  await page.locator('#proposal').fill('Pretendemos apoiar uma campanha de formação para salões independentes.');
+  await page.locator('#consent').check();
+  await page.locator('#submitProposal').click();
+  await expect(page.locator('#fallbackEmail')).toBeVisible();
+  const href = await page.locator('#fallbackEmail').getAttribute('href');
+  const parsed = new URL(href);
+  expect(parsed.protocol).toBe('mailto:');
+  expect(parsed.searchParams.get('subject')).toContain('Marca Exemplo');
+  const body = parsed.searchParams.get('body');
+  expect(body).toContain('gestora@example.co.mz');
+  expect(body).toContain('+258 841234567');
+  expect(body).toContain('Maputo Cidade');
+  expect(body).toContain('Apoio financeiro');
+  expect(body).toContain('campanha de formação para salões independentes');
+});
+
+test('email fallback also preserves the proposal when database insertion fails', async ({ page }) => {
+  await page.route('**/*supabase-js@2*', route => route.fulfill({
+    status: 200,
+    contentType: 'application/javascript',
+    body: `window.supabase={createClient:()=>({from:()=>({insert:async()=>({error:{message:'Falha simulada'}})})})};`
+  }));
+  await page.goto('/moz-parceiros.html');
+  await page.locator('#organization').fill('Fornecedor de Teste');
+  await page.locator('#organizationType').selectOption({ label: 'Fornecedor ou distribuidor' });
+  await page.locator('#contactName').fill('Contacto de Teste');
+  await page.locator('#contactEmail').fill('teste@example.co.mz');
+  await page.locator('#interestArea').selectOption({ label: 'Produtos, fornecedores e distribuição' });
+  await page.locator('#proposal').fill('Disponibilizamos produtos e equipamentos para profissionais de beleza.');
+  await page.locator('#consent').check();
+  await page.locator('#submitProposal').click();
+  await expect(page.locator('#proposalStatus')).toContainText('dados foram preparados para envio por email');
+  const href = await page.locator('#fallbackEmail').getAttribute('href');
+  expect(new URL(href).searchParams.get('body')).toContain('Disponibilizamos produtos e equipamentos');
+});
