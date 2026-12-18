@@ -1,12 +1,27 @@
 <!doctype html>
 <html lang="pt-MZ">
 <head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#102b63">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#071426">
 <meta name="description" content="Ferramentas gratuitas para organizar a operação de um salão: capacidade de atendimento, equipa, stock e ponto de equilíbrio.">
 <meta name="robots" content="index,follow"><link rel="canonical" href="https://moz-saloes.github.io/MOZ-SALOES/gestao-salao.html">
 <title>Gestão prática do salão — MOZ SALÕES</title>
 <style>
 :root{font-family:Inter,system-ui,-apple-system,"Segoe UI",sans-serif;color:#17233b;background:#f4f7fb}*{box-sizing:border-box}body{margin:0}a{color:#1761b1}header{background:#102b63;color:#fff;padding:16px max(18px,calc((100% - 1100px)/2));display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}header a{color:#fff;text-decoration:none;font-weight:800}main{max-width:1100px;margin:28px auto;padding:0 18px}.hero{background:linear-gradient(125deg,#102b63,#174b91);color:#fff;border-radius:20px;padding:clamp(24px,5vw,42px)}.eyebrow{font-size:.72rem;letter-spacing:.14em;color:#b9d9ff;font-weight:850}.hero h1{font-size:clamp(2rem,5vw,3rem);line-height:1.05;margin:12px 0}.hero p{color:#e0edff;max-width:760px;line-height:1.6}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:15px;margin:20px 0}.card{background:#fff;border:1px solid #dfe7f1;border-radius:16px;padding:20px;min-width:0}.card h2{color:#102b63;margin:0 0 7px;font-size:1.25rem}.card>p{color:#68778c;font-size:.88rem;line-height:1.55}.fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px;margin:15px 0}.field label{display:block;font-size:.78rem;font-weight:750;color:#52627a;margin-bottom:5px}.field input,.field select{width:100%;min-width:0;border:1px solid #d5dfeb;border-radius:9px;padding:11px;background:#fff;color:#17233b}.result{background:#edf5ff;border:1px solid #d5e5f8;border-radius:12px;padding:13px;margin-top:12px;color:#173d70;line-height:1.55}.result strong{font-size:1.3rem;display:block}.btn{border:0;border-radius:9px;padding:10px 14px;background:#1761b1;color:#fff;font-weight:800;cursor:pointer}.btn.secondary{background:#eaf2fc;color:#174b82}.btn.danger{background:#fff0f0;color:#9e3030}.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}.muted{font-size:.78rem;color:#7b8799;line-height:1.5}.team-list{display:grid;gap:8px;margin-top:12px}.team-item{display:flex;justify-content:space-between;align-items:center;gap:8px;background:#f6f8fb;border:1px solid #e5ebf3;border-radius:10px;padding:10px}.team-item strong{display:block;font-size:.9rem}.team-item small{color:#758298}.notice{background:#fff8e8;border:1px solid #ecd49a;color:#76561e;border-radius:12px;padding:13px;font-size:.82rem;line-height:1.55;margin:18px 0}.sponsor-slot{border:1px dashed #a9bdd5;border-radius:14px;padding:17px;color:#61748c;text-align:center;background:#f9fbfe;margin:18px 0}.sponsor-slot strong{display:block;color:#234b7b;margin-bottom:4px}footer{max-width:1100px;margin:15px auto;padding:0 18px 35px;color:#7b8799;font-size:.8rem}@media(max-width:680px){.grid{grid-template-columns:1fr}.fields{grid-template-columns:1fr}header{flex-direction:column}}
+
+/* Identidade MOZ SALÕES: azul profundo e preto */
+:root{color-scheme:dark;background:#071426;color:#e8f0ff}
+body{background:radial-gradient(ellipse at 12% 0%,#123d70 0,transparent 42%),linear-gradient(180deg,#071426,#050a12);color:#e8f0ff}
+a{color:#91c7ff}header{background:linear-gradient(105deg,#061326,#0b2d56 62%,#071426);border-bottom:1px solid #ffffff18}
+.hero{background:linear-gradient(125deg,#061a35,#0b3970 58%,#061326);border:1px solid #4385ca55}
+.card{background:#0d1b2e;border-color:#294663;color:#e8f0ff}
+.card h2{color:#c5e0ff}.card>p,.muted{color:#a9bfd8}
+.field label{color:#c5d5e8}.field input,.field select{background:#071426;color:#edf5ff;border-color:#355574}
+.result{background:#102b49;border-color:#315b83;color:#d7eaff}
+.team-item{background:#091729;border-color:#294663}.team-item small{color:#a9bfd8}
+.notice{background:#3a2c13;border-color:#72551e;color:#ffdfa0}
+.sponsor-slot{background:#091729;border-color:#476b90;color:#b9cbe0}.sponsor-slot strong{color:#c5e0ff}
+footer{color:#a9bfd8}
+
 </style>
 </head>
 <body>
