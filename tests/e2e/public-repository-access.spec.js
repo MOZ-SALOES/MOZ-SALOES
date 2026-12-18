@@ -62,7 +62,7 @@ test('o portal técnico encaminha todos os interessados apenas para contacto dir
   await expect(page.getByRole('link', { name: 'Como colaborar' })).toHaveAttribute('href', /^mailto:/);
   await expect(page.getByRole('link', { name: 'Solicitar orientações de colaboração' })).toHaveAttribute('href', /^mailto:/);
   await expect(page.getByRole('link', { name: 'Comunicar uma questão de segurança' })).toHaveAttribute('href', /^mailto:/);
-  await expect(page.getByRole('link', { name: 'mozdigitalmarket@gmail.com' })).toHaveAttribute('href', /^mailto:/);
+  await expect(page.getByRole('link', { name: 'mozdigitalmarket@gmail.com' }).first()).toHaveAttribute('href', /^mailto:/);
   await expect(page.getByRole('link', { name: 'Contactar para patrocinar ou apoiar' })).toHaveAttribute('href', /^mailto:/);
   await expect(page.locator('body')).toContainText('Não prometemos financiamento, emprego ou remuneração');
   await expect(page.locator('body')).toContainText('Qualquer acesso técnico será analisado individualmente');
