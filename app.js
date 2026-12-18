@@ -62,6 +62,23 @@ function salonPhoto(s){const row=state.images.find(x=>x.salon_id===s.id&&x.image
 function safe(value){
  return String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 }
+function procedureDetailsSummary(details){
+ if(!details||typeof details!=='object')return '';
+ const labels={description:'Descrição',included:'Inclui',technique:'Técnica',materials:'Materiais',preparation:'Preparação',aftercare:'Cuidados posteriores',category_details:'Detalhes da categoria',notes:'Observações'};
+ const parts=Object.entries(labels).filter(([key])=>String(details[key]||'').trim()).map(([key,label])=>label+': '+String(details[key]).trim());
+ if(details.category_attributes&&typeof details.category_attributes==='object'){
+  Object.entries(details.category_attributes).filter(([,value])=>String(value||'').trim()).forEach(([key,value])=>parts.push(key+': '+String(value).trim()));
+ }
+ return parts.join(' · ');
+}
+function formatServiceDuration(value){
+ const minutes=Number(value);
+ if(!Number.isInteger(minutes)||minutes<5||minutes>1440)return 'Duração por confirmar';
+ const hours=Math.floor(minutes/60),remaining=minutes%60;
+ if(!hours)return minutes+' min';
+ if(!remaining)return hours+' '+(hours===1?'hora':'horas');
+ return hours+' '+(hours===1?'hora':'horas')+' e '+remaining+' min';
+}
 function adminMessage(message,type='info'){
  const box=$('adminMessage');box.textContent=message;
  box.className='admin-message'+(type==='error'?' error':type==='success'?' success':'');box.hidden=false;
@@ -814,12 +831,20 @@ $('ownerServiceList').addEventListener('click',async event=>{
   if(ownedError)throw ownedError;
   const ids=(owned||[]).map(s=>s.id);
   if(edit){
-   const {data:service,error}=await supabaseClient.from('services').select('id,salon_id,name,price_mzn').eq('id',edit.dataset.ownerServiceEdit).in('salon_id',ids).maybeSingle();
+   const {data:service,error}=await supabaseClient.from('services').select('id,salon_id,category_id,name,price_mzn,price_type,duration_minutes,procedure_details').eq('id',edit.dataset.ownerServiceEdit).in('salon_id',ids).maybeSingle();
    if(error)throw error;if(!service)throw new Error('Serviço não encontrado.');
    const name=prompt('Nome do serviço:',service.name);if(name===null)return;
    const raw=prompt('Preço em MT (deixa vazio para sob consulta):',String(service.price_mzn??''));if(raw===null)return;
    const price=raw.trim()===''?null:Number(raw);if(!name.trim()||(price!==null&&(!Number.isFinite(price)||price<0)))throw new Error('Indica um nome e um preço válidos, ou deixa vazio para sob consulta.');
-   const {error:updateError}=await supabaseClient.from('services').update({name:name.trim(),price_mzn:price}).eq('id',service.id).in('salon_id',ids);
+   const durationRaw=prompt('Duração em minutos (opcional):',String(service.duration_minutes??''));if(durationRaw===null)return;const duration=durationRaw.trim()===''?null:Number(durationRaw);if(duration!==null&&(!Number.isInteger(duration)||duration<5||duration>1440))throw new Error('A duração deve estar entre 5 e 1440 minutos.');const priceType=prompt('Tipo de preço: fixed, from ou variable',service.price_type||'fixed');if(priceType===null)return;if(!['fixed','from','variable'].includes(priceType))throw new Error('Tipo de preço inválido.');const details={...(service.procedure_details||{})};
+   const editableDetails=[['description','Descrição geral do procedimento'],['included','O que está incluído'],['technique','Técnica ou método utilizado'],['materials','Materiais e produtos'],['preparation','Preparação antes do atendimento'],['aftercare','Cuidados posteriores'],['category_details','Detalhes adicionais da categoria']];
+   for(const [key,label] of editableDetails){const value=prompt(label+':',String(details[key]||''));if(value===null)return;details[key]=value.trim();}
+   const categoryName=state.categories.find(category=>category.id===service.category_id)?.name||'';
+   const attributes={...(details.category_attributes||{})};
+   for(const [key,label] of categoryAttributeDefinitions(categoryName)){const value=prompt('Especificação — '+label+':',String(attributes[key]||''));if(value===null)return;attributes[key]=value.trim();}
+   details.category_attributes=Object.fromEntries(Object.entries(attributes).filter(([,value])=>String(value||'').trim()));
+   const cleanDetails=Object.fromEntries(Object.entries(details).filter(([,value])=>typeof value==='string'?Boolean(value):Boolean(value&&Object.keys(value).length)));
+   const {error:updateError}=await supabaseClient.from('services').update({name:name.trim(),price_mzn:price,price_type:priceType,duration_minutes:duration,procedure_details:cleanDetails}).eq('id',service.id).in('salon_id',ids);
    if(updateError)throw updateError;await refreshOwnerServiceList();ownerMessage('Serviço actualizado.','success');return;
   }
   if(!confirm('Queres remover este serviço do teu salão?'))return;
@@ -1109,7 +1134,7 @@ function showBookingForm(salonId){
  bookingSalonId=salon.id;pendingBookingSalonId=salon.id;
  $('bookingSalonName').textContent='Marcação para '+(salon?.name||'o salão')+'. O pedido só fica confirmado depois da aceitação do proprietário.';
  const select=$('bookingService');select.innerHTML='<option value="">Escolher serviço (opcional)</option>';
- uniquePublishedServices(state.services.filter(x=>x.salon_id===salonId)).forEach(x=>{const o=document.createElement('option');o.value=x.id;o.textContent=x.name+(x.price_mzn!==null?' — '+Number(x.price_mzn).toLocaleString('pt-MZ')+' MT':'');select.appendChild(o);});
+ uniquePublishedServices(state.services.filter(x=>x.salon_id===salonId)).forEach(x=>{const o=document.createElement('option');o.value=x.id;o.textContent=x.name+(x.price_mzn!==null?' — '+(x.price_type==='from'?'desde ':'')+Number(x.price_mzn).toLocaleString('pt-MZ')+' MT':x.price_type==='variable'?' — preço variável':'')+(x.duration_minutes?' · '+formatServiceDuration(x.duration_minutes):'');select.appendChild(o);});
  const d=new Date();$('bookingDate').min=new Date(d.getTime()-d.getTimezoneOffset()*60000).toISOString().slice(0,10);
  $('bookingPhone').value=ownerSession?.user?.phone||'';updateBookingTransparency();$('bookingSection').hidden=false;$('bookingMessage').hidden=true;
  $('bookingSection').scrollIntoView({behavior:'smooth',block:'start'});
@@ -1704,13 +1729,17 @@ function render(){
   const matchesMode=!serviceMode||(serviceMode==='home'?s.provider_type==='independent'&&['home','both'].includes(s.service_mode):s.provider_type!=='independent'||['at_location','both'].includes(s.service_mode));
   const budgetServices=selectedSmartService?services.filter(x=>normalizeServiceName(x.name)===selectedSmartService):services;
   const withinBudget=smartMaxPrice===null||budgetServices.some(x=>x.price_mzn!==null&&Number.isFinite(Number(x.price_mzn))&&Number(x.price_mzn)<=smartMaxPrice);
-  return (!sharedSalonId||s.id===sharedSalonId)&&(!showOnlyFavorites||favoriteSalonIds.has(String(s.id)))&&(!term||searchable.includes(term))&&(!province||s.province===province)&&matchesDistrict&&matchesCategory&&matchesMode&&withinBudget;
+  const termServices=term?services.filter(x=>normalizeServiceName(x.name).includes(normalizeServiceName(term))):services;
+  const durationServices=selectedSmartService?services.filter(x=>normalizeServiceName(x.name)===selectedSmartService):(termServices.length?termServices:services);
+  const withinDuration=maxDuration===null||durationServices.some(x=>x.duration_minutes!==null&&x.duration_minutes!==undefined&&Number.isInteger(Number(x.duration_minutes))&&Number(x.duration_minutes)>=5&&Number(x.duration_minutes)<=maxDuration);
+  return (!sharedSalonId||s.id===sharedSalonId)&&(!showOnlyFavorites||favoriteSalonIds.has(String(s.id)))&&(!term||searchable.includes(term))&&(!province||s.province===province)&&matchesDistrict&&matchesCategory&&matchesMode&&withinBudget&&withinDuration;
  });
  if(sort==='distance'&&nearbyCoordinates){
   const distanceOf=salon=>salon.latitude!==null&&salon.latitude!==undefined&&salon.longitude!==null&&salon.longitude!==undefined&&Number.isFinite(Number(salon.latitude))&&Number.isFinite(Number(salon.longitude))?distanceBetweenCoordinates(nearbyCoordinates.latitude,nearbyCoordinates.longitude,Number(salon.latitude),Number(salon.longitude)):Number.POSITIVE_INFINITY;
   filtered.sort((a,b)=>distanceOf(a)-distanceOf(b));
- }else if(sort!=='name')filtered.sort((a,b)=>{const pa=minPriceBySalon.get(a.id)??Number.POSITIVE_INFINITY,pb=minPriceBySalon.get(b.id)??Number.POSITIVE_INFINITY;if(!Number.isFinite(pa))return 1;if(!Number.isFinite(pb))return -1;return sort==='price-asc'?pa-pb:pb-pa;});
- $('count').textContent=filtered.length+' resultado(s) encontrado(s)'+(showOnlyFavorites?' · a mostrar favoritos guardados neste dispositivo':'')+(sort==='distance'&&nearbyCoordinates?' · ordenados por proximidade':'');
+ }else if(sort==='duration-asc')filtered.sort((a,b)=>{const da=minDurationBySalon.get(a.id)??Number.POSITIVE_INFINITY,db=minDurationBySalon.get(b.id)??Number.POSITIVE_INFINITY;if(!Number.isFinite(da))return Number.isFinite(db)?1:0;if(!Number.isFinite(db))return -1;return da-db;});
+ else if(sort!=='name')filtered.sort((a,b)=>{const pa=minPriceBySalon.get(a.id)??Number.POSITIVE_INFINITY,pb=minPriceBySalon.get(b.id)??Number.POSITIVE_INFINITY;if(!Number.isFinite(pa))return 1;if(!Number.isFinite(pb))return -1;return sort==='price-asc'?pa-pb:pb-pa;});
+ $('count').textContent=filtered.length+' resultado(s) encontrado(s)'+(showOnlyFavorites?' · a mostrar favoritos guardados neste dispositivo':'')+(sort==='distance'&&nearbyCoordinates?' · ordenados por proximidade':sort==='duration-asc'?' · menor duração primeiro':'');
  if(!filtered.length){
   $('results').innerHTML='<div class="empty"><strong>Ainda não existem salões ou profissionais publicados com estes filtros.</strong><br><span class="muted">Os registos serão apresentados aqui depois de aprovados.</span></div>';return;
  }
@@ -1798,7 +1827,7 @@ async function initDirectory(){
   const [categoriesResult,salonsResult,servicesResult,imagesResult,hoursResult]=await Promise.all([
    queryDirectoryWithRetry(()=>supabaseClient.from('categories').select('id,name,slug,sort_order').eq('active',true).order('sort_order',{ascending:true}),'as categorias'),
    queryDirectoryWithRetry(()=>supabaseClient.from('salons').select('id,name,description,category_id,phone,whatsapp,province,district,municipality,city,neighborhood,address,latitude,longitude,provider_type,service_mode,service_address,service_areas,experience_years,specialties,languages,certificates,brand_primary,brand_secondary,brand_accent,brand_surface,brand_style,brand_layout').eq('status','active').order('name',{ascending:true}),'os salões'),
-   queryDirectoryWithRetry(()=>supabaseClient.from('services').select('id,salon_id,category_id,name,price_mzn').eq('active',true),'os serviços'),
+   queryDirectoryWithRetry(()=>supabaseClient.from('services').select('id,salon_id,category_id,name,price_mzn,price_type,duration_minutes,procedure_details').eq('active',true),'os serviços'),
    queryDirectoryWithRetry(()=>supabaseClient.from('salon_images').select('salon_id,image_path,caption,sort_order').order('sort_order',{ascending:true}),'as fotografias'),
    queryDirectoryWithRetry(()=>supabaseClient.from('salon_hours').select('salon_id,weekday,opens_at,closes_at,closed'),'os horários')
   ]);
@@ -1888,6 +1917,7 @@ $('clearDirectoryFilters').addEventListener('click',()=>{
  $('district').value='';
  $('category').value='';
  $('serviceMode').value='';
+ $('maxDuration').value='';
  $('sortPrice').value='name';
  render();
  $('q').focus();
@@ -1940,6 +1970,7 @@ $('province').addEventListener('change',render);
 $('district').addEventListener('change',render);
 $('category').addEventListener('change',render);
 $('serviceMode').addEventListener('change',render);
+$('maxDuration').addEventListener('change',render);
 $('featuredCategories').addEventListener('click',event=>{
  const button=event.target.closest('[data-featured-category]');if(!button)return;
  $('category').value=button.dataset.featuredCategory;
