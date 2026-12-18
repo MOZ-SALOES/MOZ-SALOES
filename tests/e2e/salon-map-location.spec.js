@@ -83,6 +83,7 @@ test('switching a registration to home service clears previously selected exact 
   await expect(page.locator('#providerLongitude')).toHaveValue('');
   const source = await (await page.request.get('/app.js')).text();
   expect(source).toContain("privateHome=independent&&registrationMode==='home'");
+  expect(source).toContain("payload.service_mode==='home')Object.assign(payload,{latitude:null,longitude:null})");
 });
 
 test('opening the map and tapping it records coordinates and reveals the marker', async ({ page }) => {
