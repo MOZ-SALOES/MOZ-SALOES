@@ -72,7 +72,12 @@ test('o portal técnico encaminha todos os interessados apenas para contacto dir
   await page.goto('/moz-laboratorio.html');
   await expect(page.getByRole('link', { name: 'Enviar proposta de contribuição' })).toHaveAttribute('href', /^mailto:/);
   await expect(page.getByRole('link', { name: 'Sugerir um desafio' })).toHaveAttribute('href', /^mailto:/);
-  await expect(page.getByRole('link', { name: 'Contactar para patrocínio ou apoio' })).toHaveAttribute('href', /^mailto:/);
+  // This page intentionally has two distinct contact placements with the same accessible label.
+  const sponsorshipContacts = page.getByRole('link', { name: 'Contactar para patrocínio ou apoio' });
+  await expect(sponsorshipContacts).toHaveCount(2);
+  for (const contact of await sponsorshipContacts.all()) {
+    await expect(contact).toHaveAttribute('href', /^mailto:mozdigitalmarket@gmail\.com/);
+  }
   await expect(page.locator('body')).toContainText('não fornece ligações públicas ao repositório');
   await expect(page.locator('body')).not.toContainText('Pull Request');
   await expect(page.locator('body')).not.toContainText('GitHub');
