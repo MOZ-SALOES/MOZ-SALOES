@@ -1,6 +1,14 @@
 const { test, expect } = require('./fixtures');
 
 async function revealRegistration(page) {
+  // Follow the real visitor flow first: the welcome screen is intentionally modal
+  // until the visitor chooses to enter. Tests must not expose dashboard internals
+  // underneath that screen and then attempt to click through it.
+  const welcome = page.locator('#mozIntro');
+  if (await welcome.isVisible()) {
+    await page.locator('#enterMozSite').click();
+    await expect(welcome).toBeHidden();
+  }
   // The registration card is nested inside the authenticated dashboard; expose
   // each hidden ancestor so the test exercises the form without bypassing its
   // own visibility rules or changing production behaviour.
