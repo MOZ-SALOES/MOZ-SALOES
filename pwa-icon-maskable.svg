@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <title>MOZ SALÕES — m e s</title>
+  <rect width="512" height="512" fill="#102b63"/>
+  <circle cx="256" cy="256" r="224" fill="#174b91"/>
+  <circle cx="256" cy="256" r="190" fill="#102b63" stroke="#f5f7fb" stroke-width="5"/>
+  <text x="245" y="292" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="154" font-weight="800" letter-spacing="-9" fill="#f5f7fb">m e</text>
+  <circle cx="365" cy="342" r="55" fill="#f5f7fb"/>
+  <text x="365" y="371" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="82" font-weight="800" fill="#000000">s</text>
+  <text x="256" y="438" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="24" font-weight="700" letter-spacing="4" fill="#f5f7fb">MOZ SALÕES</text>
+</svg>

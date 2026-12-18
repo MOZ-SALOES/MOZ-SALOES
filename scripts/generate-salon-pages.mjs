@@ -182,9 +182,19 @@ function renderPage(config, salon, services, images) {
     ? [salon.service_address, salon.service_areas].filter(Boolean).join(' · ')
     : [salon.address, salon.neighborhood, salon.district, salon.province].filter(Boolean).join(', ');
   const mapQuery = [salon.service_address || salon.address, salon.neighborhood, salon.city, salon.district, salon.province, 'Moçambique'].filter(Boolean).join(', ');
-  const mapLink = mapQuery
-    ? '<a class="secondary" href="https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(mapQuery) +
-      '" target="_blank" rel="noopener noreferrer">Ver localização</a>' : '';
+  const hasCoordinates = !(salon.provider_type === 'independent' && salon.service_mode === 'home') && salon.latitude !== null && salon.latitude !== undefined &&
+    salon.longitude !== null && salon.longitude !== undefined &&
+    Number.isFinite(Number(salon.latitude)) && Number.isFinite(Number(salon.longitude)) &&
+    Number(salon.latitude) >= -90 && Number(salon.latitude) <= 90 &&
+    Number(salon.longitude) >= -180 && Number(salon.longitude) <= 180;
+  const exactLat = hasCoordinates ? Number(salon.latitude) : null;
+  const exactLon = hasCoordinates ? Number(salon.longitude) : null;
+  const mapLink = hasCoordinates
+    ? '<a class="secondary" href="https://www.openstreetmap.org/?mlat=' + exactLat + '&mlon=' + exactLon + '#map=17/' + exactLat + '/' + exactLon + '" target="_blank" rel="noopener noreferrer">Ver ponto exacto no mapa</a>'
+    : (mapQuery ? '<a class="secondary" href="https://www.openstreetmap.org/search?query=' + encodeURIComponent(mapQuery) + '" target="_blank" rel="noopener noreferrer">Pesquisar localização no mapa</a>' : '');
+  const mapSection = hasCoordinates
+    ? '<section class="profile-section map-section" aria-labelledby="mapTitle"><h2 id="mapTitle">Onde nos encontrar</h2><p class="muted">Ponto indicado pelo responsável deste perfil. Confirma a morada antes de te deslocares.</p><iframe title="Mapa da localização de ' + esc(salon.name) + '" loading="lazy" referrerpolicy="no-referrer-when-downgrade" src="https://www.openstreetmap.org/export/embed.html?bbox=' + (exactLon - 0.012) + '%2C' + (exactLat - 0.009) + '%2C' + (exactLon + 0.012) + '%2C' + (exactLat + 0.009) + '&layer=mapnik&marker=' + exactLat + '%2C' + exactLon + '"></iframe><p><a href="https://www.openstreetmap.org/?mlat=' + exactLat + '&mlon=' + exactLon + '#map=17/' + exactLat + '/' + exactLon + '" target="_blank" rel="noopener noreferrer">Abrir mapa completo ↗</a></p></section>'
+    : '';
   const whatsappLink = phone
     ? '<a class="primary" href="https://wa.me/' + phone + '" target="_blank" rel="noopener noreferrer">Contactar pelo WhatsApp</a>' : '';
   const conversationTopics = [
@@ -238,10 +248,10 @@ function renderPage(config, salon, services, images) {
       }))
     }
   };
-  if (salon.latitude !== null && salon.latitude !== undefined &&
-      salon.longitude !== null && salon.longitude !== undefined &&
-      Number.isFinite(Number(salon.latitude)) && Number.isFinite(Number(salon.longitude))) {
-    schema.geo = { '@type': 'GeoCoordinates', latitude: Number(salon.latitude), longitude: Number(salon.longitude) };
+  // Reuse the same privacy- and range-checked decision as the visible map.
+  // Home-only independent professionals must not leak exact coordinates in JSON-LD.
+  if (hasCoordinates) {
+    schema.geo = { '@type': 'GeoCoordinates', latitude: exactLat, longitude: exactLon };
   }
   for (const key of Object.keys(schema)) if (schema[key] === undefined) delete schema[key];
 
@@ -277,6 +287,7 @@ function renderSitemap(urls, lastmod) {
     '<url><loc>' + SITE + 'gestao-salao.html</loc><lastmod>' + lastmod + '</lastmod><changefreq>monthly</changefreq><priority>0.7</priority></url>',
     '<url><loc>' + SITE + 'fidelizacao.html</loc><lastmod>' + lastmod + '</lastmod><changefreq>monthly</changefreq><priority>0.7</priority></url>',
     '<url><loc>' + SITE + 'academia.html</loc><lastmod>' + lastmod + '</lastmod><changefreq>monthly</changefreq><priority>0.7</priority></url>',
+    '<url><loc>' + SITE + 'cartao-profissional.html</loc><lastmod>' + lastmod + '</lastmod><changefreq>monthly</changefreq><priority>0.6</priority></url>',
     ...urls.map(url => '<url><loc>' + esc(url) + '</loc><lastmod>' + lastmod + '</lastmod><changefreq>weekly</changefreq><priority>0.8</priority></url>')
   ];
   return '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' +

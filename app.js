@@ -294,7 +294,7 @@ async function loadOwnerDashboardInternal(session){
  try{
   const [{data:profile,error:profileError},{data:salons,error:salonError}]=await Promise.all([
    supabaseClient.from('profiles').select('id,full_name,role').eq('id',session.user.id).maybeSingle(),
-   supabaseClient.from('salons').select('id,owner_id,name,status,description,phone,whatsapp,email,province,district,municipality,city,neighborhood,address,provider_type,service_mode,service_address,service_areas,experience_years,specialties,certificates,languages,brand_primary,brand_secondary,brand_accent,brand_surface,brand_style,brand_layout').eq('owner_id',session.user.id).order('created_at',{ascending:false})
+   supabaseClient.from('salons').select('id,owner_id,name,status,description,phone,whatsapp,email,province,district,municipality,city,neighborhood,address,latitude,longitude,provider_type,service_mode,service_address,service_areas,experience_years,specialties,certificates,languages,brand_primary,brand_secondary,brand_accent,brand_surface,brand_style,brand_layout').eq('owner_id',session.user.id).order('created_at',{ascending:false})
   ]);
   if(profileError)throw new Error('Não foi possível confirmar o perfil da conta: '+profileError.message);
   if(salonError)throw new Error('Não foi possível carregar os teus salões: '+salonError.message);
@@ -546,6 +546,7 @@ function fillOwnerProfileForm(s){
  const fields={ownerProfileName:s.name,ownerProfilePhone:s.phone,ownerProfileWhatsapp:s.whatsapp,ownerProfileEmail:s.email,ownerProfileFacebook:s.facebook_url,ownerProfileInstagram:s.instagram_url,ownerProfileTiktok:s.tiktok_url,ownerProfileYoutube:s.youtube_url,ownerProfileProvince:s.province,ownerProfileDistrict:s.district,ownerProfileCity:s.city,ownerProfileNeighborhood:s.neighborhood,ownerProfileAddress:s.address,ownerProfileDescription:s.description,ownerProfileMode:s.service_mode,ownerProfileServiceAddress:s.service_address,ownerProfileServiceAreas:s.service_areas};
  Object.entries(fields).forEach(([id,value])=>{const el=$(id);if(el)el.value=value||'';});
  $('ownerIndependentEditFields').hidden=s.provider_type!=='independent';
+ document.dispatchEvent(new CustomEvent('moz:profile-location-loaded',{detail:{latitude:s.latitude??'',longitude:s.longitude??'',providerType:s.provider_type,serviceMode:s.service_mode}}));
  loadOwnerProfilePhotos(s.id).catch(e=>ownerMessage('Não foi possível carregar fotografias: '+e.message,'error'));
 }
 
@@ -717,7 +718,7 @@ $('ownerSettingsPhotoList').addEventListener('click',async e=>{
 async function loadOwnerHours(id){const box=$('ownerHoursList');box.innerHTML='<span class="owner-muted">A carregar horários…</span>';const {data,error}=await supabaseClient.from('salon_hours').select('id,weekday,opens_at,closes_at,closed').eq('salon_id',id).order('weekday');if(error)throw error;box.innerHTML=(data||[]).map(h=>'<div class="owner-row"><div><strong>'+ownerWeekdays[h.weekday]+'</strong><div class="owner-muted">'+(h.closed?'Folga':String(h.opens_at).slice(0,5)+' — '+String(h.closes_at).slice(0,5))+'</div></div><button class="btn" type="button" data-hours-edit="'+h.weekday+'">Editar</button></div>').join('')||'<span class="owner-muted">Ainda não definiste horários.</span>';}
 $('ownerHoursList').addEventListener('click',async e=>{const b=e.target.closest('[data-hours-edit]');if(!b)return;$('ownerHoursWeekday').value=b.dataset.hoursEdit;const {data}=await supabaseClient.from('salon_hours').select('opens_at,closes_at,closed').eq('salon_id',$('ownerHoursSalon').value).eq('weekday',Number(b.dataset.hoursEdit)).maybeSingle();if(data){$('ownerHoursOpen').value=String(data.opens_at||'08:00').slice(0,5);$('ownerHoursClose').value=String(data.closes_at||'17:00').slice(0,5);$('ownerHoursClosed').checked=!!data.closed;}});
 $('ownerHoursForm').addEventListener('submit',async e=>{e.preventDefault();if(!ownerSession?.user)return;const id=$('ownerHoursSalon').value,weekday=Number($('ownerHoursWeekday').value),s=ownerProfilesCache.find(x=>x.id===id);if(!s||s.owner_id!==ownerSession.user.id){ownerMessage('Perfil não pertence à tua conta.','error');return;}const closed=$('ownerHoursClosed').checked,opens=$('ownerHoursOpen').value,closes=$('ownerHoursClose').value;if(!closed&&(!opens||!closes||opens>=closes)){ownerMessage('A hora de encerramento deve ser posterior à abertura.','error');return;}const b=$('ownerHoursSave');b.disabled=true;try{const {error}=await supabaseClient.from('salon_hours').upsert({salon_id:id,weekday,opens_at:closed?'00:00':opens,closes_at:closed?'00:00':closes,closed},{onConflict:'salon_id,weekday'});if(error)throw error;await loadOwnerHours(id);ownerMessage('Horário guardado.','success');}catch(err){ownerMessage('Não foi possível guardar o horário: '+err.message,'error');}finally{b.disabled=false;}});
-$('ownerCoverageForm').addEventListener('submit',async e=>{e.preventDefault();if(!ownerSession?.user)return;const id=$('ownerCoverageSalon').value,s=ownerProfilesCache.find(x=>x.id===id);if(!s||s.owner_id!==ownerSession.user.id){ownerMessage('Perfil não pertence à tua conta.','error');return;}const b=$('ownerCoverageSave');b.disabled=true;try{const payload={service_mode:$('ownerCoverageMode').value,service_address:$('ownerCoverageAddress').value.trim()||null,service_areas:$('ownerCoverageAreas').value.trim()||null};const {error}=await supabaseClient.from('salons').update(payload).eq('id',id).eq('owner_id',ownerSession.user.id);if(error)throw error;await loadOwnerDashboard(ownerSession);$('ownerCoverageSettings').hidden=false;ownerMessage('Área de atendimento actualizada.','success');}catch(err){ownerMessage('Não foi possível guardar a área: '+err.message,'error');}finally{b.disabled=false;}});
+$('ownerCoverageForm').addEventListener('submit',async e=>{e.preventDefault();if(!ownerSession?.user)return;const id=$('ownerCoverageSalon').value,s=ownerProfilesCache.find(x=>x.id===id);if(!s||s.owner_id!==ownerSession.user.id){ownerMessage('Perfil não pertence à tua conta.','error');return;}const b=$('ownerCoverageSave');b.disabled=true;try{const payload={service_mode:$('ownerCoverageMode').value,service_address:$('ownerCoverageAddress').value.trim()||null,service_areas:$('ownerCoverageAreas').value.trim()||null};if(payload.service_mode==='home')Object.assign(payload,{latitude:null,longitude:null});const {error}=await supabaseClient.from('salons').update(payload).eq('id',id).eq('owner_id',ownerSession.user.id);if(error)throw error;await loadOwnerDashboard(ownerSession);$('ownerCoverageSettings').hidden=false;ownerMessage('Área de atendimento actualizada.','success');}catch(err){ownerMessage('Não foi possível guardar a área: '+err.message,'error');}finally{b.disabled=false;}});
 async function loadOwnerProfilePhotos(salonId){
  const box=$('ownerProfilePhotoList');box.innerHTML='<span class="owner-muted">A carregar fotografias…</span>';
  const {data,error}=await supabaseClient.from('salon_images').select('id,image_path,caption').eq('salon_id',salonId).order('sort_order');
@@ -737,6 +738,7 @@ $('ownerProfileForm').addEventListener('submit',async event=>{
   const preparedPhotos=[];
   for(const file of photos){const prepared=await optimisePortfolioImage(file);if(!['image/jpeg','image/png','image/webp'].includes(prepared.type)||prepared.size>5*1024*1024)throw new Error('Uma fotografia continua acima de 5 MB depois da optimização.');preparedPhotos.push(prepared);}
   const payload={name:$('ownerProfileName').value.trim(),phone:$('ownerProfilePhone').value.trim()||null,whatsapp:$('ownerProfileWhatsapp').value.trim()||null,email:$('ownerProfileEmail').value.trim()||null,province:$('ownerProfileProvince').value.trim(),district:$('ownerProfileDistrict').value.trim(),city:$('ownerProfileCity').value.trim()||null,neighborhood:$('ownerProfileNeighborhood').value.trim()||null,address:$('ownerProfileAddress').value.trim()||null,description:$('ownerProfileDescription').value.trim()||null};
+  const privateHome=s.provider_type==='independent'&&$('ownerProfileMode').value==='home';const latRaw=privateHome?'':$('ownerLatitude').value.trim(),lonRaw=privateHome?'':$('ownerLongitude').value.trim();if(Boolean(latRaw)!==Boolean(lonRaw))throw new Error('Selecciona latitude e longitude no mapa, ou remove o ponto.');const lat=latRaw===''?null:Number(latRaw),lon=lonRaw===''?null:Number(lonRaw);if((lat!==null&&(!Number.isFinite(lat)||lat < -90||lat>90))||(lon!==null&&(!Number.isFinite(lon)||lon < -180||lon>180)))throw new Error('As coordenadas do mapa são inválidas.');Object.assign(payload,{latitude:lat,longitude:lon});
   const socialInputs=['ownerProfileFacebook','ownerProfileInstagram','ownerProfileTiktok','ownerProfileYoutube'].map(id=>$(id).value.trim());
   if(socialInputs.some(Boolean)&&!salonSocialSchemaAvailable)throw new Error('A ligação das redes sociais ainda está a ser activada. Podes guardar os restantes dados sem preencher estes campos.');
   if(salonSocialSchemaAvailable)Object.assign(payload,{facebook_url:validatedSalonSocialUrl($('ownerProfileFacebook').value,['facebook.com','fb.com'],'Facebook'),instagram_url:validatedSalonSocialUrl($('ownerProfileInstagram').value,['instagram.com'],'Instagram'),tiktok_url:validatedSalonSocialUrl($('ownerProfileTiktok').value,['tiktok.com'],'TikTok'),youtube_url:validatedSalonSocialUrl($('ownerProfileYoutube').value,['youtube.com','youtu.be'],'YouTube')});
@@ -1097,12 +1099,13 @@ $('ownerRecoveryForm').addEventListener('submit',async event=>{
  $('independentOptions').hidden=!independent;
  $('photoHelp').textContent=independent?'Fotografia tua ou dos teus trabalhos (opcional).':'Fotografia do estabelecimento (opcional).';
  $('salonRegisterBtn').textContent=independent?'Registar profissional e serviço':'Registar salão';
- if(independent)updateServiceModeFields();else{$('serviceAddress').required=false;$('serviceAreas').required=false;}
+ if(independent)updateServiceModeFields();else{$('serviceAddress').required=false;$('serviceAreas').required=false;$('providerMapWrap').hidden=false;}
 }
 function updateServiceModeFields(){
  const mode=$('providerServiceMode').value;
  $('serviceAddressWrap').hidden=mode==='home';$('serviceAreasWrap').hidden=mode==='at_location';
  $('serviceAddress').required=mode!=='home';$('serviceAreas').required=mode!=='at_location';
+ $('providerMapWrap').hidden=$('providerType').value==='independent'&&mode==='home';
 }
 $('providerType').addEventListener('change',updateRegistrationType);
 $('providerServiceMode').addEventListener('change',updateServiceModeFields);
@@ -1120,9 +1123,10 @@ $('salonRegisterForm').addEventListener('submit',async event=>{
  if(photo&&photo.size>5*1024*1024){ownerMessage('A fotografia deve ter no máximo 5 MB.','error');return;}
  if(photo&&photo.size&&!['image/jpeg','image/png','image/webp'].includes(photo.type)){ownerMessage('Escolhe uma imagem JPG, PNG ou WEBP.','error');return;}
  const slug=name.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')+'-'+crypto.randomUUID().slice(0,8);
+ const registrationMode=independent?String(fd.get('serviceMode')||'at_location'):'at_location',privateHome=independent&&registrationMode==='home';const latRaw=privateHome?'':String(fd.get('latitude')||'').trim(),lonRaw=privateHome?'':String(fd.get('longitude')||'').trim();if(Boolean(latRaw)!==Boolean(lonRaw)){ownerMessage('Marca o ponto no mapa ou deixa as duas coordenadas vazias.','error');return;}const latitude=latRaw===''?null:Number(latRaw),longitude=lonRaw===''?null:Number(lonRaw);if((latitude!==null&&(!Number.isFinite(latitude)||latitude < -90||latitude>90))||(longitude!==null&&(!Number.isFinite(longitude)||longitude < -180||longitude>180))){ownerMessage('As coordenadas seleccionadas são inválidas.','error');return;}
  const btn=$('salonRegisterBtn');btn.disabled=true;btn.textContent='A registar…';
  try{
-  const payload={owner_id:ownerSession.user.id,name,slug,phone,whatsapp:phone,province:String(fd.get('province')).trim(),district:String(fd.get('district')).trim(),city:String(fd.get('city')||'').trim()||null,neighborhood:String(fd.get('neighborhood')||'').trim()||null,address:independent?null:(String(fd.get('address')||'').trim()||null),description:String(fd.get('description')||'').trim()||null,provider_type:independent?'independent':'salon',service_mode:independent?String(fd.get('serviceMode')||'at_location'):'at_location',service_address:independent?(String(fd.get('serviceAddress')||'').trim()||null):null,service_areas:independent?(String(fd.get('serviceAreas')||'').trim()||null):null};
+  const payload={owner_id:ownerSession.user.id,name,slug,phone,whatsapp:phone,province:String(fd.get('province')).trim(),district:String(fd.get('district')).trim(),city:String(fd.get('city')||'').trim()||null,neighborhood:String(fd.get('neighborhood')||'').trim()||null,address:independent?null:(String(fd.get('address')||'').trim()||null),description:String(fd.get('description')||'').trim()||null,provider_type:independent?'independent':'salon',service_mode:registrationMode,service_address:independent?(String(fd.get('serviceAddress')||'').trim()||null):null,service_areas:independent?(String(fd.get('serviceAreas')||'').trim()||null):null,latitude,longitude};
   const {data:record,error}=await supabaseClient.from('salons').insert(payload).select('id').single();if(error)throw error;
   let warning='';
   if(independent){
@@ -1602,10 +1606,10 @@ function salonWhatsAppNumber(salon){
 function mapUrl(salon){
  if(salon.latitude!==null&&salon.latitude!==undefined&&salon.longitude!==null&&salon.longitude!==undefined){
   const lat=Number(salon.latitude),lon=Number(salon.longitude);
-  if(Number.isFinite(lat)&&Number.isFinite(lon))return 'https://www.google.com/maps/dir/?api=1&destination='+encodeURIComponent(lat+','+lon);
+  if(!(salon.provider_type==='independent'&&salon.service_mode==='home')&&Number.isFinite(lat)&&Number.isFinite(lon)&&lat>=-90&&lat<=90&&lon>=-180&&lon<=180)return 'https://www.openstreetmap.org/?mlat='+encodeURIComponent(lat)+'&mlon='+encodeURIComponent(lon)+'#map=17/'+encodeURIComponent(lat)+'/'+encodeURIComponent(lon);
  }
  const address=[salon.service_address||salon.address,salon.neighborhood,salon.city,salon.district,salon.province].filter(Boolean).join(', ');
- return address?'https://www.google.com/maps/dir/?api=1&destination='+encodeURIComponent(address+', Mozambique'):'';
+ return address?'https://www.openstreetmap.org/search?query='+encodeURIComponent(address+', Mozambique'):'';
 }
 function salonSeoPath(salon){
  const slug=String(salon?.name||'').replace(/\s+/g,' ').trim().normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-+|-+$/g,'').slice(0,70)||'salao';
@@ -1775,7 +1779,7 @@ function render(){
   return (!sharedSalonId||s.id===sharedSalonId)&&(!showOnlyFavorites||favoriteSalonIds.has(String(s.id)))&&(!term||searchable.includes(term))&&(!province||s.province===province)&&matchesDistrict&&matchesCategory&&matchesMode&&withinBudget&&withinDuration;
  });
  if(sort==='distance'&&nearbyCoordinates){
-  const distanceOf=salon=>salon.latitude!==null&&salon.latitude!==undefined&&salon.longitude!==null&&salon.longitude!==undefined&&Number.isFinite(Number(salon.latitude))&&Number.isFinite(Number(salon.longitude))?distanceBetweenCoordinates(nearbyCoordinates.latitude,nearbyCoordinates.longitude,Number(salon.latitude),Number(salon.longitude)):Number.POSITIVE_INFINITY;
+  const distanceOf=salon=>!(salon.provider_type==='independent'&&salon.service_mode==='home')&&salon.latitude!==null&&salon.latitude!==undefined&&salon.longitude!==null&&salon.longitude!==undefined&&Number.isFinite(Number(salon.latitude))&&Number.isFinite(Number(salon.longitude))?distanceBetweenCoordinates(nearbyCoordinates.latitude,nearbyCoordinates.longitude,Number(salon.latitude),Number(salon.longitude)):Number.POSITIVE_INFINITY;
   filtered.sort((a,b)=>distanceOf(a)-distanceOf(b));
  }else if(sort==='duration-asc')filtered.sort((a,b)=>{const da=minDurationBySalon.get(a.id)??Number.POSITIVE_INFINITY,db=minDurationBySalon.get(b.id)??Number.POSITIVE_INFINITY;if(!Number.isFinite(da))return Number.isFinite(db)?1:0;if(!Number.isFinite(db))return -1;return da-db;});
  else if(sort!=='name')filtered.sort((a,b)=>{const pa=minPriceBySalon.get(a.id)??Number.POSITIVE_INFINITY,pb=minPriceBySalon.get(b.id)??Number.POSITIVE_INFINITY;if(!Number.isFinite(pa))return 1;if(!Number.isFinite(pb))return -1;return sort==='price-asc'?pa-pb:pb-pa;});
@@ -1796,7 +1800,7 @@ function render(){
   const prices=services.filter(x=>x.price_mzn!==null).map(x=>Number(x.price_mzn)).filter(Number.isFinite);
   const price=prices.length?'A partir de '+Math.min(...prices).toLocaleString('pt-MZ')+' MT':'Preços sob consulta';
   const place=[s.neighborhood,s.city,s.district,s.province].filter(Boolean).join(', ');
-  const hasSalonCoordinates=s.latitude!==null&&s.latitude!==undefined&&s.longitude!==null&&s.longitude!==undefined&&Number.isFinite(Number(s.latitude))&&Number.isFinite(Number(s.longitude));
+  const hasSalonCoordinates=!(s.provider_type==='independent'&&s.service_mode==='home')&&s.latitude!==null&&s.latitude!==undefined&&s.longitude!==null&&s.longitude!==undefined&&Number.isFinite(Number(s.latitude))&&Number.isFinite(Number(s.longitude));
   const distanceKm=nearbyCoordinates&&hasSalonCoordinates?distanceBetweenCoordinates(nearbyCoordinates.latitude,nearbyCoordinates.longitude,Number(s.latitude),Number(s.longitude)):null;
   const distanceLabel=distanceKm===null?'':distanceKm<1?Math.round(distanceKm*1000)+' m de ti':distanceKm.toFixed(1).replace('.',',')+' km de ti';
   const providerLabel=s.provider_type==='independent'?'Profissional independente':'Salão';
@@ -1813,7 +1817,7 @@ function render(){
   const whatsapp=phone?'<a class="whatsapp" href="https://wa.me/'+phone+'?text='+encodeURIComponent('Olá! Encontrei o vosso perfil no MOZ SALÕES e gostaria de obter mais informações.')+'" target="_blank" rel="noopener noreferrer">WhatsApp</a>':'';
   const call=normalizeMozPhone(s.phone)?'<a href="tel:+'+normalizeMozPhone(s.phone)+'">Ligar</a>':'';
   const map=mapUrl(s);
-  const mapLink=map?'<a href="'+safe(map)+'" target="_blank" rel="noopener noreferrer">Como chegar</a>':'';
+  const mapLink=map?'<a href="'+safe(map)+'" target="_blank" rel="noopener noreferrer">Ver no mapa</a>':'';
   const profileUrl=salonSeoPath(s),photo=salonPhoto(s),isFavorite=favoriteSalonIds.has(String(s.id));
   const visitLabel=s.provider_type==='independent'&&s.service_mode==='home'?'Ver perfil profissional':'Visitar salão';
   const locationLabel=s.provider_type==='independent'&&s.service_mode==='home'?'Zona de atendimento':'Localização';
