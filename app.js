@@ -13,6 +13,7 @@ if(!window.supabase?.createClient){
 const SUPABASE_URL='https://wxwbxvvjsgmsrukdfmzq.supabase.co';
 const SUPABASE_PUBLISHABLE_KEY='sb_publishable_W7Kyr0OpmOnGqApgnK8Oyg_uyT7RiXB';
 const ADMIN_NAME='Silda';
+async function verifyNewPassword(password,notify){const result=await window.MozPasswordSecurity?.check(password);if(result?.compromised){notify('Esta palavra-passe consta numa lista pública de palavras-passe expostas. Escolhe outra.','error');return false;}if(!result?.checked)notify('Não foi possível consultar a lista gratuita de palavras-passe expostas. Podes continuar, mas a verificação não ficou concluída.','info');return true;}
 // Não interromper pedidos legítimos após 15 segundos: a rede móvel pode ser lenta.
 const supabaseClient=window.supabaseClient=window.supabase.createClient(SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
 const $=id=>document.getElementById(id);
@@ -154,6 +155,7 @@ $('adminRecoveryForm').addEventListener('submit',async event=>{
  if(password!==confirm){adminMessage('As palavras-passe não coincidem.','error');return;}
  const button=$('adminRecoverySubmit');button.disabled=true;button.textContent='A guardar…';
  try{
+  if(!await verifyNewPassword(password,adminMessage))return;
   const {error}=await supabaseClient.auth.updateUser({password});
   if(error)throw error;
   $('adminRecoveryForm').hidden=true;adminLoginVisible=false;showAdminSession(false);
@@ -749,7 +751,7 @@ $('ownerProfileForm').addEventListener('submit',async event=>{
   try{
    for(const [index,file] of preparedPhotos.entries()){
     const ext=file.type==='image/png'?'png':file.type==='image/webp'?'webp':'jpg',path=ownerSession.user.id+'/'+id+'/'+crypto.randomUUID()+'.'+ext;
-    const {data:uploaded,error:uploadError}=await supabaseClient.storage.from('salon-images').upload(path,file,{contentType:file.type,upsert:false});if(uploadError)throw uploadError;
+    const {data:uploaded,error:uploadError}=await supabaseClient.storage.from('salon-images').upload(path,file,{contentType:file.type,cacheControl:'31536000',upsert:false});if(uploadError)throw uploadError;
     uploadedPaths.push(uploaded.path);
     const {data:image,error:imageError}=await supabaseClient.from('salon_images').insert({salon_id:id,image_path:uploaded.path,caption:'Fotografia do salão ou dos serviços',sort_order:Math.floor(Date.now()/1000)+index}).select('id').single();
     if(imageError)throw imageError;insertedImageIds.push(image.id);
@@ -1034,7 +1036,8 @@ $('ownerLoginForm').addEventListener('submit',async event=>{
  const button=$('ownerLoginBtn');button.disabled=true;button.textContent=ownerAuthMode==='register'?'A criar conta…':'A entrar…';
  try{
   if(ownerAuthMode==='register'){
-   const {data,error}=await supabaseClient.auth.signUp({email,password,options:{data:{full_name:fullName||''},emailRedirectTo:location.origin+location.pathname+'#registar-servicos'}});
+   if(!await verifyNewPassword(password,ownerMessage))return;
+    const {data,error}=await supabaseClient.auth.signUp({email,password,options:{data:{full_name:fullName||''},emailRedirectTo:location.origin+location.pathname+'#registar-servicos'}});
    if(error)throw error;
    if(!data.session)ownerMessage('A conta foi criada. Se a confirmação de email estiver activa, confirma o email e depois entra para concluir o registo dos teus serviços.','success');
    else {await loadOwnerDashboard(data.session);if(publishServiceIntent||publishSalonIntent){const type=publishServiceIntent?'independent':'salon';showOwnerRegistration(type);ownerMessage(type==='independent'?'Conta criada! Agora completa o teu perfil profissional e regista o primeiro serviço.':'Conta criada! Agora preenche os dados do teu salão.','success');}else{ownerMessage('Conta criada com sucesso. Já podes explorar os salões e gerir a tua conta.','success');}}
@@ -1080,6 +1083,7 @@ $('ownerRecoveryForm').addEventListener('submit',async event=>{
  if(password!==confirm){ownerMessage('As palavras-passe não coincidem.','error');return;}
  const button=$('ownerRecoveryBtn');button.disabled=true;button.textContent='A guardar…';
  try{
+  if(!await verifyNewPassword(password,ownerMessage))return;
   const {error}=await supabaseClient.auth.updateUser({password});
   if(error)throw error;
   $('ownerRecoveryForm').hidden=true;
@@ -1138,7 +1142,7 @@ $('salonRegisterForm').addEventListener('submit',async event=>{
    try{
     const prepared=await optimisePortfolioImage(photo);if(prepared.size>5*1024*1024)throw new Error('A fotografia continua acima de 5 MB depois da optimização.');
     const ext=prepared.type==='image/png'?'png':prepared.type==='image/webp'?'webp':'jpg',path=ownerSession.user.id+'/'+record.id+'/'+crypto.randomUUID()+'.'+ext;
-    const {data:uploaded,error:uploadError}=await supabaseClient.storage.from('salon-images').upload(path,prepared,{contentType:prepared.type,upsert:false});if(uploadError)throw uploadError;
+    const {data:uploaded,error:uploadError}=await supabaseClient.storage.from('salon-images').upload(path,prepared,{contentType:prepared.type,cacheControl:'31536000',upsert:false});if(uploadError)throw uploadError;
     const {error:imageError}=await supabaseClient.from('salon_images').insert({salon_id:record.id,image_path:uploaded.path,caption:independent?'Fotografia do profissional ou dos seus trabalhos':'Fotografia do estabelecimento',sort_order:0});
     if(imageError){await supabaseClient.storage.from('salon-images').remove([uploaded.path]);throw imageError;}
    }catch(photoError){warning+=' A fotografia não foi publicada: '+photoError.message;}
