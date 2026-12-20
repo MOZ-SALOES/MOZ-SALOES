@@ -7,6 +7,8 @@ const publicClient = window.supabase?.createClient?.(SUPABASE_URL, SUPABASE_PUBL
 });
 const authClient = window.supabaseClient;
 if (!publicClient || !authClient) return;
+const REVIEW_CACHE_KEY = 'moz-saloes:public-reviews:v1';
+const REVIEW_CACHE_TTL = 5 * 60 * 1000;
 
 const style = document.createElement('style');
 style.textContent = [
@@ -111,23 +113,45 @@ function decorateCards() {
     else card.querySelector('h3').insertAdjacentElement('afterend', widget);
   });
 }
+function readReviewCache() {
+  try {
+    const cached = JSON.parse(localStorage.getItem(REVIEW_CACHE_KEY) || 'null');
+    return cached && Array.isArray(cached.rows) ? cached : null;
+  } catch {
+    return null;
+  }
+}
+function writeReviewCache(rows) {
+  try {
+    localStorage.setItem(REVIEW_CACHE_KEY, JSON.stringify({ savedAt: Date.now(), rows }));
+  } catch (error) {
+    console.warn('Não foi possível guardar a cache local das avaliações:', error);
+  }
+}
 async function loadReviews() {
   if (reviewLoadStarted) {
     decorateCards();
     return;
   }
   reviewLoadStarted = true;
+  const cached = readReviewCache();
+  if (cached && Date.now() - Number(cached.savedAt || 0) < REVIEW_CACHE_TTL) {
+    reviewRows = cached.rows;
+    decorateCards();
+    return;
+  }
   try {
     const { data, error } = await publicClient.from('reviews')
-      .select('id,salon_id,rating,comment,created_at')
+      .select('salon_id,rating,comment,created_at')
       .eq('status', 'published')
       .order('created_at', { ascending: false })
       .limit(500);
     if (error) throw error;
     reviewRows = Array.isArray(data) ? data : [];
+    writeReviewCache(reviewRows);
   } catch (error) {
     console.warn('Avaliações públicas temporariamente indisponíveis:', error?.message || error);
-    reviewRows = [];
+    reviewRows = cached?.rows || [];
   }
   decorateCards();
 }
