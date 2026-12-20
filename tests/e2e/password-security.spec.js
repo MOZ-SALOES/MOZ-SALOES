@@ -6,7 +6,7 @@ test('free password screening sends only a five-character hash prefix', async ({
   let requestedUrl = '';
   await page.route('https://api.pwnedpasswords.com/range/**', async route => {
     requestedUrl = route.request().url();
-    await route.fulfill({ status: 200, contentType: 'text/plain', body: '00000000000000000000000000000000000:2\\n' });
+    await route.fulfill({ status: 200, contentType: 'text/plain', body: '00000000000000000000000000000000000:2\n' });
   });
   await page.goto('/');
   const result = await page.evaluate(async value => window.MozPasswordSecurity.check(value), password);
@@ -22,7 +22,7 @@ test('free password screening detects a leaked password suffix without sending t
   let requestedUrl = '';
   await page.route('https://api.pwnedpasswords.com/range/**', async route => {
     requestedUrl = route.request().url();
-    await route.fulfill({ status: 200, contentType: 'text/plain', body: hashSuffix + ':42\\n' });
+    await route.fulfill({ status: 200, contentType: 'text/plain', body: hashSuffix + ':42\n' });
   });
   await page.goto('/');
   const result = await page.evaluate(async value => window.MozPasswordSecurity.check(value), password);
