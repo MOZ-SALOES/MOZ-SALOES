@@ -2,8 +2,17 @@ const { test, expect } = require('./fixtures');
 
 const salonId = '00000000-0000-4000-8000-000000000201';
 
+async function enterPublicSite(page) {
+  const enter = page.locator('#enterMozSite');
+  if (await enter.isVisible().catch(() => false)) {
+    await enter.click();
+    await expect(page.locator('#mozIntro')).toBeHidden();
+  }
+}
+
 test('public salon cards show approved ratings and guide visitors to sign in before reviewing', async ({ page }) => {
   await page.goto('/');
+  await enterPublicSite(page);
   const widget = page.locator('.salon-card[data-salon-id="' + salonId + '"] .salon-review-widget');
   await expect(widget).toBeVisible();
   await expect(widget).toContainText('Ainda sem avaliações publicadas');
@@ -17,6 +26,7 @@ test('public salon cards show approved ratings and guide visitors to sign in bef
 
 test('authenticated customers can submit one pending salon review with validated rating and comment', async ({ page }) => {
   await page.goto('/');
+  await enterPublicSite(page);
   await page.evaluate(() => {
     const client = window.supabaseClient;
     client.auth.getSession = async () => ({
@@ -68,6 +78,7 @@ test('public review comments are rendered as text, never interpreted as HTML', a
     });
   });
   await page.goto('/');
+  await enterPublicSite(page);
   const comment = page.locator('.salon-review-comment');
   await expect(comment).toContainText('<img src=x onerror=alert(1)> Serviço excelente.');
   await expect(comment.locator('img')).toHaveCount(0);
