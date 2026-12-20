@@ -13,7 +13,7 @@ if(!window.supabase?.createClient){
 const SUPABASE_URL='https://wxwbxvvjsgmsrukdfmzq.supabase.co';
 const SUPABASE_PUBLISHABLE_KEY='sb_publishable_W7Kyr0OpmOnGqApgnK8Oyg_uyT7RiXB';
 const ADMIN_NAME='Silda';
-async function verifyNewPassword(password,notify){const result=await window.MozPasswordSecurity?.check(password);if(result?.compromised){notify('Esta palavra-passe consta numa lista pública de palavras-passe expostas. Escolhe outra.','error');return false;}if(!result?.checked)notify('Não foi possível consultar a lista gratuita de palavras-passe expostas. Podes continuar, mas a verificação não ficou concluída.','info');return true;}
+async function verifyNewPassword(password,notify){const result=await window.MozPasswordSecurity?.check(password);if(result?.compromised){notify('Esta palavra-passe consta numa lista pública de palavras-passe expostas. Escolhe outra.','error');return false;}if(!result?.checked)return window.confirm('Não foi possível consultar a lista gratuita de palavras-passe expostas. Queres continuar sem esta verificação?');return true;}
 // Não interromper pedidos legítimos após 15 segundos: a rede móvel pode ser lenta.
 const supabaseClient=window.supabaseClient=window.supabase.createClient(SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
 const $=id=>document.getElementById(id);
