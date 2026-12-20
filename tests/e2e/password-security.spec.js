@@ -33,7 +33,9 @@ test('free password screening detects a leaked password suffix without sending t
 test('public image uploads keep immutable objects cached for one year', async ({ request }) => {
   const app = await (await request.get('/app.js')).text();
   expect(app).toContain("cacheControl:'31536000'");
-  expect(app).not.toMatch(/upload\(path,(?:file|prepared),\{contentType:[^}]*upsert:false\}\)/);
+  expect((app.match(/cacheControl:'31536000'/g) || []).length).toBeGreaterThanOrEqual(3);
+  const appShell = await (await request.get('/app-shell.js')).text();
+  expect(appShell).toContain("cacheControl:'31536000'");
   const worker = await (await request.get('/sw.js')).text();
   expect(worker).toContain('moz-saloes-shell-v52');
   expect(worker).toContain('moz-saloes-public-images-v1');
