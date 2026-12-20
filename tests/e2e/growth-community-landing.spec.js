@@ -8,7 +8,11 @@ test('growth landing page speaks to customers, salon owners and developers witho
   await expect(page.locator('body')).toContainText('Sem comissão sobre pagamentos');
   await expect(page.locator('body')).toContainText('Não prometemos financiamento, emprego ou remuneração');
   await expect(page.locator('a[href="./index.html#publishSalonNav"]').first()).toBeVisible();
-  await expect(page.locator('a[href="https://github.com/MOZ-SALOES/MOZ-SALOES"]')).toBeVisible();
+
+  // Assert the real public email CTA rather than an obsolete label from the previous GitHub-link design.
+  const developmentContact = page.locator('a[href^="mailto:mozdigitalmarket@gmail.com"][href*="Proposta%20de%20desenvolvimento"]');
+  await expect(developmentContact).toBeVisible();
+  await expect(developmentContact).toContainText('mozdigitalmarket@gmail.com');
 });
 
 test('local salon presentation assistant generates editable copy without external AI or network requests', async ({ page }) => {
