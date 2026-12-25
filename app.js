@@ -1927,8 +1927,19 @@ async function initDirectory(){
  }catch(error){
   directoryLoaded=false;
   const message=String(error?.message||error||'').toLowerCase();
-  const transient=error?.name==='AbortError'||error?.name==='TypeError'||message.includes('abort')||message.includes('fetch')||message.includes('network')||message.includes('timeout')||message.includes('3 tentativas')||message.includes('failed to fetch')||message.includes('load failed');
-  if(transient){
+  const httpStatus=Number(error?.status||error?.code||0);
+  const quotaRestricted=httpStatus===402||message.includes('402')||message.includes('exceed_cached_egress_quota')||message.includes('all services restricted')||message.includes('project is temporarily restricted');
+  const transient=!quotaRestricted&&(error?.name==='AbortError'||error?.name==='TypeError'||message.includes('abort')||message.includes('fetch')||message.includes('network')||message.includes('timeout')||message.includes('3 tentativas')||message.includes('failed to fetch')||message.includes('load failed'));
+  if(quotaRestricted){
+   // HTTP 402 é uma restrição de quota do projecto, não uma falha de rede.
+   // Não repetir pedidos: isso não desbloqueia o Supabase e pode agravar o consumo.
+   $('dot').className='dot err';
+   $('status').textContent='Base de dados temporariamente restringida';
+   $('detail').textContent='O Supabase recusou o acesso público por limite de utilização (HTTP 402). Os dados continuam guardados; a ligação será testada novamente quando o serviço voltar a permitir pedidos.';
+   $('count').textContent='Directório temporariamente indisponível por limite do serviço';
+   $('results').innerHTML='<div class="empty">O MOZ SALÕES não consegue consultar a base de dados neste momento porque o serviço de dados aplicou uma restrição de utilização. Os registos não foram apagados. Tenta novamente mais tarde.</div>';
+   $('retryConnection').hidden=false;
+  }else if(transient){
    $('dot').className='dot';$('status').textContent='A restabelecer a ligação automaticamente…';
    $('detail').textContent='A ligação teve uma interrupção temporária. Não precisas de recarregar a página.';
    $('count').textContent='A recuperar a ligação ao directório…';
