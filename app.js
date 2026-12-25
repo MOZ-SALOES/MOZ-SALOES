@@ -15,7 +15,9 @@ const SUPABASE_PUBLISHABLE_KEY='sb_publishable_W7Kyr0OpmOnGqApgnK8Oyg_uyT7RiXB';
 const ADMIN_NAME='Silda';
 async function verifyNewPassword(password,notify){const result=await window.MozPasswordSecurity?.check(password);if(result?.compromised){notify('Esta palavra-passe consta numa lista pública de palavras-passe expostas. Escolhe outra.','error');return false;}if(!result?.checked)return window.confirm('Não foi possível consultar a lista gratuita de palavras-passe expostas. Queres continuar sem esta verificação?');return true;}
 // Não interromper pedidos legítimos após 15 segundos: a rede móvel pode ser lenta.
-const supabaseClient=window.supabaseClient=window.supabase.createClient(SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
+let realtimeCircuitOpen=false;
+function stopRealtimeReconnects(){if(realtimeCircuitOpen)return;realtimeCircuitOpen=true;try{supabaseClient.realtime.disconnect();}catch(error){console.warn('A sincronização em tempo real foi suspensa:',error);}if(typeof stopAppointmentPolling==='function')stopAppointmentPolling();if(userNotificationPollTimer){clearInterval(userNotificationPollTimer);userNotificationPollTimer=null;}}
+const supabaseClient=window.supabaseClient=window.supabase.createClient(SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY,{db:{retry:false},auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
 const $=id=>document.getElementById(id);
 const state={salons:[],services:[],categories:[],images:[],hours:[],promotions:[]};
 let smartMaxPrice=null;
@@ -36,7 +38,7 @@ function schedulePublicRealtimeRefresh(table){
  },250);
 }
 function connectPublicRealtime(){
- if(publicRealtimeChannel)return;
+ if(publicRealtimeChannel||realtimeCircuitOpen)return;
  let channel=supabaseClient.channel('moz-saloes:public');
  channel=channel.on('broadcast',{event:'directory_changed'},()=>schedulePublicRealtimeRefresh('directory'));
  channel=channel.on('postgres_changes',{event:'*',schema:'public',table:'appointments'},()=>schedulePublicRealtimeRefresh('appointments'));
@@ -45,7 +47,8 @@ function connectPublicRealtime(){
   if(status==='SUBSCRIBED'){
    $('detail').textContent='Directório sincronizado. As alterações aparecem automaticamente.';
   }else if(status==='CHANNEL_ERROR'||status==='TIMED_OUT'){
-   $('detail').textContent='A sincronização em tempo real está temporariamente indisponível.';
+   stopRealtimeReconnects();
+   $('detail').textContent='A sincronização em tempo real foi suspensa após uma falha. O directório continua disponível e pode ser actualizado manualmente.';
   }
  });
 }
@@ -1299,7 +1302,7 @@ function stopUserNotificationSync(){
  userNotificationUserId=null;userNotificationRows=[];userNotificationLoading=false;renderUserNotifications();
 }
 function startUserNotificationSync(userId){
- if(!userId)return;
+ if(!userId||realtimeCircuitOpen)return;
  if(userNotificationUserId===userId&&userNotificationChannel){loadUserNotifications(userId);return;}
  stopUserNotificationSync();userNotificationUserId=userId;
  loadUserNotifications(userId);
@@ -1307,7 +1310,7 @@ function startUserNotificationSync(userId){
   .on('postgres_changes',{event:'*',schema:'public',table:'user_notifications',filter:'recipient_id=eq.'+userId},payload=>{
    if(payload.eventType==='INSERT'&&payload.new?.recipient_id===userId){showUserSystemNotification(payload.new);refreshAppointmentFeed();}
    loadUserNotifications(userId);
-  }).subscribe(status=>{if(status==='CHANNEL_ERROR'||status==='TIMED_OUT')console.warn('Notificações em tempo real indisponíveis; a actualização automática continuará activa.');});
+  }).subscribe(status=>{if(status==='CHANNEL_ERROR'||status==='TIMED_OUT'){stopRealtimeReconnects();console.warn('Notificações em tempo real suspensas após falha; não serão feitas reconexões repetidas.');}});
  userNotificationPollTimer=setInterval(()=>loadUserNotifications(userId),45000);
 }
 $('ownerNotificationList').addEventListener('click',async event=>{
@@ -1927,8 +1930,19 @@ async function initDirectory(){
  }catch(error){
   directoryLoaded=false;
   const message=String(error?.message||error||'').toLowerCase();
-  const transient=error?.name==='AbortError'||error?.name==='TypeError'||message.includes('abort')||message.includes('fetch')||message.includes('network')||message.includes('timeout')||message.includes('3 tentativas')||message.includes('failed to fetch')||message.includes('load failed');
-  if(transient){
+  const httpStatus=Number(error?.status||error?.code||0);
+  const quotaRestricted=httpStatus===402||message.includes('402')||message.includes('exceed_cached_egress_quota')||message.includes('all services restricted')||message.includes('project is temporarily restricted');
+  const transient=!quotaRestricted&&(error?.name==='AbortError'||error?.name==='TypeError'||message.includes('abort')||message.includes('fetch')||message.includes('network')||message.includes('timeout')||message.includes('3 tentativas')||message.includes('failed to fetch')||message.includes('load failed'));
+  if(quotaRestricted){
+   // HTTP 402 é uma restrição de quota do projecto, não uma falha de rede.
+   // Não repetir pedidos: isso não desbloqueia o Supabase e pode agravar o consumo.
+   $('dot').className='dot err';
+   $('status').textContent='Base de dados temporariamente restringida';
+   $('detail').textContent='O Supabase recusou o acesso público por limite de utilização (HTTP 402). Os dados continuam guardados; a ligação será testada novamente quando o serviço voltar a permitir pedidos.';
+   $('count').textContent='Directório temporariamente indisponível por limite do serviço';
+   $('results').innerHTML='<div class="empty">O MOZ SALÕES não consegue consultar a base de dados neste momento porque o serviço de dados aplicou uma restrição de utilização. Os registos não foram apagados. Tenta novamente mais tarde.</div>';
+   $('retryConnection').hidden=false;
+  }else if(transient){
    $('dot').className='dot';$('status').textContent='A restabelecer a ligação automaticamente…';
    $('detail').textContent='A ligação teve uma interrupção temporária. Não precisas de recarregar a página.';
    $('count').textContent='A recuperar a ligação ao directório…';

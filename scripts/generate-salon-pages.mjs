@@ -354,6 +354,11 @@ async function main() {
 }
 
 main().catch(error => {
-  console.error(error);
+  const message = String(error?.message || error || 'Erro desconhecido');
+  if (/\b402\b|exceed_cached_egress_quota|all services restricted/i.test(message)) {
+    console.error('Geração SEO interrompida: a API pública do Supabase está temporariamente restringida por quota (HTTP 402). Nenhuma página SEO nem sitemap foi substituído; o workflow termina sem publicar dados vazios ou desactualizados.');
+  } else {
+    console.error(message);
+  }
   process.exitCode = 1;
 });
