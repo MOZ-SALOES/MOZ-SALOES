@@ -16,7 +16,7 @@ const ADMIN_NAME='Silda';
 async function verifyNewPassword(password,notify){const result=await window.MozPasswordSecurity?.check(password);if(result?.compromised){notify('Esta palavra-passe consta numa lista pública de palavras-passe expostas. Escolhe outra.','error');return false;}if(!result?.checked)return window.confirm('Não foi possível consultar a lista gratuita de palavras-passe expostas. Queres continuar sem esta verificação?');return true;}
 // Não interromper pedidos legítimos após 15 segundos: a rede móvel pode ser lenta.
 let realtimeCircuitOpen=false;
-function stopRealtimeReconnects(){if(realtimeCircuitOpen)return;realtimeCircuitOpen=true;try{supabaseClient.realtime.disconnect();}catch(error){console.warn('A sincronização em tempo real foi suspensa:',error);}}
+function stopRealtimeReconnects(){if(realtimeCircuitOpen)return;realtimeCircuitOpen=true;try{supabaseClient.realtime.disconnect();}catch(error){console.warn('A sincronização em tempo real foi suspensa:',error);}if(typeof stopAppointmentPolling==='function')stopAppointmentPolling();if(userNotificationPollTimer){clearInterval(userNotificationPollTimer);userNotificationPollTimer=null;}}
 const supabaseClient=window.supabaseClient=window.supabase.createClient(SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY,{db:{retry:false},auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
 const $=id=>document.getElementById(id);
 const state={salons:[],services:[],categories:[],images:[],hours:[],promotions:[]};
